@@ -55,6 +55,28 @@ class SafeRoomTest {
     }
 
     @Test
+    void aFreshEngineAfterARestartHasNoCrawlAndNoCrawlerInASafeRoom() {
+        CrawlEngine before = crawl(CARL);
+        before.handle(new Event.SafeRoomDoorUsed(CARL, FLOOR_ONE_DOOR));
+
+        CrawlEngine restarted = new CrawlEngine(clock, new CrawlConfig(72_000));
+        restarted.handle(new Event.CrawlerJoined(CARL));
+
+        assertFalse(restarted.isInSafeRoom(CARL));
+        assertEquals(List.of(), restarted.handle(new Event.SafeRoomDoorUsed(CARL, FLOOR_ONE_DOOR)));
+    }
+
+    @Test
+    void firstEntryAfterARestartCreatesAnEmptyRoom() {
+        crawl(CARL).handle(new Event.SafeRoomDoorUsed(CARL, FLOOR_ONE_DOOR));
+
+        CrawlEngine restarted = crawl(CARL);
+
+        assertEquals(List.of(new Effect.EnterSafeRoom(CARL, true, List.of())),
+                restarted.handle(new Event.SafeRoomDoorUsed(CARL, FLOOR_ONE_DOOR)));
+    }
+
+    @Test
     void leavingReturnsTheCrawlerToTheDoorTheyEnteredFrom() {
         CrawlEngine engine = crawl(CARL);
         engine.handle(new Event.SafeRoomDoorUsed(CARL, OTHER_FLOOR_ONE_DOOR));
