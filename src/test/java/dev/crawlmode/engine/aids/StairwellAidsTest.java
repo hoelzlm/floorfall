@@ -1,16 +1,13 @@
 package dev.crawlmode.engine.aids;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.LootItem;
 import dev.crawlmode.engine.LootTables;
 import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.floorgen.CellPos;
-import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.Stairwell;
-import dev.crawlmode.engine.floorgen.TemplateLibrary;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -86,28 +83,18 @@ class StairwellAidsTest {
     }
 
     @Test
-    void revealingLanternShowsOnlySecretBlocksNearby() {
-        FloorLayout layout = layout(3);
-        int[] at = findSecretBlock(layout);
-        List<StairwellAids.Pos> shown = StairwellAids.revealingLantern(layout, at[0], at[1], at[2]);
+    void revealingLanternReturnsTheNearestStairwellWithinRange() {
+        Stairwell near = well(30, 0);
+        Stairwell nearer = well(0, -20);
 
-        assertTrue(shown.contains(new StairwellAids.Pos(at[0], at[1], at[2])));
-        for (StairwellAids.Pos p : shown) {
-            assertTrue(layout.blockAt(p.x(), p.y(), p.z()).orElseThrow().secret());
-            assertTrue(Math.abs(p.x() - at[0]) <= StairwellAids.LANTERN_RADIUS);
-            assertTrue(Math.abs(p.y() - at[1]) <= StairwellAids.LANTERN_RADIUS);
-            assertTrue(Math.abs(p.z() - at[2]) <= StairwellAids.LANTERN_RADIUS);
-        }
-        assertEquals(List.of(), StairwellAids.revealingLantern(layout, 100000, 100, 100000));
+        assertEquals(Optional.of(nearer), StairwellAids.revealingLantern(0, 0, List.of(near, nearer, well(500, 500))));
+        assertEquals(Optional.of(well(40, 0)), StairwellAids.revealingLantern(0, 0, List.of(well(40, 0))));
     }
 
     @Test
-    void revealingLanternNeverMarksAStairwellMarker() {
-        FloorLayout layout = layout(3);
-        for (Stairwell w : layout.stairwells()) {
-            assertFalse(StairwellAids.revealingLantern(layout, w.x(), w.y(), w.z())
-                    .contains(new StairwellAids.Pos(w.x(), w.y(), w.z())));
-        }
+    void revealingLanternFindsNothingBeyondRangeSoTheAidStaysUnspent() {
+        assertEquals(Optional.empty(), StairwellAids.revealingLantern(0, 0, List.of(well(41, 0), well(0, -90))));
+        assertEquals(Optional.empty(), StairwellAids.revealingLantern(0, 0, List.of()));
     }
 
     @Test
@@ -128,31 +115,5 @@ class StairwellAidsTest {
             }
             assertEquals(StairwellAids.ids(), found);
         }
-    }
-
-    private static FloorLayout layout(long seed) {
-        try (InputStream in = StairwellAidsTest.class.getResourceAsStream("/data/crawlmode/floor/floor1_templates.txt")) {
-            return FloorLayout.generate(seed, TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8)));
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    private static int[] findSecretBlock(FloorLayout layout) {
-        for (var cell : layout.cells()) {
-            for (int y = 0; y < 8; y++) {
-                for (int z = 0; z < 16; z++) {
-                    for (int x = 0; x < 16; x++) {
-                        int wx = cell.pos().x() * 16 + x;
-                        int wy = FloorLayout.FLOOR_Y + y;
-                        int wz = cell.pos().z() * 16 + z;
-                        if (layout.blockAt(wx, wy, wz).map(b -> b.secret()).orElse(false)) {
-                            return new int[] {wx, wy, wz};
-                        }
-                    }
-                }
-            }
-        }
-        throw new IllegalStateException("no secret blocks in bundled templates");
     }
 }

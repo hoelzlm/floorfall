@@ -180,6 +180,28 @@ final class SafeRoomAdapter {
         PENDING_ENTRIES.clear();
     }
 
+    static void deleteLeftovers(MinecraftServer server) {
+        try {
+            ResourceKey<Level> sample = ResourceKey.create(Registries.DIMENSION,
+                    Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, ROOM_PREFIX));
+            Path namespaceDir = storageOf(server).getDimensionPath(sample).getParent();
+            if (!Files.isDirectory(namespaceDir)) {
+                return;
+            }
+            try (Stream<Path> children = Files.list(namespaceDir)) {
+                for (Path leftover : children.filter(p -> p.getFileName().toString().startsWith(ROOM_PREFIX)).toList()) {
+                    try {
+                        deleteRecursively(leftover);
+                    } catch (IOException e) {
+                        LOGGER.error("Could not delete leftover Safe Room folder {}", leftover, e);
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException | IOException | RuntimeException e) {
+            LOGGER.error("Could not look for leftover Safe Room folders", e);
+        }
+    }
+
     static void tick(MinecraftServer server) {
         if (PENDING_ENTRIES.isEmpty()) {
             return;

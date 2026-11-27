@@ -1,8 +1,6 @@
 package dev.crawlmode.engine.aids;
 
-import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.Stairwell;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -17,7 +15,7 @@ public final class StairwellAids {
 
     public static final boolean CONSUMED_ON_USE = true;
     public static final int MAP_SIZE = 64;
-    public static final int LANTERN_RADIUS = 8;
+    public static final int LANTERN_RANGE = 40;
     public static final int LANTERN_REVEAL_TICKS = 20 * 30;
     public static final int DRAUGHT_AREA_SIZE = 128;
     public static final int CHIME_AREA_SIZE = 96;
@@ -68,21 +66,8 @@ public final class StairwellAids {
         });
     }
 
-    public static List<Pos> revealingLantern(FloorLayout layout, int x, int y, int z) {
-        List<Pos> found = new ArrayList<>();
-        for (int dy = -LANTERN_RADIUS; dy <= LANTERN_RADIUS; dy++) {
-            for (int dz = -LANTERN_RADIUS; dz <= LANTERN_RADIUS; dz++) {
-                for (int dx = -LANTERN_RADIUS; dx <= LANTERN_RADIUS; dx++) {
-                    int bx = x + dx;
-                    int by = y + dy;
-                    int bz = z + dz;
-                    if (layout.blockAt(bx, by, bz).map(b -> b.secret()).orElse(false)) {
-                        found.add(new Pos(bx, by, bz));
-                    }
-                }
-            }
-        }
-        return found;
+    public static Optional<Stairwell> revealingLantern(int x, int z, List<Stairwell> wells) {
+        return nearest(x, z, wells).filter(w -> Math.hypot(w.x() - x, w.z() - z) <= LANTERN_RANGE);
     }
 
     private static Optional<Stairwell> nearest(int x, int z, List<Stairwell> wells) {
