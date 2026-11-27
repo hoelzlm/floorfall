@@ -94,50 +94,86 @@ class FloorLayoutTest {
             assertTrue(wells.stream().noneMatch(w -> w.cell().equals(new CellPos(0, 0))), "never on the spawn cell");
             for (Stairwell w : wells) {
                 assertTrue(layout.isStairwell(w.x(), w.y(), w.z()));
-                assertEquals(Optional.of("minecraft:end_portal_frame"),
-                        layout.blockAt(w.x(), w.y(), w.z()).map(TemplateBlock::blockId));
+                assertEquals(Optional.empty(), layout.blockAt(w.x(), w.y(), w.z()));
             }
         }
         assertEquals(Set.of(5, 6), counts);
     }
 
     @Test
-    void stairwellsAreHiddenBehindASecretWallAndNotGuarded() {
-        FloorLayout layout = layout(7);
-        for (Stairwell w : layout.stairwells()) {
-            assertTrue(reaches(layout, w, false) == false, "reachable without breaking anything");
-            assertTrue(reaches(layout, w, true), "unreachable even through the secret wall");
+    void everyStairwellIsReachableOnFootFromTheSpawnWithoutBreakingAnything() {
+        for (long seed = 0; seed < 5; seed++) {
+            FloorLayout layout = layout(seed);
+            Set<List<Integer>> reached = walkFromSpawn(layout);
+            for (Stairwell w : layout.stairwells()) {
+                assertTrue(reached.contains(List.of(w.x(), w.y(), w.z())), "seed " + seed + " cannot reach " + w);
+            }
         }
     }
 
-    private static boolean reaches(FloorLayout layout, Stairwell w, boolean secretIsAir) {
-        int x0 = w.cell().x() * 16;
-        int z0 = w.cell().z() * 16;
-        int y0 = FloorLayout.FLOOR_Y + 1;
+    @Test
+    void noStairwellRoomHasASecretWall() {
+        for (FloorTemplate t : LIBRARY.stairwellRooms()) {
+            for (int y = 0; y < t.height(); y++) {
+                for (int z = 0; z < FloorTemplate.SIZE; z++) {
+                    for (int x = 0; x < FloorTemplate.SIZE; x++) {
+                        assertFalse(t.blockAt(x, y, z, Set.of()).map(TemplateBlock::secret).orElse(false), t.name());
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void theStairwellMouthIsSealedWithABlockThatIsNotIronBars() {
+        for (FloorTemplate t : LIBRARY.stairwellRooms()) {
+            assertFalse(t.sealMarkers().isEmpty(), t.name());
+            for (FloorTemplate.Marker m : t.sealMarkers()) {
+                String id = t.blockAt(m.x(), m.y(), m.z(), Set.of()).orElseThrow().blockId();
+                assertFalse(id.contains("iron_bars"), id);
+            }
+        }
+    }
+
+    private static Set<List<Integer>> walkFromSpawn(FloorLayout layout) {
+        SpawnPoint spawn = layout.spawn();
         ArrayDeque<int[]> todo = new ArrayDeque<>();
         Set<List<Integer>> seen = new HashSet<>();
-        todo.push(new int[] {x0 + 8, y0, z0 + 8});
-        int[][] dirs = {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {0, -1, 0}};
+        todo.push(new int[] {spawn.x(), spawn.y(), spawn.z()});
         while (!todo.isEmpty()) {
             int[] p = todo.pop();
-            if (p[0] < x0 || p[0] >= x0 + 16 || p[2] < z0 || p[2] >= z0 + 16 || p[1] < y0 || p[1] > y0 + 3) {
-                continue;
-            }
-            Optional<TemplateBlock> b = layout.blockAt(p[0], p[1], p[2]);
-            if (b.isPresent() && !(secretIsAir && b.get().secret())) {
-                continue;
-            }
             if (!seen.add(List.of(p[0], p[1], p[2]))) {
                 continue;
             }
-            if (Math.abs(p[0] - w.x()) + Math.abs(p[2] - w.z()) == 1 && p[1] == w.y()) {
-                return true;
-            }
+            int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
             for (int[] d : dirs) {
-                todo.push(new int[] {p[0] + d[0], p[1] + d[1], p[2] + d[2]});
+                for (int dy = 1; dy >= -2; dy--) {
+                    int x = p[0] + d[0];
+                    int y = p[1] + dy;
+                    int z = p[2] + d[1];
+                    boolean headroom = dy < 1 || open(layout, p[0], p[1] + 2, p[2]);
+                    if (headroom && standable(layout, x, y, z)
+                            && (dy >= 0 || open(layout, x, p[1], z) && open(layout, x, p[1] + 1, z))) {
+                        todo.push(new int[] {x, y, z});
+                    }
+                }
             }
         }
-        return false;
+        return seen;
+    }
+
+    private static boolean standable(FloorLayout layout, int x, int y, int z) {
+        return open(layout, x, y, z) && open(layout, x, y + 1, z) && layout.blockAt(x, y - 1, z).isPresent();
+    }
+
+    private static boolean open(FloorLayout layout, int x, int y, int z) {
+        Optional<TemplateBlock> b = layout.blockAt(x, y, z);
+        if (b.isEmpty()) {
+            return true;
+        }
+        CellPos cell = new CellPos(Math.floorDiv(x, 16), Math.floorDiv(z, 16));
+        return layout.cell(cell).map(c -> c.template().isSeal(Math.floorMod(x, 16), y - FloorLayout.FLOOR_Y, Math.floorMod(z, 16)))
+                .orElse(false) || b.get().blockId().endsWith("_stairs");
     }
 
     @Test
@@ -163,10 +199,6 @@ class FloorLayoutTest {
         assertFalse(layout.isProtected(8, y + 1, 8), "air a player may fill and then break");
         assertFalse(layout.isProtected(100_000, y, 100_000), "outside the floor");
         assertFalse(layout.isProtected(8, y + 100, 8), "far above");
-        Stairwell w = layout.stairwells().get(0);
-        assertTrue(layout.isProtected(w.x(), w.y(), w.z()));
-        assertTrue(layout.blockAt(w.x() + 2, w.y(), w.z()).orElseThrow().secret());
-        assertFalse(layout.isProtected(w.x() + 2, w.y(), w.z()));
     }
 
     @Test

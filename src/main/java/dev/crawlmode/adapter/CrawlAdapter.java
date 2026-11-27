@@ -87,9 +87,9 @@ public final class CrawlAdapter {
                 apply(engine.handle(e));
             }
         });
-        TemplateFloorAdapter.register(crawler -> {
+        TemplateFloorAdapter.register(e -> {
             if (engine != null) {
-                apply(engine.handle(new Event.StairwellUsed(crawler)));
+                apply(engine.handle(e));
             }
         });
         SafeRoomAdapter.register(e -> {
@@ -238,7 +238,7 @@ public final class CrawlAdapter {
     private static void onServerTick(ServerTickEvent.Post event) {
         if (engine != null) {
             apply(engine.tick());
-            TemplateFloorAdapter.tick(server);
+            TemplateFloorAdapter.tick(server, e -> apply(engine.handle(e)));
             SafeRoomAdapter.tick(server);
             FloorMapAdapter.tick(server, e -> apply(engine.handle(e)));
         }
@@ -283,6 +283,8 @@ public final class CrawlAdapter {
                         timerHud.show(player, timer.remainingTicks());
                     }
                 }
+                case Effect.OpenStairwells open -> TemplateFloorAdapter.openStairwells(server, open.floor());
+                case Effect.SealStairwells seal -> TemplateFloorAdapter.sealStairwells(server, seal.floor());
                 case Effect.StairwellSealed sealed -> StairwellAdapter.sealed(server, sealed);
                 case Effect.Collapse collapse -> StairwellAdapter.collapse(server, collapse);
                 case Effect.ShowWinScreen win -> WinAdapter.showWinScreen(server, win);

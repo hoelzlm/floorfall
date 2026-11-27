@@ -46,6 +46,8 @@ class ArchitectureTest {
             "dev.crawlmode.adapter.CrawlAdapter.elimination",
             "dev.crawlmode.adapter.TemplateFloorAdapter.FLOORS",
             "dev.crawlmode.adapter.TemplateFloorAdapter.STATES",
+            "dev.crawlmode.adapter.TemplateFloorAdapter.OPEN_FLOORS",
+            "dev.crawlmode.adapter.TemplateFloorAdapter.ON_LANDING",
             "dev.crawlmode.adapter.LootBoxAdapter.BOXES",
             "dev.crawlmode.adapter.FactionMobs.factions",
             "dev.crawlmode.adapter.SafeRoomAdapter.PENDING_ENTRIES",
