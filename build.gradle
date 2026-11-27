@@ -17,6 +17,7 @@ java {
 
 repositories {
     mavenCentral()
+    maven { url = 'https://libraries.minecraft.net' }
 }
 
 sourceSets {
@@ -55,6 +56,8 @@ neoForge {
 dependencies {
     implementation sourceSets.engine.output
     testImplementation sourceSets.engine.output
+    testImplementation sourceSets.main.output
+    testImplementation 'com.mojang:brigadier:1.3.11'
     testImplementation platform('org.junit:junit-bom:5.13.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testImplementation 'com.tngtech.archunit:archunit-junit5:1.5.1'

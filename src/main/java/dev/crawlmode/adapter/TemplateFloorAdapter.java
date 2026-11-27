@@ -1,6 +1,7 @@
 package dev.crawlmode.adapter;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.logging.LogUtils;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.SpawnPlanner;
@@ -31,6 +32,7 @@ import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -42,20 +44,57 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import org.slf4j.Logger;
 
 final class TemplateFloorAdapter {
+    private static final Logger LOGGER = LogUtils.getLogger();
     static final int RADIUS_CELLS = 3;
     static final int CELLS_PER_TICK = 2;
     private static final int SPAWN_RADIUS_CELLS = 1;
 
     private static final int WRITE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
-    private record FloorState(FloorSpec spec, FloorLayout layout, FactionAreas areas, long seed) {}
+    private static final class FloorState {
+        private final FloorSpec spec;
+        private final FloorLayout layout;
+        private final FactionAreas areas;
+        private final long seed;
+        private boolean stairwellsOpen;
+
+        FloorState(FloorSpec spec, FloorLayout layout, FactionAreas areas, long seed) {
+            this.spec = spec;
+            this.layout = layout;
+            this.areas = areas;
+            this.seed = seed;
+        }
+
+        FloorSpec spec() {
+            return spec;
+        }
+
+        FloorLayout layout() {
+            return layout;
+        }
+
+        FactionAreas areas() {
+            return areas;
+        }
+
+        long seed() {
+            return seed;
+        }
+
+        boolean stairwellsOpen() {
+            return stairwellsOpen;
+        }
+
+        void setStairwellsOpen(boolean open) {
+            stairwellsOpen = open;
+        }
+    }
 
     private static final Map<Integer, FloorState> FLOORS = new HashMap<>();
     private static final Map<String, BlockState> STATES = new HashMap<>();
-    private static final Set<Integer> OPEN_FLOORS = new HashSet<>();
-    private static final Set<UUID> ON_LANDING = new HashSet<>();
 
     private TemplateFloorAdapter() {}
 
@@ -99,19 +138,21 @@ final class TemplateFloorAdapter {
     }
 
     static void openStairwells(MinecraftServer server, int floor) {
-        OPEN_FLOORS.add(floor);
         setSeals(server, floor, true);
     }
 
     static void sealStairwells(MinecraftServer server, int floor) {
-        OPEN_FLOORS.remove(floor);
         setSeals(server, floor, false);
     }
 
     private static void setSeals(MinecraftServer server, int floor, boolean open) {
         FloorState state = FLOORS.get(floor);
         ServerLevel level = server.getLevel(Floors.key(floor));
-        if (state == null || level == null) {
+        if (state == null) {
+            return;
+        }
+        state.setStairwellsOpen(open);
+        if (level == null) {
             return;
         }
         for (Stairwell well : state.layout().stairwells()) {
@@ -128,11 +169,36 @@ final class TemplateFloorAdapter {
     }
 
     static void discard(MinecraftServer server, int floor) {
-        OPEN_FLOORS.remove(floor);
-        FloorSpec.ALL.stream().filter(spec -> spec.floor() == floor).findFirst().ifPresent(spec -> {
-            initFloor(server, spec);
-            SafeRoomAdapter.replaceLevel(server, Floors.key(floor));
+        FloorSpec.forFloor(floor).ifPresent(spec -> {
+            FloorState state = FLOORS.remove(floor);
+            BossAdapter.discard(floor);
+            ServerLevel old = server.getLevel(Floors.key(floor));
+            if (old == null) {
+                initFloor(server, spec);
+                return;
+            }
+            DynamicLevels.evacuate(server, old);
+            if (state == null || !built(old, spawnCell(state))) {
+                initFloor(server, spec);
+                return;
+            }
+            server.schedule(new TickTask(server.getTickCount(), () -> rebuild(server, spec, old)));
         });
+    }
+
+    private static void rebuild(MinecraftServer server, FloorSpec spec, ServerLevel old) {
+        try {
+            DynamicLevels.remove(server, old);
+            DynamicLevels.create(server, old.dimension(), old, old.getSeed());
+        } catch (ReflectiveOperationException | IOException | RuntimeException e) {
+            LOGGER.error("Could not rebuild Floor {}", spec.floor(), e);
+        }
+        initFloor(server, spec);
+    }
+
+    private static CellPos spawnCell(FloorState state) {
+        SpawnPoint spawn = state.layout().spawn();
+        return CellPos.containing(spawn.x(), spawn.z());
     }
 
     private static void initFloor(MinecraftServer server, FloorSpec spec) {
@@ -160,8 +226,6 @@ final class TemplateFloorAdapter {
         BossAdapter.clear();
         FactionMobs.clear();
         STATES.clear();
-        OPEN_FLOORS.clear();
-        ON_LANDING.clear();
     }
 
     static Optional<FloorLayout> layoutFor(Level level) {
@@ -197,17 +261,7 @@ final class TemplateFloorAdapter {
             }
             FactionMobs.tick(level);
         }
-        for (UUID crawler : standing) {
-            if (ON_LANDING.add(crawler)) {
-                events.accept(new Event.LandingEntered(crawler));
-            }
-        }
-        for (UUID crawler : List.copyOf(ON_LANDING)) {
-            if (!standing.contains(crawler)) {
-                ON_LANDING.remove(crawler);
-                events.accept(new Event.LandingLeft(crawler));
-            }
-        }
+        events.accept(new Event.LandingsScanned(standing));
     }
 
     private static boolean built(ServerLevel level, CellPos pos) {
@@ -222,7 +276,7 @@ final class TemplateFloorAdapter {
             for (int z = 0; z < FloorTemplate.SIZE; z++) {
                 for (int x = 0; x < FloorTemplate.SIZE; x++) {
                     var block = template.blockAt(x, y, z, cell.open());
-                    boolean openSeal = OPEN_FLOORS.contains(floor.spec().floor()) && template.isSeal(x, y, z);
+                    boolean openSeal = floor.stairwellsOpen() && template.isSeal(x, y, z);
                     if (block.isPresent() && !openSeal) {
                         at.set(pos.x() * 16 + x, FloorLayout.FLOOR_Y + y, pos.z() * 16 + z);
                         level.setBlock(at, state(block.get().blockId()), WRITE_FLAGS);

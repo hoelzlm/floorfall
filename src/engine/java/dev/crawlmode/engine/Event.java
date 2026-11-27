@@ -6,6 +6,7 @@ import dev.crawlmode.engine.map.MapRect;
 import dev.crawlmode.engine.map.Sighting;
 import java.util.List;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.UUID;
 
 public sealed interface Event {
@@ -27,9 +28,11 @@ public sealed interface Event {
 
     record StairwellUsed(UUID crawler) implements Event {}
 
-    record LandingEntered(UUID crawler) implements Event {}
-
-    record LandingLeft(UUID crawler) implements Event {}
+    record LandingsScanned(Set<UUID> standing) implements Event {
+        public LandingsScanned {
+            standing = Set.copyOf(standing);
+        }
+    }
 
     record MobKilled(UUID crawler, Rank rank) implements Event {}
 
