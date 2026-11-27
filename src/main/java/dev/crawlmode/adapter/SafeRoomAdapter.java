@@ -313,6 +313,35 @@ final class SafeRoomAdapter {
         server.schedule(new TickTask(server.getTickCount(), () -> removeLevel(server, delete.crawler(), room)));
     }
 
+    static void replaceLevel(MinecraftServer server, ResourceKey<Level> key) {
+        ServerLevel old = server.getLevel(key);
+        if (old == null) {
+            return;
+        }
+        ServerLevel overworld = server.overworld();
+        for (ServerPlayer inside : List.copyOf(old.players())) {
+            var spawn = overworld.getRespawnData().pos();
+            inside.teleport(new TeleportTransition(overworld, Vec3.atBottomCenterOf(spawn), Vec3.ZERO, 0f, 0f,
+                    TeleportTransition.DO_NOTHING));
+        }
+        server.schedule(new TickTask(server.getTickCount(), () -> rebuildLevel(server, key, old)));
+    }
+
+    private static void rebuildLevel(MinecraftServer server, ResourceKey<Level> key, ServerLevel old) {
+        try {
+            levelsOf(server).remove(key);
+            old.close();
+            deleteRecursively(storageOf(server).getDimensionPath(key));
+            LevelStem stem = new LevelStem(old.dimensionTypeRegistration(), old.getChunkSource().getGenerator());
+            ServerLevel fresh = new ServerLevel(server, executorOf(server), storageOf(server),
+                    new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()), key, stem, false,
+                    old.getSeed(), List.of(), false);
+            levelsOf(server).put(key, fresh);
+        } catch (ReflectiveOperationException | IOException | RuntimeException e) {
+            LOGGER.error("Could not rebuild {}", key, e);
+        }
+    }
+
     private static void removeLevel(MinecraftServer server, UUID crawler, ServerLevel room) {
         try {
             levelsOf(server).remove(room.dimension());

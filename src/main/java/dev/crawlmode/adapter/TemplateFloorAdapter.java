@@ -86,20 +86,31 @@ final class TemplateFloorAdapter {
 
     static void init(MinecraftServer server) {
         for (FloorSpec spec : FloorSpec.ALL) {
-            try (InputStream in = TemplateFloorAdapter.class.getResourceAsStream(spec.templatesResource())) {
-                if (in == null) {
-                    throw new IllegalStateException("Missing " + spec.templatesResource());
-                }
-                TemplateLibrary library = TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-                long seed = spec.seedFor(server.overworld().getSeed());
-                FloorLayout layout = FloorLayout.generate(seed, library, spec);
-                FactionAreas areas = FactionAreas.assign(FactionMobs.factions().forFloor(spec.floor()), layout.areaCount());
-                FLOORS.put(spec.floor(), new FloorState(spec, layout, areas, seed));
-                BossAdapter.init(spec.floor(), layout, areas, seed);
-                SafeRoomAdapter.plan(spec.floor(), SafeRoomDoorPlanner.plan(spec.floor(), layout, BossAdapter.bossCells(spec.floor())));
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
+            initFloor(server, spec);
+        }
+    }
+
+    static void discard(MinecraftServer server, int floor) {
+        FloorSpec.ALL.stream().filter(spec -> spec.floor() == floor).findFirst().ifPresent(spec -> {
+            initFloor(server, spec);
+            SafeRoomAdapter.replaceLevel(server, Floors.key(floor));
+        });
+    }
+
+    private static void initFloor(MinecraftServer server, FloorSpec spec) {
+        try (InputStream in = TemplateFloorAdapter.class.getResourceAsStream(spec.templatesResource())) {
+            if (in == null) {
+                throw new IllegalStateException("Missing " + spec.templatesResource());
             }
+            TemplateLibrary library = TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            long seed = spec.seedFor(server.overworld().getSeed());
+            FloorLayout layout = FloorLayout.generate(seed, library, spec);
+            FactionAreas areas = FactionAreas.assign(FactionMobs.factions().forFloor(spec.floor()), layout.areaCount());
+            FLOORS.put(spec.floor(), new FloorState(spec, layout, areas, seed));
+            BossAdapter.init(spec.floor(), layout, areas, seed);
+            SafeRoomAdapter.plan(spec.floor(), SafeRoomDoorPlanner.plan(spec.floor(), layout, BossAdapter.bossCells(spec.floor())));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 
