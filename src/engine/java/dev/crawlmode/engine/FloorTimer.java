@@ -45,6 +45,14 @@ final class FloorTimer {
         lastSeen = now;
     }
 
+    void setRemaining(long ticks) {
+        elapsed = totalTicks - Math.max(0, Math.min(totalTicks, ticks));
+    }
+
+    static long minutesToTicks(int minutes) {
+        return minutes * 60L * TICKS_PER_SECOND;
+    }
+
     long remaining() {
         return Math.max(0, totalTicks - elapsed);
     }

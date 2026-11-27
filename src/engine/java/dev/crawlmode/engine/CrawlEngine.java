@@ -139,6 +139,7 @@ public final class CrawlEngine {
                 }
                 yield effects;
             }
+            case Event.FloorSkipped skipped -> skipFloor(skipped);
             case Event.MobKilled killed -> unlock(killed.crawler(), "kill." + killed.rank().key());
             case Event.Triggered triggered -> unlock(triggered.crawler(), triggered.trigger());
         };
@@ -489,6 +490,20 @@ public final class CrawlEngine {
         floorTimer.advance(clock.nowTicks(), !crawlers.isEmpty());
         windowAnnounced = false;
         return effects;
+    }
+
+    private List<Effect> skipFloor(Event.FloorSkipped skipped) {
+        if (!apocalypseHappened || crawlersOn(timerFloor).isEmpty()) {
+            return List.of(new Effect.SkipRefused());
+        }
+        floorTimer.advance(clock.nowTicks(), !crawlers.isEmpty());
+        floorTimer.setRemaining(skipped.minutesRemaining().isPresent()
+                ? FloorTimer.minutesToTicks(skipped.minutesRemaining().getAsInt())
+                : FloorTimer.DESCENT_WINDOW_TICKS);
+        if (!floorTimer.windowOpen()) {
+            windowAnnounced = false;
+        }
+        return List.of(new Effect.TimerSkipped(floorTimer.remaining()));
     }
 
     private List<UUID> crawlersOn(int floor) {
