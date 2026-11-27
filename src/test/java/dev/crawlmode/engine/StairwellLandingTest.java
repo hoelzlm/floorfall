@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -73,7 +74,7 @@ class StairwellLandingTest {
         startCrawl(CARL);
         tickTo(TIMER - 5 * MIN);
 
-        assertEquals(List.of(new Effect.PullToFloor(CARL, 2)), engine.handle(new Event.LandingEntered(CARL)));
+        assertEquals(List.of(new Effect.PullToFloor(CARL, 2)), engine.handle(new Event.LandingsScanned(Set.of(CARL))));
     }
 
     @Test
@@ -82,14 +83,14 @@ class StairwellLandingTest {
         tickTo(5 * MIN);
 
         assertEquals(List.of(new Effect.StairwellSealed(CARL, TIMER - 15 * MIN)),
-                engine.handle(new Event.LandingEntered(CARL)));
+                engine.handle(new Event.LandingsScanned(Set.of(CARL))));
     }
 
     @Test
     void aCrawlerAlreadyOnTheLandingDescendsWhenTheWindowOpens() {
         startCrawl(CARL, DONUT);
         tickTo(5 * MIN);
-        engine.handle(new Event.LandingEntered(CARL));
+        engine.handle(new Event.LandingsScanned(Set.of(CARL)));
 
         List<Effect> opened = tickTo(TIMER - 10 * MIN);
 
@@ -101,8 +102,8 @@ class StairwellLandingTest {
     void aCrawlerWhoLeftTheLandingBeforeTheWindowOpensStaysOnTheFloor() {
         startCrawl(CARL);
         tickTo(5 * MIN);
-        engine.handle(new Event.LandingEntered(CARL));
-        engine.handle(new Event.LandingLeft(CARL));
+        engine.handle(new Event.LandingsScanned(Set.of(CARL)));
+        engine.handle(new Event.LandingsScanned(Set.of()));
 
         assertFalse(tickTo(TIMER - 10 * MIN).contains(new Effect.PullToFloor(CARL, 2)));
     }
@@ -111,9 +112,49 @@ class StairwellLandingTest {
     void aCrawlerDescendsOnlyOnceFromTheLanding() {
         startCrawl(CARL);
         tickTo(5 * MIN);
-        engine.handle(new Event.LandingEntered(CARL));
+        engine.handle(new Event.LandingsScanned(Set.of(CARL)));
         tickTo(TIMER - 10 * MIN);
 
         assertFalse(tickTo(TIMER - 9 * MIN).contains(new Effect.PullToFloor(CARL, 2)));
+    }
+
+    @Test
+    void aCrawlerStandingOnTheLandingIsTreatedAsEnteringOnlyOnce() {
+        startCrawl(CARL);
+        tickTo(5 * MIN);
+        engine.handle(new Event.LandingsScanned(Set.of(CARL)));
+
+        assertEquals(List.of(), engine.handle(new Event.LandingsScanned(Set.of(CARL))));
+    }
+
+    @Test
+    void aCrawlerWhoWalksOffAndBackOntoTheLandingEntersAgain() {
+        startCrawl(CARL);
+        tickTo(5 * MIN);
+        engine.handle(new Event.LandingsScanned(Set.of(CARL)));
+        engine.handle(new Event.LandingsScanned(Set.of()));
+
+        assertEquals(List.of(new Effect.StairwellSealed(CARL, TIMER - 15 * MIN)),
+                engine.handle(new Event.LandingsScanned(Set.of(CARL))));
+    }
+
+    @Test
+    void anEliminatedCrawlerStandingOnTheLandingNeverDescends() {
+        startCrawl(CARL, DONUT);
+        tickTo(5 * MIN);
+        engine.handle(new Event.LandingsScanned(Set.of(CARL)));
+        engine.handle(new Event.CrawlerDied(CARL));
+
+        assertEquals(List.of(), engine.handle(new Event.LandingsScanned(Set.of(CARL))));
+        assertFalse(tickTo(TIMER - 10 * MIN).contains(new Effect.PullToFloor(CARL, 2)));
+    }
+
+    @Test
+    void theLandingIsForgottenWhenTheFloorCollapses() {
+        startCrawl(CARL, DONUT);
+        engine.handle(new Event.LandingsScanned(Set.of(CARL)));
+        tickTo(TIMER);
+
+        assertEquals(List.of(), engine.handle(new Event.LandingsScanned(Set.of(CARL))));
     }
 }

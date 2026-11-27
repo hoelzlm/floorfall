@@ -134,14 +134,7 @@ public final class CrawlEngine {
             case Event.LootBoxGranted granted -> giveLootBox(granted);
             case Event.LootBoxOpened opened -> openLootBox(opened);
             case Event.StairwellUsed used -> descend(used.crawler());
-            case Event.LandingEntered entered -> {
-                onLanding.add(entered.crawler());
-                yield descend(entered.crawler());
-            }
-            case Event.LandingLeft left -> {
-                onLanding.remove(left.crawler());
-                yield List.of();
-            }
+            case Event.LandingsScanned scanned -> scanLandings(scanned.standing());
             case Event.FloorSkipped skipped -> skipFloor(skipped);
             case Event.MobKilled killed -> unlock(killed.crawler(), "kill." + killed.rank().key());
             case Event.Triggered triggered -> unlock(triggered.crawler(), triggered.trigger());
@@ -305,8 +298,20 @@ public final class CrawlEngine {
         return eliminate(crawler);
     }
 
+    private List<Effect> scanLandings(Set<UUID> standing) {
+        onLanding.retainAll(standing);
+        List<Effect> effects = new ArrayList<>();
+        for (UUID crawler : standing) {
+            if (floorOf.containsKey(crawler) && !eliminated.contains(crawler) && onLanding.add(crawler)) {
+                effects.addAll(descend(crawler));
+            }
+        }
+        return effects;
+    }
+
     private List<Effect> eliminate(UUID crawler) {
         eliminated.add(crawler);
+        onLanding.remove(crawler);
         floorOf.remove(crawler);
         List<Effect> effects = new ArrayList<>(deleteMap(crawler));
         effects.addAll(leaveSafeRoom(crawler));

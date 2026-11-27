@@ -55,7 +55,6 @@ final class TemplateFloorAdapter {
     private static final Map<Integer, FloorState> FLOORS = new HashMap<>();
     private static final Map<String, BlockState> STATES = new HashMap<>();
     private static final Set<Integer> OPEN_FLOORS = new HashSet<>();
-    private static final Set<UUID> ON_LANDING = new HashSet<>();
 
     private TemplateFloorAdapter() {}
 
@@ -161,7 +160,6 @@ final class TemplateFloorAdapter {
         FactionMobs.clear();
         STATES.clear();
         OPEN_FLOORS.clear();
-        ON_LANDING.clear();
     }
 
     static Optional<FloorLayout> layoutFor(Level level) {
@@ -197,17 +195,7 @@ final class TemplateFloorAdapter {
             }
             FactionMobs.tick(level);
         }
-        for (UUID crawler : standing) {
-            if (ON_LANDING.add(crawler)) {
-                events.accept(new Event.LandingEntered(crawler));
-            }
-        }
-        for (UUID crawler : List.copyOf(ON_LANDING)) {
-            if (!standing.contains(crawler)) {
-                ON_LANDING.remove(crawler);
-                events.accept(new Event.LandingLeft(crawler));
-            }
-        }
+        events.accept(new Event.LandingsScanned(standing));
     }
 
     private static boolean built(ServerLevel level, CellPos pos) {
