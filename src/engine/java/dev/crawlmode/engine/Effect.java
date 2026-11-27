@@ -48,6 +48,8 @@ public sealed interface Effect {
 
     record DeleteSafeRoom(UUID crawler) implements Effect {}
 
+    record DiscardFloor(int floor) implements Effect {}
+
     record RevealMapCells(UUID crawler, int floor, List<MapSpan> spans) implements Effect {}
 
     record PaintMapArea(UUID crawler, int floor, Area area) implements Effect {}
