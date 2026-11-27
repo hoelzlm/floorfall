@@ -1,6 +1,7 @@
 package dev.crawlmode.adapter;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.logging.LogUtils;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.engine.Clock;
@@ -17,6 +18,7 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Random;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -119,12 +121,40 @@ public final class CrawlAdapter {
                     }
                     return 1;
                 })));
-        d.register(Commands.literal("stairwell").executes(ctx -> {
+        d.register(Commands.literal("crawlgame")
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.literal("skip")
+                        .executes(ctx -> skip(ctx.getSource(), OptionalInt.empty()))
+                        .then(Commands.argument("minutes", IntegerArgumentType.integer(0))
+                                .executes(ctx -> skip(ctx.getSource(),
+                                        OptionalInt.of(IntegerArgumentType.getInteger(ctx, "minutes")))))));
+        d.register(Commands.literal("stairwell")
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .executes(ctx -> {
             if (engine != null && ctx.getSource().getEntity() instanceof ServerPlayer player) {
                 apply(engine.handle(new Event.StairwellUsed(player.getUUID())));
             }
             return 1;
         }));
+    }
+
+    private static int skip(CommandSourceStack source, OptionalInt minutes) {
+        if (engine == null) {
+            return 0;
+        }
+        List<Effect> effects = engine.handle(new Event.FloorSkipped(minutes));
+        apply(effects);
+        for (Effect effect : effects) {
+            switch (effect) {
+                case Effect.TimerSkipped skipped -> source.sendSuccess(
+                        () -> Component.literal("Floor Timer set to " + (skipped.remainingTicks() / 20) + " seconds remaining"),
+                        true);
+                case Effect.SkipRefused ignored -> source.sendFailure(
+                        Component.literal("No Crawl or Floor is running, nothing to skip"));
+                default -> {}
+            }
+        }
+        return 1;
     }
 
     private static void onTravel(EntityTravelToDimensionEvent event) {

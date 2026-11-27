@@ -61,4 +61,8 @@ public sealed interface Effect {
     record UpdateMapDots(UUID crawler, int floor, List<MapDot> dots) implements Effect {}
 
     record ServeBuffet(UUID crawler, List<LootItem> items) implements Effect {}
+
+    record TimerSkipped(long remainingTicks) implements Effect {}
+
+    record SkipRefused() implements Effect {}
 }
