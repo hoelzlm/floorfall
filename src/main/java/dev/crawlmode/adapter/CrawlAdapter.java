@@ -293,6 +293,7 @@ public final class CrawlAdapter {
                 case Effect.EnterSafeRoom enter -> SafeRoomAdapter.enter(server, enter);
                 case Effect.HandOverSafeRoomContents handOver -> SafeRoomAdapter.handOver(server, handOver);
                 case Effect.DeleteSafeRoom delete -> SafeRoomAdapter.delete(server, delete);
+                case Effect.DiscardFloor discard -> TemplateFloorAdapter.discard(server, discard.floor());
                 case Effect.ExitSafeRoom exit -> SafeRoomAdapter.exit(server, exit);
                 case Effect.StartSafeRoomRegeneration start -> SafeRoomAdapter.startRegeneration(server, start);
                 case Effect.StopSafeRoomRegeneration stop -> SafeRoomAdapter.stopRegeneration(server, stop);

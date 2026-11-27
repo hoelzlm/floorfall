@@ -384,6 +384,9 @@ public final class CrawlEngine {
         for (UUID room : safeRoomsCreated) {
             effects.add(new Effect.DeleteSafeRoom(room));
         }
+        for (int floor = 1; floor <= FINAL_FLOOR; floor++) {
+            effects.add(new Effect.DiscardFloor(floor));
+        }
         eliminated.clear();
         winners.clear();
         apocalypseHappened = false;
