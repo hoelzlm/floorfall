@@ -22,7 +22,7 @@ Content is data under `src/main/resources/data/crawlmode/`; adding a Floor, Fact
 
 ## Stairwell Aids
 
-All maths lives in `StairwellAids`, none yields an exact position: the Draught gives one of eight compass points, the Chime one of four distance bands, the Map a large square that merely contains a Stairwell (never near the edge), the Lantern only uncovers secret wall blocks nearby for 30 seconds. Every aid is spent on use and works only on a generated Floor. North is negative z, east is positive x.
+All maths lives in `StairwellAids`; the Draught, Chime and Map never yield an exact position: the Draught gives one of eight compass points, the Chime one of four distance bands, the Map a large square that merely contains a Stairwell (never near the edge), the Lantern outlines the nearest Stairwell within 40 blocks for 30 seconds, and with none in range says so and is not spent. Every aid is spent on use and works only on a generated Floor. North is negative z, east is positive x.
 
 ## Adapter facts
 
