@@ -1,7 +1,5 @@
 package dev.crawlmode.adapter;
 
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.logging.LogUtils;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.engine.Clock;
@@ -110,37 +108,47 @@ public final class CrawlAdapter {
     }
 
     private static void onRegisterCommands(RegisterCommandsEvent event) {
-        CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
-        new EliminationBridge(() -> server, e -> engine.handle(e), CrawlAdapter::apply).registerCommands(d);
-        d.register(Commands.literal("crawl")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(Commands.literal("apocalypse").executes(ctx -> {
-                    if (engine != null) {
-                        LOGGER.info("Apocalypse triggered by command");
-                        apply(engine.handle(new Event.ApocalypseCommanded()));
+        CrawlCommands.register(event.getDispatcher(), Commands.hasPermission(Commands.LEVEL_GAMEMASTERS),
+                new CrawlCommands.Hooks<CommandSourceStack>() {
+                    @Override
+                    public void apocalypse(CommandSourceStack source) {
+                        if (engine != null) {
+                            LOGGER.info("Apocalypse triggered by command");
+                            apply(engine.handle(new Event.ApocalypseCommanded()));
+                        }
                     }
-                    return 1;
-                })));
-        d.register(Commands.literal("crawlgame")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(Commands.literal("skip")
-                        .executes(ctx -> skip(ctx.getSource(), OptionalInt.empty()))
-                        .then(Commands.argument("minutes", IntegerArgumentType.integer(0))
-                                .executes(ctx -> skip(ctx.getSource(),
-                                        OptionalInt.of(IntegerArgumentType.getInteger(ctx, "minutes")))))));
-        d.register(Commands.literal("stairwell")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .executes(ctx -> {
-            if (engine != null && ctx.getSource().getEntity() instanceof ServerPlayer player) {
-                apply(engine.handle(new Event.StairwellUsed(player.getUUID())));
-            }
-            return 1;
-        }));
+
+                    @Override
+                    public void skip(CommandSourceStack source, OptionalInt minutes) {
+                        CrawlAdapter.skip(source, minutes);
+                    }
+
+                    @Override
+                    public void stairwell(CommandSourceStack source) {
+                        if (engine != null && source.getEntity() instanceof ServerPlayer player) {
+                            apply(engine.handle(new Event.StairwellUsed(player.getUUID())));
+                        }
+                    }
+
+                    @Override
+                    public void fresh(CommandSourceStack source) {
+                        if (elimination != null) {
+                            elimination.choose(source, true);
+                        }
+                    }
+
+                    @Override
+                    public void leave(CommandSourceStack source) {
+                        if (elimination != null) {
+                            elimination.choose(source, false);
+                        }
+                    }
+                });
     }
 
-    private static int skip(CommandSourceStack source, OptionalInt minutes) {
+    private static void skip(CommandSourceStack source, OptionalInt minutes) {
         if (engine == null) {
-            return 0;
+            return;
         }
         List<Effect> effects = engine.handle(new Event.FloorSkipped(minutes));
         apply(effects);
@@ -154,7 +162,6 @@ public final class CrawlAdapter {
                 default -> {}
             }
         }
-        return 1;
     }
 
     private static void onTravel(EntityTravelToDimensionEvent event) {

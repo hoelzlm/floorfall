@@ -1,6 +1,5 @@
 package dev.crawlmode.adapter;
 
-import com.mojang.brigadier.CommandDispatcher;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.EliminationConfig;
 import dev.crawlmode.engine.Event;
@@ -11,7 +10,6 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -53,18 +51,11 @@ final class EliminationBridge {
         apply.accept(effects);
     }
 
-    void registerCommands(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal("crawlgame")
-                .then(Commands.literal("fresh").executes(ctx -> choose(ctx.getSource(), true)))
-                .then(Commands.literal("leave").executes(ctx -> choose(ctx.getSource(), false))));
-    }
-
-    private int choose(CommandSourceStack source, boolean fresh) {
+    void choose(CommandSourceStack source, boolean fresh) {
         if (source.getEntity() instanceof ServerPlayer player) {
             UUID id = player.getUUID();
             apply.accept(engine.apply(fresh ? new Event.FreshCrawlChosen(id) : new Event.LeaveChosen(id)));
         }
-        return 1;
     }
 
     boolean applyEffect(Effect effect) {
