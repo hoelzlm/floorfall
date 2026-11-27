@@ -27,6 +27,10 @@ public sealed interface Event {
 
     record StairwellUsed(UUID crawler) implements Event {}
 
+    record LandingEntered(UUID crawler) implements Event {}
+
+    record LandingLeft(UUID crawler) implements Event {}
+
     record MobKilled(UUID crawler, Rank rank) implements Event {}
 
     record Triggered(UUID crawler, String trigger) implements Event {}

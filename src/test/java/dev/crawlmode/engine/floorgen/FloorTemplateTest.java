@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -66,6 +67,32 @@ class FloorTemplateTest {
 
         assertEquals(Optional.of(new FloorTemplate.Marker(3, 1, 0)), t.stairwellMarker());
         assertEquals(Optional.of(new TemplateBlock("minecraft:end_portal_frame", false)), t.blockAt(3, 1, 0, Set.of()));
+    }
+
+    @Test
+    void sealCellsAreFoundAndUseTheirPaletteBlock() {
+        FloorTemplate t = FloorTemplate.parse(sample().replace("#nkX", "#n%X")
+                .replace("palette X", "palette % minecraft:cobblestone\npalette X"));
+
+        assertEquals(List.of(new FloorTemplate.Marker(2, 1, 0)), t.sealMarkers());
+        assertEquals(true, t.isSeal(2, 1, 0));
+        assertEquals(Optional.of(new TemplateBlock("minecraft:cobblestone", false)), t.blockAt(2, 1, 0, Set.of()));
+    }
+
+    @Test
+    void aPaletteEntryOfAirIsEmpty() {
+        FloorTemplate t = FloorTemplate.parse(sample().replace("minecraft:end_portal_frame", "minecraft:air"));
+
+        assertEquals(Optional.empty(), t.blockAt(3, 1, 0, Set.of()));
+        assertEquals(Optional.of(new FloorTemplate.Marker(3, 1, 0)), t.stairwellMarker());
+    }
+
+    @Test
+    void onlyStairwellRoomsMayHaveASeal() {
+        String text = sample().replace("#nkX", "#n%.").replace("palette X", "palette % minecraft:cobblestone\npalette X")
+                .replace("role stairwell_room", "role room");
+
+        assertThrows(FloorTemplateFormatException.class, () -> FloorTemplate.parse(text));
     }
 
     @Test

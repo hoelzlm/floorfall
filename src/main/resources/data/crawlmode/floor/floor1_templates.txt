@@ -320,11 +320,22 @@ palette F minecraft:polished_diorite
 palette C minecraft:smooth_quartz
 palette P minecraft:quartz_pillar
 palette L minecraft:verdant_froglight
-palette M minecraft:moss_block
-palette X minecraft:end_portal_frame
+palette A minecraft:polished_andesite
+palette B minecraft:stone_bricks
+palette G minecraft:mossy_stone_bricks
+palette R minecraft:cracked_stone_bricks
+palette H minecraft:chiseled_stone_bricks
+palette S minecraft:stone_brick_stairs[facing=south]
+palette v minecraft:quartz_stairs[facing=south]
+palette ^ minecraft:quartz_stairs[facing=north]
+palette > minecraft:quartz_stairs[facing=east]
+palette < minecraft:quartz_stairs[facing=west]
+palette T minecraft:lantern[hanging=true]
+palette % minecraft:mossy_cobblestone
+palette X minecraft:air
 layer 0
 FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
+FFFAFFFFFFFFFFFF
 FFFFFFFFFFFFFFFF
 FFFFFFFFFFFFFFFF
 FFFFFFFFFFFFFFFF
@@ -341,44 +352,44 @@ FFFFFFFFFFFFFFFF
 FFFFFFFFFFFFFFFF
 layer 1
 ######nnnn######
-#...#..........#
-#.X.k..........#
-#...#..........#
-#####......P...#
-#..............#
-w..............e
-w..............e
-w..............e
-w..............e
-#..............#
-#...P......P...#
-#..............#
-#..............#
-#..............#
+#FBXGFvvvvFFFFF#
+#FRSBFFFFFFFFFF#
+#FGFBFFFFFFFFFF#
+#FBFGFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+w>FFFFFFFFFFFF<e
+w>FFFFFFFFFFFF<e
+w>FFFFFFFFFFFF<e
+w>FFFFFFFFFFFF<e
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFF^^^^FFFFF#
 ######ssss######
 layer 2
 ######nnnn######
-#...#..........#
-#...k..........#
-#...#..........#
-#####......P...#
-#..............#
-w..............e
-w..............e
-w..............e
-w..............e
-#..............#
-#...P......P...#
-#..............#
-#..............#
-#..............#
+#FB.BF....FFFFF#
+#FG.RFvvvvFFFFF#
+#FBSGFFFFFFFFFF#
+#FRFBFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+w.>FFFFFFFFFF<.e
+w.>FFFFFFFFFF<.e
+w.>FFFFFFFFFF<.e
+w.>FFFFFFFFFF<.e
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFF^^^^FFFFF#
+#FFFFF....FFFFF#
 ######ssss######
 layer 3
 ######nnnn######
-#...#..........#
-#...#..........#
-#...#..........#
-#####......P...#
+#.G.B..........#
+#.B.G..........#
+#.B.R..........#
+#.G%B......P...#
 #..............#
 w..............e
 w..............e
@@ -392,10 +403,10 @@ w..............e
 ######ssss######
 layer 4
 ################
-#####..........#
-#####..........#
-#####..........#
-#####......P...#
+#.BTG..........#
+#.B.B..........#
+#.G.B..........#
+#.B%G......P...#
 #..............#
 #..............#
 #..............#
@@ -407,7 +418,24 @@ layer 4
 #..............#
 #..............#
 ################
-layer 5-6
+layer 5
+################
+#.BBB..........#
+#.BBB..........#
+#.BBB..........#
+#.BHB......P...#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#...P......P...#
+#..............#
+#..............#
+#..............#
+################
+layer 6
 ################
 #..............#
 #..............#

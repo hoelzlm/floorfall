@@ -32,6 +32,10 @@ public sealed interface Effect {
 
     record StairwellSealed(UUID crawler, long opensInTicks) implements Effect {}
 
+    record OpenStairwells(int floor) implements Effect {}
+
+    record SealStairwells(int floor) implements Effect {}
+
     record Collapse(UUID crawler, int floor) implements Effect {}
 
     record ShowWinScreen(UUID crawler) implements Effect {}
