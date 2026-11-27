@@ -90,7 +90,7 @@ final class AidAdapter {
             }
             Optional<FloorLayout> layout = TemplateFloorAdapter.layoutFor(level);
             if (layout.isEmpty() || !activate(id, server, crawler, layout.get(), handle)) {
-                crawler.sendSystemMessage(Component.literal("The aid fizzles. Nothing answers, no Stairwell is near."), true);
+                crawler.sendSystemMessage(Component.literal(fizzle(id)), true);
                 return InteractionResult.FAIL;
             }
             if (StairwellAids.CONSUMED_ON_USE && !crawler.getAbilities().instabuild) {
@@ -98,6 +98,12 @@ final class AidAdapter {
             }
             return InteractionResult.SUCCESS;
         }
+    }
+
+    private static String fizzle(String id) {
+        return id.equals(StairwellAids.REVEALING_LANTERN)
+                ? "The lantern glows, but no Stairwell is near."
+                : "The aid fizzles. Nothing answers.";
     }
 
     private static boolean activate(String id, ServerLevel level, ServerPlayer player, FloorLayout layout,
