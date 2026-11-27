@@ -151,6 +151,7 @@ public final class CrawlAdapter {
     private static void onServerStarting(ServerStartingEvent event) {
         server = event.getServer();
         TemplateFloorAdapter.init(server);
+        SafeRoomAdapter.deleteLeftovers(server);
         Clock clock = () -> server.getTickCount();
         CrawlConfig config = configFromSystemProperties();
         engine = new CrawlEngine(clock, config, loadHostLines(),
