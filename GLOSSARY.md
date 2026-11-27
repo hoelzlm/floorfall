@@ -33,7 +33,7 @@ The final ten minutes of a **Floor Timer**, the only time a **Stairwell** can be
 _Avoid_: Grace period, open period
 
 **Stairwell**:
-A hidden, unguarded exit of a **Floor** that leads down to the next **Floor**. A **Floor** has several, found by exploring, with **Stairwell Aids**, or by chance.
+An unguarded exit of a **Floor** that leads down to the next **Floor**, built as a recognisable old stone stairway going down. Its place is unknown until a **Crawler** finds it by exploring, with **Stairwell Aids**, or by chance, but once seen it is plain to recognise and needs no digging. A **Floor** has several.
 _Avoid_: Portal, stairs, exit
 
 **Faction**:
