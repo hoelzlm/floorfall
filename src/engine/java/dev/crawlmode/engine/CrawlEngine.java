@@ -114,6 +114,8 @@ public final class CrawlEngine {
                 }
                 yield said("apocalypse-start", joined.crawler());
             }
+            case Event.CrawlerFoundOnFloor found -> apocalypseHappened
+                    ? List.of() : List.of(new Effect.RestoreWorld(found.crawler()));
             case Event.ApocalypseCommanded ignored -> apocalypse();
             case Event.CrawlerDied died -> died(died.crawler());
             case Event.FreshCrawlChosen chosen -> freshCrawl(chosen.crawler());

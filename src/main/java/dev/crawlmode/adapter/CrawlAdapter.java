@@ -40,6 +40,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -68,6 +69,7 @@ public final class CrawlAdapter {
                 apply(engine.handle(e));
             }
         });
+        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> TemplateFloorAdapter.deleteLeftovers(e.getServer()));
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onServerStarting);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onServerStopped);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onPlayerLoggedIn);
@@ -232,6 +234,9 @@ public final class CrawlAdapter {
     private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (engine != null && event.getEntity() instanceof ServerPlayer player) {
             apply(engine.handle(new Event.CrawlerJoined(player.getUUID())));
+            if (Floors.numberOf(player.level()).isPresent()) {
+                apply(engine.handle(new Event.CrawlerFoundOnFloor(player.getUUID())));
+            }
         }
     }
 

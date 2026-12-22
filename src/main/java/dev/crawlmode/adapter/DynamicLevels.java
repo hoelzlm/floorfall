@@ -51,7 +51,11 @@ final class DynamicLevels {
     static void remove(MinecraftServer server, ServerLevel level) throws ReflectiveOperationException, IOException {
         levelsOf(server).remove(level.dimension());
         level.close();
-        deleteRecursively(storageOf(server).getDimensionPath(level.dimension()));
+        deleteFolder(server, level.dimension());
+    }
+
+    static void deleteFolder(MinecraftServer server, ResourceKey<Level> key) throws ReflectiveOperationException, IOException {
+        deleteRecursively(storageOf(server).getDimensionPath(key));
     }
 
     static Path namespaceFolder(MinecraftServer server, ResourceKey<Level> sample) throws ReflectiveOperationException {

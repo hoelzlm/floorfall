@@ -131,6 +131,16 @@ final class TemplateFloorAdapter {
         });
     }
 
+    static void deleteLeftovers(MinecraftServer server) {
+        for (FloorSpec spec : FloorSpec.ALL) {
+            try {
+                DynamicLevels.deleteFolder(server, Floors.key(spec.floor()));
+            } catch (ReflectiveOperationException | IOException | RuntimeException e) {
+                LOGGER.error("Could not delete leftover Floor {} folder", spec.floor(), e);
+            }
+        }
+    }
+
     static void init(MinecraftServer server) {
         for (FloorSpec spec : FloorSpec.ALL) {
             initFloor(server, spec);

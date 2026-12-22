@@ -35,6 +35,23 @@ class CrawlEngineTest {
         assertEquals(List.of(), engine.tick(), "Apocalypse happens only once");
     }
 
+    @Test
+    void crawlerFoundOnAFloorWithoutACrawlIsSentBackToTheWorld() {
+        CrawlEngine engine = new CrawlEngine(clock, new CrawlConfig(72_000));
+        engine.handle(new Event.CrawlerJoined(CARL));
+
+        assertEquals(List.of(new Effect.RestoreWorld(CARL)), engine.handle(new Event.CrawlerFoundOnFloor(CARL)));
+    }
+
+    @Test
+    void crawlerFoundOnAFloorDuringTheCrawlStaysThere() {
+        CrawlEngine engine = new CrawlEngine(clock, new CrawlConfig(72_000));
+        engine.handle(new Event.CrawlerJoined(CARL));
+        engine.handle(new Event.ApocalypseCommanded());
+
+        assertEquals(List.of(), engine.handle(new Event.CrawlerFoundOnFloor(CARL)));
+    }
+
     private static final HostLineSource TOPIC_ECHO = topic -> Optional.of(new HostLine(topic, topic));
 
     @Test
