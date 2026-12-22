@@ -83,6 +83,8 @@ public final class VillageRuinsLayout {
                 t = pick(library.stairwellRooms(), rnd);
                 FloorTemplate.Marker m = t.stairwellMarker().orElseThrow();
                 wells.add(new Stairwell(pos, pos.x() * 16 + m.x(), FloorLayout.FLOOR_Y + m.y(), pos.z() * 16 + m.z()));
+            } else if (pos.equals(SpawnPoint.ARRIVAL_CELL)) {
+                t = pick(TemplateLibrary.fittingArrival(library.villages()), rnd);
             } else if (area == 0 || pos.equals(centres.get(area))) {
                 t = pick(library.villages(), rnd);
             } else {

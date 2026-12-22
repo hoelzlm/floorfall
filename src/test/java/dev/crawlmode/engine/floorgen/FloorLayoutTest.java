@@ -26,6 +26,14 @@ class FloorLayoutTest {
         }
     }
 
+    private static TemplateLibrary library(FloorSpec spec) {
+        try (InputStream in = FloorLayoutTest.class.getResourceAsStream(spec.templatesResource())) {
+            return TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private static FloorLayout layout(long seed) {
         return FloorLayout.generate(seed, LIBRARY);
     }
@@ -35,6 +43,26 @@ class FloorLayoutTest {
         assertTrue(LIBRARY.rooms().size() >= 3);
         assertTrue(LIBRARY.corridors().size() >= 2);
         assertFalse(LIBRARY.stairwellRooms().isEmpty());
+    }
+
+    @Test
+    void arrivalSpotHasGroundAndHeadroomOnEveryFloor() {
+        for (FloorSpec spec : FloorSpec.ALL) {
+            TemplateLibrary library = library(spec);
+            for (long seed = 0; seed < 100; seed++) {
+                FloorLayout layout = FloorLayout.generate(seed, library, spec);
+                SpawnPoint spawn = layout.spawn();
+                Cell arrival = layout.cell(CellPos.containing(spawn.x(), spawn.z())).orElseThrow();
+                int x = Math.floorMod(spawn.x(), FloorTemplate.SIZE);
+                int y = spawn.y() - FloorLayout.FLOOR_Y;
+                int z = Math.floorMod(spawn.z(), FloorTemplate.SIZE);
+                String where = "floor " + spec.floor() + " seed " + seed + " " + arrival.template().name();
+
+                assertTrue(arrival.template().blockAt(x, y - 1, z, arrival.open()).isPresent(), where);
+                assertTrue(arrival.template().blockAt(x, y, z, arrival.open()).isEmpty(), where);
+                assertTrue(arrival.template().blockAt(x, y + 1, z, arrival.open()).isEmpty(), where);
+            }
+        }
     }
 
     @Test

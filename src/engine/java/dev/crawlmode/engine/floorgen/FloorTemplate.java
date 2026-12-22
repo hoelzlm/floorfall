@@ -136,6 +136,15 @@ public final class FloorTemplate {
         }
     }
 
+    boolean fitsArrival() {
+        int x = Math.floorMod(SpawnPoint.ARRIVAL.x(), SIZE);
+        int y = SpawnPoint.ARRIVAL.y() - FloorLayout.FLOOR_Y;
+        int z = Math.floorMod(SpawnPoint.ARRIVAL.z(), SIZE);
+        return blockAt(x, y - 1, z, Set.of()).isPresent()
+                && blockAt(x, y, z, Set.of()).isEmpty()
+                && blockAt(x, y + 1, z, Set.of()).isEmpty();
+    }
+
     public static FloorTemplate parse(String text) {
         String name = null;
         Role role = null;

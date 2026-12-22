@@ -117,6 +117,7 @@ public final class FloorLayout {
         Map<CellPos, Cell> cells = new LinkedHashMap<>();
         List<Stairwell> wells = new ArrayList<>();
         List<FloorTemplate> rooms = library.rooms();
+        List<FloorTemplate> arrivalRooms = TemplateLibrary.fittingArrival(rooms);
         List<FloorTemplate> corridors = library.corridors();
         List<FloorTemplate> wellRooms = library.stairwellRooms();
         for (Map.Entry<CellPos, Integer> e : areaOf.entrySet()) {
@@ -129,6 +130,8 @@ public final class FloorLayout {
                 t = wellRooms.get(rnd.nextInt(wellRooms.size()));
                 FloorTemplate.Marker m = t.stairwellMarker().orElseThrow();
                 wells.add(new Stairwell(pos, pos.x() * 16 + m.x(), FLOOR_Y + m.y(), pos.z() * 16 + m.z()));
+            } else if (pos.equals(SpawnPoint.ARRIVAL_CELL)) {
+                t = arrivalRooms.get(rnd.nextInt(arrivalRooms.size()));
             } else {
                 t = rooms.get(rnd.nextInt(rooms.size()));
             }
@@ -210,7 +213,7 @@ public final class FloorLayout {
     }
 
     public SpawnPoint spawn() {
-        return new SpawnPoint(8, FLOOR_Y + 1, 8);
+        return SpawnPoint.ARRIVAL;
     }
 
     public Optional<TemplateBlock> blockAt(int x, int y, int z) {
