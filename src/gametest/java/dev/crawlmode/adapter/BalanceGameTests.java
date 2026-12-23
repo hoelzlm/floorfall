@@ -46,6 +46,8 @@ final class BalanceGameTests {
     private static final double CAREFUL = 0.75;
     private static final double CARELESS = 0;
     private static final int ROUNDS = Integer.getInteger("crawlmode.balance.rounds", 1);
+    private static final int ROUNDS_PER_ROOM = Math.max(ROUNDS, 5);
+    private static final int ROUNDS_PER_BOSS = Math.max(ROUNDS, 2);
     private static final String HEALTH_BARS = "health bars lost";
 
     private BalanceGameTests() {}
@@ -94,8 +96,12 @@ final class BalanceGameTests {
         }
 
         private Match match(SparringGear gear, double attention, String... opponents) {
+            return match(ROUNDS, gear, attention, opponents);
+        }
+
+        private Match match(int times, SparringGear gear, double attention, String... opponents) {
             List<SparringBout> rounds = new ArrayList<>();
-            for (int round = 0; round < ROUNDS; round++) {
+            for (int round = 0; round < times; round++) {
                 rounds.add(new SparringBout(gear, List.of(opponents), attention));
             }
             Match match = new Match(gear + (attention == CARELESS ? " careless" : "") + " vs " + String.join(" + ", opponents), rounds);
@@ -186,10 +192,10 @@ final class BalanceGameTests {
                 Match pair = card.match(gear, CAREFUL, grunt, grunt);
                 judges.add(() -> between(helper, pair, HEALTH_BARS, Result::healthBars, 0, 0.8));
                 for (SparringGear worn : List.of(gear, better)) {
-                    Match room = card.match(worn, CAREFUL, grunt, elite, shaman, grunt);
+                    Match room = card.match(ROUNDS_PER_ROOM, worn, CAREFUL, grunt, elite, shaman, grunt);
                     judges.add(() -> between(helper, room, HEALTH_BARS, Result::healthBars, 0.05, 2));
                 }
-                Match boss = card.match(better, CAREFUL, faction.id() + " " + Bosses.RANK_KEY);
+                Match boss = card.match(ROUNDS_PER_BOSS, better, CAREFUL, faction.id() + " " + Bosses.RANK_KEY);
                 Match tanked = card.match(better, CARELESS, faction.id() + " " + Bosses.RANK_KEY);
                 judges.add(() -> between(helper, boss, "seconds", Result::seconds, 35, 150));
                 judges.add(() -> between(helper, boss, HEALTH_BARS, Result::healthBars, 0.3, 8));
