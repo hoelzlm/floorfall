@@ -1,0 +1,110 @@
+package dev.crawlmode.engine.faction;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.crawlmode.engine.floorgen.FloorSpec;
+import java.io.IOException;
+import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Test;
+
+class CreaturesTest {
+    private static final String IMP = "creature imp width=0.7 height=1.3 eye=1.0 speed=0.3 keep=9 steady=40 voice=minecraft:entity.piglin pitch=150";
+    private static final String OWN = "crawlmode:";
+
+    private static Creatures load(String text) {
+        return Creatures.load(new StringReader(text));
+    }
+
+    private static Creatures shipped() {
+        return load(FloorSpec.readFactionData("creatures"));
+    }
+
+    private static List<MobDef> shippedMobs() {
+        return Factions.load(new StringReader(FloorSpec.readFactionData("factions"))).all().stream()
+                .flatMap(f -> f.mobs().values().stream()).toList();
+    }
+
+    private static void rejects(String text, String fragment) {
+        FactionFormatException e = assertThrows(FactionFormatException.class, () -> load(text));
+        assertTrue(e.getMessage().contains(fragment), e.getMessage());
+    }
+
+    @Test
+    void readsACreatureFromItsLine() {
+        assertEquals(new Creature("imp", 0.7, 1.3, 1.0, 0.3, 9, 0.4, "minecraft:entity.piglin", 1.5f),
+                load("# a comment\n\n" + IMP).creature("imp").orElseThrow());
+    }
+
+    @Test
+    void aCreatureWithoutADistanceToKeepFightsUpClose() {
+        assertFalse(load(IMP.replace("keep=9 ", "")).creature("imp").orElseThrow().keepsDistance());
+    }
+
+    @Test
+    void rejectsACreatureThatDoesNotFitThroughADoor() {
+        rejects(IMP.replace("width=0.7", "width=2.4"), "door");
+        rejects(IMP.replace("height=1.3", "height=3.1"), "door");
+    }
+
+    @Test
+    void rejectsBadLinesWithTheirNumber() {
+        rejects(IMP + "\n" + IMP, "line 2: duplicate");
+        rejects(IMP.replace("speed=0.3", "speed=fast"), "line 1: speed");
+        rejects(IMP.replace("eye=1.0", "eye=1.4"), "eye");
+        rejects(IMP.replace(" voice=minecraft:entity.piglin", ""), "voice");
+        rejects(IMP + " hat=red", "hat");
+    }
+
+    @Test
+    void everyFloorOneRankIsACreatureOfItsOwn() {
+        List<MobDef> mobs = Factions.load(new StringReader(FloorSpec.readFactionData("factions"))).forFloor(1).stream()
+                .flatMap(f -> f.mobs().values().stream()).toList();
+
+        assertTrue(mobs.stream().allMatch(m -> m.entity().startsWith(OWN)), mobs.toString());
+        assertEquals(mobs.size(), mobs.stream().map(MobDef::entity).collect(Collectors.toSet()).size());
+    }
+
+    @Test
+    void everyOwnCreatureAFactionNamesExists() {
+        Creatures creatures = shipped();
+        for (MobDef mob : shippedMobs()) {
+            if (mob.entity().startsWith(OWN)) {
+                assertTrue(creatures.creature(mob.entity().substring(OWN.length())).isPresent(), mob.entity());
+            }
+        }
+    }
+
+    @Test
+    void everyCreatureHasAShapeATextureAndAName() throws IOException {
+        String names = resource("/assets/crawlmode/lang/en_us.json");
+        for (Creature creature : shipped().all()) {
+            assertNotNull(CreaturesTest.class.getResource("/assets/crawlmode/creature/" + creature.id() + ".json"), creature.id());
+            assertNotNull(CreaturesTest.class.getResource("/assets/crawlmode/textures/entity/" + creature.id() + ".png"), creature.id());
+            assertTrue(names.contains("\"entity.crawlmode." + creature.id() + "\""), creature.id());
+        }
+    }
+
+    @Test
+    void everyMissileLookHasATexture() {
+        Set<String> looks = Factions.load(new StringReader(FloorSpec.readFactionData("factions"))).abilities().stream()
+                .map(Ability::look).filter(look -> !look.isEmpty()).collect(Collectors.toSet());
+        assertFalse(looks.isEmpty());
+        for (String look : looks) {
+            assertNotNull(CreaturesTest.class.getResource("/assets/crawlmode/textures/entity/missile/" + look + ".png"), look);
+        }
+    }
+
+    private static String resource(String path) throws IOException {
+        try (var in = CreaturesTest.class.getResourceAsStream(path)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+}

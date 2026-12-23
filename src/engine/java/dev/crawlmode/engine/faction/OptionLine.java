@@ -1,0 +1,109 @@
+package dev.crawlmode.engine.faction;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+record OptionLine(List<String> tokens) {
+    static OptionLine parse(String line) {
+        List<String> tokens = new ArrayList<>();
+        StringBuilder cur = new StringBuilder();
+        boolean quoted = false;
+        for (char c : line.toCharArray()) {
+            if (c == '"') {
+                quoted = !quoted;
+            } else if (Character.isWhitespace(c) && !quoted) {
+                if (cur.length() > 0) {
+                    tokens.add(cur.toString());
+                    cur.setLength(0);
+                }
+            } else {
+                cur.append(c);
+            }
+        }
+        if (quoted) {
+            throw new FactionFormatException("unterminated quote");
+        }
+        if (cur.length() > 0) {
+            tokens.add(cur.toString());
+        }
+        return new OptionLine(List.copyOf(tokens));
+    }
+
+    Options optionsFrom(int index) {
+        Map<String, List<String>> values = new LinkedHashMap<>();
+        for (String token : tokens.subList(index, tokens.size())) {
+            String[] pair = token.split("=", 2);
+            if (pair.length != 2) {
+                throw new FactionFormatException("bad option '" + token + "'");
+            }
+            values.computeIfAbsent(pair[0], k -> new ArrayList<>()).add(pair[1]);
+        }
+        return new Options(values);
+    }
+
+    static boolean isId(String text) {
+        return text.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");
+    }
+
+    record Options(Map<String, List<String>> values) {
+        boolean has(String key) {
+            return values.containsKey(key);
+        }
+
+        List<String> all(String key) {
+            return values.getOrDefault(key, List.of());
+        }
+
+        String text(String key) {
+            if (!has(key)) {
+                throw new FactionFormatException("missing '" + key + "'");
+            }
+            return all(key).get(0);
+        }
+
+        String id(String key) {
+            String text = text(key);
+            if (!isId(text)) {
+                throw new FactionFormatException(key + " must be a namespaced id, not '" + text + "'");
+            }
+            return text;
+        }
+
+        int count(String key) {
+            return wholeNumber(text(key), key);
+        }
+
+        double positive(String key) {
+            try {
+                double value = Double.parseDouble(text(key));
+                if (value > 0 && Double.isFinite(value)) {
+                    return value;
+                }
+            } catch (NumberFormatException ignored) {
+            }
+            throw new FactionFormatException(key + " must be a number above 0");
+        }
+
+        void allowOnly(Set<String> known) {
+            for (String key : values.keySet()) {
+                if (!known.contains(key)) {
+                    throw new FactionFormatException("unknown option '" + key + "'");
+                }
+            }
+        }
+    }
+
+    static int wholeNumber(String text, String what) {
+        try {
+            int value = Integer.parseInt(text);
+            if (value >= 1) {
+                return value;
+            }
+        } catch (NumberFormatException ignored) {
+        }
+        throw new FactionFormatException(what + " must be a whole number of at least 1");
+    }
+}

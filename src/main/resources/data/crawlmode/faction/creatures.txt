@@ -1,0 +1,16 @@
+# The mod's own creatures, one line each. See ADR 0004 for the format. The id names the entity type (crawlmode:<id>),
+# its shape (assets/crawlmode/creature/<id>.json) and its texture (textures/entity/<id>.png). Health, damage and
+# abilities belong to the mob line of a Faction, not here. keep=N makes a creature hold that distance to its target
+# instead of fighting up close; steady is resistance to knockback in percent; pitch is in percent.
+
+creature hall_goblin width=0.7 height=1.4 eye=1.05 speed=0.31 voice=minecraft:entity.piglin pitch=165
+creature goblin_brute width=1.2 height=2.1 eye=1.6 speed=0.25 steady=60 voice=minecraft:entity.piglin_brute pitch=75
+creature goblin_hexer width=0.7 height=1.7 eye=1.1 speed=0.26 keep=9 voice=minecraft:entity.witch pitch=140
+
+creature clockwork_skitter width=0.9 height=0.9 eye=0.6 speed=0.34 voice=minecraft:entity.copper_golem pitch=140
+creature gearwork_sentinel width=1.5 height=2.5 eye=2.0 speed=0.21 steady=90 voice=minecraft:entity.iron_golem pitch=85
+creature sparkcaller width=0.8 height=2.2 eye=1.7 speed=0.27 keep=10 voice=minecraft:entity.copper_golem pitch=80
+
+creature llama_rustler width=0.9 height=1.9 eye=1.7 speed=0.27 keep=7 voice=minecraft:entity.llama pitch=100
+creature llama_enforcer width=1.1 height=2.5 eye=2.2 speed=0.28 steady=50 voice=minecraft:entity.llama pitch=70
+creature llama_alchemist width=0.8 height=2.3 eye=2.0 speed=0.26 keep=9 voice=minecraft:entity.llama pitch=125

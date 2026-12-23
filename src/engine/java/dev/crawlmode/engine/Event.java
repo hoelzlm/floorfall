@@ -66,4 +66,6 @@ public sealed interface Event {
     record BuffetUsed(UUID crawler) implements Event {}
 
     record StatPointsSpent(UUID crawler, String stat, int points) implements Event {}
+
+    record ManaRestored(UUID crawler, double amount) implements Event {}
 }

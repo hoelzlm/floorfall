@@ -1,6 +1,5 @@
 package dev.crawlmode.gametest;
 
-import dev.crawlmode.CrawlMode;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorSpec;
@@ -58,10 +57,8 @@ public final class Crawls {
 
     static void end(MinecraftServer server) {
         ServerPlayer last = MockCrawlers.join(server.overworld());
-        if (last.level().dimension().identifier().getNamespace().equals(CrawlMode.MOD_ID)) {
-            die(last);
-            fresh(last);
-        }
+        die(last);
+        fresh(last);
         MockCrawlers.leaveAll(server);
     }
 

@@ -16,6 +16,7 @@ Read this during review. It holds the judgement calls; machines hold the mechani
 - **Server logic stays on the server.** Gameplay decisions run only where `isClientSide()` is false and in server-only classes; client code (HUD, screens) is registered in a `dist`-guarded class, and anything the client needs travels as a packet or an existing vanilla mechanism.
 - **Register in the right place.** Registry content goes through `DeferredRegister` attached to the mod bus in the mod constructor; runtime game events go on `NeoForge.EVENT_BUS`; lifecycle events on the mod bus. Do not query a registry during registration.
 - **Prefer data-driven Minecraft content.** Dimensions, loot, tags and similar belong in datapack JSON under `data/crawlmode/` over code that builds them.
+- **Textures and creature shapes are generated.** They come from `tools/textures` (`python3 tools/textures/build.py`); change the script, never its output (ADR 0010).
 - **Tests state behaviour.** One engine seam, injected `Clock` and randomness, no sleeping, no Minecraft in unit tests. Name a test for the behaviour (`lateArrivalGetsLessTime`), assert one outcome, and build fixtures inline so the test reads on its own. A bug fix starts with a failing test.
 - **Logging goes through the logger.** `LogUtils.getLogger()`; no `System.out` or `printStackTrace`.
 

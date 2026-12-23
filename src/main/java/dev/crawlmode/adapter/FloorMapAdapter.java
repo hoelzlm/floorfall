@@ -3,10 +3,10 @@ package dev.crawlmode.adapter;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.client.FloorMapClient;
 import dev.crawlmode.client.FloorMapSettings;
+import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.boss.Bosses;
-import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.map.DotKind;
 import dev.crawlmode.engine.map.FloorMapConfig;
 import dev.crawlmode.engine.map.Sighting;
@@ -26,7 +26,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
@@ -90,7 +89,7 @@ final class FloorMapAdapter {
 
     private static boolean isMonster(LivingEntity entity) {
         boolean boss = entity.entityTags().stream().anyMatch(tag -> tag.startsWith(Bosses.MOB_TAG));
-        return !boss && (entity instanceof Enemy || entity.entityTags().contains(Factions.MOB_TAG));
+        return !boss && Monsters.isMonster(entity);
     }
 
     static void showTerrain(MinecraftServer server, Effect.ShowMapTerrain show) {

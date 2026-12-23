@@ -6,7 +6,10 @@ public record ContentReference(Kind kind, String id, String place) {
     public enum Kind {
         ITEM,
         ENTITY,
-        ENCHANTMENT;
+        ENCHANTMENT,
+        EFFECT,
+        PARTICLE,
+        SOUND;
 
         public String label() {
             return name().toLowerCase(Locale.ROOT);
