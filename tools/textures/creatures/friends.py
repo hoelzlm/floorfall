@@ -21,7 +21,7 @@ body.box((-3, -8, -4), (6, 14, 1), APRON, art={"front": ["n....n", "......", "..
 body.box((-4, 1, -3), (8, 8, 6), COAT, art={"back": ["", "", "", "", "", "tttttttt", "...tt..."]})
 body.box((-4, 7, -3), (8, 2, 6), APRON, inflate=0.5)
 head = body.part("head", at=(0, 9, 0))
-head.box((-3, 0, -3), (6, 8, 6), WAX, art={"front": ["h.h..h", "h....h", "bb..bb", ".k..k.", ".k..k.", "......", "..kk..", "......"]}, inflate=0.4)
+head.box((-3, 0, -3), (6, 8, 6), WAX, art={"front": ["h.h..h", "h....h", "bb..bb", ".k..k.", ".k..k.", "......", ".k..k.", "..kk.."]}, inflate=0.4)
 head.box((-4, 7, -4), (8, 2, 8), WAX_DRIP)
 head.box((-4, 3, -4), (2, 4, 2), WAX_DRIP)
 head.box((3, 1, -2), (1, 6, 2), WAX_DRIP)

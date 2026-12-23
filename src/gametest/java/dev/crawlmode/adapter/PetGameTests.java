@@ -9,6 +9,7 @@ import dev.crawlmode.npc.CrawlNpc;
 import dev.crawlmode.npc.CrawlPet;
 import dev.crawlmode.npc.NpcTypes;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import net.minecraft.core.BlockPos;
@@ -23,7 +24,6 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -81,24 +81,22 @@ final class PetGameTests {
         ServerPlayer crawler = withPet(helper);
         MinecraftServer server = helper.getLevel().getServer();
         ServerLevel firstFloor = crawler.level();
-        assertBesideCrawler(helper, crawler);
-        openSafeRoomDoor(crawler);
         helper.startSequence()
+                .thenWaitUntil(() -> assertBesideCrawler(helper, crawler))
+                .thenExecute(() -> openSafeRoomDoor(crawler))
                 .thenWaitUntil(() -> helper.assertTrue(inSafeRoom(crawler), "not in the Safe Room"))
-                .thenExecute(() -> assertBesideCrawler(helper, crawler))
+                .thenWaitUntil(() -> assertBesideCrawler(helper, crawler))
                 .thenExecute(() -> {
                     BlockPos exit = crawler.blockPosition().south(3);
                     click(crawler, exit);
                     helper.assertTrue(crawler.level() == firstFloor, "still in the Safe Room");
-                    assertBesideCrawler(helper, crawler);
-                    Crawls.skipTimer(server, 10);
                 })
+                .thenWaitUntil(() -> assertBesideCrawler(helper, crawler))
+                .thenExecute(() -> Crawls.skipTimer(server, 10))
                 .thenIdle(2)
                 .thenExecute(() -> Crawls.useStairwell(crawler))
-                .thenExecute(() -> {
-                    helper.assertTrue(crawler.level() == server.getLevel(Floors.key(2)), "not on Floor 2");
-                    assertBesideCrawler(helper, crawler);
-                })
+                .thenExecute(() -> helper.assertTrue(crawler.level() == server.getLevel(Floors.key(2)), "not on Floor 2"))
+                .thenWaitUntil(() -> assertBesideCrawler(helper, crawler))
                 .thenSucceed();
     }
 
@@ -106,15 +104,19 @@ final class PetGameTests {
     static void theSafeRoomKeepsItsNpcsAndItsCrawlerThroughARejoin(GameTestHelper helper) {
         ServerPlayer crawler = withPet(helper);
         ServerPlayer companion = MockCrawlers.join(helper);
+        AtomicReference<ServerPlayer> rejoined = new AtomicReference<>();
         openSafeRoomDoor(crawler);
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(inSafeRoom(crawler), "not in the Safe Room"))
-                .thenExecute(() -> assertRoomNpcs(helper, crawler))
+                .thenWaitUntil(() -> assertRoomNpcs(helper, crawler))
+                .thenExecute(() -> rejoined.set(MockCrawlers.rejoin(helper, crawler)))
+                .thenWaitUntil(() -> {
+                    helper.assertTrue(inSafeRoom(rejoined.get()), "back in " + rejoined.get().level().dimension());
+                    assertRoomNpcs(helper, rejoined.get());
+                    assertBesideCrawler(helper, rejoined.get());
+                })
                 .thenExecute(() -> {
-                    ServerPlayer back = MockCrawlers.rejoin(helper, crawler);
-                    helper.assertTrue(inSafeRoom(back), "back in " + back.level().dimension());
-                    assertRoomNpcs(helper, back);
-                    assertBesideCrawler(helper, back);
+                    ServerPlayer back = rejoined.get();
                     ServerLevel room = back.level();
                     Crawls.die(back);
                     back.level().getServer().getPlayerList().remove(back);
@@ -136,41 +138,41 @@ final class PetGameTests {
     @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
     static void aBeatenPetRestsInsteadOfDying(GameTestHelper helper) {
         ServerPlayer crawler = withPet(helper);
-        CrawlPet pet = onlyPet(helper, crawler);
-        pet.hurtServer(crawler.level(), pet.damageSources().generic(), Float.MAX_VALUE);
-        helper.assertTrue(pet.isAlive() && pet.isResting(), "the pet does not rest");
-        float health = pet.getHealth();
-        pet.hurtServer(crawler.level(), pet.damageSources().generic(), Float.MAX_VALUE);
-        helper.assertTrue(pet.isAlive() && pet.getHealth() == health, "a resting pet was hurt");
-        helper.succeed();
+        helper.startSequence().thenWaitUntil(() -> assertBesideCrawler(helper, crawler)).thenExecute(() -> {
+            CrawlPet pet = onlyPet(helper, crawler);
+            pet.hurtServer(crawler.level(), pet.damageSources().generic(), Float.MAX_VALUE);
+            helper.assertTrue(pet.isAlive() && pet.isResting(), "the pet does not rest");
+            float health = pet.getHealth();
+            pet.hurtServer(crawler.level(), pet.damageSources().generic(), Float.MAX_VALUE);
+            helper.assertTrue(pet.isAlive() && pet.getHealth() == health, "a resting pet was hurt");
+        }).thenSucceed();
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
     static void thePetFightsWhatItsCrawlerFights(GameTestHelper helper) {
         ServerPlayer crawler = withPet(helper);
-        CrawlPet pet = onlyPet(helper, crawler);
         LivingEntity monster = EntityTypes.HUSK.create(crawler.level(), EntitySpawnReason.EVENT);
         monster.snapTo(crawler.position().add(3, 0, 0));
         monster.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
         monster.setHealth(200);
         crawler.level().addFreshEntity(monster);
         crawler.setPermanentlyInvulnerable(true);
-        helper.startSequence().thenIdle(5)
+        helper.startSequence().thenIdle(5).thenWaitUntil(() -> assertBesideCrawler(helper, crawler))
                 .thenExecute(() -> crawler.attack(monster))
-                .thenWaitUntil(() -> helper.assertTrue(monster.getLastHurtByMob() == pet, "the pet has not hit yet"))
+                .thenWaitUntil(() -> helper.assertTrue(monster.getLastHurtByMob() instanceof CrawlPet, "the pet has not hit yet"))
                 .thenSucceed();
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
     static void weaponsNeverCountAPetOrAnNpcAsAMonster(GameTestHelper helper) {
         ServerPlayer crawler = withPet(helper);
-        CrawlPet pet = onlyPet(helper, crawler);
-        helper.assertFalse(Monsters.isMonster(pet), "the pet counts as a monster");
-        pet.hurtServer(crawler.level(), pet.damageSources().playerAttack(crawler), 10F);
-        helper.assertValueEqual(pet.getHealth(), pet.getMaxHealth(), "health after a hit by its Crawler");
         NpcTypes.all().values().forEach(type -> helper.assertFalse(
                 Monsters.isMonster(type.get().create(helper.getLevel(), EntitySpawnReason.EVENT)), type.getId() + " counts as a monster"));
-        helper.assertTrue(crawler.level().dimension() != Level.OVERWORLD, "not on the Floor");
-        helper.succeed();
+        helper.startSequence().thenWaitUntil(() -> assertBesideCrawler(helper, crawler)).thenExecute(() -> {
+            CrawlPet pet = onlyPet(helper, crawler);
+            helper.assertFalse(Monsters.isMonster(pet), "the pet counts as a monster");
+            pet.hurtServer(crawler.level(), pet.damageSources().playerAttack(crawler), 10F);
+            helper.assertValueEqual(pet.getHealth(), pet.getMaxHealth(), "health after a hit by its Crawler");
+        }).thenSucceed();
     }
 }

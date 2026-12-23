@@ -6,6 +6,8 @@ import dev.crawlmode.engine.pet.PetState;
 import dev.crawlmode.npc.CrawlPet;
 import dev.crawlmode.npc.NpcTypes;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -74,14 +76,15 @@ final class PetAdapter {
     }
 
     private static void bring(MinecraftServer server, ServerPlayer crawler, PetState state) {
-        Optional<CrawlPet> known = find(server, crawler.getUUID());
-        if (known.isPresent() && known.get().level() == crawler.level()
-                && (state.resting() || known.get().distanceToSqr(crawler) <= LOST_FROM * LOST_FROM)) {
-            known.get().take(state);
+        List<CrawlPet> known = find(server, crawler.getUUID());
+        Optional<CrawlPet> here = known.stream().filter(pet -> pet.level() == crawler.level()
+                && (state.resting() || pet.distanceToSqr(crawler) <= LOST_FROM * LOST_FROM)).findFirst();
+        float health = known.stream().findFirst().map(pet -> pet.getHealth() / pet.getMaxHealth()).orElse(1F);
+        known.stream().filter(pet -> here.isEmpty() || here.get() != pet).forEach(CrawlPet::discard);
+        if (here.isPresent()) {
+            here.get().take(state);
             return;
         }
-        float health = known.map(pet -> pet.getHealth() / pet.getMaxHealth()).orElse(1F);
-        known.ifPresent(CrawlPet::discard);
         ServerLevel level = crawler.level();
         CrawlPet pet = NpcTypes.PET.get().create(level, EntitySpawnReason.EVENT);
         pet.setUUID(idOf(crawler.getUUID()));
@@ -127,17 +130,18 @@ final class PetAdapter {
     }
 
     static void dismiss(MinecraftServer server, UUID crawler) {
-        find(server, crawler).ifPresent(CrawlPet::discard);
+        find(server, crawler).forEach(CrawlPet::discard);
     }
 
-    private static Optional<CrawlPet> find(MinecraftServer server, UUID crawler) {
+    private static List<CrawlPet> find(MinecraftServer server, UUID crawler) {
         UUID id = idOf(crawler);
+        List<CrawlPet> found = new ArrayList<>();
         for (ServerLevel level : server.getAllLevels()) {
             if (level.getEntity(id) instanceof CrawlPet pet) {
-                return Optional.of(pet);
+                found.add(pet);
             }
         }
-        return Optional.empty();
+        return found;
     }
 
     private static UUID idOf(UUID crawler) {

@@ -104,12 +104,12 @@ final class NpcGameTests {
         var descent = helper.startSequence();
         for (int floor = 1; floor < FloorSpec.ALL.getLast().floor(); floor++) {
             int from = floor;
-            descent.thenExecute(() -> Crawls.skipTimer(server, 10)).thenIdle(5)
+            descent.thenExecute(() -> Crawls.skipTimer(server, 10)).thenIdle(2)
                     .thenExecute(() -> {
+                        Crawls.skipTimer(server, 0);
                         Crawls.useStairwell(crawler);
                         helper.assertTrue(crawler.level().dimension().identifier().getPath().equals("floor_" + (from + 1)),
                                 "still in " + crawler.level().dimension());
-                        Crawls.skipTimer(server, 0);
                     }).thenIdle(5);
         }
         descent.thenWaitUntil(() -> {

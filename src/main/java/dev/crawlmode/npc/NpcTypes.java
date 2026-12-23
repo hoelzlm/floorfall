@@ -5,8 +5,11 @@ import dev.crawlmode.engine.npc.Npc;
 import dev.crawlmode.engine.npc.Npcs;
 import dev.crawlmode.engine.pet.PetRules;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
@@ -14,6 +17,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.ItemLore;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -37,7 +41,8 @@ public final class NpcTypes {
     public static final DeferredItem<Item> COIN = ITEMS.registerItem("crawl_coin",
             properties -> new Item(properties.stacksTo(MOST_COINS_IN_A_STACK)));
     public static final DeferredItem<Item> PET_EGG = ITEMS.registerItem("pet_egg",
-            properties -> new Item(properties.stacksTo(1).rarity(Rarity.RARE)));
+            properties -> new Item(properties.stacksTo(1).rarity(Rarity.RARE).component(DataComponents.LORE,
+                    new ItemLore(List.of(Component.translatable("item.crawlmode.pet_egg.desc"))))));
 
     private NpcTypes() {}
 

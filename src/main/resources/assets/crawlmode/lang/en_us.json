@@ -179,9 +179,10 @@
   "entity.crawlmode.pet_of": "%s's %s",
   "item.crawlmode.crawl_coin": "Crawl Coin",
   "item.crawlmode.pet_egg": "Rattling Egg",
+  "item.crawlmode.pet_egg.desc": "Something in there wants out. Use it to hatch a companion.",
   "screen.crawlmode.shop.coins": "%s Crawl Coins",
   "screen.crawlmode.shop.left": "%s left",
   "screen.crawlmode.shop.sold_out": "Sold out",
   "screen.crawlmode.shop.buy": "Buy",
-  "screen.crawlmode.shop.hint": "New stock on every Floor. Presence lowers prices."
+  "screen.crawlmode.shop.hint": "Every Floor brings new stock."
 }
