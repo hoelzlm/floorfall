@@ -8,5 +8,15 @@
   "item.crawlmode.copper_loot_box": "Copper Loot Box",
   "item.crawlmode.silver_loot_box": "Silver Loot Box",
   "item.crawlmode.gold_loot_box": "Gold Loot Box",
-  "item.crawlmode.radiant_loot_box": "Radiant Loot Box"
+  "item.crawlmode.radiant_loot_box": "Radiant Loot Box",
+  "entity.crawlmode.ability_missile": "Missile",
+  "entity.crawlmode.hall_goblin": "Hall Goblin",
+  "entity.crawlmode.goblin_brute": "Goblin Brute",
+  "entity.crawlmode.goblin_hexer": "Goblin Hexer",
+  "entity.crawlmode.clockwork_skitter": "Clockwork Skitter",
+  "entity.crawlmode.gearwork_sentinel": "Gearwork Sentinel",
+  "entity.crawlmode.sparkcaller": "Sparkcaller",
+  "entity.crawlmode.llama_rustler": "Llama Rustler",
+  "entity.crawlmode.llama_enforcer": "Llama Enforcer",
+  "entity.crawlmode.llama_alchemist": "Llama Alchemist"
 }

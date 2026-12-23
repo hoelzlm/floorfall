@@ -1,0 +1,133 @@
+package dev.crawlmode.creature;
+
+import dev.crawlmode.engine.faction.AbilityKind;
+import dev.crawlmode.engine.faction.Creature;
+import java.util.Optional;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+
+public class CrawlCreature extends Monster {
+    private static final int NO_ACT = 0;
+    private static final EntityDataAccessor<Integer> ACT =
+            SynchedEntityData.defineId(CrawlCreature.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> ACT_TICKS =
+            SynchedEntityData.defineId(CrawlCreature.class, EntityDataSerializers.INT);
+
+    private int actStarted;
+
+    public CrawlCreature(EntityType<? extends CrawlCreature> type, Level level) {
+        super(type, level);
+        setPersistenceRequired();
+    }
+
+    protected final Creature traits() {
+        return CreatureTypes.traits(getType());
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(2, traits().keepsDistance()
+                ? new HoldDistanceGoal(this, traits().keepDistance())
+                : new MeleeAttackGoal(this, 1.0, true));
+        goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.7));
+        goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ACT_TICKS, 0);
+        builder.define(ACT, NO_ACT);
+    }
+
+    void showWindup(AbilityKind kind, int ticks) {
+        getEntityData().set(ACT_TICKS, ticks);
+        getEntityData().set(ACT, kind.ordinal() * 2 + 1);
+    }
+
+    void showStrike(AbilityKind kind, int ticks) {
+        getEntityData().set(ACT_TICKS, ticks);
+        getEntityData().set(ACT, kind.ordinal() * 2 + 2);
+    }
+
+    void showRest() {
+        getEntityData().set(ACT, NO_ACT);
+    }
+
+    public Optional<AbilityKind> act() {
+        int act = getEntityData().get(ACT);
+        return act == NO_ACT ? Optional.empty() : Optional.of(AbilityKind.values()[(act - 1) / 2]);
+    }
+
+    public boolean isWindingUp() {
+        return getEntityData().get(ACT) % 2 == 1;
+    }
+
+    public float actProgress(float partialTicks) {
+        int ticks = getEntityData().get(ACT_TICKS);
+        return ticks == 0 ? 0 : Math.clamp((tickCount - actStarted + partialTicks) / ticks, 0F, 1F);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (ACT.equals(accessor)) {
+            actStarted = tickCount;
+        }
+    }
+
+    @Override
+    protected boolean considersEntityAsAlly(Entity other) {
+        return super.considersEntityAsAlly(other) || Allegiance.sameFaction(this, other);
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceSquared) {
+        return false;
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return super.getVoicePitch() * traits().pitch();
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return voice("ambient").orElse(null);
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return voice("hurt").orElseGet(() -> super.getHurtSound(source));
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return voice("death").orElseGet(super::getDeathSound);
+    }
+
+    private Optional<SoundEvent> voice(String mood) {
+        return BuiltInRegistries.SOUND_EVENT.getOptional(Identifier.parse(traits().voice() + "." + mood));
+    }
+}

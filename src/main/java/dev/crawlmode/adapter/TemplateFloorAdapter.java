@@ -269,7 +269,6 @@ final class TemplateFloorAdapter {
             for (CellPos pos : GenerationPlanner.cellsToBuild(floor.layout(), players, RADIUS_CELLS, p -> built(level, p), CELLS_PER_TICK)) {
                 build(level, floor, pos);
             }
-            FactionMobs.tick(level);
         }
         events.accept(new Event.LandingsScanned(standing));
     }

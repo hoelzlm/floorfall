@@ -2,6 +2,7 @@ package dev.crawlmode.adapter;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import java.util.OptionalInt;
@@ -10,6 +11,8 @@ import java.util.function.Predicate;
 final class CrawlCommands {
     interface Hooks<S> {
         void apocalypse(S source);
+
+        void spawn(S source, String faction, String rank);
 
         void skip(S source, OptionalInt minutes);
 
@@ -28,7 +31,15 @@ final class CrawlCommands {
                 .then(LiteralArgumentBuilder.<S>literal("apocalypse").executes(ctx -> {
                     hooks.apocalypse(ctx.getSource());
                     return 1;
-                })));
+                }))
+                .then(LiteralArgumentBuilder.<S>literal("spawn")
+                        .then(RequiredArgumentBuilder.<S, String>argument("faction", StringArgumentType.word())
+                                .then(RequiredArgumentBuilder.<S, String>argument("rank", StringArgumentType.word())
+                                        .executes(ctx -> {
+                                            hooks.spawn(ctx.getSource(), StringArgumentType.getString(ctx, "faction"),
+                                                    StringArgumentType.getString(ctx, "rank"));
+                                            return 1;
+                                        })))));
         dispatcher.register(LiteralArgumentBuilder.<S>literal("crawlgame")
                 .then(LiteralArgumentBuilder.<S>literal("fresh").executes(ctx -> {
                     hooks.fresh(ctx.getSource());

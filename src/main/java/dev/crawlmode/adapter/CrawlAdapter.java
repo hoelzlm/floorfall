@@ -2,6 +2,8 @@ package dev.crawlmode.adapter;
 
 import com.mojang.logging.LogUtils;
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.creature.CreatureCombat;
+import dev.crawlmode.creature.CreatureTypes;
 import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.CrawlConfig;
 import dev.crawlmode.engine.CrawlEngine;
@@ -10,6 +12,7 @@ import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
+import dev.crawlmode.engine.faction.PlannedSpawn;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -59,6 +62,8 @@ public final class CrawlAdapter {
 
     public static void register(IEventBus modBus, ModContainer container) {
         FloorMapAdapter.register(modBus, container);
+        CreatureTypes.register(modBus);
+        CreatureCombat.register(modBus, FactionMobs::factions);
         AidAdapter.register(modBus, e -> {
             if (engine != null) {
                 apply(engine.handle(e));
@@ -121,6 +126,11 @@ public final class CrawlAdapter {
                     }
 
                     @Override
+                    public void spawn(CommandSourceStack source, String faction, String rank) {
+                        CrawlAdapter.spawn(source, faction, rank);
+                    }
+
+                    @Override
                     public void skip(CommandSourceStack source, OptionalInt minutes) {
                         CrawlAdapter.skip(source, minutes);
                     }
@@ -146,6 +156,16 @@ public final class CrawlAdapter {
                         }
                     }
                 });
+    }
+
+    private static void spawn(CommandSourceStack source, String factionId, String rankKey) {
+        BlockPos at = BlockPos.containing(source.getPosition());
+        boolean spawned = FactionMobs.factions().mob(factionId, rankKey)
+                .map(mob -> FactionMobs.spawn(source.getLevel(), new PlannedSpawn(mob, at.getX(), at.getY(), at.getZ())))
+                .isPresent();
+        if (!spawned) {
+            source.sendFailure(Component.literal("No room here, or no " + rankKey + " in a Faction " + factionId));
+        }
     }
 
     private static void skip(CommandSourceStack source, OptionalInt minutes) {

@@ -1,0 +1,61 @@
+package dev.crawlmode.creature;
+
+import dev.crawlmode.engine.faction.Ability;
+import dev.crawlmode.engine.faction.AppliedEffect;
+import java.util.List;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ServerExplosion;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+final class AbilityStrikes {
+    private AbilityStrikes() {}
+
+    static void hurt(ServerLevel level, LivingEntity attacker, LivingEntity victim, DamageSource source, Ability ability, double damage) {
+        if (damage > 0 && victim.hurtServer(level, source, (float) damage)) {
+            applyEffects(attacker, victim, ability);
+        }
+    }
+
+    static void applyEffects(LivingEntity from, LivingEntity to, Ability ability) {
+        for (AppliedEffect effect : ability.effects()) {
+            BuiltInRegistries.MOB_EFFECT.get(Identifier.parse(effect.effect())).ifPresent(holder ->
+                    to.addEffect(new MobEffectInstance(holder, effect.ticks(), effect.level() - 1), from));
+        }
+    }
+
+    static void blast(ServerLevel level, LivingEntity owner, Entity bomb, Vec3 centre, Ability ability) {
+        for (LivingEntity victim : foesIn(level, owner, new AABB(centre, centre).inflate(ability.radius()))) {
+            double distance = victim.getBoundingBox().distanceToSqr(centre);
+            if (ServerExplosion.getSeenPercent(centre.add(0, 0.1, 0), victim) > 0) {
+                hurt(level, owner, victim, level.damageSources().explosion(bomb, owner), ability,
+                        ability.damageAt(Math.sqrt(distance)));
+            }
+        }
+        level.sendParticles(ParticleTypes.EXPLOSION, centre.x, centre.y + 0.3, centre.z,
+                (int) Math.ceil(ability.radius()), ability.radius() / 3, 0.2, ability.radius() / 3, 0);
+        particles(level, ability, centre.add(0, 0.3, 0), 40, ability.radius() / 3, 0.15);
+        level.playSound(null, centre.x, centre.y, centre.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 0.8F, 1.4F);
+    }
+
+    static List<LivingEntity> foesIn(ServerLevel level, LivingEntity owner, AABB box) {
+        return level.getEntitiesOfClass(LivingEntity.class, box,
+                foe -> foe != owner && foe.isAlive() && !foe.isSpectator() && !Allegiance.sameFaction(owner, foe));
+    }
+
+    static void particles(ServerLevel level, Ability ability, Vec3 at, int count, double spread, double speed) {
+        if (BuiltInRegistries.PARTICLE_TYPE.getValue(Identifier.parse(ability.particle())) instanceof SimpleParticleType particle) {
+            level.sendParticles(particle, at.x, at.y, at.z, count, spread, spread, spread, speed);
+        }
+    }
+}

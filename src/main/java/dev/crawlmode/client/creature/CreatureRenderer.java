@@ -1,0 +1,77 @@
+package dev.crawlmode.client.creature;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.crawlmode.CrawlMode;
+import dev.crawlmode.creature.CrawlCreature;
+import dev.crawlmode.engine.faction.AbilityKind;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.EyesLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+
+public class CreatureRenderer extends MobRenderer<CrawlCreature, CreatureRenderState, CreatureModel> {
+    private static final float SHADOW_SHARE = 0.55F;
+    private static final float SWELLING = 0.25F;
+
+    private final Identifier texture;
+
+    public CreatureRenderer(EntityRendererProvider.Context context, String id, CreatureShape shape, CreatureModel model, float width) {
+        super(context, model, width * SHADOW_SHARE);
+        texture = texture(id);
+        if (shape.glow()) {
+            addLayer(new Glow(this, RenderTypes.eyes(texture(id + "_glow"))));
+        }
+    }
+
+    private static Identifier texture(String name) {
+        return Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "textures/entity/" + name + ".png");
+    }
+
+    @Override
+    public CreatureRenderState createRenderState() {
+        return new CreatureRenderState();
+    }
+
+    @Override
+    public void extractRenderState(CrawlCreature creature, CreatureRenderState state, float partialTicks) {
+        super.extractRenderState(creature, state, partialTicks);
+        state.swing = creature.getSwingAnimation(partialTicks);
+        state.act = creature.act().orElse(null);
+        state.windingUp = creature.isWindingUp();
+        state.actProgress = creature.actProgress(partialTicks);
+    }
+
+    @Override
+    public Identifier getTextureLocation(CreatureRenderState state) {
+        return texture;
+    }
+
+    @Override
+    protected void scale(CreatureRenderState state, PoseStack poseStack) {
+        float size = 1 + SWELLING * state.windup(AbilityKind.DETONATE);
+        poseStack.scale(size, size, size);
+    }
+
+    @Override
+    protected float getWhiteOverlayProgress(CreatureRenderState state) {
+        float heat = state.windup(AbilityKind.DETONATE);
+        return (int) (heat * 12) % 2 == 0 ? 0 : 0.6F;
+    }
+
+    private static final class Glow extends EyesLayer<CreatureRenderState, CreatureModel> {
+        private final RenderType type;
+
+        private Glow(RenderLayerParent<CreatureRenderState, CreatureModel> parent, RenderType type) {
+            super(parent);
+            this.type = type;
+        }
+
+        @Override
+        public RenderType renderType() {
+            return type;
+        }
+    }
+}
