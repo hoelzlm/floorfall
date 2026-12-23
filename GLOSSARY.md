@@ -98,12 +98,24 @@ How far a **Crawler** has grown in this **Crawl**, from 1 to 30. Experience from
 _Avoid_: Rank (that is a monster's), experience level
 
 **Stat**:
-One of five qualities a **Crawler** raises with points: **Might** (melee damage), **Agility** (movement and attack speed), **Vigor** (health), **Wits** (**Mana** and Spell power) and **Presence** (Audience growth and prices).
+One of five qualities a **Crawler** raises with points: **Might** (melee damage), **Agility** (movement and attack speed), **Vigor** (health), **Wits** (**Mana** and **Spell** power) and **Presence** (Audience growth and prices).
 _Avoid_: Attribute (that is Minecraft's), skill
 
 **Mana**:
 What a **Crawler** spends on magic. The pool refills by itself over time, and **Wits** makes it deeper and faster.
 _Avoid_: Energy, magic points
+
+**Spell**:
+Magic a **Crawler** knows for the rest of the **Crawl** and casts for **Mana**, with a cooldown of its own. One Spell is chosen at a time; the cast key casts it. Spells act on monsters or help **Crawlers**, never the other way round.
+_Avoid_: Ability (that is a Shaman's), skill
+
+**Spell Rank**:
+How practised a **Crawler** is in one **Spell**. Casts that take hold raise it, and a higher rank makes that Spell stronger.
+_Avoid_: Level (that is the Crawler's), spell level
+
+**Spell Tome**:
+A book from a **Loot Box** that teaches the **Spell** on its cover and is used up. To a **Crawler** who knows the Spell it counts as practice towards the next **Spell Rank**.
+_Avoid_: Scroll, spellbook
 
 **Character Sheet**:
 The screen where a **Crawler** sees their **Level**, **Mana**, **Stats**, **Viewers** and **Sponsors** and spends **Stat** points.
@@ -170,8 +182,36 @@ A monster, **Crawler** or **NPC** seen near a **Crawler**, reported to the **Flo
 _Avoid_: Ping, blip
 
 **NPC**:
-A non-hostile character of the **Crawl** that a **Crawler** can trade with, get items from, learn from, or keep as a pet. Not yet designed.
+A friendly character of the **Crawl** with a fixed place: the **Guide** or a **Trader**. Nothing can hurt or move it, and it is a white dot on the **Floor Map**. A **Pet** is not an NPC.
 _Avoid_: Villager, vendor
+
+**Guide**:
+The **NPC** in every **Safe Room** who answers with a tip that fits the **Crawler**'s situation and repeats one only after all fitting ones were told.
+_In-fiction name_: **Wick**.
+_Avoid_: Tutor, helper, tutorial
+
+**Trader**:
+An **NPC** that sells things for **Crawl Coins**. What it sells changes with the **Floor**, each **Crawler** has their own stock with it, and **Presence** lowers its prices. It buys nothing.
+_In-fiction names_: **Madam Pica** in the **Safe Room**, **Uncle Gullet** in the villages of Floor 3.
+_Avoid_: Shop, merchant, vendor
+
+**Crawl Coin**:
+The money of the **Crawl**, dropped by the **Faction** monsters a **Crawler** kills: more for a higher rank, most for a **Boss**. Monsters summoned or hatched by others drop none.
+_Avoid_: Gold, emerald, credits
+
+**Pet**:
+The one companion a **Crawler** can have. It follows them everywhere, also into the **Safe Room** and down a **Stairwell**, fights what they fight and grows with their **Level**. It never dies; beaten, it **Rests**.
+_In-fiction name_: **Boxling**, a small walking box with teeth.
+_Avoid_: Familiar, minion, tamed mob
+
+**Pet Egg**:
+The item a **Pet** hatches from when used, found in gold and radiant **Loot Boxes**, the ones **Bosses** pay with. Useless, but not spent, while the **Crawler** already has a **Pet**.
+_In-fiction name_: **Rattling Egg**.
+_Avoid_: Spawn egg
+
+**Rest**:
+What a beaten **Pet** does for a minute: it shuts its lid, stays where it is, cannot be hurt and does not fight, then wakes with full health.
+_Avoid_: Death, respawn, faint
 
 **Signature Weapon**:
 A weapon that exists only in the **Crawl**, found in **Loot Boxes**, with its own look and one ability on use that then cools down. Its ability strikes monsters only.

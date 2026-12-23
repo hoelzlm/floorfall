@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -95,19 +96,31 @@ public final class AudienceClient {
                 AudienceClient::drawHud);
     }
 
+    static int leftEdgeAtTheBottom(Font font, int guiWidth) {
+        boolean atTheBottom = view.isPresent() && FloorMapSettings.CORNER.get() == FloorMapSettings.Corner.TOP_LEFT;
+        return atTheBottom ? guiWidth - MARGIN - width(font) : guiWidth;
+    }
+
+    private static int width(Font font) {
+        return 4 * PADDING + 2 * ICON + font.width(count());
+    }
+
+    private static String count() {
+        return AudienceView.count(Math.round(counted));
+    }
+
     private static void drawHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         if (view.isEmpty() || minecraft.player == null || minecraft.gui.screen() != null) {
             return;
         }
-        String count = AudienceView.count(Math.round(counted));
-        int width = 4 * PADDING + 2 * ICON + minecraft.font.width(count);
+        int width = width(minecraft.font);
         boolean mapInTheWay = FloorMapSettings.CORNER.get() == FloorMapSettings.Corner.TOP_LEFT;
         int left = mapInTheWay ? graphics.guiWidth() - MARGIN - width : MARGIN;
         int top = mapInTheWay ? graphics.guiHeight() - MARGIN - HEIGHT : MARGIN;
         graphics.fill(left, top, left + width, top + HEIGHT, BACKGROUND);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, eye(), left + PADDING, top + 2, ICON, ICON);
-        graphics.text(minecraft.font, count, left + 2 * PADDING + ICON, top + PADDING, TEXT);
+        graphics.text(minecraft.font, count(), left + 2 * PADDING + ICON, top + PADDING, TEXT);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon(view.get().trend()), left + width - PADDING - ICON, top + 2,
                 ICON, ICON);
     }

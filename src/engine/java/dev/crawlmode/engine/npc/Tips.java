@@ -1,0 +1,115 @@
+package dev.crawlmode.engine.npc;
+
+import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.content.DataFormatException;
+import dev.crawlmode.engine.floorgen.FloorSpec;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public final class Tips {
+    public static final String RESOURCE = "/data/crawlmode/npc/tips.txt";
+    private static final String ALWAYS = "always";
+    private static final String FIRST_TALK = "first-talk";
+    private static final long TICKS_PER_MINUTE = 20 * 60;
+    private static final long SOON = 15 * TICKS_PER_MINUTE;
+    private static final Pattern PLACEHOLDER = Pattern.compile("\\{([^}]*)}");
+    private static final Map<String, Predicate<Situation>> CONDITIONS = conditions();
+    private static final Map<String, Function<Situation, Number>> NUMBERS = Map.of(
+            "floor", Situation::floor,
+            "points", Situation::unspentPoints,
+            "coins", situation -> situation.belongings().coins(),
+            "boxes", situation -> situation.belongings().lootBoxes(),
+            "minutes-left", situation -> minutes(situation.ticksLeft()),
+            "minutes-until-window", situation -> minutes(situation.ticksUntilWindow()));
+
+    private record Tip(Set<String> conditions, String text) {
+        boolean fits(Situation situation, boolean firstTalk) {
+            return conditions.stream().allMatch(condition ->
+                    condition.equals(FIRST_TALK) ? firstTalk : CONDITIONS.get(condition).test(situation));
+        }
+    }
+
+    private final List<Tip> tips = new ArrayList<>();
+    private final Map<UUID, Set<Tip>> told = new HashMap<>();
+
+    private Tips() {}
+
+    private static Map<String, Predicate<Situation>> conditions() {
+        Map<String, Predicate<Situation>> known = new LinkedHashMap<>();
+        known.put(ALWAYS, situation -> true);
+        known.put(FIRST_TALK, situation -> true);
+        known.put("stat-points", situation -> situation.unspentPoints() > 0);
+        known.put("loot-box", situation -> situation.belongings().lootBoxes() > 0);
+        known.put("pet-egg", situation -> situation.belongings().petEggs() > 0);
+        known.put("coins", situation -> situation.belongings().coins() > 0);
+        known.put("no-coins", situation -> situation.belongings().coins() == 0);
+        known.put("no-pet", situation -> situation.companion() == Situation.Companion.NONE);
+        known.put("pet", situation -> situation.companion() != Situation.Companion.NONE);
+        known.put("pet-resting", situation -> situation.companion() == Situation.Companion.RESTING);
+        known.put("window-open", situation -> situation.ticksUntilWindow() <= 0);
+        known.put("window-closed", situation -> situation.ticksUntilWindow() > 0);
+        known.put("window-soon", situation -> situation.ticksUntilWindow() > 0 && situation.ticksUntilWindow() <= SOON);
+        for (FloorSpec spec : FloorSpec.ALL) {
+            known.put("floor." + spec.floor(), situation -> situation.floor() == spec.floor());
+        }
+        return known;
+    }
+
+    private static long minutes(long ticks) {
+        return Math.ceilDiv(Math.max(0, ticks), TICKS_PER_MINUTE);
+    }
+
+    public static Tips load(DataFile file) {
+        Tips tips = new Tips();
+        file.forEachLine(line -> tips.tips.add(parse(line)));
+        if (tips.tips.stream().noneMatch(tip -> tip.conditions().equals(Set.of(ALWAYS)))) {
+            throw new DataFormatException(file.path() + ": the guide needs at least one tip for '" + ALWAYS + "'");
+        }
+        return tips;
+    }
+
+    private static Tip parse(String line) {
+        String[] parts = line.split("\\|", 2);
+        if (parts.length != 2 || parts[1].isBlank()) {
+            throw new DataFormatException("expected 'condition ... | text'");
+        }
+        Set<String> conditions = Set.copyOf(List.of(parts[0].strip().split("\\s+")));
+        for (String condition : conditions) {
+            if (!CONDITIONS.containsKey(condition)) {
+                throw new DataFormatException("unknown condition '" + condition + "'");
+            }
+        }
+        Matcher placeholder = PLACEHOLDER.matcher(parts[1]);
+        while (placeholder.find()) {
+            if (!NUMBERS.containsKey(placeholder.group(1))) {
+                throw new DataFormatException("unknown placeholder '" + placeholder.group() + "'");
+            }
+        }
+        return new Tip(conditions, parts[1].strip());
+    }
+
+    String next(UUID crawler, Situation situation) {
+        Set<Tip> heard = told.computeIfAbsent(crawler, id -> new HashSet<>());
+        List<Tip> fitting = tips.stream().filter(tip -> tip.fits(situation, heard.isEmpty())).toList();
+        if (heard.containsAll(fitting)) {
+            fitting.forEach(heard::remove);
+        }
+        Tip tip = fitting.stream().filter(candidate -> !heard.contains(candidate)).findFirst().orElseThrow();
+        heard.add(tip);
+        return PLACEHOLDER.matcher(tip.text()).replaceAll(match -> NUMBERS.get(match.group(1)).apply(situation).toString());
+    }
+
+    void forget(UUID crawler) {
+        told.remove(crawler);
+    }
+}

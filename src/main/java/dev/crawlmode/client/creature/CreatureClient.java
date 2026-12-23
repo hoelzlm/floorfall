@@ -26,7 +26,7 @@ public final class CreatureClient {
         event.registerEntityRenderer(CreatureTypes.PUDDLE.get(), PuddleRenderer::new);
         CreatureTypes.all().forEach((id, type) -> {
             CreatureShape shape = CreatureShape.read(id);
-            event.registerEntityRenderer(type.get(), context -> new CreatureRenderer(context, id, shape,
+            event.registerEntityRenderer(type.get(), context -> new CreatureRenderer<>(context, id, shape,
                     model(context.bakeLayer(layer(id)), shape), type.get().getWidth()));
         });
     }
@@ -42,7 +42,7 @@ public final class CreatureClient {
         return parts.contains(GrubModel.BUNG) || parts.contains(GrubModel.COCOON) ? new GrubModel(root, shape) : new CreatureModel(root, shape);
     }
 
-    private static ModelLayerLocation layer(String id) {
+    static ModelLayerLocation layer(String id) {
         return new ModelLayerLocation(Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, id), "main");
     }
 }

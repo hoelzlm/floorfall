@@ -22,7 +22,7 @@ record SeekEffect(LevelBasedValue degreesPerBlock, double coneDegrees, double re
     @Override
     public void apply(ServerLevel level, int enchantmentLevel, EnchantedItemInUse item, Entity entity, Vec3 position) {
         if (entity instanceof Projectile projectile) {
-            projectile.setData(Enchanting.HOMING, new Homing(degreesPerBlock.calculate(enchantmentLevel), coneDegrees, reach));
+            Enchanting.makeHoming(projectile, new Homing(degreesPerBlock.calculate(enchantmentLevel), coneDegrees, reach));
         }
     }
 

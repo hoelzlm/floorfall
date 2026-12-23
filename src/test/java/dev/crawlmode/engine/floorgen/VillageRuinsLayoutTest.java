@@ -18,6 +18,9 @@ class VillageRuinsLayoutTest {
         if (role.equals("stairwell_room")) {
             sb.append("layer 1\nX").append(".".repeat(15)).append('\n').append((".".repeat(16) + "\n").repeat(15));
         }
+        if (role.equals("village")) {
+            sb.append("layer 1\nt").append(".".repeat(15)).append('\n').append((".".repeat(16) + "\n").repeat(15));
+        }
         return sb.toString();
     }
 

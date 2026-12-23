@@ -1,0 +1,167 @@
+{
+  "spell.spite_bolt": {
+    "subtitle": "subtitles.crawlmode.spell.spite_bolt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.shoot",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.8
+      }
+    ]
+  },
+  "spell.chain_gossip": {
+    "subtitle": "subtitles.crawlmode.spell.chain_gossip",
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.impact",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.5
+      }
+    ]
+  },
+  "spell.curtain_call": {
+    "subtitle": "subtitles.crawlmode.spell.curtain_call",
+    "sounds": [
+      {
+        "name": "minecraft:item.firecharge.use",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "spell.cold_reception": {
+    "subtitle": "subtitles.crawlmode.spell.cold_reception",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.hurt_freeze",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "spell.loose_ceiling": {
+    "subtitle": "subtitles.crawlmode.spell.loose_ceiling",
+    "sounds": [
+      {
+        "name": "minecraft:block.pointed_dripstone.land",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ]
+  },
+  "spell.stubborn_bubble": {
+    "subtitle": "subtitles.crawlmode.spell.stubborn_bubble",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.power_select",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "spell.kind_word": {
+    "subtitle": "subtitles.crawlmode.spell.kind_word",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.activate",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.8
+      }
+    ]
+  },
+  "spell.skipstone": {
+    "subtitle": "subtitles.crawlmode.spell.skipstone",
+    "sounds": [
+      {
+        "name": "minecraft:entity.illusioner.mirror_move",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 1
+      }
+    ]
+  },
+  "spell.drain_plug": {
+    "subtitle": "subtitles.crawlmode.spell.drain_plug",
+    "sounds": [
+      {
+        "name": "minecraft:block.conduit.deactivate",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "spell.stage_fright": {
+    "subtitle": "subtitles.crawlmode.spell.stage_fright",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.resonate",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 1
+      }
+    ]
+  },
+  "spell.borrowed_hounds": {
+    "subtitle": "subtitles.crawlmode.spell.borrowed_hounds",
+    "sounds": [
+      {
+        "name": "minecraft:entity.evoker.prepare_summon",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.8
+      }
+    ]
+  },
+  "spell.lantern_moth": {
+    "subtitle": "subtitles.crawlmode.spell.lantern_moth",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.resonate",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 1
+      }
+    ]
+  },
+  "spell.fizzle": {
+    "subtitle": "subtitles.crawlmode.spell.fizzle",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.4
+      }
+    ]
+  },
+  "spell.learn": {
+    "subtitle": "subtitles.crawlmode.spell.learn",
+    "sounds": [
+      {
+        "name": "minecraft:block.enchantment_table.use",
+        "type": "event",
+        "pitch": 1.0,
+        "volume": 1
+      }
+    ]
+  },
+  "spell.rank_up": {
+    "subtitle": "subtitles.crawlmode.spell.rank_up",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.levelup",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.7
+      }
+    ]
+  }
+}

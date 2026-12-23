@@ -9,6 +9,10 @@ copper gear minecraft:stone_axe weight=1 enchant=crawlmode:weeping:1
 copper gear minecraft:bow weight=1 enchant=crawlmode:bottomless:1
 copper gear minecraft:copper_helmet weight=1 enchant=crawlmode:house_lights:1
 copper gear minecraft:leather_boots weight=1 enchant=crawlmode:exit_strategy:1
+copper gear crawlmode:spite_bolt_tome weight=2
+copper gear crawlmode:lantern_moth_tome weight=1
+copper gear crawlmode:skipstone_tome weight=1
+copper gear crawlmode:kind_word_tome weight=1
 copper food minecraft:bread weight=5 count=4
 copper food minecraft:cooked_beef weight=3 count=3
 copper aid fragment_map weight=2
@@ -31,6 +35,12 @@ silver gear minecraft:iron_chestplate weight=1 enchant=crawlmode:plot_armour:1
 silver gear minecraft:iron_leggings weight=1 enchant=crawlmode:no_shoes_policy:1
 silver gear minecraft:iron_boots weight=1 enchant=crawlmode:footing:1
 silver gear minecraft:chainmail_boots weight=1 enchant=crawlmode:spring_heels:1
+silver gear crawlmode:spite_bolt_tome weight=1
+silver gear crawlmode:chain_gossip_tome weight=1
+silver gear crawlmode:cold_reception_tome weight=1
+silver gear crawlmode:stage_fright_tome weight=1
+silver gear crawlmode:stubborn_bubble_tome weight=1
+silver gear crawlmode:kind_word_tome weight=1
 silver food minecraft:golden_carrot weight=4 count=6
 silver aid echo_chime weight=2
 silver aid revealing_lantern weight=1
@@ -57,9 +67,16 @@ gold gear minecraft:diamond_helmet weight=1 enchant=crawlmode:house_lights:1 enc
 gold gear minecraft:diamond_chestplate weight=1 enchant=crawlmode:rebound:2
 gold gear minecraft:diamond_leggings weight=1 enchant=crawlmode:no_shoes_policy:2
 gold gear minecraft:diamond_boots weight=1 enchant=crawlmode:spring_heels:1 enchant=crawlmode:exit_strategy:1
+gold gear crawlmode:curtain_call_tome weight=1
+gold gear crawlmode:loose_ceiling_tome weight=1
+gold gear crawlmode:drain_plug_tome weight=1
+gold gear crawlmode:borrowed_hounds_tome weight=1
+gold gear crawlmode:chain_gossip_tome weight=1
+gold gear crawlmode:skipstone_tome weight=1
 gold food minecraft:golden_apple weight=3 count=2
 gold aid seekers_draught weight=2
 gold aid revealing_lantern weight=2
+gold gear crawlmode:pet_egg weight=4
 gold gear crawlmode:bellringer weight=2
 gold gear crawlmode:cold_shoulder weight=2
 gold gear crawlmode:long_goodbye weight=2
@@ -83,9 +100,16 @@ radiant gear minecraft:bow weight=1 enchant=crawlmode:seeking:2 enchant=crawlmod
 radiant gear minecraft:netherite_chestplate weight=1 enchant=crawlmode:rebound:3 enchant=crawlmode:plot_armour:3
 radiant gear minecraft:netherite_boots weight=1 enchant=crawlmode:footing:3 enchant=crawlmode:exit_strategy:2
 radiant gear minecraft:netherite_boots weight=1 enchant=crawlmode:spring_heels:2 enchant=minecraft:protection:4
+radiant gear crawlmode:loose_ceiling_tome weight=1
+radiant gear crawlmode:borrowed_hounds_tome weight=1
+radiant gear crawlmode:curtain_call_tome weight=1
+radiant gear crawlmode:stubborn_bubble_tome weight=1
+radiant gear crawlmode:drain_plug_tome weight=1
+radiant gear crawlmode:cold_reception_tome weight=1
 radiant food minecraft:enchanted_golden_apple weight=2
 radiant aid seekers_draught weight=3
 radiant aid revealing_lantern weight=3
+radiant gear crawlmode:pet_egg weight=6
 radiant gear crawlmode:overdue_notice weight=3
 radiant gear crawlmode:party_line weight=3
 radiant gear crawlmode:bellringer weight=2 enchant=minecraft:unbreaking:3

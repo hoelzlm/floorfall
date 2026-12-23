@@ -119,6 +119,16 @@ class CreaturesTest {
         }
     }
 
+    @Test
+    void everyPuddleHasATexture() {
+        List<Ability> puddles = Factions.load(new StringReader(FloorSpec.readFactionData("factions"))).abilities().stream()
+                .filter(ability -> ability.kind() == AbilityKind.PUDDLE).toList();
+        assertFalse(puddles.isEmpty());
+        for (Ability puddle : puddles) {
+            assertNotNull(CreaturesTest.class.getResource("/assets/crawlmode/textures/entity/puddle/" + puddle.look() + ".png"), puddle.id());
+        }
+    }
+
     private static String resource(String path) throws IOException {
         try (var in = CreaturesTest.class.getResourceAsStream(path)) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);

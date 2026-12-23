@@ -7,6 +7,7 @@ import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapRect;
 import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.map.Sighting;
+import dev.crawlmode.engine.npc.Belongings;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -70,6 +71,14 @@ public sealed interface Event {
 
     record StatPointsSpent(UUID crawler, String stat, int points) implements Event {}
 
+    record SpellTomeRead(UUID crawler, String spell) implements Event {}
+
+    record SpellCastAsked(UUID crawler) implements Event {}
+
+    record SpellsCycled(UUID crawler, int steps) implements Event {}
+
+    record SpellResolved(UUID crawler, String spell, boolean tookHold) implements Event {}
+
     record KillSeen(UUID crawler, KillStyle style, double healthShare) implements Event {}
 
     record KilledWith(UUID crawler, String weapon) implements Event {}
@@ -81,4 +90,18 @@ public sealed interface Event {
     record SponsorCrateOpened(UUID crawler, UUID crate) implements Event {}
 
     record ManaRestored(UUID crawler, double amount) implements Event {}
+
+    record CrawlerArrived(UUID crawler) implements Event {}
+
+    record MonsterLooted(UUID crawler, UUID monster, Rank rank, boolean boss) implements Event {}
+
+    record NpcTalkedTo(UUID crawler, String npc, Belongings belongings) implements Event {}
+
+    record OfferChosen(UUID crawler, int offer, int coins) implements Event {}
+
+    record ShopLeft(UUID crawler) implements Event {}
+
+    record PetEggUsed(UUID crawler) implements Event {}
+
+    record PetDowned(UUID crawler) implements Event {}
 }
