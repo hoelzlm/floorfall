@@ -244,7 +244,9 @@ public final class CrawlEngine {
             case Event.BossKilled killed -> {
                 progression.ifPresent(p -> p.bossKilled(killed.crawler(), killed.tier(), currentFloor(killed.crawler())));
                 audience.ifPresent(a -> a.bossKilled(killed.crawler()));
-                yield revealBossArea(killed);
+                List<Effect> effects = new ArrayList<>(revealBossArea(killed));
+                effects.addAll(feats.flatMap(log -> log.bossKilled(killed.crawler())).map(this::reward).orElse(List.of()));
+                yield effects;
             }
             case Event.BossStaged staged -> staged.crawlers().stream()
                     .flatMap(crawler -> said(staged.moment().topic(staged.factionId()), crawler).stream()).toList();
@@ -993,13 +995,14 @@ public final class CrawlEngine {
         }
         onLanding.remove(crawler);
         if (floor == FINAL_FLOOR) {
+            List<Effect> effects = new ArrayList<>(unlock(crawler, Triggers.CRAWL_WON));
             winners.add(crawler);
             progression.ifPresent(p -> p.end(crawler));
             spellcasting.ifPresent(s -> s.end(crawler));
             audience.ifPresent(a -> a.end(crawler));
             callings.ifPresent(c -> c.end(crawler));
             floorOf.remove(crawler);
-            List<Effect> effects = new ArrayList<>(deleteMap(crawler));
+            effects.addAll(deleteMap(crawler));
             effects.addAll(endCompany(crawler));
             effects.addAll(leaveSafeRoom(crawler));
             effects.addAll(said("win", crawler));

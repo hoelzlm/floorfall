@@ -47,6 +47,11 @@ page | The Locals
 Each Floor has three Factions. Grunts come in numbers, Elites hit harder, Shamans make it everybody's problem.
 Before a special attack they wind up. That is your cue to be elsewhere.
 
+page | The Bosses
+Each Faction has one, in a big room. Beat it for a good Loot Box and an open gate. Some give away a Stairwell too.
+Marks on the ground are where not to stand. Dodge its big trick. Some reel then: hit it.
+Leave, and it heals.
+
 page | Safe Rooms
 Look for a small wooden door with a lantern above it. Each Floor has at least {doors}. Every one leads to the same room, and it is yours alone.
 Nothing can hurt you in there. The Floor Timer is not nothing.

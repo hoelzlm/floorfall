@@ -10,7 +10,7 @@ On the way there are nine Factions of monsters and their Bosses, Safe Rooms, Loo
 
 ## Install
 
-You need Minecraft **26.3**, NeoForge **26.3.0.118** or newer for 26.3, and the mod's jar, `crawlmode-0.1.0.jar`. If you were not given a jar, [build it](#build-from-source). The mod has to be on the server **and** on every player's game.
+You need Minecraft **26.3**, NeoForge **26.3.0.118** or newer for 26.3, and the mod's jar, `crawlmode-1.0.0.jar`. If you were not given a jar, [build it](#build-from-source). The mod has to be on the server **and** on every player's game.
 
 ### For a player
 
@@ -38,6 +38,8 @@ A restart of the server, or leaving a single-player world, ends a running Crawl.
 - **Safe Rooms.** Wooden doors with a lantern lead to a room that is yours alone. Nothing can hurt you there, but the Floor Timer goes on.
 - **Loot Boxes.** Open them in your Safe Room. Anywhere else they burst and the prize is gone.
 - **Getting stronger.** Kills, descents and Achievements give experience. Each Level gives points to spend on the Character Sheet.
+- **Bosses.** Every Faction has one, three to a Floor. A Boss waits in its own room, fights in phases and shows each attack before it lands: get off the marks on the ground. Every Boss has one big trick of its own, and some leave it dazed if you answer them well. Beating a Boss gives a gold or radiant Loot Box and opens a gate, and one Boss per Floor gives away a Stairwell. Alone and with the gear of its Floor, plan one to two minutes and bring potions.
+- **Your Calling.** On Floor 3 you choose one of three Callings, offered for how you have played so far. A Calling changes your Stats, gives you a Passive that works by itself, and a Spell or an item to start with. Nothing can touch you while you choose, but after a minute the Host chooses for you.
 - **Winning.** Take a Stairwell on Floor 3. You go home with what you carry and what is in your Safe Room chests.
 - **Dying.** By default you are out and watch the others. Alone, you can choose a fresh Crawl in the chat.
 

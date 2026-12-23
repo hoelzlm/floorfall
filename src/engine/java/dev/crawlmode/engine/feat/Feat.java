@@ -12,7 +12,9 @@ public enum Feat {
     GOODS_BOUGHT("goods.bought"),
     COINS_SPENT("coins.spent"),
     PETS_HATCHED("pet.hatched"),
-    PET_RESTS("pet.rests");
+    PET_RESTS("pet.rests"),
+    BOSSES_KILLED("kill.boss"),
+    CALLINGS_BEGUN("calling.begun");
 
     private final String key;
 
