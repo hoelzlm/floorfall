@@ -44,6 +44,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -58,6 +59,7 @@ public final class Passives {
             ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "calling"));
     private static final CallingRules RULES = CallingRules.shipped();
     private static final String HIT_BEFORE_TAG = "crawlmode_ricochet:";
+    private static final String SURPRISED_BY_TAG = "crawlmode_surprised_by:";
     private static final int CORPSE_FUSE = 12;
     private static final int HURT_AGAIN_BELOW = 10;
     private static final int ALMOST_FULL = 19;
@@ -80,7 +82,7 @@ public final class Passives {
         Truce.register(hooks);
         Passives passives = new Passives(hooks);
         NeoForge.EVENT_BUS.addListener(passives::rideTheBlast);
-        NeoForge.EVENT_BUS.addListener(passives::strikeFirst);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, passives::strikeFirst);
         NeoForge.EVENT_BUS.addListener(passives::punch);
         NeoForge.EVENT_BUS.addListener(passives::land);
         NeoForge.EVENT_BUS.addListener(passives::burstTheDead);
@@ -167,11 +169,13 @@ public final class Passives {
     }
 
     private void strikeFirst(LivingIncomingDamageEvent event) {
-        if (!(event.getEntity() instanceof Mob monster) || !Monsters.isMonster(monster)) {
+        if (!(event.getEntity() instanceof Mob monster) || !Monsters.isMonster(monster)
+                || monster.damageCooldownTime > HURT_AGAIN_BELOW) {
             return;
         }
         Entity attacker = event.getSource().getEntity();
-        passive(attacker, Passive.Unseen.class).filter(unseen -> !hasNoticed(monster, attacker)).ifPresent(unseen -> {
+        passive(attacker, Passive.Unseen.class).filter(unseen -> !hasNoticed(monster, attacker)
+                && monster.addTag(SURPRISED_BY_TAG + attacker.getUUID())).ifPresent(unseen -> {
             event.setAmount((float) (event.getAmount() * unseen.surprise()));
             ServerPlayer crawler = (ServerPlayer) attacker;
             Show.puff(crawler.level(), ParticleTypes.ENCHANTED_HIT, Targets.middle(monster), 30, 0.4, 0.4);
@@ -269,6 +273,10 @@ public final class Passives {
         }
     }
 
+    private static ItemStack plain(ItemStack weapon) {
+        return weapon == null || weapon.isEmpty() ? null : new ItemStack(weapon.getItem());
+    }
+
     private static void bounce(ServerPlayer crawler, AbstractArrow arrow, LivingEntity victim, Passive.Ricochet ricochet, double damage) {
         List<String> hitBefore = arrow.entityTags().stream().filter(tag -> tag.startsWith(HIT_BEFORE_TAG)).toList();
         if (hitBefore.size() >= ricochet.jumps()) {
@@ -282,7 +290,8 @@ public final class Passives {
                 .ifPresent(next -> {
                     Vec3 way = Targets.middle(next).subtract(from).normalize();
                     Vec3 start = from.add(way.scale(victim.getBbWidth() * 0.5 + 0.4));
-                    Arrow bounced = new Arrow(level, start.x, start.y, start.z, new ItemStack(Items.ARROW), arrow.getWeaponItem());
+                    Arrow bounced = new Arrow(level, start.x, start.y, start.z, new ItemStack(Items.ARROW),
+                            plain(arrow.getWeaponItem()));
                     bounced.setOwner(crawler);
                     bounced.pickup = AbstractArrow.Pickup.DISALLOWED;
                     bounced.setNoGravity(true);

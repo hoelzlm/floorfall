@@ -79,7 +79,7 @@ public final class CreatureTypes {
         for (Creature creature : CREATURES.all()) {
             types.put(creature.id(), ENTITIES.registerEntityType(creature.id(), behaviour(creature.id()), MobCategory.MONSTER,
                     builder -> builder.sized((float) creature.width(), (float) creature.height())
-                            .eyeHeight((float) creature.eyeHeight()).clientTrackingRange(8).notInPeaceful()));
+                            .eyeHeight((float) creature.eyeHeight()).clientTrackingRange(8)));
         }
         return Map.copyOf(types);
     }

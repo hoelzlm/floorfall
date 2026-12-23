@@ -7,18 +7,14 @@ import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.StringReader;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.stream.Collectors;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
@@ -139,26 +135,9 @@ final class FloorGameTests {
         ServerPlayer crawler = MockCrawlers.join(helper);
         Crawls.apocalypse(helper.getLevel().getServer());
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertValueEqual(timerBars(crawler), 1, "timer bars"))
+                .thenWaitUntil(() -> helper.assertValueEqual(MockCrawlers.bars(crawler, bar -> true), 1, "timer bars"))
                 .thenExecute(() -> Crawls.die(crawler))
-                .thenWaitUntil(() -> helper.assertValueEqual(timerBars(crawler), 0, "timer bars after the end"))
+                .thenWaitUntil(() -> helper.assertValueEqual(MockCrawlers.bars(crawler, bar -> true), 0, "timer bars after the end"))
                 .thenSucceed();
-    }
-
-    private static int timerBars(ServerPlayer crawler) {
-        int[] bars = {0};
-        MockCrawlers.packets(crawler, ClientboundBossEventPacket.class).forEach(packet -> packet.dispatch(new ClientboundBossEventPacket.Handler() {
-            @Override
-            public void add(UUID id, Component name, float progress, BossEvent.BossBarColor color, BossEvent.BossBarOverlay overlay,
-                    boolean darkenScreen, boolean playMusic, boolean createWorldFog) {
-                bars[0]++;
-            }
-
-            @Override
-            public void remove(UUID id) {
-                bars[0]--;
-            }
-        }));
-        return bars[0];
     }
 }

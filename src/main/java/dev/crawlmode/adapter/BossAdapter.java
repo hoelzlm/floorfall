@@ -38,6 +38,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 final class BossAdapter {
@@ -48,6 +49,12 @@ final class BossAdapter {
     private record FloorBosses(FloorLayout layout, BossPlan plan, BossEncounter encounter,
             Map<GateGeometry.Pos, Gate> gateBlocks, Map<String, MapCell> places, Map<String, UUID> spawned,
             Set<BossPlacement> waiting) {
+        void missing(Entity boss) {
+            if (spawned.values().remove(boss.getUUID())) {
+                CreatureCombat.factionLedBy((Mob) boss).flatMap(plan::of).ifPresent(waiting::add);
+            }
+        }
+
         void lose(String factionId) {
             places.remove(factionId);
             spawned.remove(factionId);
@@ -59,6 +66,12 @@ final class BossAdapter {
     private BossAdapter() {}
 
     static void register(Consumer<Event> lootGranted) {
+        NeoForge.EVENT_BUS.addListener((EntityLeaveLevelEvent event) -> {
+            Entity.RemovalReason reason = event.getEntity().getRemovalReason();
+            if (event.getEntity() instanceof Mob boss && boss.level() instanceof ServerLevel level && reason != null && !reason.shouldSave()) {
+                Floors.lookup(level, FLOORS).ifPresent(floor -> floor.missing(boss));
+            }
+        });
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent event) -> {
             if (event.getEntity() instanceof Mob boss && boss.level() instanceof ServerLevel level) {
                 Floors.lookup(level, FLOORS).ifPresent(floor -> CreatureCombat.factionLedBy(boss).ifPresent(floor::lose));
@@ -107,6 +120,7 @@ final class BossAdapter {
                     Entity boss = level.getEntity(id);
                     if (boss != null) {
                         floor.places().put(factionId, new MapCell(boss.getBlockX(), boss.getBlockZ()));
+                        CreatureCombat.showBar(level, boss);
                     }
                 });
             }

@@ -57,7 +57,7 @@ The top rank of a **Faction**, optional and not guarding a **Stairwell**. Defeat
 _Avoid_: Guardian, miniboss
 
 **Lair**:
-The room a **Boss** stands in. It never leaves it, takes harm only from **Crawlers** inside it, and heals and starts over when they stay away for five seconds.
+The room a **Boss** stands in. It never leaves it, takes harm only from **Crawlers** and pets that stand inside it, and heals and starts over when no **Crawler** has been inside for five seconds, or when it cannot find the one who is.
 _Avoid_: Arena, boss room (in rules)
 
 **Phase**:
@@ -167,7 +167,7 @@ The record of how one **Crawler** has played in this **Crawl**, counted in deeds
 _Avoid_: Statistics, history, log
 
 **Truce**:
-The time a **Crawler** has an open choice of **Calling**: monsters do not notice them, nothing hurts them, and they hurt nothing.
+The time a **Crawler** has an open choice of **Calling**: monsters do not notice them, nothing hurts them, and neither they nor their pets hurt anything.
 _Avoid_: Invulnerability, god mode, grace period
 
 **Audience**:

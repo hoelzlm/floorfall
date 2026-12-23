@@ -50,8 +50,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import org.slf4j.Logger;
@@ -69,6 +72,7 @@ final class TemplateFloorAdapter {
         private final FloorLayout layout;
         private final FactionAreas areas;
         private final long seed;
+        private final Set<BlockPos> placed = new HashSet<>();
         private boolean stairwellsOpen;
 
         FloorState(FloorSpec spec, FloorLayout layout, FactionAreas areas, long seed) {
@@ -92,6 +96,10 @@ final class TemplateFloorAdapter {
 
         long seed() {
             return seed;
+        }
+
+        Set<BlockPos> placed() {
+            return placed;
         }
 
         boolean stairwellsOpen() {
@@ -124,7 +132,21 @@ final class TemplateFloorAdapter {
         }
     }
 
+    static boolean isPlacedByACrawler(Level level, BlockPos at) {
+        return stateOf(level).filter(floor -> floor.placed().contains(at)).isPresent();
+    }
+
+    private static void remember(BlockEvent.EntityPlaceEvent event) {
+        List<BlockSnapshot> replaced = event instanceof BlockEvent.EntityMultiPlaceEvent several
+                ? several.getReplacedBlockSnapshots() : List.of(event.getBlockSnapshot());
+        if (event.getEntity() instanceof ServerPlayer crawler) {
+            stateOf(crawler.level()).ifPresent(floor -> replaced.stream().filter(before -> before.getState().canBeReplaced())
+                    .forEach(before -> floor.placed().add(before.getPos().immutable())));
+        }
+    }
+
     static void register(Consumer<Event> events) {
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, TemplateFloorAdapter::remember);
         NeoForge.EVENT_BUS.addListener((BreakBlockEvent event) -> {
             BlockPos p = event.getPos();
             Level level = event.getPlayer().level();

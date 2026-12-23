@@ -105,6 +105,11 @@ public final class CrawlAdapter {
                     }
 
                     @Override
+                    public boolean isPlacedByACrawler(ServerLevel level, BlockPos at) {
+                        return TemplateFloorAdapter.isPlacedByACrawler(level, at);
+                    }
+
+                    @Override
                     public void staged(String factionId, BossMoment moment, Collection<ServerPlayer> audience) {
                         if (engine != null) {
                             apply(engine.handle(new Event.BossStaged(factionId, moment,
