@@ -6,6 +6,7 @@ import dev.crawlmode.engine.faction.GearSlot;
 import dev.crawlmode.engine.faction.MobDef;
 import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.floorgen.FloorSpec;
+import dev.crawlmode.engine.space.Body;
 import java.io.StringReader;
 import java.util.List;
 import net.minecraft.core.Holder;
@@ -13,6 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
@@ -37,6 +39,11 @@ final class FactionMobs {
 
     static void clear() {
         factions = null;
+    }
+
+    static Body bodyOf(String entity) {
+        EntityDimensions size = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(entity)).getDimensions();
+        return new Body(size.width(), size.height());
     }
 
     static void spawnAll(ServerLevel level, List<PlannedSpawn> spawns) {

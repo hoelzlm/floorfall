@@ -8,6 +8,7 @@ import dev.crawlmode.engine.boss.BossEncounter;
 import dev.crawlmode.engine.boss.BossPlacement;
 import dev.crawlmode.engine.boss.BossPlan;
 import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.faction.Bodies;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.PlannedSpawn;
@@ -75,7 +76,7 @@ class FloorThreeTest {
             FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(3), layout.areaCount());
             Set<String> holders = new HashSet<>();
             for (Cell cell : layout.cells()) {
-                List<PlannedSpawn> spawns = SpawnPlanner.forCell(cell, areas, seed);
+                List<PlannedSpawn> spawns = SpawnPlanner.forCell(cell, areas, Bodies::of, seed);
                 if (cell.template().role() == FloorTemplate.Role.VILLAGE) {
                     assertTrue(spawns.isEmpty(), "village cell " + cell.pos() + " seed " + seed);
                 }
@@ -90,7 +91,7 @@ class FloorThreeTest {
         for (long seed = 0; seed < 40; seed++) {
             FloorLayout layout = VillageRuinsLayout.generate(seed, LIBRARY);
             FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(3), layout.areaCount());
-            BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(3), BOSSES, seed);
+            BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(3), BOSSES, Bodies::of, seed);
             assertEquals(3, plan.placements().size());
             for (BossPlacement p : plan.placements()) {
                 Cell cell = layout.cell(new CellPos(Math.floorDiv(p.x(), 16), Math.floorDiv(p.z(), 16))).orElseThrow();

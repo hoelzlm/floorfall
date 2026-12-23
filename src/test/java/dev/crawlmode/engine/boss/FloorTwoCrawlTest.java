@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.LootSource;
+import dev.crawlmode.engine.faction.Bodies;
 import dev.crawlmode.engine.faction.Faction;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
@@ -59,7 +60,7 @@ class FloorTwoCrawlTest {
         for (long seed = 0; seed < 40; seed++) {
             FloorLayout layout = FloorLayout.generate(seed, LIBRARY, SPEC);
             FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(2), layout.areaCount());
-            BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(2), BOSSES, seed);
+            BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(2), BOSSES, Bodies::of, seed);
             assertEquals(3, plan.placements().size());
             BossEncounter encounter = new BossEncounter(layout, areas, plan);
             for (Gate g : layout.gates()) {
@@ -77,7 +78,7 @@ class FloorTwoCrawlTest {
         FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(2), layout.areaCount());
         boolean any = false;
         for (var cell : layout.cells()) {
-            var spawns = SpawnPlanner.forCell(cell, areas, 3);
+            var spawns = SpawnPlanner.forCell(cell, areas, Bodies::of, 3);
             if (cell.area() <= 0) {
                 assertTrue(spawns.isEmpty());
             }

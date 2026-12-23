@@ -3,6 +3,7 @@ package dev.crawlmode.engine.progression;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.faction.Bodies;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.PlannedSpawn;
@@ -31,7 +32,7 @@ class ProgressionPaceTest {
                     TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8)), spec);
             Factions factions = Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
             FactionAreas areas = FactionAreas.assign(factions.forFloor(spec.floor()), layout.areaCount());
-            return layout.cells().stream().flatMap(cell -> SpawnPlanner.forCell(cell, areas, seed).stream()).toList();
+            return layout.cells().stream().flatMap(cell -> SpawnPlanner.forCell(cell, areas, Bodies::of, seed).stream()).toList();
         } catch (IOException e) {
             throw new AssertionError(e);
         }

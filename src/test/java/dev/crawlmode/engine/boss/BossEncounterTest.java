@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.LootSource;
+import dev.crawlmode.engine.faction.Bodies;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.floorgen.Cell;
@@ -60,7 +61,7 @@ class BossEncounterTest {
     private static Setup setup(long seed) {
         FloorLayout layout = FloorLayout.generate(seed, LIBRARY);
         FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(1), layout.areaCount());
-        return new Setup(layout, areas, BossPlan.generate(layout, areas, FACTIONS.forFloor(1), BOSSES, seed));
+        return new Setup(layout, areas, BossPlan.generate(layout, areas, FACTIONS.forFloor(1), BOSSES, Bodies::of, seed));
     }
 
     @Test

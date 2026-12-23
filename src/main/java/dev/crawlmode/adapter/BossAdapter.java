@@ -107,7 +107,7 @@ final class BossAdapter {
 
     static void init(int floor, FloorLayout floorLayout, FactionAreas areas, long seed) {
         Bosses bosses = loadBosses();
-        BossPlan plan = BossPlan.generate(floorLayout, areas, FactionMobs.factions().forFloor(floor), bosses, seed);
+        BossPlan plan = BossPlan.generate(floorLayout, areas, FactionMobs.factions().forFloor(floor), bosses, FactionMobs::bodyOf, seed);
         Map<GateGeometry.Pos, Gate> gateBlocks = new HashMap<>();
         for (Gate gate : floorLayout.gates()) {
             for (GateGeometry.Pos p : GateGeometry.blocks(floorLayout, gate)) {

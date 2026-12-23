@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Test;
 
 class CreaturesTest {
     private static final String IMP = "creature imp width=0.7 height=1.3 eye=1.0 speed=0.3 keep=9 steady=40 voice=minecraft:entity.piglin pitch=150";
-    private static final String OWN = "crawlmode:";
 
     private static Creatures load(String text) {
         return Creatures.load(new StringReader(text));
@@ -68,7 +67,7 @@ class CreaturesTest {
         List<MobDef> mobs = Factions.load(new StringReader(FloorSpec.readFactionData("factions"))).forFloor(1).stream()
                 .flatMap(f -> f.mobs().values().stream()).toList();
 
-        assertTrue(mobs.stream().allMatch(m -> m.entity().startsWith(OWN)), mobs.toString());
+        assertTrue(mobs.stream().allMatch(m -> m.entity().startsWith(Bodies.OWN)), mobs.toString());
         assertEquals(mobs.size(), mobs.stream().map(MobDef::entity).collect(Collectors.toSet()).size());
     }
 
@@ -77,15 +76,15 @@ class CreaturesTest {
         List<MobDef> mobs = Factions.load(new StringReader(FloorSpec.readFactionData("factions"))).forFloor(3).stream()
                 .flatMap(f -> f.mobs().values().stream()).toList();
 
-        assertEquals(9, mobs.stream().map(MobDef::entity).filter(entity -> entity.startsWith(OWN)).distinct().count());
+        assertEquals(9, mobs.stream().map(MobDef::entity).filter(entity -> entity.startsWith(Bodies.OWN)).distinct().count());
     }
 
     @Test
     void everyOwnCreatureAFactionNamesExists() {
         Creatures creatures = shipped();
         for (MobDef mob : shippedMobs()) {
-            if (mob.entity().startsWith(OWN)) {
-                assertTrue(creatures.creature(mob.entity().substring(OWN.length())).isPresent(), mob.entity());
+            if (mob.entity().startsWith(Bodies.OWN)) {
+                assertTrue(creatures.creature(mob.entity().substring(Bodies.OWN.length())).isPresent(), mob.entity());
             }
         }
     }
