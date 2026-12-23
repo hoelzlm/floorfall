@@ -1,9 +1,6 @@
 package dev.crawlmode.adapter;
 
 import dev.crawlmode.creature.Allegiance;
-import dev.crawlmode.engine.faction.Ability;
-import dev.crawlmode.engine.faction.AppliedEffect;
-import dev.crawlmode.engine.faction.Faction;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.GearSlot;
 import dev.crawlmode.engine.faction.MobDef;
@@ -12,7 +9,6 @@ import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.StringReader;
 import java.util.List;
 import net.minecraft.core.Holder;
-import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -25,6 +21,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 
 final class FactionMobs {
+    static final String DATA_KIND = "factions";
     private static final int MOST_STEPS_UP = 3;
 
     private static Factions factions;
@@ -33,34 +30,9 @@ final class FactionMobs {
 
     static Factions factions() {
         if (factions == null) {
-            Factions loaded = Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
-            checkIds(loaded);
-            factions = loaded;
+            factions = Factions.load(new StringReader(FloorSpec.readFactionData(DATA_KIND)));
         }
         return factions;
-    }
-
-    private static void checkIds(Factions loaded) {
-        for (Ability ability : loaded.abilities()) {
-            Identifier particle = Identifier.parse(ability.particle());
-            require(BuiltInRegistries.PARTICLE_TYPE.getOptional(particle).filter(SimpleParticleType.class::isInstance).isPresent(),
-                    ability.id(), ability.particle());
-            require(BuiltInRegistries.SOUND_EVENT.containsKey(Identifier.parse(ability.sound())), ability.id(), ability.sound());
-            for (AppliedEffect effect : ability.effects()) {
-                require(BuiltInRegistries.MOB_EFFECT.containsKey(Identifier.parse(effect.effect())), ability.id(), effect.effect());
-            }
-        }
-        for (Faction faction : loaded.all()) {
-            for (MobDef mob : faction.mobs().values()) {
-                require(BuiltInRegistries.ENTITY_TYPE.containsKey(Identifier.parse(mob.entity())), mob.name(), mob.entity());
-            }
-        }
-    }
-
-    private static void require(boolean known, String user, String id) {
-        if (!known) {
-            throw new IllegalStateException("Unknown id " + id + " in the Faction data of " + user);
-        }
     }
 
     static void clear() {

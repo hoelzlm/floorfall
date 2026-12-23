@@ -143,8 +143,8 @@ public final class Factions {
         return Optional.ofNullable(byId.get(factionId)).map(f -> f.mobs().get(Rank.fromKey(rankKey)));
     }
 
-    public Collection<Faction> all() {
-        return byId.values();
+    public List<Faction> all() {
+        return List.copyOf(byId.values());
     }
 
     public List<Faction> forFloor(int floor) {

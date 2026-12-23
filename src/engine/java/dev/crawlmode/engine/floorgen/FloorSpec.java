@@ -1,12 +1,10 @@
 package dev.crawlmode.engine.floorgen;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
+import dev.crawlmode.engine.content.DataFile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public record FloorSpec(int floor, String templatesResource, int areas, int minStairwells, int maxStairwells) {
     public static final long SEED_STRIDE = 0x9E3779B97F4A7C15L;
@@ -24,24 +22,18 @@ public record FloorSpec(int floor, String templatesResource, int areas, int minS
         return worldSeed + (floor - 1) * SEED_STRIDE;
     }
 
-    public static String readFactionData(String kind) {
-        List<String> paths = new ArrayList<>();
-        paths.add("/data/crawlmode/faction/" + kind + ".txt");
+    public static List<DataFile> factionFiles(String kind) {
+        List<DataFile> files = new ArrayList<>();
+        files.add(DataFile.read("/data/crawlmode/faction/" + kind + ".txt"));
         for (FloorSpec spec : ALL) {
             if (spec.floor > 1) {
-                paths.add("/data/crawlmode/faction/floor" + spec.floor + "_" + kind + ".txt");
+                files.add(DataFile.read("/data/crawlmode/faction/floor" + spec.floor + "_" + kind + ".txt"));
             }
         }
-        StringBuilder all = new StringBuilder();
-        for (String path : paths) {
-            try (InputStream in = FloorSpec.class.getResourceAsStream(path)) {
-                if (in != null) {
-                    all.append(new String(in.readAllBytes(), StandardCharsets.UTF_8)).append('\n');
-                }
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        }
-        return all.toString();
+        return files;
+    }
+
+    public static String readFactionData(String kind) {
+        return factionFiles(kind).stream().map(DataFile::text).collect(Collectors.joining("\n"));
     }
 }

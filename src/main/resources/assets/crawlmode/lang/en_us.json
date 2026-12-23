@@ -18,5 +18,9 @@
   "entity.crawlmode.sparkcaller": "Sparkcaller",
   "entity.crawlmode.llama_rustler": "Llama Rustler",
   "entity.crawlmode.llama_enforcer": "Llama Enforcer",
-  "entity.crawlmode.llama_alchemist": "Llama Alchemist"
+  "entity.crawlmode.llama_alchemist": "Llama Alchemist",
+  "enchantment.crawlmode.blazing": "Blazing",
+  "enchantment.crawlmode.seeking": "Seeking",
+  "crawlmode.host.name": "The Host",
+  "itemGroup.crawlmode": "Dungeon Crawl"
 }

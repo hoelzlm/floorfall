@@ -119,15 +119,15 @@ public class CrawlCreature extends Monster {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return voice("hurt").orElseGet(() -> super.getHurtSound(source));
+        return voice(Creature.HURT).orElseGet(() -> super.getHurtSound(source));
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return voice("death").orElseGet(super::getDeathSound);
+        return voice(Creature.DEATH).orElseGet(super::getDeathSound);
     }
 
     private Optional<SoundEvent> voice(String mood) {
-        return BuiltInRegistries.SOUND_EVENT.getOptional(Identifier.parse(traits().voice() + "." + mood));
+        return BuiltInRegistries.SOUND_EVENT.getOptional(Identifier.parse(traits().sound(mood)));
     }
 }

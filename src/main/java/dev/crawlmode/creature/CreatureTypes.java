@@ -18,9 +18,10 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class CreatureTypes {
+    public static final String DATA_KIND = "creatures";
     private static final double FOLLOW_RANGE = 28;
     private static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(CrawlMode.MOD_ID);
-    private static final Creatures CREATURES = Creatures.load(new StringReader(FloorSpec.readFactionData("creatures")));
+    private static final Creatures CREATURES = Creatures.load(new StringReader(FloorSpec.readFactionData(DATA_KIND)));
     private static final Map<String, DeferredHolder<EntityType<?>, EntityType<CrawlCreature>>> TYPES = registerAll();
 
     public static final DeferredHolder<EntityType<?>, EntityType<AbilityMissile>> MISSILE =
@@ -45,8 +46,8 @@ public final class CreatureTypes {
         return TYPES;
     }
 
-    public static EntityType<CrawlCreature> type(String id) {
-        return TYPES.get(id).get();
+    public static Creatures creatures() {
+        return CREATURES;
     }
 
     static Creature traits(EntityType<?> type) {

@@ -1,5 +1,6 @@
 package dev.crawlmode.adapter;
 
+import dev.crawlmode.CrawlMode;
 import dev.crawlmode.client.FloorMapClient;
 import dev.crawlmode.client.FloorMapSettings;
 import dev.crawlmode.engine.Effect;
@@ -32,7 +33,6 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 final class FloorMapAdapter {
-    private static final String PROTOCOL_VERSION = "1";
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     private static final ModConfigSpec.IntValue REVEAL_RADIUS = BUILDER
             .comment("Blocks around a Crawler that the Floor Map reveals")
@@ -117,7 +117,7 @@ final class FloorMapAdapter {
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+        PayloadRegistrar registrar = event.registrar(CrawlMode.PROTOCOL_VERSION);
         toClient(registrar, RevealMapPayload.TYPE, RevealMapPayload.CODEC, FloorMapClient::receive);
         toClient(registrar, PaintMapAreaPayload.TYPE, PaintMapAreaPayload.CODEC, FloorMapClient::receive);
         toClient(registrar, MapDoorsPayload.TYPE, MapDoorsPayload.CODEC, FloorMapClient::receive);

@@ -1,11 +1,14 @@
 package dev.crawlmode.engine.faction;
 
 import java.util.Set;
+import java.util.stream.Stream;
 
 public record Creature(String id, double width, double height, double eyeHeight, double speed, double keepDistance,
         double steadiness, String voice, float pitch) {
     public static final double WIDEST = 1.9;
     public static final double TALLEST = 2.9;
+    public static final String HURT = "hurt";
+    public static final String DEATH = "death";
     private static final Set<String> OPTIONS = Set.of("width", "height", "eye", "speed", "keep", "steady", "voice", "pitch");
 
     static Creature parse(OptionLine line) {
@@ -34,6 +37,14 @@ public record Creature(String id, double width, double height, double eyeHeight,
         return new Creature(id, width, height, eye, options.positive("speed"),
                 options.has("keep") ? options.positive("keep") : 0, steadiness, options.id("voice"),
                 options.has("pitch") ? options.count("pitch") / 100f : 1f);
+    }
+
+    public String sound(String mood) {
+        return voice + "." + mood;
+    }
+
+    public Stream<String> requiredSounds() {
+        return Stream.of(sound(HURT), sound(DEATH));
     }
 
     public boolean keepsDistance() {

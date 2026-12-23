@@ -114,11 +114,10 @@ head.box((-2.5, 3, -2.5), (5, 5, 5), GLASS, art={"front": ["ccccc", "ckCkc", "ck
 head.box((-3, 8, -3), (6, 1, 6), BRASS)
 head.box((-1, 9, -1), (2, 4, 2), COPPER, art={"sides": ["bb", "..", "bb", ".."]})
 head.box((-1.5, 13, -1.5), (3, 3, 3), STEEL, art={side: [".c.", "cCc", ".c."] for side in ("sides", "top")})
-orbit = head.part("orbit", at=(0, 5.5, 0))
-for x, z in ((-6, -1), (5, -1)):
-    orbit.box((x, -1, z), (1, 2, 2), COPPER, art={"sides": ["cc"], "top": ["c"]})
-for z in (-6, 5):
-    orbit.box((-1, -1, z), (2, 2, 1), COPPER, art={"sides": ["c"], "front": ["cc"], "back": ["cc"]})
+orbit = head.part("orbit", at=(0, 11, 0))
+for x in (-5, 3):
+    orbit.box((x, -1, -1), (2, 2, 2), COPPER, art={side: ["cC", "Cc"] for side in ("sides", "top", "bottom")})
+    orbit.box((min(x + 2, 1), -0.5, -0.5), (2, 1, 1), STEEL)
 for side, sign in (("right", -1), ("left", 1)):
     arm = body.part(side + "_arm", at=(sign * 5, 17, 0), turn=(-24, 0, sign * -8))
     arm.box((-1.5, -1.5, -1.5), (3, 3, 3), COPPER)

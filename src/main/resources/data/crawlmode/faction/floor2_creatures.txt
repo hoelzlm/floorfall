@@ -1,0 +1,1 @@
+# Creatures of Floor 2, loaded together with creatures.txt. Same format. None yet: its Factions use vanilla entities.
