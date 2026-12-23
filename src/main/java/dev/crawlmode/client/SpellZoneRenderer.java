@@ -145,11 +145,12 @@ final class SpellZoneRenderer extends EntityRenderer<SpellZone, SpellZoneRendere
         for (int strand = 0; strand < 2; strand++) {
             Vec3 from = Vec3.ZERO;
             for (int step = 1; step <= steps; step++) {
-                double jitter = step == steps ? 0 : 0.28;
+                double jitter = step == steps ? 0 : Math.min(0.28, 0.12 * step);
                 Vec3 to = state.reach.scale((double) step / steps).add(
                         jitter * random.nextGaussian(), jitter * random.nextGaussian(), jitter * random.nextGaussian());
-                bar(mesh, from, to, state.radius, Mesh.tint(state.colour, 0.45 * alpha));
-                bar(mesh, from, to, state.radius * 0.35, Mesh.tint(WHITE, alpha));
+                double thick = state.radius * Math.min(1, 0.25 + from.length() / 3);
+                bar(mesh, from, to, thick, Mesh.tint(state.colour, 0.45 * alpha));
+                bar(mesh, from, to, thick * 0.35, Mesh.tint(WHITE, alpha));
                 from = to;
             }
         }
@@ -164,7 +165,7 @@ final class SpellZoneRenderer extends EntityRenderer<SpellZone, SpellZoneRendere
     }
 
     private static void beam(Mesh mesh, State state) {
-        int strong = Mesh.tint(state.colour, 0.5 * state.fade(4, 12));
+        int strong = Mesh.tint(state.colour, 0.35 * state.fade(4, 12));
         int gone = Mesh.tint(state.colour, 0);
         for (int side = 0; side < BEAM_SIDES; side++) {
             Vec3 one = around(side, BEAM_SIDES).scale(state.radius);
@@ -206,7 +207,7 @@ final class SpellZoneRenderer extends EntityRenderer<SpellZone, SpellZoneRendere
         double drawn = Math.clamp(state.age / 6, 0, 1);
         double top = state.radius;
         double hem = top * (1 - drawn);
-        int colour = Mesh.tint(WHITE, 0.92 * state.fade(1, 12));
+        int colour = Mesh.tint(WHITE, 0.72 * state.fade(1, 12));
         Vec3 across = state.reach.normalize();
         Vec3 depth = new Vec3(-across.z, 0, across.x);
         for (int layer = 0; layer < 2; layer++) {
@@ -278,11 +279,12 @@ final class SpellZoneRenderer extends EntityRenderer<SpellZone, SpellZoneRendere
 
     private static void vortex(State state, PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera) {
         double alpha = state.fade(5, 8);
-        double size = 0.35 * state.radius * Math.clamp(state.age / 8, 0.1, 1);
+        int bright = Mesh.mix(state.colour, WHITE, 0.3F);
+        double size = 0.4 * state.radius * Math.clamp(state.age / 8, 0.1, 1);
         poses.pushPose();
         for (int disc = 0; disc < 3; disc++) {
             double half = size * (1 - 0.28 * disc);
-            int colour = Mesh.tint(disc == 1 ? Mesh.mix(state.colour, WHITE, 0.45F) : state.colour, alpha);
+            int colour = Mesh.tint(disc == 1 ? Mesh.mix(state.colour, WHITE, 0.65F) : bright, alpha);
             poses.pushPose();
             poses.translate(0, 0.35 - 0.4 * disc, 0);
             poses.rotate(Axis.YP.rotationDegrees(-state.age * (14 + 9 * disc)));
@@ -291,7 +293,7 @@ final class SpellZoneRenderer extends EntityRenderer<SpellZone, SpellZoneRendere
         }
         poses.rotate(camera.orientation);
         poses.rotate(Axis.ZP.rotationDegrees(state.age * 18));
-        textured(poses, collector, VORTEX, mesh -> mesh.upright(Mesh.tint(state.colour, alpha), size * 0.6, -size * 0.6, size * 0.6,
+        textured(poses, collector, VORTEX, mesh -> mesh.upright(Mesh.tint(bright, alpha), size, -size, size,
                 0, 0, 1, 1));
         poses.popPose();
     }

@@ -68,6 +68,7 @@ public final class SpellClient {
     private static int receivedAt;
     private static int rowUntil;
     private static int lastAsked;
+    private static boolean held;
 
     private SpellClient() {}
 
@@ -116,9 +117,10 @@ public final class SpellClient {
         }
         boolean clicked = false;
         while (CAST_KEY.consumeClick()) {
-            clicked = true;
+            clicked = !held;
         }
-        if (canAct(minecraft) && (clicked || CAST_KEY.isDown() && repeats())) {
+        held = CAST_KEY.isDown();
+        if (canAct(minecraft) && (clicked || held && repeats())) {
             lastAsked = ticks;
             ClientPacketDistributor.sendToServer(new CastSpellPayload());
         }
@@ -184,6 +186,10 @@ public final class SpellClient {
         return Magic.rules().find(spell.id()).orElseThrow();
     }
 
+    private static int textColour(KnownSpell spell) {
+        return Mesh.mix(definition(spell).colour(), TEXT, 0.4F);
+    }
+
     private static int colourOf(KnownSpell spell) {
         return ARGB.opaque(definition(spell).colour());
     }
@@ -221,7 +227,7 @@ public final class SpellClient {
     }
 
     private static void drawLabel(GuiGraphicsExtractor graphics, Font font, KnownSpell spell, int left, int right, int top) {
-        List<Component> lines = List.of(Component.literal(definition(spell).name()).withColor(definition(spell).colour()),
+        List<Component> lines = List.of(Component.literal(definition(spell).name()).withColor(textColour(spell)),
                 Component.translatable("hud.crawlmode.cast", CAST_KEY.getTranslatedKeyMessage()));
         int y = top + 1;
         for (Component line : lines) {
@@ -248,6 +254,6 @@ public final class SpellClient {
         }
         KnownSpell selected = shown.spells().get(shown.selectedIndex());
         Component name = Component.literal(definition(selected).name());
-        graphics.text(font, name, graphics.guiWidth() - MARGIN - font.width(name), top - LINE, colourOf(selected));
+        graphics.text(font, name, graphics.guiWidth() - MARGIN - font.width(name), top - LINE, textColour(selected));
     }
 }

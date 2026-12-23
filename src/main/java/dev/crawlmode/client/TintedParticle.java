@@ -20,7 +20,7 @@ final class TintedParticle extends SimpleAnimatedParticle {
 
     static ParticleProvider<ColorParticleOption> runes(SpriteSet sprites) {
         return (option, level, x, y, z, xSpeed, ySpeed, zSpeed, random) -> {
-            TintedParticle particle = new TintedParticle(level, x, y, z, sprites, option, 0.14F, 22);
+            TintedParticle particle = new TintedParticle(level, x, y, z, sprites, option, 0.1F, 22);
             particle.setSprite(sprites.get(random));
             particle.setParticleSpeed(xSpeed, ySpeed, zSpeed);
             return particle;

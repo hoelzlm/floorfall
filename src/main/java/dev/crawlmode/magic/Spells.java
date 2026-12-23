@@ -25,6 +25,8 @@ public final class Spells {
     private static final double[] CLIMBS = {0, 0.5, 1};
     private static final double SPOTLIGHT_WIDTH = 0.8;
     private static final int SPOTLIGHT_LASTS = 30;
+    private static final int RUNES_LEARNED = 30;
+    private static final int RUNES_PER_TURN = 12;
 
     private Spells() {}
 
@@ -80,7 +82,10 @@ public final class Spells {
     private static void celebrate(ServerPlayer crawler, SpellDef spell) {
         SpellZone.show(crawler.level(), ZoneKind.SEAL, crawler.position(), spell.colour(), 1.6, 40);
         SpellShow.gesture(crawler.level(), crawler, spell.colour());
-        SpellShow.cloud(crawler.level(), SpellShow.rune(spell.colour()), crawler.position().add(0, 1, 0), 24, 0.6, 0.05);
+        for (int rune = 0; rune < RUNES_LEARNED; rune++) {
+            Vec3 at = SpellShow.onCircle(rune, RUNES_PER_TURN).scale(1.5).add(0, 0.1 + 0.07 * rune, 0);
+            SpellShow.drift(crawler.level(), SpellShow.rune(spell.colour()), crawler.position().add(at), new Vec3(0, 0.03, 0));
+        }
     }
 
     private static boolean gossip(ServerLevel level, ServerPlayer caster, int colour, SpellStrength strength) {
@@ -89,7 +94,7 @@ public final class Spells {
             return false;
         }
         List<LivingEntity> told = new ArrayList<>();
-        Vec3 from = caster.getEyePosition().add(caster.getLookAngle().scale(0.6)).add(0, -0.35, 0);
+        Vec3 from = SpellShow.hand(caster);
         double damage = strength.power();
         while (next.isPresent() && told.size() < strength.count()) {
             LivingEntity victim = next.get();

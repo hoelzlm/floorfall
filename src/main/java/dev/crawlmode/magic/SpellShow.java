@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 final class SpellShow {
     private static final int OPAQUE = 0xFF000000;
     private static final int RUNES = 10;
-    private static final double RUNE_RING = 0.9;
+    private static final double RUNE_RING = 1.3;
 
     private SpellShow() {}
 
@@ -55,9 +55,12 @@ final class SpellShow {
             drift(level, rune(colour), caster.position().add(out.scale(RUNE_RING)).add(0, 0.2, 0),
                     around.scale(0.06).add(0, 0.07, 0));
         }
+        cloud(level, mote(colour), hand(caster), 6, 0.08, 0.03);
+    }
+
+    static Vec3 hand(LivingEntity caster) {
         Vec3 look = caster.getLookAngle();
-        Vec3 hand = caster.getEyePosition().add(look.scale(0.9)).add(look.cross(new Vec3(0, 1, 0)).scale(0.4)).add(0, -0.35, 0);
-        cloud(level, mote(colour), hand, 6, 0.08, 0.03);
+        return caster.getEyePosition().add(look.scale(0.9)).add(look.cross(new Vec3(0, 1, 0)).scale(0.4)).add(0, -0.35, 0);
     }
 
     static Vec3 onCircle(int index, int of) {

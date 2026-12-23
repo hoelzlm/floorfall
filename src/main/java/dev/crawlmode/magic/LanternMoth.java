@@ -55,8 +55,8 @@ public final class LanternMoth extends Entity {
         Vec3 ahead = Vec3.directionFromRotation(0, owner.getYRot());
         Vec3 aside = ahead.cross(new Vec3(0, 1, 0));
         double flutter = tickCount * 0.11;
-        Vec3 wish = owner.getEyePosition().add(ahead.scale(1.4)).add(aside.scale(0.9 + 0.25 * Math.sin(flutter)))
-                .add(0, 0.35 + 0.15 * Math.sin(flutter * 2.3), 0);
+        Vec3 wish = owner.getEyePosition().add(ahead.scale(2)).add(aside.scale(0.8 + 0.25 * Math.sin(flutter)))
+                .add(0, 0.2 + 0.15 * Math.sin(flutter * 2.3), 0);
         Vec3 eye = owner.getEyePosition();
         return eye.add(SpellTargets.untilBlocked(owner, eye, wish).subtract(eye).scale(0.85));
     }
