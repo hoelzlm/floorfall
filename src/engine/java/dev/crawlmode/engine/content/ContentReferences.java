@@ -1,0 +1,61 @@
+package dev.crawlmode.engine.content;
+
+import dev.crawlmode.engine.LootItem;
+import dev.crawlmode.engine.LootTables;
+import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.SafeRoomRules;
+import dev.crawlmode.engine.boss.BossDef;
+import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.content.ContentReference.Kind;
+import dev.crawlmode.engine.faction.Factions;
+import dev.crawlmode.engine.faction.MobDef;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.OptionalInt;
+import java.util.stream.Stream;
+
+public final class ContentReferences {
+    private final List<ContentReference> references = new ArrayList<>();
+
+    public List<ContentReference> all() {
+        return List.copyOf(references);
+    }
+
+    public ContentReferences add(Kind kind, Stream<String> ids, List<DataFile> files) {
+        ids.distinct().map(id -> new ContentReference(kind, id, placeOf(id, files))).forEach(references::add);
+        return this;
+    }
+
+    public ContentReferences loot(LootTables tables, DataFile file) {
+        List<LootItem> items = Stream.of(LootTier.values()).flatMap(tier -> tables.entries(tier).stream())
+                .filter(item -> item.kind() != LootItem.Kind.AID).toList();
+        return add(Kind.ITEM, items.stream().map(LootItem::id), List.of(file))
+                .add(Kind.ENCHANTMENT, items.stream().flatMap(item -> item.enchants().keySet().stream()), List.of(file));
+    }
+
+    public ContentReferences safeRoom(SafeRoomRules rules, DataFile file) {
+        return add(Kind.ITEM, Stream.concat(rules.food().stream(), rules.pantry().stream()).map(LootItem::id), List.of(file));
+    }
+
+    public ContentReferences factions(Factions factions, List<DataFile> files) {
+        List<MobDef> mobs = factions.all().stream().flatMap(faction -> faction.mobs().values().stream()).toList();
+        return add(Kind.ENTITY, mobs.stream().map(MobDef::entity), files)
+                .add(Kind.ITEM, mobs.stream().flatMap(mob -> mob.gear().values().stream()), files);
+    }
+
+    public ContentReferences bosses(Bosses bosses, List<DataFile> files) {
+        List<BossDef> defs = bosses.all();
+        return add(Kind.ENTITY, defs.stream().map(BossDef::entity), files)
+                .add(Kind.ITEM, defs.stream().flatMap(boss -> boss.gear().values().stream()), files);
+    }
+
+    private static String placeOf(String id, List<DataFile> files) {
+        for (DataFile file : files) {
+            OptionalInt line = file.lineOf(id);
+            if (line.isPresent()) {
+                return file.path() + " line " + line.getAsInt();
+            }
+        }
+        return String.join(", ", files.stream().map(DataFile::path).toList());
+    }
+}

@@ -32,6 +32,7 @@ class ArchitectureTest {
 
     private static final Map<String, Set<String>> ALLOWED_ADAPTER_DEPENDENCIES = Map.of(
             "AidAdapter", Set.of("TemplateFloorAdapter"),
+            "CreativeTab", Set.of("LootBoxAdapter"),
             "FactionMobs", Set.of("AchievementAdapter"),
             "LootBoxAdapter", Set.of("AidAdapter"),
             "TemplateFloorAdapter", Set.of("BossAdapter", "FactionMobs", "SafeRoomAdapter"),
@@ -41,6 +42,7 @@ class ArchitectureTest {
     private static final Map<String, Set<String>> ALLOWED_SIBLING_CALLS = Map.of(
             "AidAdapter->TemplateFloorAdapter", Set.of("layoutFor"),
             "BossAdapter->FactionMobs", Set.of("factions", "spawn"),
+            "CreativeTab->LootBoxAdapter", Set.of("stack"),
             "LootBoxAdapter->AidAdapter", Set.of("stack"),
             "StairwellAdapter->TimerHud", Set.of("format"),
             "TemplateFloorAdapter->BossAdapter", Set.of("bossCells", "clear", "discard", "init", "isClosedGateBlock", "onCellBuilt"),

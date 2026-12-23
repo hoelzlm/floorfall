@@ -1,0 +1,36 @@
+{
+  "description": {
+    "translate": "enchantment.crawlmode.blazing"
+  },
+  "supported_items": "#minecraft:enchantable/sharp_weapon",
+  "weight": 2,
+  "max_level": 2,
+  "min_cost": {
+    "base": 15,
+    "per_level_above_first": 15
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 15
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "minecraft:post_attack": [
+      {
+        "enchanted": "attacker",
+        "affected": "victim",
+        "effect": {
+          "type": "minecraft:ignite",
+          "duration": {
+            "type": "minecraft:linear",
+            "base": 5.0,
+            "per_level_above_first": 3.0
+          }
+        }
+      }
+    ]
+  }
+}

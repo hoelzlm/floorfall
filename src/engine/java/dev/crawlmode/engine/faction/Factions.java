@@ -192,6 +192,10 @@ public final class Factions {
         return tokens;
     }
 
+    public List<Faction> all() {
+        return List.copyOf(byId.values());
+    }
+
     public List<Faction> forFloor(int floor) {
         return byId.values().stream().filter(f -> f.floor() == floor).toList();
     }
