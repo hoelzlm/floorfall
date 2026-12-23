@@ -6,6 +6,7 @@ import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.LootItem;
 import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.npc.Belongings;
 import dev.crawlmode.engine.npc.NpcService;
 import dev.crawlmode.engine.npc.Tips;
@@ -16,9 +17,11 @@ import dev.crawlmode.network.ShopPayload;
 import dev.crawlmode.npc.CrawlNpc;
 import dev.crawlmode.npc.NpcTypes;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -81,9 +84,9 @@ final class NpcAdapter {
     }
 
     private static Event choice(ServerPlayer crawler, int offer) {
-        boolean near = !crawler.level().getEntitiesOfClass(CrawlNpc.class,
-                crawler.getBoundingBox().inflate(TALKING_DISTANCE)).isEmpty();
-        return near ? new Event.OfferChosen(crawler.getUUID(), offer, coinsOf(crawler)) : new Event.ShopLeft(crawler.getUUID());
+        Set<String> nearby = crawler.level().getEntitiesOfClass(CrawlNpc.class, crawler.getBoundingBox().inflate(TALKING_DISTANCE))
+                .stream().map(npc -> npc.traits().id()).collect(Collectors.toSet());
+        return new Event.OfferChosen(crawler.getUUID(), offer, coinsOf(crawler), nearby);
     }
 
     static void spawn(ServerLevel level, String id, BlockPos at, float yaw) {
@@ -96,7 +99,7 @@ final class NpcAdapter {
 
     static Optional<Event> looted(LivingDeathEvent death) {
         return KillCredit.of(death).flatMap(crawler -> death.getEntity().entityTags().stream()
-                .filter(tag -> tag.startsWith(AchievementAdapter.TAG_RANK)).map(tag -> tag.substring(AchievementAdapter.TAG_RANK.length()))
+                .filter(tag -> tag.startsWith(Rank.MOB_TAG)).map(tag -> tag.substring(Rank.MOB_TAG.length()))
                 .findFirst().map(rank -> new Event.MonsterLooted(crawler.getUUID(), death.getEntity().getUUID(), rank)));
     }
 

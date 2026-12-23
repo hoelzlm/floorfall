@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.StringReader;
@@ -202,13 +203,13 @@ class LootBoxTest {
         var t = tables(VALID);
         assertTrue(t.rolls(LootTier.COPPER) < t.rolls(LootTier.RADIANT));
         String shrinking = VALID.replace("gold rolls 3", "gold rolls 1");
-        assertThrows(LootTableFormatException.class, () -> tables(shrinking));
+        assertThrows(DataFormatException.class, () -> tables(shrinking));
     }
 
     @Test
     void aMissingTierFailsLoading() {
         String noRadiant = VALID.lines().filter(l -> !l.startsWith("radiant")).reduce("", (a, b) -> a + b + "\n");
-        assertThrows(LootTableFormatException.class, () -> tables(noRadiant));
+        assertThrows(DataFormatException.class, () -> tables(noRadiant));
     }
 
     @Test
@@ -221,7 +222,7 @@ class LootBoxTest {
                 "copper aid compass weight=1",
                 "copper toy minecraft:stick weight=1",
                 "copper gear minecraft:stick weight=1 enchant=bad")) {
-            var e = assertThrows(LootTableFormatException.class, () -> tables(bad + "\n" + VALID), bad);
+            var e = assertThrows(DataFormatException.class, () -> tables(bad + "\n" + VALID), bad);
             assertTrue(e.getMessage().contains("line 1"), e.getMessage());
         }
     }

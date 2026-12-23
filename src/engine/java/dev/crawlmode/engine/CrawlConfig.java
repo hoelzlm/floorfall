@@ -1,7 +1,10 @@
 package dev.crawlmode.engine;
 
+
+
+
 public record CrawlConfig(long apocalypseDelayTicks, long warningLeadTicks, long floorTimerTicks) {
-    public static final long TICKS_PER_MINUTE = 60 * 20L;
+    public static final long TICKS_PER_MINUTE = 60L * Clock.TICKS_PER_SECOND;
     public static final long DESCENT_WINDOW_MINUTES = 10;
     public static final long DEFAULT_FLOOR_TIMER_TICKS = 90 * TICKS_PER_MINUTE;
     public static final long TICKS_PER_DAY = 24_000L;

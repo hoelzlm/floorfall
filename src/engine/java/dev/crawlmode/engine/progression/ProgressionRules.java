@@ -1,12 +1,11 @@
 package dev.crawlmode.engine.progression;
 
 import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.FloorSpec;
-import java.io.BufferedReader;
-import java.io.IOException;
 import java.io.Reader;
-import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -27,27 +26,10 @@ public final class ProgressionRules {
 
     public static ProgressionRules load(Reader reader) {
         Map<String, double[]> entries = new HashMap<>();
-        try (BufferedReader in = new BufferedReader(reader)) {
-            String raw;
-            int number = 0;
-            while ((raw = in.readLine()) != null) {
-                number++;
-                String line = raw.strip();
-                if (line.isEmpty() || line.startsWith("#")) {
-                    continue;
-                }
-                try {
-                    parse(line.split("\\s*\\|\\s*", -1), entries);
-                } catch (ProgressionFormatException e) {
-                    throw new ProgressionFormatException("line " + number + ": " + e.getMessage());
-                }
-            }
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        DataFile.of("progression.txt", reader).forEachLine(line -> parse(line.split("\\s*\\|\\s*", -1), entries));
         for (String required : requiredEntries()) {
             if (!entries.containsKey(required)) {
-                throw new ProgressionFormatException("missing '" + required + "'");
+                throw new DataFormatException("missing '" + required + "'");
             }
         }
         return new ProgressionRules(entries);
@@ -84,7 +66,7 @@ public final class ProgressionRules {
             case AWARD -> {
                 int amount = whole(fields, 2, 3, 0);
                 if (!awards().contains(fields[1])) {
-                    throw new ProgressionFormatException("unknown award '" + fields[1] + "'");
+                    throw new DataFormatException("unknown award '" + fields[1] + "'");
                 }
                 put(entries, entry(AWARD, fields[1]), fields[1], amount);
             }
@@ -92,24 +74,24 @@ public final class ProgressionRules {
                 double factor = decimal(fields, 2, 3);
                 int floor = whole(fields, 1, 3, 1);
                 if (FloorSpec.forFloor(floor).isEmpty()) {
-                    throw new ProgressionFormatException("unknown Floor " + floor);
+                    throw new DataFormatException("unknown Floor " + floor);
                 }
                 put(entries, entry(FLOOR, String.valueOf(floor)), fields[1], factor);
             }
             case PER_POINT -> {
                 double amount = decimal(fields, 2, 3);
                 if (Bonus.fromKey(fields[1]).isEmpty()) {
-                    throw new ProgressionFormatException("unknown bonus '" + fields[1] + "'");
+                    throw new DataFormatException("unknown bonus '" + fields[1] + "'");
                 }
                 put(entries, entry(PER_POINT, fields[1]), fields[1], amount);
             }
-            default -> throw new ProgressionFormatException("unknown key '" + key + "'");
+            default -> throw new DataFormatException("unknown key '" + key + "'");
         }
     }
 
     private static void put(Map<String, double[]> entries, String entry, String name, double... values) {
         if (entries.putIfAbsent(entry, values) != null) {
-            throw new ProgressionFormatException("'" + name + "' is already set");
+            throw new DataFormatException("'" + name + "' is already set");
         }
     }
 
@@ -118,25 +100,25 @@ public final class ProgressionRules {
         try {
             int value = Integer.parseInt(text);
             if (value < atLeast) {
-                throw new ProgressionFormatException("must be at least " + atLeast);
+                throw new DataFormatException("must be at least " + atLeast);
             }
             return value;
         } catch (NumberFormatException e) {
-            throw new ProgressionFormatException("not a number '" + text + "'");
+            throw new DataFormatException("not a number '" + text + "'");
         }
     }
 
     private static double decimal(String[] fields, int index, int expected) {
         String text = field(fields, index, expected);
         if (!text.matches("\\d+(\\.\\d+)?")) {
-            throw new ProgressionFormatException("not a number '" + text + "'");
+            throw new DataFormatException("not a number '" + text + "'");
         }
         return Double.parseDouble(text);
     }
 
     private static String field(String[] fields, int index, int expected) {
         if (fields.length != expected) {
-            throw new ProgressionFormatException("expected " + expected + " fields");
+            throw new DataFormatException("expected " + expected + " fields");
         }
         return fields[index];
     }

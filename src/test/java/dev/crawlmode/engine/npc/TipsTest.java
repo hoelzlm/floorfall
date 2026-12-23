@@ -63,8 +63,15 @@ class TipsTest {
     void theDescentWindowIsAnnouncedBeforeAndWhileItIsOpen() {
         Tips tips = load("window-soon | {minutes-until-window} to go.\nwindow-open | Run, {minutes-left} left.\nalways | Rest.");
         assertEquals("Rest.", tips.next(ANA, untilWindow(16 * MINUTE)));
-        assertEquals("15 to go.", tips.next(ANA, untilWindow(14 * MINUTE + 1)));
-        assertEquals("Run, 10 left.", tips.next(BEN, untilWindow(0)));
+        assertEquals("15 minutes to go.", tips.next(ANA, untilWindow(14 * MINUTE + 1)));
+        assertEquals("Run, 10 minutes left.", tips.next(BEN, untilWindow(0)));
+    }
+
+    @Test
+    void oneMinuteIsNotOneMinutes() {
+        Tips tips = load("window-soon | {minutes-until-window} to go.\nwindow-open | {minutes-left} left.\nalways | Rest.");
+        assertEquals("1 minute to go.", tips.next(ANA, untilWindow(MINUTE)));
+        assertEquals("1 minute left.", tips.next(BEN, new Situation(1, MINUTE, 0, 0, Belongings.NONE, Situation.Companion.NONE)));
     }
 
     @Test
@@ -83,7 +90,7 @@ class TipsTest {
             for (Situation.Companion companion : Situation.Companion.values()) {
                 for (int talk = 0; talk < 20; talk++) {
                     String text = tips.next(ANA, situation(floor, talk % 3, new Belongings(talk, talk % 2, talk % 4), companion));
-                    assertFalse(text.isBlank() || text.contains("{"), text);
+                    assertFalse(text.isBlank() || text.contains("{") || text.contains("minutes minutes"), text);
                 }
             }
         }

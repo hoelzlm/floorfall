@@ -26,7 +26,6 @@ import net.neoforged.neoforge.event.entity.living.LivingEvent;
 
 final class AchievementAdapter {
     private static final String RESOURCE = "/data/crawlmode/achievement/achievements.txt";
-    static final String TAG_RANK = "crawlmode_rank:";
 
     private AchievementAdapter() {}
 
@@ -52,9 +51,9 @@ final class AchievementAdapter {
             return Optional.empty();
         }
         for (String tag : victim.entityTags()) {
-            if (tag.startsWith(TAG_RANK)) {
+            if (tag.startsWith(Rank.MOB_TAG)) {
                 for (Rank rank : Rank.values()) {
-                    if (rank.key().equals(tag.substring(TAG_RANK.length()))) {
+                    if (rank.key().equals(tag.substring(Rank.MOB_TAG.length()))) {
                         return Optional.of(new Event.MobKilled(player.getUUID(), rank));
                     }
                 }
@@ -73,7 +72,7 @@ final class AchievementAdapter {
             if (e.getEntity() instanceof ServerPlayer player) {
                 String item = BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).toString();
                 if (e.getItem().has(DataComponents.FOOD)) {
-                    sink.accept(new Event.Counted(player.getUUID(), "meal"));
+                    sink.accept(new Event.Counted(player.getUUID(), Triggers.MEAL));
                 }
                 SillyTriggers.eat(item).ifPresent(t -> sink.accept(new Event.Triggered(player.getUUID(), t)));
             }
@@ -90,7 +89,7 @@ final class AchievementAdapter {
             String type = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
             SillyTriggers.kill(type).ifPresent(t -> out.add(new Event.Triggered(player.getUUID(), t)));
             out.add(new Event.Counted(player.getUUID(), "kill.any"));
-            if (victim.entityTags().contains(TAG_RANK + Rank.GRUNT.key())) {
+            if (victim.entityTags().contains(Rank.GRUNT.tag())) {
                 out.add(new Event.Counted(player.getUUID(), "kill.grunt"));
             }
         }

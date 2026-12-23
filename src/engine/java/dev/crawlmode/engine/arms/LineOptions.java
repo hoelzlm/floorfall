@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.arms;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -10,10 +11,10 @@ final class LineOptions {
         for (int i = from; i < parts.length; i++) {
             String[] pair = parts[i].split("=", 2);
             if (pair.length != 2) {
-                throw new ArsenalFormatException("bad option '" + parts[i] + "'");
+                throw new DataFormatException("bad option '" + parts[i] + "'");
             }
             if (values.put(pair[0], pair[1]) != null) {
-                throw new ArsenalFormatException("'" + pair[0] + "' given twice");
+                throw new DataFormatException("'" + pair[0] + "' given twice");
             }
         }
     }
@@ -21,7 +22,7 @@ final class LineOptions {
     String text(String name) {
         String value = values.remove(name);
         if (value == null) {
-            throw new ArsenalFormatException("missing '" + name + "'");
+            throw new DataFormatException("missing '" + name + "'");
         }
         return value;
     }
@@ -35,20 +36,20 @@ final class LineOptions {
             }
         } catch (NumberFormatException ignored) {
         }
-        throw new ArsenalFormatException("'" + name + "' must be a number above 0");
+        throw new DataFormatException("'" + name + "' must be a number above 0");
     }
 
     int whole(String name) {
         double number = number(name);
         if (number != Math.rint(number) || number > Integer.MAX_VALUE) {
-            throw new ArsenalFormatException("'" + name + "' must be a whole number");
+            throw new DataFormatException("'" + name + "' must be a whole number");
         }
         return (int) number;
     }
 
     void expectNoMore() {
         if (!values.isEmpty()) {
-            throw new ArsenalFormatException("unknown option '" + values.keySet().iterator().next() + "'");
+            throw new DataFormatException("unknown option '" + values.keySet().iterator().next() + "'");
         }
     }
 }

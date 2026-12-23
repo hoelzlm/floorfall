@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 public record Explosive(String id, double power, double radius, double selfShare, Payload payload) {
+    public static final Shove SHOVE = new Shove(0.7, 0.35);
     private static final double SHARE_LOST_AT_THE_EDGE = 0.5;
 
     public List<Double> figures() {

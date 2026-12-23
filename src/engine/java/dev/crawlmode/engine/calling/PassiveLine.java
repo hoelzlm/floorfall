@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.calling;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -13,7 +14,7 @@ final class PassiveLine {
         for (int i = 1; i < parts.length; i++) {
             String[] pair = parts[i].split("=", 2);
             if (pair.length != 2 || values.put(pair[0], pair[1]) != null) {
-                throw new CallingFormatException("bad option '" + parts[i] + "'");
+                throw new DataFormatException("bad option '" + parts[i] + "'");
             }
         }
     }
@@ -22,7 +23,7 @@ final class PassiveLine {
         PassiveLine line = new PassiveLine(text);
         Passive passive = line.read();
         if (!line.values.isEmpty()) {
-            throw new CallingFormatException("unknown option '" + line.values.keySet().iterator().next() + "'");
+            throw new DataFormatException("unknown option '" + line.values.keySet().iterator().next() + "'");
         }
         return passive;
     }
@@ -40,17 +41,17 @@ final class PassiveLine {
             case "showtime" -> new Passive.Showtime(whole("kills"), number("within"), number("radius"), number("seconds"),
                     share("bosses"));
             case "belch" -> new Passive.Belch(number("power"), number("radius"), number("heal"));
-            default -> throw new CallingFormatException("unknown passive '" + kind + "'");
+            default -> throw new DataFormatException("unknown passive '" + kind + "'");
         };
     }
 
     private double number(String name) {
         String text = values.remove(name);
         if (text == null) {
-            throw new CallingFormatException("missing '" + name + "'");
+            throw new DataFormatException("missing '" + name + "'");
         }
         if (!text.matches("\\d{1,6}(\\.\\d+)?") || Double.parseDouble(text) <= 0) {
-            throw new CallingFormatException(name + " must be a number above 0, not '" + text + "'");
+            throw new DataFormatException(name + " must be a number above 0, not '" + text + "'");
         }
         return Double.parseDouble(text);
     }
@@ -58,7 +59,7 @@ final class PassiveLine {
     private double share(String name) {
         double number = number(name);
         if (number > 1) {
-            throw new CallingFormatException(name + " must be a share of at most 1");
+            throw new DataFormatException(name + " must be a share of at most 1");
         }
         return number;
     }
@@ -66,7 +67,7 @@ final class PassiveLine {
     private int whole(String name) {
         double number = number(name);
         if (number != Math.rint(number)) {
-            throw new CallingFormatException(name + " must be a whole number");
+            throw new DataFormatException(name + " must be a whole number");
         }
         return (int) number;
     }

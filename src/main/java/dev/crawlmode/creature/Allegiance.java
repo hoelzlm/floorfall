@@ -45,7 +45,7 @@ public final class Allegiance {
         before.entityTags().stream().filter(tag -> PERSONAL.stream().noneMatch(tag::startsWith)).toList().forEach(after::addTag);
     }
 
-    static boolean isUnpaid(Entity entity) {
+    public static boolean isUnpaid(Entity entity) {
         return entity.entityTags().contains(TAG_UNPAID);
     }
 

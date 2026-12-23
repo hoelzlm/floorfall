@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.IOException;
 import java.io.StringReader;
@@ -32,13 +33,13 @@ class CreaturesTest {
     }
 
     private static void rejects(String text, String fragment) {
-        FactionFormatException e = assertThrows(FactionFormatException.class, () -> load(text));
+        DataFormatException e = assertThrows(DataFormatException.class, () -> load(text));
         assertTrue(e.getMessage().contains(fragment), e.getMessage());
     }
 
     @Test
     void readsACreatureFromItsLine() {
-        assertEquals(new Creature("imp", 0.7, 1.3, 1.0, 0.3, 9, 0.4, "minecraft:entity.piglin", 1.5f, Flight.NONE, false),
+        assertEquals(new Creature("imp", 0.7, 1.3, 1.0, 0.3, 9, 0.4, "minecraft:entity.piglin", 1.5f, Flight.NONE, Behaviour.WALKER, false),
                 load("# a comment\n\n" + IMP).creature("imp").orElseThrow());
     }
 
@@ -59,6 +60,15 @@ class CreaturesTest {
         rejects(IMP.replace("width=0.7", "width=3.2 lair=true"), "room");
         rejects(IMP.replace("height=1.3", "height=5.1 lair=true"), "room");
         rejects(IMP + " lair=yes", "lair must be true or false");
+    }
+
+    @Test
+    void aCreatureSaysHowItBehaves() {
+        assertEquals(Behaviour.GHOST, load(IMP + " behaviour=ghost").creature("imp").orElseThrow().behaviour());
+        assertEquals(Behaviour.FLYER, load(IMP + " behaviour=flyer hover=2").creature("imp").orElseThrow().behaviour());
+        rejects(IMP + " behaviour=teapot", "teapot");
+        rejects(IMP + " hover=2", "flyer");
+        rejects(IMP + " behaviour=flyer", "hover");
     }
 
     @Test

@@ -86,15 +86,17 @@ public final class CrawlAdapter {
 
     private CrawlAdapter() {}
 
+    private static void pass(Event event) {
+        if (engine != null) {
+            apply(engine.handle(event));
+        }
+    }
+
     public static void register(IEventBus modBus, ModContainer container) {
         FloorMapAdapter.register(modBus, container);
         SettingsFile.register(container);
         DifficultyAdapter.register(() -> Optional.ofNullable(engine).map(CrawlEngine::difficulty));
-        HandbookAdapter.register(modBus, e -> {
-            if (engine != null) {
-                apply(engine.handle(e));
-            }
-        });
+        HandbookAdapter.register(modBus, CrawlAdapter::pass);
         CreatureTypes.register(modBus);
         CreatureCombat.register(modBus, FactionMobs::factions, BossAdapter::loadBosses,
                 (level, x, z) -> TemplateFloorAdapter.layoutFor(level).filter(layout -> layout.isVillage(x, z)).isPresent(),
@@ -105,46 +107,25 @@ public final class CrawlAdapter {
                     }
 
                     @Override
+                    public boolean isPlacedByACrawler(ServerLevel level, BlockPos at) {
+                        return TemplateFloorAdapter.isPlacedByACrawler(level, at);
+                    }
+
+                    @Override
                     public void staged(String factionId, BossMoment moment, Collection<ServerPlayer> audience) {
-                        if (engine != null) {
-                            apply(engine.handle(new Event.BossStaged(factionId, moment,
-                                    audience.stream().map(ServerPlayer::getUUID).collect(Collectors.toSet()))));
-                        }
+                        pass(new Event.BossStaged(factionId, moment,
+                                    audience.stream().map(ServerPlayer::getUUID).collect(Collectors.toSet())));
                     }
                 });
         HostChat.register(modBus);
         CreativeTab.register(modBus);
-        AidAdapter.register(modBus, e -> {
-            if (engine != null) {
-                apply(engine.handle(e));
-            }
-        });
+        AidAdapter.register(modBus, CrawlAdapter::pass);
         NpcTypes.register(modBus);
-        NpcAdapter.register(modBus, e -> {
-            if (engine != null) {
-                apply(engine.handle(e));
-            }
-        });
-        PetAdapter.register(e -> {
-            if (engine != null) {
-                apply(engine.handle(e));
-            }
-        });
-        ProgressionAdapter.register(modBus, e -> {
-            if (engine != null) {
-                apply(engine.handle(e));
-            }
-        });
-        SpellAdapter.register(modBus, e -> {
-            if (engine != null) {
-                apply(engine.handle(e));
-            }
-        });
-        AudienceAdapter.register(modBus, e -> {
-            if (engine != null) {
-                apply(engine.handle(e));
-            }
-        });
+        NpcAdapter.register(modBus, CrawlAdapter::pass);
+        PetAdapter.register(CrawlAdapter::pass);
+        ProgressionAdapter.register(modBus, CrawlAdapter::pass);
+        SpellAdapter.register(modBus, CrawlAdapter::pass);
+        AudienceAdapter.register(modBus, CrawlAdapter::pass);
         Arms.register(modBus, new CrawlHooks() {
             @Override
             public boolean rescue(UUID crawler, int piecesWorn) {
@@ -163,9 +144,7 @@ public final class CrawlAdapter {
 
             @Override
             public void restoreMana(UUID crawler, double amount) {
-                if (engine != null) {
-                    apply(engine.handle(new Event.ManaRestored(crawler, amount)));
-                }
+                pass(new Event.ManaRestored(crawler, amount));
             }
         });
         CallingAdapter.register(modBus, new CallingHooks() {
@@ -183,16 +162,8 @@ public final class CrawlAdapter {
             public boolean isChoosing(UUID crawler) {
                 return engine != null && engine.isChoosingCalling(crawler);
             }
-        }, e -> {
-            if (engine != null) {
-                apply(engine.handle(e));
-            }
-        });
-        LootBoxAdapter.register(modBus, e -> {
-            if (engine != null) {
-                apply(engine.handle(e));
-            }
-        });
+        }, CrawlAdapter::pass);
+        LootBoxAdapter.register(modBus, CrawlAdapter::pass);
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> TemplateFloorAdapter.deleteLeftovers(e.getServer()));
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onServerStarting);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onServerStopped);
@@ -201,26 +172,10 @@ public final class CrawlAdapter {
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onServerTick);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onTravel);
-        AchievementAdapter.registerSilly(ev -> {
-            if (engine != null) {
-                apply(engine.handle(ev));
-            }
-        });
-        BossAdapter.register(e -> {
-            if (engine != null) {
-                apply(engine.handle(e));
-            }
-        });
-        TemplateFloorAdapter.register(e -> {
-            if (engine != null) {
-                apply(engine.handle(e));
-            }
-        });
-        SafeRoomAdapter.register(e -> {
-            if (engine != null) {
-                apply(engine.handle(e));
-            }
-        });
+        AchievementAdapter.registerSilly(CrawlAdapter::pass);
+        BossAdapter.register(CrawlAdapter::pass);
+        TemplateFloorAdapter.register(CrawlAdapter::pass);
+        SafeRoomAdapter.register(CrawlAdapter::pass);
         SafeRoomAdapter.registerRules(crawler -> engine != null && engine.isInSafeRoom(crawler));
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent e) -> {
             if (engine != null) {
@@ -318,7 +273,7 @@ public final class CrawlAdapter {
         for (Effect effect : effects) {
             switch (effect) {
                 case Effect.TimerSkipped skipped -> source.sendSuccess(
-                        () -> Component.literal("Floor Timer set to " + (skipped.remainingTicks() / 20) + " seconds remaining"),
+                        () -> Component.literal("Floor Timer set to " + (skipped.remainingTicks() / Clock.TICKS_PER_SECOND) + " seconds remaining"),
                         true);
                 case Effect.SkipRefused ignored -> source.sendFailure(
                         Component.literal("No Crawl or Floor is running, nothing to skip"));
@@ -428,16 +383,16 @@ public final class CrawlAdapter {
 
     private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (engine != null && event.getEntity() instanceof ServerPlayer player) {
-            apply(engine.handle(new Event.CrawlerJoined(player.getUUID())));
             if (Floors.numberOf(player.level()).isPresent()) {
                 apply(engine.handle(new Event.CrawlerFoundOnFloor(player.getUUID())));
             }
+            apply(engine.handle(new Event.CrawlerJoined(player.getUUID())));
         }
     }
 
     private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (engine != null && event.getEntity() instanceof ServerPlayer player) {
-            engine.handle(new Event.CrawlerLeft(player.getUUID()));
+            apply(engine.handle(new Event.CrawlerLeft(player.getUUID())));
             PetAdapter.dismiss(server, player.getUUID());
             timerHud.remove(player.getUUID());
         }
@@ -492,6 +447,8 @@ public final class CrawlAdapter {
                         timerHud.show(player, timer.remainingTicks());
                     }
                 }
+                case Effect.HideTimer hide -> timerHud.remove(hide.crawler());
+                case Effect.BeginAnew ignored -> apply(engine.handle(new Event.ApocalypseCommanded()));
                 case Effect.OpenStairwells open -> TemplateFloorAdapter.openStairwells(server, open.floor());
                 case Effect.SealStairwells seal -> TemplateFloorAdapter.sealStairwells(server, seal.floor());
                 case Effect.StairwellSealed sealed -> StairwellAdapter.sealed(server, sealed);

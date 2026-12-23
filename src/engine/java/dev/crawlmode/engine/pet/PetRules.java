@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.pet;
 
+import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.faction.Creature;
@@ -56,7 +57,7 @@ public record PetRules(String id, double width, double height, double eyeHeight,
         return new PetRules(line.tokens().get(1), width, height, eye, options.positive("speed"), options.id("voice"),
                 options.has("pitch") ? options.count("pitch") / 100f : 1f, options.positive("health"),
                 options.positive("health-per-level"), options.positive("damage"), options.positive("damage-per-level"),
-                smallest, largest, grownAt, options.count("rest") * 20L);
+                smallest, largest, grownAt, (long) options.count("rest") * Clock.TICKS_PER_SECOND);
     }
 
     PetForm formAt(int level) {

@@ -4,8 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class FloorTimer {
-    private static final long TICKS_PER_SECOND = 20;
-    private static final long[] WARNING_TICKS = {10 * 60 * TICKS_PER_SECOND, 60 * TICKS_PER_SECOND, 10 * TICKS_PER_SECOND};
+    private static final long[] WARNING_TICKS = {10 * 60 * Clock.TICKS_PER_SECOND, 60 * Clock.TICKS_PER_SECOND, 10 * Clock.TICKS_PER_SECOND};
     private static final String[] WARNING_TOPICS = {"timer-10m", "timer-1m", "timer-10s"};
 
     private final long totalTicks;
@@ -50,7 +49,7 @@ final class FloorTimer {
     }
 
     static long minutesToTicks(int minutes) {
-        return minutes * 60L * TICKS_PER_SECOND;
+        return minutes * 60L * Clock.TICKS_PER_SECOND;
     }
 
     long remaining() {
@@ -96,6 +95,6 @@ final class FloorTimer {
     }
 
     private long secondsLeft() {
-        return (remaining() + TICKS_PER_SECOND - 1) / TICKS_PER_SECOND;
+        return (remaining() + Clock.TICKS_PER_SECOND - 1) / Clock.TICKS_PER_SECOND;
     }
 }

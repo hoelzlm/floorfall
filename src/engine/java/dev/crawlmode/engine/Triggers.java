@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 public final class Triggers {
     public static final String BOSS_KILL = "kill.boss";
     public static final String DEADLY_FALL = "death.fall";
+    public static final String MEAL = "meal";
     static final String STAIRWELL_REACHED = "reach.stairwell";
     static final String DESCENT_WINDOW_REACHED = "reach.descent-window";
 

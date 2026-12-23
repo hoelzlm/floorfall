@@ -2,6 +2,7 @@ package dev.crawlmode.client;
 
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.audience.SponsorCrates;
+import dev.crawlmode.client.FloorMapSettings.Corner;
 import dev.crawlmode.client.creature.CreatureShape;
 import dev.crawlmode.engine.audience.AudienceView;
 import dev.crawlmode.engine.audience.Trend;
@@ -34,13 +35,13 @@ public final class AudienceClient {
     private static final int TEXT = 0xFFFFFFFF;
     private static final double CATCH_UP = 0.2;
 
-    private static Optional<AudienceView> view = Optional.empty();
+    private static AudienceView view;
     private static double counted;
 
     private AudienceClient() {}
 
     static Optional<AudienceView> view() {
-        return view;
+        return Optional.ofNullable(view);
     }
 
     static Identifier icon(Trend trend) {
@@ -67,24 +68,24 @@ public final class AudienceClient {
 
     @SubscribeEvent
     static void onRegisterPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
-        event.register(AudiencePayload.TYPE, (payload, context) -> context.enqueueWork(() -> receive(payload.view())));
+        event.register(AudiencePayload.TYPE, (payload, context) -> context.enqueueWork(() -> receive(payload)));
     }
 
-    private static void receive(Optional<AudienceView> received) {
-        if (view.isEmpty()) {
-            counted = received.map(AudienceView::viewers).orElse(0L);
+    private static void receive(AudiencePayload payload) {
+        if (view == null) {
+            counted = payload.view().map(AudienceView::viewers).orElse(0L);
         }
-        view = received;
+        view = payload.view().orElse(null);
     }
 
     @SubscribeEvent
     static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        view = Optional.empty();
+        view = null;
     }
 
     @SubscribeEvent
     static void onClientTick(ClientTickEvent.Post event) {
-        view.ifPresent(shown -> {
+        view().ifPresent(shown -> {
             double left = shown.viewers() - counted;
             counted = Math.abs(left) < 1 ? shown.viewers() : counted + left * CATCH_UP;
         });
@@ -96,8 +97,8 @@ public final class AudienceClient {
                 AudienceClient::drawHud);
     }
 
-    static int leftEdgeAtTheBottom(Font font, int guiWidth) {
-        boolean atTheBottom = view.isPresent() && FloorMapSettings.CORNER.get() == FloorMapSettings.Corner.TOP_LEFT;
+    static int leftEdgeAtTheBottom(Font font, int guiWidth, int guiHeight) {
+        boolean atTheBottom = view != null && FloorMapClient.mapIn(Corner.TOP_LEFT, guiWidth, guiHeight).isPresent();
         return atTheBottom ? guiWidth - MARGIN - width(font) : guiWidth;
     }
 
@@ -111,17 +112,17 @@ public final class AudienceClient {
 
     private static void drawHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (view.isEmpty() || minecraft.player == null || minecraft.gui.screen() != null) {
+        if (view == null || minecraft.player == null || minecraft.gui.screen() != null) {
             return;
         }
         int width = width(minecraft.font);
-        boolean mapInTheWay = FloorMapSettings.CORNER.get() == FloorMapSettings.Corner.TOP_LEFT;
+        boolean mapInTheWay = FloorMapClient.mapIn(Corner.TOP_LEFT, graphics.guiWidth(), graphics.guiHeight()).isPresent();
         int left = mapInTheWay ? graphics.guiWidth() - MARGIN - width : MARGIN;
         int top = mapInTheWay ? graphics.guiHeight() - MARGIN - HEIGHT : MARGIN;
         graphics.fill(left, top, left + width, top + HEIGHT, BACKGROUND);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, eye(), left + PADDING, top + 2, ICON, ICON);
         graphics.text(minecraft.font, count(), left + 2 * PADDING + ICON, top + PADDING, TEXT);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon(view.get().trend()), left + width - PADDING - ICON, top + 2,
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon(view.trend()), left + width - PADDING - ICON, top + 2,
                 ICON, ICON);
     }
 }

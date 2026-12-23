@@ -1,5 +1,6 @@
 package dev.crawlmode.creature;
 
+import dev.crawlmode.engine.boss.SignatureRules;
 import dev.crawlmode.engine.faction.Ability;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -9,7 +10,6 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
 
 final class Impale extends Signature {
-    private static final int LOCKS_BEFORE = 16;
     private static final double HIGHEST = 6;
     private static final double HEADROOM = 0.3;
     private static final double CLIMB = 0.18;
@@ -34,10 +34,10 @@ final class Impale extends Signature {
             perch = Math.min(boss.floorHeight() + HIGHEST, ceiling) - mob.getBbHeight() - HEADROOM;
             shadow = mark(GroundMark.circle(level, GroundMark.Form.CIRCLE, boss.onFloor(aim()), ability.radius(), ability.windup() + 4));
         }
-        if (tick < ability.windup() - LOCKS_BEFORE) {
+        if (tick < SignatureRules.impaleLocksAt(ability)) {
             spot = boss.onFloor(aim());
             shadow.setPos(spot);
-        } else if (tick == ability.windup() - LOCKS_BEFORE) {
+        } else if (tick == SignatureRules.impaleLocksAt(ability)) {
             mob.playSound(SoundEvents.TRIDENT_RETURN, 2, 0.6F);
         }
         Vec3 way = spot.subtract(mob.position()).multiply(1, 0, 1);

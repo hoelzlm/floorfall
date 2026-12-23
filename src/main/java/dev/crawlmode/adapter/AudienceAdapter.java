@@ -7,7 +7,6 @@ import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.audience.AudienceRules;
-import dev.crawlmode.engine.audience.AudienceView;
 import dev.crawlmode.engine.audience.CrateLanding;
 import dev.crawlmode.engine.audience.KillStyle;
 import dev.crawlmode.engine.content.DataFile;
@@ -114,7 +113,8 @@ final class AudienceAdapter {
         if (style == KillStyle.SPELL) {
             return;
         }
-        ItemStack weapon = source.getDirectEntity() instanceof ItemSupplier thrown ? thrown.getItem() : source.getWeaponItem();
+        ItemStack weapon = source.getDirectEntity() instanceof ItemSupplier thrown && !thrown.getItem().isEmpty()
+                ? thrown.getItem() : source.getWeaponItem();
         if (weapon != null && !weapon.isEmpty()) {
             sink.accept(new Event.KilledWith(killer.getUUID(), BuiltInRegistries.ITEM.getKey(weapon.getItem()).toString()));
         }
@@ -125,17 +125,17 @@ final class AudienceAdapter {
     }
 
     static void show(MinecraftServer server, Effect.ShowAudience show) {
-        send(server, show.crawler(), Optional.of(show.view()));
+        send(server, show.crawler(), new AudiencePayload(Optional.of(show.view())));
     }
 
     static void clear(MinecraftServer server, Effect.ClearAudience clear) {
-        send(server, clear.crawler(), Optional.empty());
+        send(server, clear.crawler(), new AudiencePayload(Optional.empty()));
     }
 
-    private static void send(MinecraftServer server, UUID crawler, Optional<AudienceView> view) {
+    private static void send(MinecraftServer server, UUID crawler, AudiencePayload payload) {
         ServerPlayer player = server.getPlayerList().getPlayer(crawler);
         if (player != null && player.connection.hasChannel(AudiencePayload.TYPE)) {
-            PacketDistributor.sendToPlayer(player, new AudiencePayload(view));
+            PacketDistributor.sendToPlayer(player, payload);
         }
     }
 

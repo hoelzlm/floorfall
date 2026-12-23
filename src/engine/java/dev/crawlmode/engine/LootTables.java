@@ -1,9 +1,8 @@
 package dev.crawlmode.engine;
 
-import java.io.BufferedReader;
-import java.io.IOException;
+import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.content.DataFormatException;
 import java.io.Reader;
-import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -34,35 +33,18 @@ public final class LootTables {
         for (LootTier tier : LootTier.values()) {
             tables.put(tier, new Table());
         }
-        try (BufferedReader in = new BufferedReader(reader)) {
-            String raw;
-            int number = 0;
-            while ((raw = in.readLine()) != null) {
-                number++;
-                String line = raw.strip();
-                if (line.isEmpty() || line.startsWith("#")) {
-                    continue;
-                }
-                try {
-                    parseLine(line, tables);
-                } catch (LootTableFormatException e) {
-                    throw new LootTableFormatException("line " + number + ": " + e.getMessage());
-                }
-            }
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        DataFile.of("tables.txt", reader).forEachLine(line -> parseLine(line, tables));
         int previous = 0;
         for (LootTier tier : LootTier.values()) {
             Table table = tables.get(tier);
             if (table.rolls < 1) {
-                throw new LootTableFormatException(tier.key() + ": missing 'rolls'");
+                throw new DataFormatException(tier.key() + ": missing 'rolls'");
             }
             if (table.entries.isEmpty()) {
-                throw new LootTableFormatException(tier.key() + ": no entries");
+                throw new DataFormatException(tier.key() + ": no entries");
             }
             if (table.rolls < previous) {
-                throw new LootTableFormatException(tier.key() + ": rolls must not drop below the tier before it");
+                throw new DataFormatException(tier.key() + ": rolls must not drop below the tier before it");
             }
             previous = table.rolls;
         }
@@ -78,10 +60,10 @@ public final class LootTables {
             }
         }
         if (tier == null) {
-            throw new LootTableFormatException("unknown tier '" + parts[0] + "'");
+            throw new DataFormatException("unknown tier '" + parts[0] + "'");
         }
         if (parts.length < 3) {
-            throw new LootTableFormatException("expected '<tier> <kind> <id> ...'");
+            throw new DataFormatException("expected '<tier> <kind> <id> ...'");
         }
         Table table = tables.get(tier);
         if (parts[1].equals("rolls")) {
@@ -92,11 +74,11 @@ public final class LootTables {
             case "gear" -> LootItem.Kind.GEAR;
             case "food" -> LootItem.Kind.FOOD;
             case "aid" -> LootItem.Kind.AID;
-            default -> throw new LootTableFormatException("unknown kind '" + parts[1] + "'");
+            default -> throw new DataFormatException("unknown kind '" + parts[1] + "'");
         };
         String id = parts[2];
         if (kind == LootItem.Kind.AID && !STAIRWELL_AIDS.contains(id)) {
-            throw new LootTableFormatException("unknown Stairwell Aid '" + id + "'");
+            throw new DataFormatException("unknown Stairwell Aid '" + id + "'");
         }
         int weight = 0;
         int count = 1;
@@ -104,7 +86,7 @@ public final class LootTables {
         for (int i = 3; i < parts.length; i++) {
             String[] kv = parts[i].split("=", 2);
             if (kv.length != 2) {
-                throw new LootTableFormatException("bad option '" + parts[i] + "'");
+                throw new DataFormatException("bad option '" + parts[i] + "'");
             }
             switch (kv[0]) {
                 case "weight" -> weight = positive(kv[1], "weight");
@@ -112,15 +94,15 @@ public final class LootTables {
                 case "enchant" -> {
                     int colon = kv[1].lastIndexOf(':');
                     if (colon <= 0) {
-                        throw new LootTableFormatException("enchant must be 'id:level'");
+                        throw new DataFormatException("enchant must be 'id:level'");
                     }
                     enchants.put(kv[1].substring(0, colon), positive(kv[1].substring(colon + 1), "enchant level"));
                 }
-                default -> throw new LootTableFormatException("unknown option '" + kv[0] + "'");
+                default -> throw new DataFormatException("unknown option '" + kv[0] + "'");
             }
         }
         if (weight < 1) {
-            throw new LootTableFormatException("missing 'weight'");
+            throw new DataFormatException("missing 'weight'");
         }
         table.entries.add(new Entry(new LootItem(kind, id, count, Map.copyOf(enchants)), weight));
     }
@@ -133,7 +115,7 @@ public final class LootTables {
             }
         } catch (NumberFormatException ignored) {
         }
-        throw new LootTableFormatException(what + " must be a whole number of at least 1");
+        throw new DataFormatException(what + " must be a whole number of at least 1");
     }
 
     public int rolls(LootTier tier) {

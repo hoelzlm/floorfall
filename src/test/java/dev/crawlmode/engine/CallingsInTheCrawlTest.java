@@ -421,4 +421,44 @@ class CallingsInTheCrawlTest {
         engine.tick();
         assertEquals(new CallingView.None(), view(engine.handle(new Event.StairwellUsed(ANA)), ANA).orElseThrow());
     }
+
+    @Test
+    void anOpenChoiceEndsWithACollapseWhileAway() {
+        CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA, BEN);
+        descend(engine, BEN);
+        engine.handle(new Event.StairwellUsed(ANA));
+        collapse(engine);
+        descend(engine, BEN);
+        engine.handle(new Event.StairwellUsed(ANA));
+        assertTrue(engine.isChoosingCalling(ANA));
+        engine.handle(new Event.CrawlerLeft(ANA));
+        collapse(engine);
+        engine.handle(new Event.FloorSkipped(OptionalInt.empty()));
+        engine.tick();
+        collapse(engine);
+
+        List<Effect> back = engine.handle(new Event.CrawlerJoined(ANA));
+
+        assertTrue(engine.isEliminated(ANA));
+        assertFalse(engine.isChoosingCalling(ANA));
+        assertEquals(new CallingView.None(), view(back, ANA).orElseThrow());
+        assertEquals(List.of(), engine.handle(new Event.CallingChosen(ANA, "fists")));
+    }
+
+    @Test
+    void anOpenChoiceEndsWithTheCrawl() {
+        CrawlEngine engine = crawl();
+        walkToFloorThree(engine);
+        engine.handle(new Event.CrawlerDied(ANA));
+
+        assertFalse(engine.isChoosingCalling(ANA));
+        assertEquals(List.of(), engine.handle(new Event.CallingChosen(ANA, "fists")));
+        clock.advance(2 * MINUTE);
+        assertTrue(last(engine.tick(), Effect.CallingBegins.class).isEmpty());
+
+        engine.handle(new Event.ApocalypseCommanded());
+        engine.handle(new Event.ApocalypseCommanded());
+        assertFalse(engine.isChoosingCalling(ANA));
+        assertTrue(engine.passive(ANA).isEmpty());
+    }
 }

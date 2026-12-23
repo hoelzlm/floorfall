@@ -196,14 +196,14 @@ class ProgressionInTheCrawlTest {
     }
 
     @Test
-    void killsAfterTheLastFloorCollapsedAreHarmless() {
+    void killsAfterTheLastFloorCollapsedCountForNothing() {
         CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA);
         for (int floor = 1; floor <= CrawlEngine.FINAL_FLOOR; floor++) {
             clock.advance(CrawlConfig.DEFAULT_FLOOR_TIMER_TICKS);
             engine.tick();
         }
         engine.handle(new Event.CrawlerJoined(BEN));
-        assertEquals(GRUNT * 5, experience(engine.handle(new Event.MobKilled(BEN, Rank.GRUNT)), BEN));
+        assertEquals(Optional.empty(), shown(engine.handle(new Event.MobKilled(BEN, Rank.GRUNT)), BEN));
     }
 
     @Test

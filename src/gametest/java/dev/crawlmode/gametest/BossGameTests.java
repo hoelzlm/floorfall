@@ -1,5 +1,6 @@
 package dev.crawlmode.gametest;
 
+import dev.crawlmode.arms.Arms;
 import dev.crawlmode.creature.BossLook;
 import dev.crawlmode.creature.CrawlCreature;
 import dev.crawlmode.creature.CreatureTypes;
@@ -7,16 +8,31 @@ import dev.crawlmode.creature.GroundMark;
 import dev.crawlmode.creature.Territory;
 import dev.crawlmode.engine.boss.Lair;
 import dev.crawlmode.engine.faction.AbilityKind;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 final class BossGameTests {
@@ -340,5 +356,127 @@ final class BossGameTests {
             }
         }
         throw new IllegalStateException("lamps everywhere");
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aShotFromTheDoorwayDoesNotHurtABoss(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "marble_goblins");
+        int x = fight.arena.origin().getX();
+        int z = fight.arena.origin().getZ();
+        fight.fighting().thenExecute(() -> {
+            Territory.bindTo(fight.boss, new Lair(x + 3, z - 1, x + 16, z + 16));
+            float before = fight.boss.getHealth();
+            fight.stand(fight.origin.add(2.6, 1, 7.5));
+            fight.hit(fight.boss, 7);
+            helper.assertValueEqual(fight.boss.getHealth(), before, "health after a shot from the doorway");
+            fight.stand(fight.origin.add(3.2, 1, 7.5));
+            fight.hit(fight.boss, 7);
+            helper.assertTrue(fight.boss.getHealth() < before, "no harm from inside the Lair");
+        }).thenSucceed();
+    }
+
+    private static void wallIn(Fight fight, Consumer<BlockPos> place) {
+        fight.stand(fight.origin.add(1.5, 1, 7.5));
+        fight.boss.setPos(fight.origin.add(11, 1, 7.5));
+        for (int y = 1; y < 4; y++) {
+            for (int x = 0; x < 3; x++) {
+                for (int z = 6; z < 9; z++) {
+                    if (x != 1 || z != 7 || y == 3) {
+                        place.accept(fight.arena.origin().offset(x, y, z));
+                    }
+                }
+            }
+        }
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aBossBreaksTheWallsACrawlerPuts(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "marble_goblins");
+        Map<BlockPos, BlockState> before = new HashMap<>();
+        fight.fighting().thenExecute(() -> {
+            fight.arena.set(4, 1, 7, Blocks.STONE);
+            before.putAll(fight.arena.blocks());
+            ItemStack stones = new ItemStack(Items.COBBLESTONE, 64);
+            fight.crawler.setItemInHand(InteractionHand.MAIN_HAND, stones);
+            wallIn(fight, at -> {
+                fight.crawler.gameMode.useItemOn(fight.crawler, fight.arena.level(), stones, InteractionHand.MAIN_HAND,
+                        new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+                helper.assertTrue(fight.arena.level().getBlockState(at).is(Blocks.COBBLESTONE), "nothing placed at " + at);
+            });
+        }).thenWaitUntil(() -> helper.assertTrue(fight.boss.hasLineOfSight(fight.crawler), "the Crawler is still hidden"))
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.is(BossLook.Mood.FIGHTING), "the Boss is " + fight.boss.bossLook());
+                    fight.arena.blocks().forEach((at, block) -> helper.assertTrue(block.is(Blocks.COBBLESTONE) || block.equals(before.get(at)),
+                            "the Boss changed what no Crawler placed at " + at));
+                })
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aBossThatCannotGetAtAHiddenCrawlerStartsOver(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "marble_goblins");
+        Map<BlockPos, BlockState> before = new HashMap<>();
+        fight.until(fight.fighting().thenExecute(() -> {
+            fight.hit(fight.boss, 20);
+            wallIn(fight, at -> fight.arena.level().setBlockAndUpdate(at, Blocks.STONE.defaultBlockState()));
+            before.putAll(fight.arena.blocks());
+        }), "the fight goes on", () -> fight.is(BossLook.Mood.CALM))
+                .thenExecute(() -> {
+                    helper.assertValueEqual(fight.boss.getHealth(), fight.boss.getMaxHealth(), "health");
+                    helper.assertTrue(before.equals(fight.arena.blocks()), "the Boss broke the Structure");
+                })
+                .thenExecuteFor(100, () -> helper.assertTrue(fight.is(BossLook.Mood.CALM), "it fights a Crawler it cannot see"))
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aBossStaysWhenTheWorldTurnsPeaceful(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "marble_goblins");
+        MinecraftServer server = fight.arena.level().getServer();
+        Difficulty before = server.getWorldData().getDifficulty();
+        fight.fighting().thenExecute(() -> server.setDifficulty(Difficulty.PEACEFUL, true))
+                .thenIdle(10)
+                .thenExecute(() -> {
+                    server.setDifficulty(before, true);
+                    helper.assertFalse(fight.boss.isRemoved(), "the Boss is gone");
+                })
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void noVehicleTakesABossOutOfItsLair(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "ghost_bandits");
+        Minecart cart = EntityTypes.MINECART.create(fight.arena.level(), EntitySpawnReason.COMMAND);
+        fight.fighting().thenExecute(() -> {
+            cart.setPos(fight.boss.position());
+            fight.arena.level().addFreshEntity(cart);
+            helper.assertFalse(fight.boss.startRiding(cart), "the Boss got in");
+        }).thenExecuteFor(20, () -> helper.assertFalse(fight.boss.isPassenger(), "the Boss rides")).thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aBlowBeforeTheDecoysStandDoesNotEndTheShellGame(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "ghost_bandits");
+        fight.signature(AbilityKind.DECOYS, wound -> fight.until(wound.thenExecute(() -> fight.hit(fight.boss, 5)), "no decoys",
+                () -> decoys(fight).size() >= 2 && !fight.is(BossLook.Mood.STAGGERED)).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aDecoyFeedsNoPassive(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "ghost_bandits");
+        MinecraftServer server = fight.arena.level().getServer();
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withEntity(fight.crawler), "crawl calling party_popper");
+        Mob[] near = new Mob[1];
+        fight.signature(AbilityKind.DECOYS, wound -> fight.until(wound, "no decoys", () -> decoys(fight).size() >= 2)
+                .thenExecute(() -> {
+                    CrawlCreature decoy = decoys(fight).getFirst();
+                    Vec3 at = fight.arena.where(decoy);
+                    near[0] = fight.arena.dummy(at.x + 1, at.z);
+                    decoy.hurtServer(fight.arena.level(), fight.arena.level().damageSources().source(Arms.BLAST_DAMAGE, fight.crawler), 5);
+                    helper.assertTrue(decoy.isDeadOrDying(), "the decoy lives");
+                })
+                .thenIdle(20)
+                .thenExecute(() -> helper.assertValueEqual(near[0].getHealth(), near[0].getMaxHealth(), "health beside the decoy"))
+                .thenSucceed());
     }
 }

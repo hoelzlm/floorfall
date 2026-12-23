@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
@@ -30,7 +31,7 @@ class FactionsTest {
     }
 
     private static void rejects(String text, String fragment) {
-        FactionFormatException e = assertThrows(FactionFormatException.class, () -> load(text));
+        DataFormatException e = assertThrows(DataFormatException.class, () -> load(text));
         assertTrue(e.getMessage().contains(fragment), e.getMessage());
     }
 
@@ -73,6 +74,12 @@ class FactionsTest {
         rejects(VALID.replace("minecraft:zombie", "zombie"), "entity");
         rejects(VALID.replace("mob goblins grunt", "mob ghosts grunt"), "unknown faction");
         rejects(VALID + "mob goblins grunt entity=minecraft:zombie name=\"Dup\" health=5 damage=1 weight=9\n", "duplicate");
+    }
+
+    @Test
+    void rejectsUnknownOptions() {
+        rejects(VALID.replaceFirst(" weight=60", " weight=60 leavse=puddle"), "unknown option 'leavse'");
+        rejects(VALID.replaceFirst("floor=1", "floor=1 flor=2"), "unknown option 'flor'");
     }
 
     @Test

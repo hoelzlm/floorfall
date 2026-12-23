@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.faction;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -16,27 +17,27 @@ public record Ability(String id, AbilityKind kind, int cooldown, int windup, int
 
     public static Ability parse(OptionLine line) {
         if (line.tokens().size() < 3) {
-            throw new FactionFormatException("expected 'ability <id> <kind> ...'");
+            throw new DataFormatException("expected 'ability <id> <kind> ...'");
         }
         String id = line.tokens().get(1);
         String kindKey = line.tokens().get(2);
         AbilityKind kind = AbilityKind.fromKey(kindKey)
-                .orElseThrow(() -> new FactionFormatException("unknown ability kind '" + kindKey + "'"));
+                .orElseThrow(() -> new DataFormatException("unknown ability kind '" + kindKey + "'"));
         OptionLine.Options options = line.optionsFrom(3);
         options.allowOnly(Stream.concat(OPTIONS.stream(), Specials.OPTIONS.stream()).collect(Collectors.toSet()));
         for (String key : kind.required()) {
             if (!options.has(key)) {
-                throw new FactionFormatException("a " + kind.key() + " ability needs '" + key + "'");
+                throw new DataFormatException("a " + kind.key() + " ability needs '" + key + "'");
             }
         }
         int windup = options.count("windup");
         if (windup < SHORTEST_WINDUP) {
-            throw new FactionFormatException("windup must be at least " + SHORTEST_WINDUP + " ticks, so a Crawler can see it coming");
+            throw new DataFormatException("windup must be at least " + SHORTEST_WINDUP + " ticks, so a Crawler can see it coming");
         }
         double[] range = options.has("range") ? range(options.text("range")) : new double[] {0, 0};
         double below = options.has("below") ? options.count("below") / 100.0 : 1.0;
         if (below > 1.0) {
-            throw new FactionFormatException("below must be a percentage from 1 to 100");
+            throw new DataFormatException("below must be a percentage from 1 to 100");
         }
         return new Ability(id, kind, options.count("cooldown"), windup, options.has("active") ? options.count("active") : 0,
                 range[0], range[1], optional(options, "damage"), optional(options, "radius"), optional(options, "speed"), below,
@@ -59,7 +60,7 @@ public record Ability(String id, AbilityKind kind, int cooldown, int windup, int
             }
         } catch (NumberFormatException | ArrayIndexOutOfBoundsException ignored) {
         }
-        throw new FactionFormatException("range must look like MIN-MAX with MIN below MAX, not '" + text + "'");
+        throw new DataFormatException("range must look like MIN-MAX with MIN below MAX, not '" + text + "'");
     }
 
     public double damageAt(double distance) {

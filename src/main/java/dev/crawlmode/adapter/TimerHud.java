@@ -1,5 +1,6 @@
 package dev.crawlmode.adapter;
 
+import dev.crawlmode.engine.Clock;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -39,7 +40,7 @@ final class TimerHud {
     }
 
     static String format(long remainingTicks) {
-        long seconds = (remainingTicks + 19) / 20;
+        long seconds = Math.ceilDiv(remainingTicks, Clock.TICKS_PER_SECOND);
         return String.format("%02d:%02d", seconds / 60, seconds % 60);
     }
 }

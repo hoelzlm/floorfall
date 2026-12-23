@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.magic;
 
+import dev.crawlmode.engine.Clock;
 import java.util.Map;
 
 public record SpellDef(String id, String name, SpellShape shape, int colour, Map<Measure, Growth> measures, double bossShare,
@@ -24,7 +25,7 @@ public record SpellDef(String id, String name, SpellShape shape, int colour, Map
     }
 
     public int cooldownTicks(int rank) {
-        return SpellStrength.ticks(measure(Measure.COOLDOWN, rank));
+        return Clock.ticks(measure(Measure.COOLDOWN, rank));
     }
 
     public SpellStrength strength(int rank, double spellPower) {

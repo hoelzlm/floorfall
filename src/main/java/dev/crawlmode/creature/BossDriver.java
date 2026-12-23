@@ -12,10 +12,13 @@ import dev.crawlmode.engine.boss.Scattered;
 import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.AbilityStep;
 import dev.crawlmode.engine.floorgen.StandingRoom;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -27,10 +30,12 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -39,8 +44,8 @@ final class BossDriver implements BossScene {
     static final String TAG_DECOY = "crawlmode_decoy";
     private static final Identifier PACE = Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "boss_pace");
     private static final int LOOKS_AROUND_EVERY = 5;
-    private static final double ROOM_HEIGHT = 12;
     private static final double BESIDE = 2.5;
+    private static final double SMASHES_WITHIN = 1.5;
 
     private final CrawlCreature mob;
     private final BossDef def;
@@ -52,7 +57,8 @@ final class BossDriver implements BossScene {
     private Signature signature;
     private int actTicks;
     private int helpers;
-    private boolean crawlerInLair;
+    private List<ServerPlayer> crawlers = List.of();
+    private boolean seesACrawler;
 
     BossDriver(CrawlCreature mob, BossDef def, Hatchery hatchery, BossStaging staging) {
         this.mob = mob;
@@ -76,6 +82,9 @@ final class BossDriver implements BossScene {
             lookAround(level);
         }
         BossStep step = fight.tick(this);
+        if (fight.smashes()) {
+            smash(level);
+        }
         switch (step) {
             case BossStep.Wait() -> show(BossLook.Mood.CALM);
             case BossStep.Enter(boolean first) -> enter(level, first);
@@ -92,19 +101,34 @@ final class BossDriver implements BossScene {
     }
 
     private void lookAround(ServerLevel level) {
-        AABB lair = lairBox();
         helpers = helpersIn(level).size();
-        crawlerInLair = !level.getEntitiesOfClass(ServerPlayer.class, lair, BossDriver::plays).isEmpty();
-        if (crawlerInLair && mob.getTarget() == null) {
-            ServerPlayer nearest = (ServerPlayer) level.getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(), ROOM_HEIGHT * 2,
-                    player -> player instanceof ServerPlayer crawler && plays(crawler) && lair.contains(crawler.position()));
-            mob.setTarget(nearest);
+        crawlers = level.getEntitiesOfClass(ServerPlayer.class, lairBox(), crawler -> plays(crawler) && isInLair(crawler)).stream()
+                .sorted(Comparator.comparingDouble(mob::distanceToSqr)).toList();
+        seesACrawler = crawlers.stream().anyMatch(mob::hasLineOfSight);
+        if (!crawlers.isEmpty() && mob.getTarget() == null) {
+            mob.setTarget(crawlers.getFirst());
         }
-        Collection<ServerPlayer> audience = fight.isAwake() ? staging.audience(level, mob, def.factionId()) : List.of();
+        showBar(level);
+    }
+
+    void showBar(ServerLevel level) {
+        Collection<ServerPlayer> audience = fight.isOnStage(level.getGameTime()) ? staging.audience(level, mob, def.factionId()) : List.of();
         Set<ServerPlayer> gone = new HashSet<>(bar.getPlayers());
         audience.forEach(gone::remove);
         gone.forEach(bar::removePlayer);
         audience.forEach(bar::addPlayer);
+    }
+
+    private void smash(ServerLevel level) {
+        List<BlockPos> smashed = new ArrayList<>();
+        BlockPos.betweenClosedStream(mob.getBoundingBox().inflate(SMASHES_WITHIN)).map(BlockPos::immutable).forEach(smashed::add);
+        crawlers.stream().findFirst().map(crawler -> level.clip(new ClipContext(mob.getEyePosition(), crawler.getEyePosition(),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob)).getBlockPos()).ifPresent(smashed::add);
+        smashed.removeIf(at -> !staging.isPlacedByACrawler(level, at));
+        smashed.forEach(at -> level.destroyBlock(at, true, mob));
+        if (!smashed.isEmpty()) {
+            mob.playSound(SoundEvents.RAVAGER_ATTACK, 2, 0.7F);
+        }
     }
 
     private static boolean plays(ServerPlayer player) {
@@ -282,8 +306,7 @@ final class BossDriver implements BossScene {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
         }
-        return !fight.isOpenToHarm() || source.getEntity() == null
-                || !lairBox().inflate(0.5, 0, 0.5).contains(source.getEntity().position());
+        return !fight.isHurtBy(source.getEntity() != null && isInLair(source.getEntity()));
     }
 
     float admit(DamageSource source, float damage) {
@@ -317,7 +340,11 @@ final class BossDriver implements BossScene {
 
     AABB lairBox() {
         Lair lair = lair();
-        return new AABB(lair.minX(), floorHeight() - 1, lair.minZ(), lair.maxX(), floorHeight() + ROOM_HEIGHT, lair.maxZ());
+        return new AABB(lair.minX(), floorHeight() - 1, lair.minZ(), lair.maxX(), floorHeight() + Lair.HEIGHT, lair.maxZ());
+    }
+
+    private boolean isInLair(Entity entity) {
+        return lair().contains(entity.getX(), entity.getY(), entity.getZ(), floorHeight());
     }
 
     Vec3 onFloor(Vec3 at) {
@@ -368,7 +395,17 @@ final class BossDriver implements BossScene {
 
     @Override
     public boolean crawlerInLair() {
-        return crawlerInLair;
+        return !crawlers.isEmpty();
+    }
+
+    @Override
+    public boolean seesACrawler() {
+        return seesACrawler;
+    }
+
+    @Override
+    public long now() {
+        return mob.level().getGameTime();
     }
 
     @Override

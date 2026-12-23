@@ -1,6 +1,7 @@
 package dev.crawlmode.creature;
 
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.engine.faction.Behaviour;
 import dev.crawlmode.engine.faction.Creature;
 import dev.crawlmode.engine.faction.Creatures;
 import dev.crawlmode.engine.floorgen.FloorSpec;
@@ -63,23 +64,23 @@ public final class CreatureTypes {
         return CREATURES.creature(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath()).orElseThrow();
     }
 
-    private static EntityType.EntityFactory<CrawlCreature> behaviour(String id) {
-        return switch (id) {
-            case "clockwork_skitter", "gearwork_sentinel", "sparkcaller", "clockwork_colossus" -> MachineCreature::new;
-            case "dingo_rider", "dingo_packleader" -> RiderCreature::new;
-            case "rust_wasp", "hornet_matron", "venom_caller", "hive_queen" -> FlyingCreature::new;
-            case "ghost_cutthroat", "ghost_highwayman", "ghost_fence", "hollow_king" -> GhostCreature::new;
-            case "brood_egg" -> StillCreature::new;
-            default -> CrawlCreature::new;
+    private static EntityType.EntityFactory<CrawlCreature> factory(Behaviour behaviour) {
+        return switch (behaviour) {
+            case WALKER -> CrawlCreature::new;
+            case MACHINE -> MachineCreature::new;
+            case RIDER -> RiderCreature::new;
+            case FLYER -> FlyingCreature::new;
+            case GHOST -> GhostCreature::new;
+            case STILL -> StillCreature::new;
         };
     }
 
     private static Map<String, DeferredHolder<EntityType<?>, EntityType<CrawlCreature>>> registerAll() {
         Map<String, DeferredHolder<EntityType<?>, EntityType<CrawlCreature>>> types = new LinkedHashMap<>();
         for (Creature creature : CREATURES.all()) {
-            types.put(creature.id(), ENTITIES.registerEntityType(creature.id(), behaviour(creature.id()), MobCategory.MONSTER,
+            types.put(creature.id(), ENTITIES.registerEntityType(creature.id(), factory(creature.behaviour()), MobCategory.MONSTER,
                     builder -> builder.sized((float) creature.width(), (float) creature.height())
-                            .eyeHeight((float) creature.eyeHeight()).clientTrackingRange(8).notInPeaceful()));
+                            .eyeHeight((float) creature.eyeHeight()).clientTrackingRange(8)));
         }
         return Map.copyOf(types);
     }

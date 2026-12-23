@@ -28,6 +28,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -57,12 +58,22 @@ final class BossRewardGameTests {
                     CellPos cell = cells.get((int) (helper.getTick() / 40 % cells.size()));
                     crawler.teleportTo(cell.originX() + MIDDLE, FloorLayout.FLOOR_Y + 1, cell.originZ() + MIDDLE);
                 }
-                crawler.level().getEntitiesOfClass(CrawlCreature.class, crawler.getBoundingBox().inflate(FloorTemplate.SIZE),
-                        mob -> mob.entityTags().contains(Bosses.MOB_TAG + revealer())).forEach(found::set);
+                look();
                 helper.assertTrue(found.get() != null, "no Boss found");
                 stay();
                 helper.assertTrue(boss().bossLook().mood() == BossLook.Mood.FIGHTING, "the Boss is " + boss().bossLook());
             });
+        }
+
+        void look() {
+            crawler.level().getEntitiesOfClass(CrawlCreature.class, crawler.getBoundingBox().inflate(FloorTemplate.SIZE),
+                    mob -> mob.entityTags().contains(Bosses.MOB_TAG + revealer())).forEach(found::set);
+        }
+
+        void beatWhenItFights() {
+            stay();
+            helper.assertTrue(boss().bossLook().mood() == BossLook.Mood.FIGHTING, "the Boss is " + boss().bossLook());
+            beat();
         }
 
         private static String revealer() {
@@ -205,5 +216,72 @@ final class BossRewardGameTests {
                 .thenWaitUntil(() -> helper.assertTrue(
                         chaser.get().position().distanceTo(Vec3.atBottomCenterOf(chaser.get().getHomePosition())) < 9, "not back home"))
                 .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aBossThatVanishedComesBack(GameTestHelper helper) {
+        Hall hall = Hall.enter(helper);
+        AtomicReference<CrawlCreature> vanished = new AtomicReference<>();
+        hall.fighting().thenExecute(() -> {
+            vanished.set(hall.boss());
+            hall.found().set(null);
+            vanished.get().discard();
+        }).thenWaitUntil(() -> {
+            hall.look();
+            helper.assertTrue(hall.boss() != null && hall.boss() != vanished.get(), "no Boss came back");
+        }).thenWaitUntil(hall::beatWhenItFights)
+                .thenExecute(() -> helper.assertTrue(hall.opensItsGates(), "a gate behind the Boss is still closed"))
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aVisitElsewhereDoesNotFreezeTheFight(GameTestHelper helper) {
+        Hall hall = Hall.enter(helper);
+        AtomicReference<Vec3> beside = new AtomicReference<>();
+        hall.fighting().thenExecute(() -> {
+            hall.boss().setHealth(hall.boss().getMaxHealth() * 0.7F);
+            beside.set(hall.crawler().position());
+            travel(hall, 2, new Vec3(8, 100, 8));
+        }).thenIdle(200).thenExecute(() -> {
+            hall.found().set(null);
+            travel(hall, 1, beside.get());
+        }).thenWaitUntil(() -> {
+            hall.look();
+            helper.assertTrue(hall.boss() != null, "no Boss found");
+        }).thenIdle(20).thenExecute(() -> {
+            helper.assertValueEqual(hall.boss().getHealth(), hall.boss().getMaxHealth(), "health");
+        }).thenSucceed();
+    }
+
+    private static void travel(Hall hall, int floor, Vec3 at) {
+        hall.crawler().teleportTo(hall.helper().getLevel().getServer().getLevel(Floors.key(floor)), at.x, at.y, at.z, Set.of(), 0, 0, false);
+        MockCrawlers.arrive(hall.crawler());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theBossBarGoesWithWhoeverLeavesTheBossBehind(GameTestHelper helper) {
+        Hall hall = Hall.enter(helper);
+        PlayerList list = helper.getLevel().getServer().getPlayerList();
+        int near = list.getSimulationDistance();
+        int far = list.getViewDistance();
+        hall.fighting().thenWaitUntil(() -> helper.assertValueEqual(bars(hall), 1, "Boss bars"))
+                .thenExecute(() -> {
+                    list.setViewDistance(12);
+                    list.setSimulationDistance(5);
+                })
+                .thenIdle(40)
+                .thenExecute(() -> hall.crawler().teleportTo(hall.boss().getX() + 128, hall.boss().getY(), hall.boss().getZ()))
+                .thenIdle(200)
+                .thenExecute(() -> {
+                    list.setViewDistance(far);
+                    list.setSimulationDistance(near);
+                    helper.assertFalse(hall.boss().isRemoved(), "the Boss is not loaded");
+                    helper.assertValueEqual(bars(hall), 0, "Boss bars far away");
+                })
+                .thenSucceed();
+    }
+
+    private static int bars(Hall hall) {
+        return MockCrawlers.bars(hall.crawler(), hall.boss().getUUID()::equals);
     }
 }

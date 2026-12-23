@@ -71,8 +71,8 @@ class PetInTheCrawlTest {
     }
 
     @Test
-    void noEggHatchesOutsideTheCrawl() {
-        assertEquals(List.of(), waiting(EliminationConfig.DEFAULT, ANA).handle(new Event.PetEggUsed(ANA)));
+    void anEggOutsideTheCrawlOnlyGetsAnAnswer() {
+        assertEquals(List.of(says("pet.not-yet")), waiting(EliminationConfig.DEFAULT, ANA).handle(new Event.PetEggUsed(ANA)));
     }
 
     @Test
@@ -159,13 +159,13 @@ class PetInTheCrawlTest {
     }
 
     @Test
-    void aCrawlerWhoseFloorCollapsedWhileTheyWereAwayIsPulledOutOfTheirSafeRoom() {
+    void aCrawlerWhoseFloorCollapsedWhileTheyWereAwayLosesTheirPetAndTheirSafeRoom() {
         CrawlEngine engine = withPet(EliminationConfig.DEFAULT, ANA, BEN);
         engine.handle(new Event.SafeRoomDoorUsed(ANA, DOOR));
         engine.handle(new Event.CrawlerLeft(ANA));
         clock.advance(CrawlConfig.DEFAULT_FLOOR_TIMER_TICKS);
         engine.tick();
-        assertTrue(engine.handle(new Event.CrawlerJoined(ANA)).contains(new Effect.PullToFloor(ANA, 2)));
+        assertTrue(engine.handle(new Event.CrawlerJoined(ANA)).contains(new Effect.DismissPet(ANA)));
         assertFalse(engine.isInSafeRoom(ANA));
     }
 }

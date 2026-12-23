@@ -104,10 +104,9 @@ class EliminationTest {
 
     @Test
     void newCrawlDiscardsEveryFloorAndEverySafeRoomOfThePreviousOne() {
-        CrawlEngine engine = engine(SINGLE_PLAYER, CARL);
+        CrawlEngine engine = engine(SINGLE_PLAYER, CARL, DONUT);
         engine.handle(new Event.SafeRoomDoorUsed(CARL, new DoorPos(1, 1, 64, 1, DoorFacing.NORTH)));
         engine.handle(new Event.CrawlerDied(CARL));
-        engine.handle(new Event.CrawlerJoined(DONUT));
         engine.handle(new Event.SafeRoomDoorUsed(DONUT, new DoorPos(1, 1, 64, 1, DoorFacing.NORTH)));
 
         List<Effect> effects = engine.handle(new Event.FreshCrawlChosen(CARL));

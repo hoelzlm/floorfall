@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import java.io.StringReader;
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -23,7 +24,7 @@ class SpellRulesTest {
     }
 
     private static String refusal(String text) {
-        return assertThrows(SpellFormatException.class, () -> load(text)).getMessage();
+        return assertThrows(DataFormatException.class, () -> load(text)).getMessage();
     }
 
     @Test
@@ -63,11 +64,11 @@ class SpellRulesTest {
 
     @Test
     void aBadLineIsRefusedWithItsNumber() {
-        assertTrue(refusal(RANKS + BOLT.replace("bolt", "bolts")).startsWith("line 4: "));
+        assertTrue(refusal(RANKS + BOLT.replace("bolt", "bolts")).startsWith("spells.txt line 4: "));
         assertTrue(refusal(RANKS + BOLT.replace("power=5+1.5", "power=lots")).contains("power"));
         assertTrue(refusal(RANKS + BOLT.replace("ff8800", "orange")).contains("orange"));
         assertTrue(refusal(RANKS + BOLT.replace("zap |", "Zap! |")).contains("Zap!"));
-        assertTrue(refusal(RANKS + BOLT + BOLT).startsWith("line 5: "));
+        assertTrue(refusal(RANKS + BOLT + BOLT).startsWith("spells.txt line 5: "));
     }
 
     @Test

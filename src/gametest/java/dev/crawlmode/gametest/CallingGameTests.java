@@ -10,6 +10,7 @@ import dev.crawlmode.network.CastSpellPayload;
 import dev.crawlmode.network.ChooseCallingPayload;
 import dev.crawlmode.network.SpellbookPayload;
 import java.util.List;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
@@ -21,9 +22,11 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 
 final class CallingGameTests {
     private static final float DEADLY = 1000;
@@ -348,5 +351,59 @@ final class CallingGameTests {
                     helper.assertTrue(hurtByMonster(crawler), "the truce goes on");
                 })
                 .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void aBounceIsWeakerThanTheShotOfAnEnchantedBow(GameTestHelper helper) {
+        FloorArena arena = called(helper, "trick_shot_uncle");
+        ServerPlayer crawler = arena.crawler();
+        Mob first = sturdy(arena.dummy(6.5, 6.5));
+        List<Mob> others = List.of(sturdy(arena.dummy(8.5, 10.5)), sturdy(arena.dummy(8.5, 2.5)));
+        ItemStack bow = new ItemStack(Items.BOW);
+        bow.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.POWER), 5);
+        awake(helper, arena)
+                .thenExecute(() -> {
+                    Arrow arrow = new Arrow(arena.level(), crawler, new ItemStack(Items.ARROW), bow);
+                    arrow.shootFromRotation(crawler, 0, crawler.getYRot(), 0, 3, 0);
+                    arena.level().addFreshEntity(arrow);
+                })
+                .thenWaitUntil(() -> others.forEach(monster -> assertHurt(helper, monster)))
+                .thenExecute(() -> others.forEach(monster ->
+                        helper.assertTrue(lost(monster) < lost(first), lost(first) + " by the shot, " + lost(monster) + " by a bounce")))
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void aStrangerSurprisesAMonsterOnlyOnce(GameTestHelper helper) {
+        FloorArena arena = called(helper, "professional_stranger");
+        ServerPlayer friend = arena.companion(2.5, 8.5);
+        Mob monster = sturdy(arena.dummy(4.5, 6.5));
+        monster.setTarget(friend);
+        double first = strikeBeside(friend, arena.crawler(), monster);
+        double second = strikeBeside(friend, arena.crawler(), monster);
+        helper.assertTrue(first > 2.5 * second, first + " at first, then " + second);
+        helper.succeed();
+    }
+
+    private static double strikeBeside(ServerPlayer friend, ServerPlayer stranger, Mob monster) {
+        monster.damageCooldownTime = 0;
+        strike(friend, monster, 1);
+        monster.damageCooldownTime = 0;
+        double before = lost(monster);
+        strike(stranger, monster, 10);
+        return lost(monster) - before;
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void aPetKeepsTheTruceOfItsOwner(GameTestHelper helper) {
+        ServerPlayer crawler = MockCrawlers.join(helper);
+        onFloorThree(helper, crawler).thenExecute(() -> {
+            helper.assertTrue(view(crawler) instanceof CallingView.Choosing, "no Calling is on offer");
+            Mob monster = EntityTypes.HUSK.create(crawler.level(), EntitySpawnReason.COMMAND);
+            monster.setPos(crawler.position().add(1, 0, 0));
+            Wolf dog = EntityTypes.WOLF.create(crawler.level(), EntitySpawnReason.COMMAND);
+            dog.tame(crawler);
+            helper.assertFalse(monster.hurtServer(crawler.level(), crawler.damageSources().mobAttack(dog), 5), "the pet bit");
+        }).thenSucceed();
     }
 }

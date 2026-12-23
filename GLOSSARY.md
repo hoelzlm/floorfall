@@ -9,7 +9,7 @@ The moment the vanilla world is sealed off and every **Crawler**, including anyo
 _Avoid_: Start, intro, opt-in trigger
 
 **Crawl**:
-The whole forced descent through a stack of **Floors**, from the first **Floor** down as far as a **Crawler** survives.
+The whole forced descent through a stack of **Floors**, from the first **Floor** down as far as a **Crawler** survives. It is over when the last **Floor** collapses or nobody is left in it; whoever joins then stays in the overworld.
 _Avoid_: Run, campaign, dungeon
 
 **Crawler**:
@@ -17,7 +17,7 @@ A player participating in the **Crawl**, keeping whatever they owned at the **Ap
 _Avoid_: Player (when meaning a participant in the **Crawl**), contestant
 
 **Elimination**:
-A **Crawler**'s death ending their part in the **Crawl**, after which they spectate.
+A **Crawler**'s death ending their part in the **Crawl**, after which they spectate. Who is offline when their **Floor** collapses is eliminated on coming back, however deaths are set to count.
 _Avoid_: Permadeath, game over
 
 **Floor**:
@@ -25,7 +25,7 @@ One level of the **Crawl**, generated once as its own dimension of room and corr
 _Avoid_: Level, stage, map
 
 **Floor Timer**:
-The single countdown shared by every **Crawler** on a **Floor**, at whose end the **Floor** collapses and kills everyone still on it. A late arrival simply gets less time; an early one also has what is left on the **Floor** above, and sees the sum.
+The single countdown shared by every **Crawler** on a **Floor**, at whose end the **Floor** collapses and kills everyone still on it. It stands still while nobody is online. A late arrival simply gets less time; an early one also has what is left on the **Floor** above, and sees the sum.
 _Avoid_: Time limit, clock
 
 **Descent Window**:
@@ -57,7 +57,7 @@ The top rank of a **Faction**, optional and not guarding a **Stairwell**. Defeat
 _Avoid_: Guardian, miniboss
 
 **Lair**:
-The room a **Boss** stands in. It never leaves it, takes harm only from **Crawlers** inside it, and heals and starts over when they stay away for five seconds.
+The room a **Boss** stands in. It never leaves it, takes harm only from **Crawlers** and pets that stand inside it, and heals and starts over when no **Crawler** has been inside for five seconds, or when it cannot find the one who is.
 _Avoid_: Arena, boss room (in rules)
 
 **Phase**:
@@ -114,7 +114,7 @@ The box near the top of a **Crawler**'s screen that shows a Host line, wrapped t
 _Avoid_: Subtitle, toast, popup
 
 **Achievement**:
-A named feat the **System** recognises and rewards.
+A named feat the **System** recognises and rewards while a **Crawl** runs. A feat done before the **Apocalypse** counts for nothing and can be earned later.
 _Avoid_: Advancement, quest
 
 **Handbook**:
@@ -146,9 +146,13 @@ _Avoid_: Ability (that is a Shaman's), skill
 How practised a **Crawler** is in one **Spell**. Casts that take hold raise it, and a higher rank makes that Spell stronger.
 _Avoid_: Level (that is the Crawler's), spell level
 
+**Spellbook**:
+All **Spells** a **Crawler** knows, with their **Spell Ranks** and cooldowns, and which one is chosen. It is no item.
+_Avoid_: Spell list, tome
+
 **Spell Tome**:
 A book from a **Loot Box** that teaches the **Spell** on its cover and is used up. To a **Crawler** who knows the Spell it counts as practice towards the next **Spell Rank**.
-_Avoid_: Scroll, spellbook
+_Avoid_: Scroll, **Spellbook** (that is what a **Crawler** knows)
 
 **Character Sheet**:
 The screen where a **Crawler** sees their **Calling**, **Level**, **Mana**, **Stats**, **Viewers** and **Sponsors** and spends **Stat** points.
@@ -167,7 +171,7 @@ The record of how one **Crawler** has played in this **Crawl**, counted in deeds
 _Avoid_: Statistics, history, log
 
 **Truce**:
-The time a **Crawler** has an open choice of **Calling**: monsters do not notice them, nothing hurts them, and they hurt nothing.
+The time a **Crawler** has an open choice of **Calling**: monsters do not notice them, nothing hurts them, and neither they nor their pets hurt anything.
 _Avoid_: Invulnerability, god mode, grace period
 
 **Audience**:

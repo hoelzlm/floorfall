@@ -10,7 +10,6 @@ import java.util.stream.IntStream;
 
 public final class Aim {
     private static final double CONE_COSINE = Math.cos(Math.toRadians(35));
-    private static final double SIGHT_COSINE = Math.cos(Math.toRadians(12));
 
     private Aim() {}
 
@@ -33,9 +32,10 @@ public final class Aim {
         return eye.distanceTo(target) <= reach && cosine(eye, look, target) >= CONE_COSINE;
     }
 
-    public static OptionalInt sighted(Vector eye, Vector look, List<Vector> targets, double reach) {
+    public static OptionalInt sighted(Vector eye, Vector look, List<Vector> targets, double reach, double degrees) {
+        double cone = Math.cos(Math.toRadians(degrees));
         return IntStream.range(0, targets.size())
-                .filter(i -> eye.distanceTo(targets.get(i)) <= reach && cosine(eye, look, targets.get(i)) >= SIGHT_COSINE)
+                .filter(i -> eye.distanceTo(targets.get(i)) <= reach && cosine(eye, look, targets.get(i)) >= cone)
                 .boxed()
                 .max(Comparator.comparingDouble(i -> cosine(eye, look, targets.get(i))))
                 .map(OptionalInt::of)

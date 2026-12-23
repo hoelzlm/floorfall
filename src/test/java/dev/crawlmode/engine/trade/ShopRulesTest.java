@@ -93,6 +93,15 @@ class ShopRulesTest {
     }
 
     @Test
+    void everyRuleIsGivenOnceAndForSomethingThatExists() {
+        rejects("'coins ghost'", PAY + "coins ghost least=1 most=2\n" + STOCK);
+        rejects("'floor 9'", PAY + "floor 9 factor=2\n" + STOCK);
+        rejects("'coins grunt' given twice", PAY + "coins grunt least=1 most=3\n" + STOCK);
+        rejects("'floor 2' given twice", PAY + "floor 2 factor=4\n" + STOCK);
+        rejects("'discount' given twice", PAY + "discount most=30\n" + STOCK);
+    }
+
+    @Test
     void aShopNeverSellsMoreThanItsScreenShows() {
         rejects("at most " + ShopRules.MOST_OFFERS,
                 PAY + STOCK + "stock madam_pica item=minecraft:bread price=1 left=1 floors=2-2\n".repeat(ShopRules.MOST_OFFERS));

@@ -44,6 +44,7 @@ public final class ShopRules {
         String kind = line.tokens().getFirst();
         switch (kind) {
             case "discount" -> {
+                requireFirst(mostDiscount < 0, kind);
                 mostDiscount = options(line, 1, "most").count("most") / 100.0;
                 if (mostDiscount >= 1) {
                     throw new DataFormatException("most must be a percentage below 100");
@@ -55,9 +56,14 @@ public final class ShopRules {
                 if (range.least() > range.most()) {
                     throw new DataFormatException("least must not be above most");
                 }
-                pay.put(line.tokens().get(1), range);
+                requireKnown(payers(), kind, second(line));
+                requireFirst(pay.putIfAbsent(second(line), range) == null, kind + " " + second(line));
             }
-            case "floor" -> factors.put(OptionLine.wholeNumber(second(line), "floor"), options(line, 2, "factor").count("factor"));
+            case "floor" -> {
+                requireKnown(FloorSpec.ALL.stream().map(spec -> String.valueOf(spec.floor())).toList(), kind, second(line));
+                requireFirst(factors.putIfAbsent(Integer.valueOf(second(line)), options(line, 2, "factor").count("factor")) == null,
+                        kind + " " + second(line));
+            }
             case "stock" -> {
                 String trader = second(line);
                 if (npcs.npc(trader).filter(npc -> npc.role() == Npc.Role.TRADER).isEmpty()) {
@@ -66,6 +72,22 @@ public final class ShopRules {
                 stock.computeIfAbsent(trader, id -> new ArrayList<>()).add(stockOf(options(line, 2, STOCK_OPTIONS)));
             }
             default -> throw new DataFormatException("expected 'discount', 'coins', 'floor' or 'stock', not '" + kind + "'");
+        }
+    }
+
+    private static List<String> payers() {
+        return Stream.concat(Stream.of(Rank.values()).map(Rank::key), Stream.of(Bosses.RANK_KEY)).toList();
+    }
+
+    private static void requireKnown(List<String> known, String kind, String name) {
+        if (!known.contains(name)) {
+            throw new DataFormatException("unknown '" + kind + " " + name + "'");
+        }
+    }
+
+    private static void requireFirst(boolean first, String entry) {
+        if (!first) {
+            throw new DataFormatException("'" + entry + "' given twice");
         }
     }
 
@@ -116,7 +138,7 @@ public final class ShopRules {
         if (mostDiscount < 0) {
             throw new DataFormatException(path + ": missing 'discount'");
         }
-        for (String payer : Stream.concat(Stream.of(Rank.values()).map(Rank::key), Stream.of(Bosses.RANK_KEY)).toList()) {
+        for (String payer : payers()) {
             if (!pay.containsKey(payer)) {
                 throw new DataFormatException(path + ": missing 'coins " + payer + "'");
             }
