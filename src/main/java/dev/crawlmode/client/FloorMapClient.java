@@ -112,10 +112,8 @@ public final class FloorMapClient {
 
     @SubscribeEvent
     static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.HOTBAR, Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "floor_map"),
-                FloorMapClient::drawMinimap);
-        event.registerAboveAll(Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "floor_map_full_screen"),
-                FloorMapClient::drawFullScreen);
+        HudLayers.above(event, VanillaGuiLayers.HOTBAR, "floor_map", FloorMapClient::drawMinimap);
+        HudLayers.aboveAll(event, "floor_map_full_screen", FloorMapClient::drawFullScreen);
     }
 
     private static void drawMinimap(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {

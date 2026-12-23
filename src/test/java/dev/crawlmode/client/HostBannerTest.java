@@ -120,4 +120,17 @@ class HostBannerTest {
 
         assertEquals(List.of("one", "new aside"), linesShownWithin(banner, 1000));
     }
+
+    @Test
+    void aLineThatWaitedTooLongIsLeftToTheChat() {
+        HostBanner banner = new HostBanner();
+        for (int i = 0; i < 9; i++) {
+            banner.say("news number " + i, false);
+        }
+
+        List<String> shown = linesShownWithin(banner, 2000);
+
+        assertEquals("news number 0", shown.getFirst());
+        assertTrue(shown.size() >= 5 && shown.size() < 9, shown.toString());
+    }
 }

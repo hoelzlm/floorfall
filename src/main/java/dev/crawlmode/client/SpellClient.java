@@ -158,8 +158,7 @@ public final class SpellClient {
 
     @SubscribeEvent
     static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.HOTBAR, Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "spells"),
-                SpellClient::draw);
+        HudLayers.above(event, VanillaGuiLayers.HOTBAR, "spells", SpellClient::draw);
     }
 
     private static void draw(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {

@@ -93,8 +93,7 @@ public final class AudienceClient {
 
     @SubscribeEvent
     static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.HOTBAR, Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "audience"),
-                AudienceClient::drawHud);
+        HudLayers.above(event, VanillaGuiLayers.HOTBAR, "audience", AudienceClient::drawHud);
     }
 
     static int leftEdgeAtTheBottom(Font font, int guiWidth, int guiHeight) {

@@ -108,8 +108,7 @@ public final class CallingClient {
 
     @SubscribeEvent
     static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.HOTBAR, Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "calling"),
-                CallingClient::drawReminder);
+        HudLayers.above(event, VanillaGuiLayers.HOTBAR, "calling", CallingClient::drawReminder);
     }
 
     private static void drawReminder(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {

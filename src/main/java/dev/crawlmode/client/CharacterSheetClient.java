@@ -12,7 +12,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -85,8 +84,7 @@ public final class CharacterSheetClient {
 
     @SubscribeEvent
     static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.HOTBAR, Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "progression"),
-                CharacterSheetClient::drawHud);
+        HudLayers.above(event, VanillaGuiLayers.HOTBAR, "progression", CharacterSheetClient::drawHud);
     }
 
     private static void drawHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
