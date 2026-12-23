@@ -1,8 +1,8 @@
 package dev.crawlmode.engine.content;
 
-import dev.crawlmode.engine.faction.FactionFormatException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -22,6 +22,14 @@ public record DataFile(String path, String text) {
         }
     }
 
+    public static DataFile of(String name, Reader reader) {
+        try (reader) {
+            return new DataFile(name, reader.readAllAsString());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     public void forEachLine(Consumer<String> parse) {
         List<String> lines = text.lines().map(String::strip).toList();
         for (int i = 0; i < lines.size(); i++) {
@@ -30,7 +38,7 @@ public record DataFile(String path, String text) {
             }
             try {
                 parse.accept(lines.get(i));
-            } catch (DataFormatException | FactionFormatException e) {
+            } catch (DataFormatException e) {
                 throw new DataFormatException(path + " line " + (i + 1) + ": " + e.getMessage());
             }
         }

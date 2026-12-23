@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.faction.Rank;
 import java.io.InputStreamReader;
 import java.io.StringReader;
@@ -172,12 +173,12 @@ class AchievementsTest {
 
     @Test
     void malformedEntriesFailLoadingWithTheLineNumber() {
-        var e = assertThrows(AchievementFormatException.class,
+        var e = assertThrows(DataFormatException.class,
                 () -> Achievements.load(new StringReader("ok | kill.grunt | copper | hi\nbad | only | three")));
         assertTrue(e.getMessage().contains("line 2"));
-        assertThrows(AchievementFormatException.class,
+        assertThrows(DataFormatException.class,
                 () -> Achievements.load(new StringReader("a | t | platinum | hi")));
-        assertThrows(AchievementFormatException.class,
+        assertThrows(DataFormatException.class,
                 () -> Achievements.load(new StringReader("a | t | copper | hi\na | t2 | copper | hi")));
     }
 

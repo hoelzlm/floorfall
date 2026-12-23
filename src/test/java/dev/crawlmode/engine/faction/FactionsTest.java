@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
@@ -30,7 +31,7 @@ class FactionsTest {
     }
 
     private static void rejects(String text, String fragment) {
-        FactionFormatException e = assertThrows(FactionFormatException.class, () -> load(text));
+        DataFormatException e = assertThrows(DataFormatException.class, () -> load(text));
         assertTrue(e.getMessage().contains(fragment), e.getMessage());
     }
 

@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.faction;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,7 +25,7 @@ public record OptionLine(List<String> tokens) {
             }
         }
         if (quoted) {
-            throw new FactionFormatException("unterminated quote");
+            throw new DataFormatException("unterminated quote");
         }
         if (cur.length() > 0) {
             tokens.add(cur.toString());
@@ -37,7 +38,7 @@ public record OptionLine(List<String> tokens) {
         for (String token : tokens.subList(index, tokens.size())) {
             String[] pair = token.split("=", 2);
             if (pair.length != 2) {
-                throw new FactionFormatException("bad option '" + token + "'");
+                throw new DataFormatException("bad option '" + token + "'");
             }
             values.computeIfAbsent(pair[0], k -> new ArrayList<>()).add(pair[1]);
         }
@@ -59,7 +60,7 @@ public record OptionLine(List<String> tokens) {
 
         public String text(String key) {
             if (!has(key)) {
-                throw new FactionFormatException("missing '" + key + "'");
+                throw new DataFormatException("missing '" + key + "'");
             }
             return all(key).get(0);
         }
@@ -67,7 +68,7 @@ public record OptionLine(List<String> tokens) {
         public String id(String key) {
             String text = text(key);
             if (!isId(text)) {
-                throw new FactionFormatException(key + " must be a namespaced id, not '" + text + "'");
+                throw new DataFormatException(key + " must be a namespaced id, not '" + text + "'");
             }
             return text;
         }
@@ -84,21 +85,21 @@ public record OptionLine(List<String> tokens) {
                 }
             } catch (NumberFormatException ignored) {
             }
-            throw new FactionFormatException(key + " must be a number above 0");
+            throw new DataFormatException(key + " must be a number above 0");
         }
 
         public boolean flag(String key) {
             return switch (text(key)) {
                 case "true" -> true;
                 case "false" -> false;
-                default -> throw new FactionFormatException(key + " must be true or false");
+                default -> throw new DataFormatException(key + " must be true or false");
             };
         }
 
         public void allowOnly(Set<String> known) {
             for (String key : values.keySet()) {
                 if (!known.contains(key)) {
-                    throw new FactionFormatException("unknown option '" + key + "'");
+                    throw new DataFormatException("unknown option '" + key + "'");
                 }
             }
         }
@@ -112,6 +113,6 @@ public record OptionLine(List<String> tokens) {
             }
         } catch (NumberFormatException ignored) {
         }
-        throw new FactionFormatException(what + " must be a whole number of at least 1");
+        throw new DataFormatException(what + " must be a whole number of at least 1");
     }
 }

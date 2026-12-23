@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.boss;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import java.util.Locale;
 
 public enum BossBar {
@@ -9,7 +10,7 @@ public enum BossBar {
         try {
             return valueOf(key.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw new BossFormatException("unknown bar colour '" + key + "'");
+            throw new DataFormatException("unknown bar colour '" + key + "'");
         }
     }
 }

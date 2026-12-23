@@ -1,5 +1,7 @@
 package dev.crawlmode.engine.faction;
 
+import dev.crawlmode.engine.content.DataFormatException;
+
 public record Flight(double hover, int groundedTicks) {
     public static final Flight NONE = new Flight(0, 0);
     public static final double HEADROOM = 0.25;
@@ -7,7 +9,7 @@ public record Flight(double hover, int groundedTicks) {
     static Flight parse(OptionLine.Options options) {
         if (!options.has("hover")) {
             if (options.has("grounded")) {
-                throw new FactionFormatException("only a creature with 'hover' can be grounded");
+                throw new DataFormatException("only a creature with 'hover' can be grounded");
             }
             return NONE;
         }

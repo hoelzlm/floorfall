@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +23,7 @@ class FlightTest {
 
     @Test
     void onlyAFlierCanBeGrounded() {
-        assertThrows(FactionFormatException.class, () -> creature(WASP.replace(" hover=2", "")));
+        assertThrows(DataFormatException.class, () -> creature(WASP.replace(" hover=2", "")));
     }
 
     @Test

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import java.io.StringReader;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -25,7 +26,7 @@ class ArsenalTest {
     }
 
     private static String errorOf(String text) {
-        return assertThrows(ArsenalFormatException.class, () -> load(text)).getMessage();
+        return assertThrows(DataFormatException.class, () -> load(text)).getMessage();
     }
 
     @Test
@@ -54,24 +55,24 @@ class ArsenalTest {
 
     @Test
     void aBadLineIsReportedWithItsNumber() {
-        assertEquals("line 2: unknown ability 'juggle'", errorOf("\nweapon hammer ability=juggle"));
-        assertEquals("line 1: unknown entry 'spoon'", errorOf("spoon big size=3"));
+        assertEquals("arms.txt line 2: unknown ability 'juggle'", errorOf("\nweapon hammer ability=juggle"));
+        assertEquals("arms.txt line 1: unknown entry 'spoon'", errorOf("spoon big size=3"));
     }
 
     @Test
     void aMissingUnknownRepeatedOrNonPositiveNumberIsRejected() {
         String start = "weapon hammer ability=slam attack=9 speed=0.9 durability=420 cooldown=8 ";
-        assertEquals("line 1: missing 'reach'", errorOf(start + "power=10"));
-        assertEquals("line 1: unknown option 'jump'", errorOf(start + "power=10 reach=5 jump=2"));
-        assertEquals("line 1: 'power' given twice", errorOf(start + "power=10 power=11 reach=5"));
-        assertEquals("line 1: 'power' must be a number above 0", errorOf(start + "power=0 reach=5"));
-        assertEquals("line 1: 'power' must be a number above 0", errorOf(start + "power=NaN reach=5"));
+        assertEquals("arms.txt line 1: missing 'reach'", errorOf(start + "power=10"));
+        assertEquals("arms.txt line 1: unknown option 'jump'", errorOf(start + "power=10 reach=5 jump=2"));
+        assertEquals("arms.txt line 1: 'power' given twice", errorOf(start + "power=10 power=11 reach=5"));
+        assertEquals("arms.txt line 1: 'power' must be a number above 0", errorOf(start + "power=0 reach=5"));
+        assertEquals("arms.txt line 1: 'power' must be a number above 0", errorOf(start + "power=NaN reach=5"));
     }
 
     @Test
     void anIdUsedTwiceIsRejected() {
         String line = "explosive stick effect=blast power=16 radius=4 fuse=2 self=0.5\n";
-        assertEquals("line 2: 'stick' is defined twice", errorOf(line + line));
+        assertEquals("arms.txt line 2: 'stick' is defined twice", errorOf(line + line));
     }
 
     @Test
