@@ -1,11 +1,14 @@
 package dev.crawlmode.engine.map;
 
 import dev.crawlmode.engine.aids.Area;
+import dev.crawlmode.engine.floorgen.CellPos;
+import dev.crawlmode.engine.floorgen.FloorTemplate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public final class FloorMap {
@@ -13,6 +16,7 @@ public final class FloorMap {
     private final Set<MapCell> revealed = new HashSet<>();
     private final List<Area> painted = new ArrayList<>();
     private final Set<MapCell> shownDoors = new HashSet<>();
+    private final Set<CellPos> shownTiles = new HashSet<>();
     private MapCell lastCentre;
     private List<MapDot> shownDots = List.of();
 
@@ -48,6 +52,23 @@ public final class FloorMap {
             }
         }
         return visible;
+    }
+
+    public List<MapTile> newlyVisibleTiles(List<MapSpan> spans, Map<CellPos, MapTile> tiles) {
+        List<MapTile> visible = new ArrayList<>();
+        for (MapSpan span : spans) {
+            for (int x = span.fromX(); x <= span.toX(); x = CellPos.containing(x, span.z()).originX() + FloorTemplate.SIZE) {
+                CellPos pos = CellPos.containing(x, span.z());
+                if (tiles.containsKey(pos) && shownTiles.add(pos)) {
+                    visible.add(tiles.get(pos));
+                }
+            }
+        }
+        return visible;
+    }
+
+    public List<MapTile> shownTiles(Map<CellPos, MapTile> tiles) {
+        return shownTiles.stream().map(tiles::get).toList();
     }
 
     public List<MapDot> shownDots() {

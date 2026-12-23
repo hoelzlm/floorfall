@@ -4,6 +4,7 @@ import dev.crawlmode.engine.aids.Area;
 import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapDot;
 import dev.crawlmode.engine.map.MapSpan;
+import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import java.util.List;
 import java.util.UUID;
@@ -60,6 +61,8 @@ public sealed interface Effect {
     record PaintMapArea(UUID crawler, int floor, Area area) implements Effect {}
 
     record ShowMapDoors(UUID crawler, int floor, List<MapCell> doors) implements Effect {}
+
+    record ShowMapTerrain(UUID crawler, int floor, List<MapTile> tiles) implements Effect {}
 
     record ShowFloorMap(UUID crawler, int floor, List<MapSpan> spans) implements Effect {}
 
