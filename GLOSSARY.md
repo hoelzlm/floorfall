@@ -73,6 +73,22 @@ _Avoid_: Subtitle, toast, popup
 A named feat the **System** recognises and rewards.
 _Avoid_: Advancement, quest
 
+**Level**:
+How far a **Crawler** has grown in this **Crawl**, from 1 to 30. Experience from kills, **Bosses**, descents and **Achievements** raises it, and every Level gives **Stat** points. It ends with the **Crawl** and is separate from vanilla experience levels.
+_Avoid_: Rank (that is a monster's), experience level
+
+**Stat**:
+One of five qualities a **Crawler** raises with points: **Might** (melee damage), **Agility** (movement and attack speed), **Vigor** (health), **Wits** (**Mana** and Spell power) and **Presence** (Audience growth and prices).
+_Avoid_: Attribute (that is Minecraft's), skill
+
+**Mana**:
+What a **Crawler** spends on magic. The pool refills by itself over time, and **Wits** makes it deeper and faster.
+_Avoid_: Energy, magic points
+
+**Character Sheet**:
+The screen where a **Crawler** sees their **Level**, **Mana** and **Stats** and spends **Stat** points.
+_Avoid_: Skill tree, profile
+
 **Loot Box**:
 A tiered container of rewards handed out by the **System**, kept unopened in a **Crawler**'s inventory and opened only inside the **Safe Room**.
 _Avoid_: Chest, crate, drop

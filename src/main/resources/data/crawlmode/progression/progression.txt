@@ -1,0 +1,44 @@
+# Progression: Levels, experience awards, Mana and what one point in a Stat does. Fields are separated by |.
+# Pace aimed at: Level 8 to 10 by the end of Floor 1, 18 to 20 by the end of Floor 2. ProgressionPaceTest checks it.
+
+max-level | 30
+points-per-level | 3
+# max-stat: how high a Crawler can raise one Stat with points.
+max-stat | 40
+
+# curve | experience from Level 1 to 2 | extra experience for each Level after that
+curve | 90 | 25
+
+# award | source | experience on Floor 1. A Boss also counts as the Elite it stands in for.
+award | kill.grunt | 8
+award | kill.elite | 18
+award | kill.shaman | 24
+award | boss.gold | 150
+award | boss.radiant | 220
+award | descent | 150
+# Achievement awards are the same on every Floor.
+award | achievement.copper | 15
+award | achievement.silver | 30
+award | achievement.gold | 60
+award | achievement.radiant | 100
+
+# floor | number | factor on kills, Bosses and the descent from that Floor
+floor | 1 | 1
+floor | 2 | 3
+floor | 3 | 5
+
+# mana | pool without Wits | regained per second without Wits
+mana | 40 | 1
+
+# per-point | bonus | what each point in its Stat adds
+# Might: melee-damage. Agility: movement-speed and attack-speed (0.01 is 1 percent). Vigor: max-health (2 is one heart).
+# Wits: max-mana, mana-regeneration (per second), spell-power (share). Presence: audience-growth and price-discount (share).
+per-point | melee-damage | 0.2
+per-point | movement-speed | 0.01
+per-point | attack-speed | 0.01
+per-point | max-health | 0.5
+per-point | max-mana | 1.5
+per-point | mana-regeneration | 0.04
+per-point | spell-power | 0.025
+per-point | audience-growth | 0.03
+per-point | price-discount | 0.01

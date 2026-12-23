@@ -30,6 +30,14 @@ public final class Crawls {
         run(crawler.createCommandSourceStack(), "crawlgame fresh");
     }
 
+    public static void skipTimer(MinecraftServer server, int minutesLeft) {
+        run(server.createCommandSourceStack(), "crawlgame skip " + minutesLeft);
+    }
+
+    public static void useStairwell(ServerPlayer crawler) {
+        run(crawler.level().getServer().createCommandSourceStack().withEntity(crawler), "stairwell");
+    }
+
     public static void walkIntoFactionArea(ServerPlayer crawler, int floor) {
         FloorSpec spec = FloorSpec.forFloor(floor).orElseThrow();
         long seed = spec.seedFor(crawler.level().getServer().overworld().getSeed());

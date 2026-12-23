@@ -49,7 +49,7 @@ public final class FloorMapClient {
     private static final int NPC_DOT = 0xFFFFFFFF;
 
     private static final int FULL_SCREEN_PIXELS_PER_BLOCK = 3;
-    private static final KeyMapping.Category CATEGORY =
+    static final KeyMapping.Category CATEGORY =
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "crawl"));
     private static final KeyMapping FULL_SCREEN_KEY =
             new KeyMapping("key.crawlmode.floor_map", InputConstants.KEY_M, CATEGORY);

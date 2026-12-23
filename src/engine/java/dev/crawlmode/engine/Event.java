@@ -53,9 +53,11 @@ public sealed interface Event {
     record StairwellAidUsed(UUID crawler, String aid, int x, int z, List<Stairwell> stairwells, long salt)
             implements Event {}
 
-    record BossKilled(UUID crawler, int x, int z, List<MapRect> area) implements Event {}
+    record BossKilled(UUID crawler, LootTier tier, int x, int z, List<MapRect> area) implements Event {}
 
     record FloorSkipped(OptionalInt minutesRemaining) implements Event {}
 
     record BuffetUsed(UUID crawler) implements Event {}
+
+    record StatPointsSpent(UUID crawler, String stat, int points) implements Event {}
 }
