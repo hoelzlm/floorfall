@@ -137,7 +137,7 @@ final class BossAdapter {
                     .map(cell -> new MapRect(cell.pos().originX(), cell.pos().originZ(),
                             cell.pos().originX() + FloorTemplate.SIZE - 1, cell.pos().originZ() + FloorTemplate.SIZE - 1))
                     .toList();
-            handle.accept(new Event.BossKilled(killer.getUUID(), mob.getBlockX(), mob.getBlockZ(), area));
+            handle.accept(new Event.BossKilled(killer.getUUID(), placement.def().tier(), mob.getBlockX(), mob.getBlockZ(), area));
         });
     }
 

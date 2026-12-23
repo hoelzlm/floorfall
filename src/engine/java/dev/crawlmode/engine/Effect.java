@@ -4,6 +4,7 @@ import dev.crawlmode.engine.aids.Area;
 import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapDot;
 import dev.crawlmode.engine.map.MapSpan;
+import dev.crawlmode.engine.progression.CharacterSheet;
 import java.util.List;
 import java.util.UUID;
 
@@ -71,4 +72,8 @@ public sealed interface Effect {
     record TimerSkipped(long remainingTicks) implements Effect {}
 
     record SkipRefused() implements Effect {}
+
+    record ShowCharacterSheet(UUID crawler, CharacterSheet sheet) implements Effect {}
+
+    record ClearCharacterSheet(UUID crawler) implements Effect {}
 }

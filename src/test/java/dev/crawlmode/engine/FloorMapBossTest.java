@@ -36,7 +36,7 @@ class FloorMapBossTest {
     void aBossKillRevealsTheWholeAreaItDiedIn() {
         CrawlEngine engine = crawl(new FloorMapConfig(2, 1, 1));
 
-        engine.handle(new Event.BossKilled(CARL, 0, 0, List.of(new MapRect(100, 100, 115, 103))));
+        engine.handle(new Event.BossKilled(CARL, LootTier.GOLD, 0, 0, List.of(new MapRect(100, 100, 115, 103))));
 
         assertTrue(engine.revealedCells(CARL).containsAll(List.of(
                 new MapCell(100, 100), new MapCell(115, 103), new MapCell(107, 101))));
@@ -47,7 +47,7 @@ class FloorMapBossTest {
     void aBossKillRevealsAtLeastTheConfiguredDiscAroundTheBoss() {
         CrawlEngine engine = crawl(new FloorMapConfig(2, 1, 5));
 
-        engine.handle(new Event.BossKilled(CARL, 0, 0, List.of()));
+        engine.handle(new Event.BossKilled(CARL, LootTier.GOLD, 0, 0, List.of()));
 
         assertTrue(engine.revealedCells(CARL).containsAll(List.of(
                 new MapCell(5, 0), new MapCell(-5, 0), new MapCell(0, 5), new MapCell(0, -5))));
@@ -69,7 +69,7 @@ class FloorMapBossTest {
     @Test
     void theBossRevealIsSentOnlyToTheKillerAndOnlyOnce() {
         CrawlEngine engine = crawl(new FloorMapConfig(2, 1, 1));
-        Event kill = new Event.BossKilled(CARL, 0, 0, List.of(new MapRect(10, 10, 11, 10)));
+        Event kill = new Event.BossKilled(CARL, LootTier.GOLD, 0, 0, List.of(new MapRect(10, 10, 11, 10)));
 
         List<Effect> effects = engine.handle(kill);
 
@@ -84,7 +84,7 @@ class FloorMapBossTest {
         CrawlEngine engine = crawl(new FloorMapConfig(2, 1, 1), new DoorPos(1, 105, 70, 101, DoorFacing.NORTH));
 
         assertEquals(List.of(new Effect.ShowMapDoors(CARL, 1, List.of(new MapCell(105, 101)))),
-                doorEffects(engine.handle(new Event.BossKilled(CARL, 0, 0, List.of(new MapRect(100, 100, 115, 103))))));
+                doorEffects(engine.handle(new Event.BossKilled(CARL, LootTier.GOLD, 0, 0, List.of(new MapRect(100, 100, 115, 103))))));
     }
 
     @Test
@@ -92,7 +92,7 @@ class FloorMapBossTest {
         CrawlEngine engine = crawl(new FloorMapConfig(2, 1, 1), new DoorPos(1, 200, 70, 200, DoorFacing.NORTH));
 
         assertEquals(List.of(),
-                doorEffects(engine.handle(new Event.BossKilled(CARL, 0, 0, List.of(new MapRect(100, 100, 115, 103))))));
+                doorEffects(engine.handle(new Event.BossKilled(CARL, LootTier.GOLD, 0, 0, List.of(new MapRect(100, 100, 115, 103))))));
     }
 
     @Test
@@ -100,7 +100,7 @@ class FloorMapBossTest {
         CrawlEngine engine = new CrawlEngine(clock, new CrawlConfig(72_000)).withFloorMap(new FloorMapConfig(2, 1, 1));
         engine.handle(new Event.CrawlerJoined(CARL));
 
-        assertEquals(List.of(), engine.handle(new Event.BossKilled(CARL, 0, 0, List.of())));
+        assertEquals(List.of(), engine.handle(new Event.BossKilled(CARL, LootTier.GOLD, 0, 0, List.of())));
     }
 
     @Test
@@ -108,7 +108,7 @@ class FloorMapBossTest {
         CrawlEngine engine = crawl(new FloorMapConfig(2, 1, 1));
         engine.handle(new Event.CrawlerDied(CARL));
 
-        assertEquals(List.of(), engine.handle(new Event.BossKilled(CARL, 0, 0, List.of(new MapRect(1, 1, 5, 5)))));
+        assertEquals(List.of(), engine.handle(new Event.BossKilled(CARL, LootTier.GOLD, 0, 0, List.of(new MapRect(1, 1, 5, 5)))));
         assertEquals(Set.of(), engine.revealedCells(CARL));
     }
 
@@ -117,14 +117,14 @@ class FloorMapBossTest {
         CrawlEngine engine = crawl(new FloorMapConfig(2, 1, 1));
         engine.handle(new Event.SafeRoomDoorUsed(CARL, new DoorPos(1, 10, 64, 20, DoorFacing.NORTH)));
 
-        assertEquals(List.of(), engine.handle(new Event.BossKilled(CARL, 0, 0, List.of(new MapRect(1, 1, 5, 5)))));
+        assertEquals(List.of(), engine.handle(new Event.BossKilled(CARL, LootTier.GOLD, 0, 0, List.of(new MapRect(1, 1, 5, 5)))));
         assertEquals(Set.of(), engine.revealedCells(CARL));
     }
 
     @Test
     void aDoorRevealedByABossKillIsShownAgainWhenTheMapIsReShown() {
         CrawlEngine engine = crawl(new FloorMapConfig(2, 1, 1), new DoorPos(1, 105, 70, 101, DoorFacing.NORTH));
-        engine.handle(new Event.BossKilled(CARL, 0, 0, List.of(new MapRect(100, 100, 115, 103))));
+        engine.handle(new Event.BossKilled(CARL, LootTier.GOLD, 0, 0, List.of(new MapRect(100, 100, 115, 103))));
         engine.handle(new Event.SafeRoomDoorUsed(CARL, new DoorPos(1, 10, 64, 20, DoorFacing.NORTH)));
 
         assertTrue(engine.handle(new Event.SafeRoomExited(CARL))
