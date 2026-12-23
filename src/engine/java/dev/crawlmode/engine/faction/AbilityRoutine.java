@@ -1,6 +1,7 @@
 package dev.crawlmode.engine.faction;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.IntUnaryOperator;
 import java.util.function.ToIntFunction;
 
@@ -8,6 +9,8 @@ public final class AbilityRoutine {
     public static final int BREATHER = 20;
     private static final int THINK_EVERY = 5;
     private static final long NEVER = -1;
+    private static final int NONE = -1;
+    private static final int FEWEST_EGGS = 3;
     private static final AbilityStep REST = new AbilityStep.Rest();
 
     private final List<Ability> abilities;
@@ -18,6 +21,8 @@ public final class AbilityRoutine {
     private long breatherUntil;
     private Ability current;
     private int elapsed;
+    private int last = NONE;
+    private boolean varied;
 
     public AbilityRoutine(List<Ability> abilities, IntUnaryOperator random) {
         this(abilities, random, ability -> 0);
@@ -29,6 +34,20 @@ public final class AbilityRoutine {
         this.used = this.abilities.stream().mapToInt(usedBefore).toArray();
     }
 
+    public static AbilityRoutine varied(List<Ability> abilities, IntUnaryOperator random) {
+        AbilityRoutine routine = new AbilityRoutine(abilities, bound -> random.applyAsInt(bound) / 2);
+        routine.varied = true;
+        return routine;
+    }
+
+    public Optional<Ability> current() {
+        return Optional.ofNullable(current);
+    }
+
+    public void interrupt() {
+        finish();
+    }
+
     public AbilityStep tick(Surroundings surroundings) {
         now++;
         if (metACrawlerAt == NEVER && surroundings.hasTarget()) {
@@ -38,13 +57,14 @@ public final class AbilityRoutine {
             if (now < breatherUntil || now % THINK_EVERY != 0) {
                 return REST;
             }
-            int next = choose(surroundings);
+            int next = varied ? chooseLongestReady(surroundings) : chooseFirst(surroundings);
             if (next < 0) {
                 return REST;
             }
             current = abilities.get(next);
             readyAt[next] = now + current.windup() + current.active() + current.cooldown();
             used[next]++;
+            last = next;
             elapsed = 0;
             return new AbilityStep.WindUp(current, true);
         }
@@ -78,13 +98,27 @@ public final class AbilityRoutine {
         return current.kind().isAttack() && current.kind() != AbilityKind.DETONATE && !surroundings.hasTarget();
     }
 
-    private int choose(Surroundings surroundings) {
+    private int chooseFirst(Surroundings surroundings) {
         for (int i = 0; i < abilities.size(); i++) {
-            if (now >= readyAt[i] && abilities.get(i).specials().hasUsesLeft(used[i]) && wants(abilities.get(i), surroundings)) {
+            if (isReady(i, surroundings)) {
                 return i;
             }
         }
-        return -1;
+        return NONE;
+    }
+
+    private int chooseLongestReady(Surroundings surroundings) {
+        int best = NONE;
+        for (int i = 0; i < abilities.size(); i++) {
+            if (isReady(i, surroundings) && (best == NONE || best == last || i != last && readyAt[i] < readyAt[best])) {
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    private boolean isReady(int i, Surroundings surroundings) {
+        return now >= readyAt[i] && abilities.get(i).specials().hasUsesLeft(used[i]) && wants(abilities.get(i), surroundings);
     }
 
     private boolean wants(Ability ability, Surroundings around) {
@@ -93,14 +127,16 @@ public final class AbilityRoutine {
         }
         return switch (ability.kind()) {
             case SHOOT, LOB, CHARGE, SLAM, JET, DETONATE, FADE, SCATTER, GRASP, POUNCE, TOSS, ERUPT, WHIRL, RIPPLE,
-                    LEAP, DIVE, VOLLEY, SWARM, PUDDLE, LASSO -> around.hasTarget()
+                    LEAP, DIVE, VOLLEY, SWARM, PUDDLE, LASSO, TOPPLE, RAMPAGE -> around.hasTarget()
                     && around.targetDistance() >= ability.minRange()
                     && around.targetDistance() <= ability.maxRange()
                     && around.seesTarget();
             case HEAL -> around.allyWithin(ability.radius(), true);
             case RALLY -> around.hasTarget() && around.allyWithin(ability.radius(), false);
             case HATCH -> metACrawlerAt != NEVER && now - metACrawlerAt >= ability.specials().after();
-            case BROOD -> around.hasTarget();
+            case BROOD, OVERLOAD, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT -> around.hasTarget();
+            case CLUTCH -> around.hasTarget() && around.helpers() < FEWEST_EGGS;
+            case HOWL -> around.hasTarget() && around.helpers() == 0;
         };
     }
 }

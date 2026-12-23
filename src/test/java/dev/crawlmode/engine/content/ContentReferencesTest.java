@@ -32,6 +32,12 @@ class ContentReferencesTest {
             mob c shaman entity=minecraft:wtich name="S" health=1 damage=1 weight=1 ability=rally
             """;
 
+    private static final String SIGNATURES = """
+            ability t topple cooldown=9 windup=20 active=4 range=0-9 damage=1 radius=1 particle=minecraft:flame sound=minecraft:entity.pig.hurt
+            ability o overload cooldown=9 windup=20 damage=1 radius=1 breaks=1 stun=1 particle=minecraft:flame sound=minecraft:entity.pig.hurt
+            ability r rockfall cooldown=9 windup=20 damage=1 radius=1 count=1 look=shot particle=minecraft:flame sound=minecraft:entity.pig.hurt
+            """;
+
     @Test
     void anEntityIsTracedToItsFileAndLine() {
         ContentReferences references = new ContentReferences().factions(
@@ -77,11 +83,17 @@ class ContentReferencesTest {
     @Test
     void bossEntityAndGearAreReferenced() {
         String bosses = """
-                boss a entity=minecraft:ravager name="X" health=9 damage=1 tier=gold reveals=true head=minecraft:iron_helmet
-                boss b entity=minecraft:zombie name="Y" health=9 damage=1 tier=gold
-                boss c entity=minecraft:zombie name="Z" health=9 damage=1 tier=gold
+                boss a entity=minecraft:ravager name="X" health=9 damage=1 tier=gold reveals=true bar=red signature=t head=minecraft:iron_helmet
+                boss b entity=minecraft:zombie name="Y" health=9 damage=1 tier=gold bar=red signature=o
+                boss c entity=minecraft:zombie name="Z" health=9 damage=1 tier=gold bar=red signature=r
+                phase a from=100 ability=t
+                phase a from=50 ability=t
+                phase b from=100 ability=o
+                phase b from=50 ability=o
+                phase c from=100 ability=r
+                phase c from=50 ability=r
                 """;
-        Factions factions = Factions.load(new StringReader(FACTIONS + MORE_FACTIONS));
+        Factions factions = Factions.load(new StringReader(FACTIONS + MORE_FACTIONS + SIGNATURES));
         ContentReferences references = new ContentReferences().bosses(
                 Bosses.load(new StringReader(bosses), factions), List.of(new DataFile("bosses.txt", bosses)));
 

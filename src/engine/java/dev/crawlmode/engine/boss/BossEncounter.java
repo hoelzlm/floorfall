@@ -28,6 +28,10 @@ public final class BossEncounter {
     }
 
     public Optional<BossKill> onBossKilled(String factionId, UUID killer) {
+        return onBossKilled(factionId, Optional.of(killer));
+    }
+
+    public Optional<BossKill> onBossKilled(String factionId, Optional<UUID> killer) {
         Optional<BossPlacement> placement = plan.of(factionId);
         if (placement.isEmpty() || !dead.add(factionId)) {
             return Optional.empty();
@@ -40,7 +44,8 @@ public final class BossEncounter {
         }
         placement.get().reveals().ifPresent(revealed::add);
         return Optional.of(new BossKill(List.copyOf(opened), placement.get().reveals(),
-                new Event.LootBoxGranted(killer, placement.get().def().tier(), LootSource.BOSS_KILL)));
+                killer.map(crawler ->
+                new Event.LootBoxGranted(crawler, placement.get().def().tier(), LootSource.BOSS_KILL))));
     }
 
     public boolean isGateClosed(Gate gate) {

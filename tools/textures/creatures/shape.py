@@ -75,7 +75,7 @@ class Shape(Part):
     def pack(self):
         """Shelf packing, tallest first, on the smallest sheet that fits."""
         order = sorted(self.all_boxes(), key=lambda box: (-box.sheet_size[1], -box.sheet_size[0]))
-        for sheet in ((64, 32), (64, 64), (128, 64), (128, 128), (256, 128)):
+        for sheet in ((64, 32), (64, 64), (128, 64), (128, 128), (256, 128), (256, 256)):
             x = y = shelf = 0
             fits = True
             for box in order:

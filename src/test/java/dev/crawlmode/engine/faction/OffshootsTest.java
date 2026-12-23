@@ -59,6 +59,21 @@ class OffshootsTest {
     }
 
     @Test
+    void anOffshootMayHatchIntoOneDeclaredBeforeItBecauseItTakesItsPlace() {
+        String egg = "offshoot egg entity=crawlmode:vat_grub name=\"Egg\" health=4 damage=1 ability=cocoon\n";
+
+        assertTrue(load(BITE + HATCH + REAVER + egg + FACTIONS).offshoot("egg").isPresent());
+        rejects(BITE + HATCH + egg + REAVER + FACTIONS, "declared above");
+    }
+
+    @Test
+    void onlyABossMayUseASignatureAttack() {
+        String fall = "ability fall topple range=0-9 damage=5 radius=1 active=4" + SIGHTS;
+        rejects(fall + FILE.replace("weight=2", "weight=2 ability=fall"), "only a boss");
+        rejects(fall + FILE.replace("ability=pounce\nfaction", "ability=fall\nfaction"), "only a boss");
+    }
+
+    @Test
     void theShippedOffshootsStayFew() {
         Factions factions = Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
         assertFalse(factions.offshoots().isEmpty());

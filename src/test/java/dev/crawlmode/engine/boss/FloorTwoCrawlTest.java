@@ -68,7 +68,7 @@ class FloorTwoCrawlTest {
             }
             BossPlacement first = plan.placements().get(0);
             var kill = encounter.onBossKilled(first.def().factionId(), UUID.randomUUID()).orElseThrow();
-            assertEquals(LootSource.BOSS_KILL, kill.loot().source());
+            assertEquals(LootSource.BOSS_KILL, kill.loot().orElseThrow().source());
         }
     }
 

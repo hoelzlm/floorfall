@@ -38,7 +38,7 @@ class CreaturesTest {
 
     @Test
     void readsACreatureFromItsLine() {
-        assertEquals(new Creature("imp", 0.7, 1.3, 1.0, 0.3, 9, 0.4, "minecraft:entity.piglin", 1.5f, Flight.NONE),
+        assertEquals(new Creature("imp", 0.7, 1.3, 1.0, 0.3, 9, 0.4, "minecraft:entity.piglin", 1.5f, Flight.NONE, false),
                 load("# a comment\n\n" + IMP).creature("imp").orElseThrow());
     }
 
@@ -51,6 +51,14 @@ class CreaturesTest {
     void rejectsACreatureThatDoesNotFitThroughADoor() {
         rejects(IMP.replace("width=0.7", "width=2.4"), "door");
         rejects(IMP.replace("height=1.3", "height=3.1"), "door");
+    }
+
+    @Test
+    void aCreatureThatNeverLeavesItsLairMayBeLargerThanADoorButNotThanItsRoom() {
+        assertTrue(load(IMP.replace("width=0.7 height=1.3", "width=2.9 height=4.5 lair=true")).creature("imp").orElseThrow().keepsToItsLair());
+        rejects(IMP.replace("width=0.7", "width=3.2 lair=true"), "room");
+        rejects(IMP.replace("height=1.3", "height=5.1 lair=true"), "room");
+        rejects(IMP + " lair=yes", "lair must be true or false");
     }
 
     @Test

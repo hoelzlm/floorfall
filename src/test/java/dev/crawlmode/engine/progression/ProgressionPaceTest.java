@@ -7,7 +7,6 @@ import dev.crawlmode.engine.faction.Bodies;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.PlannedSpawn;
-import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.faction.SpawnPlanner;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorSpec;
@@ -43,7 +42,6 @@ class ProgressionPaceTest {
         monsters.stream().limit(Math.round(monsters.size() * SHARE_OF_MONSTERS_KILLED))
                 .forEach(spawn -> progression.mobKilled(CRAWLER, spawn.mob().rank(), spec.floor()));
         for (int boss = 0; boss < 2; boss++) {
-            progression.mobKilled(CRAWLER, Rank.ELITE, spec.floor());
             progression.bossKilled(CRAWLER, LootTier.GOLD, spec.floor());
         }
     }

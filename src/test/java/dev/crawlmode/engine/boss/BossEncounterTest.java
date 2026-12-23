@@ -147,8 +147,18 @@ class BossEncounterTest {
                 assertEquals(behindThisFaction, kill.get().openedGates().contains(g));
                 assertEquals(!behindThisFaction, e.isGateClosed(g));
             }
-            assertEquals(new Event.LootBoxGranted(CRAWLER, p.def().tier(), LootSource.BOSS_KILL), kill.get().loot());
+            assertEquals(new Event.LootBoxGranted(CRAWLER, p.def().tier(), LootSource.BOSS_KILL), kill.get().loot().orElseThrow());
         }
+    }
+
+    @Test
+    void aBossThatDiesOfSomethingElseStillOpensItsGatesButGivesNoLoot() {
+        Setup s = setup(3);
+        BossEncounter e = new BossEncounter(s.layout(), s.areas(), s.plan());
+        String id = s.plan().placements().get(0).def().factionId();
+        BossKill kill = e.onBossKilled(id, Optional.empty()).orElseThrow();
+        assertFalse(kill.openedGates().isEmpty());
+        assertTrue(kill.loot().isEmpty());
     }
 
     @Test

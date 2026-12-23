@@ -196,6 +196,14 @@ public final class FloorLayout {
         return List.copyOf(cells.values());
     }
 
+    public Optional<Cell> cellAt(double x, double z) {
+        return cell(CellPos.containing((int) Math.floor(x), (int) Math.floor(z)));
+    }
+
+    public boolean isVillage(double x, double z) {
+        return cellAt(x, z).filter(found -> found.template().role() == FloorTemplate.Role.VILLAGE).isPresent();
+    }
+
     public Optional<Cell> cell(CellPos pos) {
         return Optional.ofNullable(cells.get(pos));
     }

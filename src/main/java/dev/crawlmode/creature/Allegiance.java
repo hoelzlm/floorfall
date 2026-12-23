@@ -20,8 +20,12 @@ public final class Allegiance {
 
     private Allegiance() {}
 
+    public static void join(Mob mob, String factionId) {
+        mob.addTag(TAG_FACTION + factionId);
+    }
+
     public static void enlist(Mob mob, MobDef def) {
-        mob.addTag(TAG_FACTION + def.factionId());
+        join(mob, def.factionId());
         def.abilities().forEach(ability -> teach(mob, ability));
         for (int i = 0; i < def.leaves().size(); i++) {
             mob.addTag(TAG_LEAVES + i + ":" + def.leaves().get(i));

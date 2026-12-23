@@ -1,6 +1,7 @@
 package dev.crawlmode.engine;
 
 import dev.crawlmode.engine.audience.KillStyle;
+import dev.crawlmode.engine.boss.BossMoment;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.Stairwell;
 import dev.crawlmode.engine.map.MapCell;
@@ -8,6 +9,7 @@ import dev.crawlmode.engine.map.MapRect;
 import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.map.Sighting;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
@@ -63,6 +65,10 @@ public sealed interface Event {
             implements Event {}
 
     record BossKilled(UUID crawler, LootTier tier, int x, int z, List<MapRect> area) implements Event {}
+
+    record BossStaged(String factionId, BossMoment moment, Set<UUID> crawlers) implements Event {}
+
+    record StairwellRevealed(Stairwell stairwell, Map<UUID, MapCell> crawlers, long salt) implements Event {}
 
     record FloorSkipped(OptionalInt minutesRemaining) implements Event {}
 

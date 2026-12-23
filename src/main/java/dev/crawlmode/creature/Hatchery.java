@@ -3,8 +3,10 @@ package dev.crawlmode.creature;
 import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.Offshoot;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.stream.DoubleStream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -45,6 +47,15 @@ final class Hatchery {
         });
     }
 
+    Optional<Mob> call(ServerLevel level, Mob mob, String id, Vec3 at) {
+        Optional<Mob> placed = placeAt(level, mob, id, List.of(at));
+        placed.ifPresent(helper -> {
+            Allegiance.adopt(mob, helper);
+            join(level, mob, helper);
+        });
+        return placed;
+    }
+
     private Optional<Mob> bringUnpaid(ServerLevel level, Mob mob, String id) {
         Optional<Mob> placed = place(level, mob, id);
         placed.ifPresent(young -> {
@@ -55,14 +66,18 @@ final class Hatchery {
     }
 
     private Optional<Mob> place(ServerLevel level, Mob from, String id) {
+        double turn = from.getRandom().nextDouble() * Math.PI * 2;
+        return placeAt(level, from, id, DoubleStream.of(SPREAD)
+                .mapToObj(away -> from.position().add(Math.cos(turn) * away, 0, Math.sin(turn) * away)).toList());
+    }
+
+    private Optional<Mob> placeAt(ServerLevel level, Mob from, String id, List<Vec3> spots) {
         Offshoot offshoot = factions.get().offshoot(id).orElseThrow();
         Object created = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(offshoot.entity())).create(level, EntitySpawnReason.CONVERSION);
         if (!(created instanceof Mob mob)) {
             return Optional.empty();
         }
-        double turn = from.getRandom().nextDouble() * Math.PI * 2;
-        for (double away : SPREAD) {
-            Vec3 at = from.position().add(Math.cos(turn) * away, 0, Math.sin(turn) * away);
+        for (Vec3 at : spots) {
             mob.snapTo(at.x, at.y, at.z, from.getYHeadRot(), 0);
             mob.setYHeadRot(from.getYHeadRot());
             mob.setYBodyRot(from.getYHeadRot());
@@ -76,6 +91,7 @@ final class Hatchery {
     }
 
     private static void join(ServerLevel level, Mob from, Mob mob) {
+        Territory.share(from, mob);
         level.addFreshEntity(mob);
         mob.setTarget(from.getTarget());
     }

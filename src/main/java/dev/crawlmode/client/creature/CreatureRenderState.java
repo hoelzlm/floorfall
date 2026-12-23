@@ -1,5 +1,6 @@
 package dev.crawlmode.client.creature;
 
+import dev.crawlmode.creature.BossLook;
 import dev.crawlmode.engine.faction.AbilityKind;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import org.jspecify.annotations.Nullable;
@@ -11,6 +12,10 @@ public class CreatureRenderState extends LivingEntityRenderState {
     public float actProgress;
     public boolean airborne;
     public float opacity = 1;
+    public boolean boss;
+    public float collapse;
+    public BossLook look = BossLook.NONE;
+    public float moodTicks;
 
     public float windup(AbilityKind... kinds) {
         if (windingUp) {

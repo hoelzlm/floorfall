@@ -72,8 +72,7 @@ final class RuinActs {
             }
             case WHIRL -> whirl(level, ability);
             case RIPPLE -> place = mob.position();
-            case SHOOT, LOB, CHARGE, SLAM, JET, DETONATE, HEAL, RALLY,
-                    HATCH, BROOD, LEAP, DIVE, VOLLEY, SWARM, PUDDLE, LASSO -> {}
+            default -> {}
         }
     }
 
@@ -84,8 +83,7 @@ final class RuinActs {
             case ERUPT -> smoulder(level, ability);
             case WHIRL -> whirl(level, ability);
             case RIPPLE -> spread(level, ability);
-            case FADE, SCATTER, GRASP, TOSS, SHOOT, LOB, CHARGE, SLAM, JET, DETONATE, HEAL, RALLY,
-                    HATCH, BROOD, LEAP, DIVE, VOLLEY, SWARM, PUDDLE, LASSO -> {}
+            default -> {}
         }
     }
 

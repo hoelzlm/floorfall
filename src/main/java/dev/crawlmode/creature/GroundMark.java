@@ -1,0 +1,105 @@
+package dev.crawlmode.creature;
+
+import dev.crawlmode.engine.boss.Lane;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+
+public final class GroundMark extends Entity {
+    public enum Form { CIRCLE, LANE, REFUGE }
+
+    private static final EntityDataAccessor<Integer> FORM = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> TICKS = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> HALF_WIDTH = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> LENGTH = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> TURN = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.FLOAT);
+
+    public GroundMark(EntityType<? extends GroundMark> type, Level level) {
+        super(type, level);
+        noPhysics = true;
+    }
+
+    static GroundMark circle(ServerLevel level, Form form, Vec3 centre, double radius, int ticks) {
+        GroundMark mark = new GroundMark(CreatureTypes.GROUND_MARK.get(), level);
+        mark.setPos(centre);
+        mark.show(form, radius, radius * 2, ticks);
+        level.addFreshEntity(mark);
+        return mark;
+    }
+
+    static GroundMark lane(ServerLevel level, Lane lane, double y, int ticks) {
+        GroundMark mark = new GroundMark(CreatureTypes.GROUND_MARK.get(), level);
+        mark.aim(lane, y);
+        mark.show(Form.LANE, lane.halfWidth(), lane.length(), ticks);
+        level.addFreshEntity(mark);
+        return mark;
+    }
+
+    private void show(Form form, double halfWidth, double length, int ticks) {
+        getEntityData().set(FORM, form.ordinal());
+        getEntityData().set(HALF_WIDTH, (float) halfWidth);
+        getEntityData().set(LENGTH, (float) length);
+        getEntityData().set(TICKS, ticks);
+    }
+
+    void aim(Lane lane, double y) {
+        setPos(lane.x(), y, lane.z());
+        getEntityData().set(TURN, (float) lane.yaw());
+    }
+
+    public Form form() {
+        return Form.values()[getEntityData().get(FORM)];
+    }
+
+    public float halfWidth() {
+        return getEntityData().get(HALF_WIDTH);
+    }
+
+    public float length() {
+        return getEntityData().get(LENGTH);
+    }
+
+    public float turn() {
+        return getEntityData().get(TURN);
+    }
+
+    public float progress(float partialTicks) {
+        return Math.clamp((tickCount + partialTicks) / Math.max(1, getEntityData().get(TICKS)), 0F, 1F);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(FORM, 0);
+        builder.define(TICKS, 1);
+        builder.define(HALF_WIDTH, 1F);
+        builder.define(LENGTH, 1F);
+        builder.define(TURN, 0F);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide() && tickCount > getEntityData().get(TICKS)) {
+            discard();
+        }
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        return false;
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {}
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {}
+}
