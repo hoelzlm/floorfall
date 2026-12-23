@@ -23,12 +23,12 @@ public final class CreatureClient {
         event.registerEntityRenderer(CreatureTypes.MISSILE.get(), MissileRenderer::new);
         CreatureTypes.all().forEach((id, type) -> {
             CreatureShape shape = CreatureShape.read(id);
-            event.registerEntityRenderer(type.get(), context -> new CreatureRenderer(context, id, shape,
+            event.registerEntityRenderer(type.get(), context -> new CreatureRenderer<>(context, id, shape,
                     new CreatureModel(context.bakeLayer(layer(id)), shape), type.get().getWidth()));
         });
     }
 
-    private static ModelLayerLocation layer(String id) {
+    static ModelLayerLocation layer(String id) {
         return new ModelLayerLocation(Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, id), "main");
     }
 }

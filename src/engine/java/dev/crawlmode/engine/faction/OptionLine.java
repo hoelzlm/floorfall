@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-record OptionLine(List<String> tokens) {
-    static OptionLine parse(String line) {
+public record OptionLine(List<String> tokens) {
+    public static OptionLine parse(String line) {
         List<String> tokens = new ArrayList<>();
         StringBuilder cur = new StringBuilder();
         boolean quoted = false;
@@ -32,7 +32,7 @@ record OptionLine(List<String> tokens) {
         return new OptionLine(List.copyOf(tokens));
     }
 
-    Options optionsFrom(int index) {
+    public Options optionsFrom(int index) {
         Map<String, List<String>> values = new LinkedHashMap<>();
         for (String token : tokens.subList(index, tokens.size())) {
             String[] pair = token.split("=", 2);
@@ -44,27 +44,27 @@ record OptionLine(List<String> tokens) {
         return new Options(values);
     }
 
-    static boolean isId(String text) {
+    public static boolean isId(String text) {
         return text.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");
     }
 
-    record Options(Map<String, List<String>> values) {
-        boolean has(String key) {
+    public record Options(Map<String, List<String>> values) {
+        public boolean has(String key) {
             return values.containsKey(key);
         }
 
-        List<String> all(String key) {
+        public List<String> all(String key) {
             return values.getOrDefault(key, List.of());
         }
 
-        String text(String key) {
+        public String text(String key) {
             if (!has(key)) {
                 throw new FactionFormatException("missing '" + key + "'");
             }
             return all(key).get(0);
         }
 
-        String id(String key) {
+        public String id(String key) {
             String text = text(key);
             if (!isId(text)) {
                 throw new FactionFormatException(key + " must be a namespaced id, not '" + text + "'");
@@ -72,11 +72,11 @@ record OptionLine(List<String> tokens) {
             return text;
         }
 
-        int count(String key) {
+        public int count(String key) {
             return wholeNumber(text(key), key);
         }
 
-        double positive(String key) {
+        public double positive(String key) {
             try {
                 double value = Double.parseDouble(text(key));
                 if (value > 0 && Double.isFinite(value)) {
@@ -87,7 +87,7 @@ record OptionLine(List<String> tokens) {
             throw new FactionFormatException(key + " must be a number above 0");
         }
 
-        void allowOnly(Set<String> known) {
+        public void allowOnly(Set<String> known) {
             for (String key : values.keySet()) {
                 if (!known.contains(key)) {
                     throw new FactionFormatException("unknown option '" + key + "'");
@@ -96,7 +96,7 @@ record OptionLine(List<String> tokens) {
         }
     }
 
-    static int wholeNumber(String text, String what) {
+    public static int wholeNumber(String text, String what) {
         try {
             int value = Integer.parseInt(text);
             if (value >= 1) {

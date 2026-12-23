@@ -171,5 +171,17 @@
   "enchantment.crawlmode.exit_strategy.desc": "A hit you take makes you run faster for a while.",
   "effect.crawlmode.spoiled": "Spoiled",
   "crawlmode.host.name": "The Host",
-  "itemGroup.crawlmode": "Dungeon Crawl"
+  "itemGroup.crawlmode": "Dungeon Crawl",
+  "entity.crawlmode.wick": "Wick",
+  "entity.crawlmode.madam_pica": "Madam Pica",
+  "entity.crawlmode.uncle_gullet": "Uncle Gullet",
+  "entity.crawlmode.boxling": "Boxling",
+  "entity.crawlmode.pet_of": "%s's %s",
+  "item.crawlmode.crawl_coin": "Crawl Coin",
+  "item.crawlmode.pet_egg": "Rattling Egg",
+  "screen.crawlmode.shop.coins": "%s Crawl Coins",
+  "screen.crawlmode.shop.left": "%s left",
+  "screen.crawlmode.shop.sold_out": "Sold out",
+  "screen.crawlmode.shop.buy": "Buy",
+  "screen.crawlmode.shop.hint": "New stock on every Floor. Presence lowers prices."
 }

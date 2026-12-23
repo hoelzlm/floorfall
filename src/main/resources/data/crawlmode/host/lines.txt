@@ -41,3 +41,11 @@ level-up: Level {level}! You are growing, contestant! The monsters have been tol
 level-up: Welcome to Level {level}! Fresh Stat points are waiting on your character sheet. Spend them before something spends you!
 level-up: Level {level}, live on air! Stronger, faster, and still wearing that outfit. Go pick your Stats!
 level-up: Ding! Level {level}! Somebody out there just lost a bet on you. Your character sheet has points to spend!
+
+pet.hatched: Aww, it hatched! A Boxling, and it thinks you are its mother! It follows, it bites, it grows as you do. Try not to disappoint it!
+pet.hatched: Look at those tiny legs! Your very own Boxling, contestant! The ratings for cute just went through the ceiling!
+pet.rests: Your Boxling has shut its lid and is not taking visitors! One minute of beauty sleep, everybody!
+pet.rests: Down goes the Boxling! Not dead, contestant, only deeply offended. It will be back!
+pet.awake: The lid is open! Your Boxling is back, and it is holding a grudge!
+pet.awake: Naptime is over! Your Boxling is hungry again, so point it at something!
+pet.enough: One Boxling per contestant! The insurance people were very clear about that. Keep the egg!

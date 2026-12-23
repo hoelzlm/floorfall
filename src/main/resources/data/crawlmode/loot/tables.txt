@@ -60,6 +60,7 @@ gold gear minecraft:diamond_boots weight=1 enchant=crawlmode:spring_heels:1 ench
 gold food minecraft:golden_apple weight=3 count=2
 gold aid seekers_draught weight=2
 gold aid revealing_lantern weight=2
+gold gear crawlmode:pet_egg weight=4
 gold gear crawlmode:bellringer weight=2
 gold gear crawlmode:cold_shoulder weight=2
 gold gear crawlmode:long_goodbye weight=2
@@ -86,6 +87,7 @@ radiant gear minecraft:netherite_boots weight=1 enchant=crawlmode:spring_heels:2
 radiant food minecraft:enchanted_golden_apple weight=2
 radiant aid seekers_draught weight=3
 radiant aid revealing_lantern weight=3
+radiant gear crawlmode:pet_egg weight=6
 radiant gear crawlmode:overdue_notice weight=3
 radiant gear crawlmode:party_line weight=3
 radiant gear crawlmode:bellringer weight=2 enchant=minecraft:unbreaking:3

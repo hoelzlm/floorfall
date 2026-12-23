@@ -11,8 +11,9 @@ import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Mob;
 
-public class CreatureRenderer extends MobRenderer<CrawlCreature, CreatureRenderState, CreatureModel> {
+public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureRenderState, CreatureModel> {
     private static final float SHADOW_SHARE = 0.55F;
     private static final float SWELLING = 0.25F;
 
@@ -36,12 +37,14 @@ public class CreatureRenderer extends MobRenderer<CrawlCreature, CreatureRenderS
     }
 
     @Override
-    public void extractRenderState(CrawlCreature creature, CreatureRenderState state, float partialTicks) {
-        super.extractRenderState(creature, state, partialTicks);
-        state.swing = creature.getSwingAnimation(partialTicks);
-        state.act = creature.act().orElse(null);
-        state.windingUp = creature.isWindingUp();
-        state.actProgress = creature.actProgress(partialTicks);
+    public void extractRenderState(T mob, CreatureRenderState state, float partialTicks) {
+        super.extractRenderState(mob, state, partialTicks);
+        state.swing = mob.getSwingAnimation(partialTicks);
+        if (mob instanceof CrawlCreature creature) {
+            state.act = creature.act().orElse(null);
+            state.windingUp = creature.isWindingUp();
+            state.actProgress = creature.actProgress(partialTicks);
+        }
     }
 
     @Override

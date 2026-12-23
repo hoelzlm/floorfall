@@ -37,19 +37,24 @@ class ArchitectureTest {
             "CreativeTab", Set.of("LootBoxAdapter"),
             "FactionMobs", Set.of("AchievementAdapter"),
             "LootBoxAdapter", Set.of("AidAdapter"),
-            "TemplateFloorAdapter", Set.of("BossAdapter", "FactionMobs", "SafeRoomAdapter"),
+            "TemplateFloorAdapter", Set.of("BossAdapter", "FactionMobs", "NpcAdapter", "SafeRoomAdapter"),
+            "SafeRoomAdapter", Set.of("NpcAdapter"),
+            "NpcAdapter", Set.of("LootBoxAdapter"),
             "BossAdapter", Set.of("FactionMobs"),
             "StairwellAdapter", Set.of("TimerHud"));
 
-    private static final Map<String, Set<String>> ALLOWED_SIBLING_CALLS = Map.of(
-            "AidAdapter->TemplateFloorAdapter", Set.of("layoutFor"),
-            "BossAdapter->FactionMobs", Set.of("factions", "spawn"),
-            "CreativeTab->LootBoxAdapter", Set.of("stack"),
-            "LootBoxAdapter->AidAdapter", Set.of("stack"),
-            "StairwellAdapter->TimerHud", Set.of("format"),
-            "TemplateFloorAdapter->BossAdapter", Set.of("bossCells", "clear", "discard", "init", "isClosedGateBlock", "onCellBuilt"),
-            "TemplateFloorAdapter->FactionMobs", Set.of("clear", "factions", "spawnAll"),
-            "TemplateFloorAdapter->SafeRoomAdapter", Set.of("onCellBuilt", "plan"));
+    private static final Map<String, Set<String>> ALLOWED_SIBLING_CALLS = Map.ofEntries(
+            Map.entry("AidAdapter->TemplateFloorAdapter", Set.of("layoutFor")),
+            Map.entry("BossAdapter->FactionMobs", Set.of("factions", "spawn")),
+            Map.entry("CreativeTab->LootBoxAdapter", Set.of("stack")),
+            Map.entry("LootBoxAdapter->AidAdapter", Set.of("stack")),
+            Map.entry("StairwellAdapter->TimerHud", Set.of("format")),
+            Map.entry("TemplateFloorAdapter->BossAdapter", Set.of("bossCells", "clear", "discard", "init", "isClosedGateBlock", "onCellBuilt")),
+            Map.entry("TemplateFloorAdapter->FactionMobs", Set.of("clear", "factions", "spawnAll")),
+            Map.entry("TemplateFloorAdapter->SafeRoomAdapter", Set.of("onCellBuilt", "plan")),
+            Map.entry("TemplateFloorAdapter->NpcAdapter", Set.of("spawn")),
+            Map.entry("SafeRoomAdapter->NpcAdapter", Set.of("spawn")),
+            Map.entry("NpcAdapter->LootBoxAdapter", Set.of("stack")));
 
     private static final Set<String> REFLECTION_ALLOWED = Set.of("DynamicLevels");
 
