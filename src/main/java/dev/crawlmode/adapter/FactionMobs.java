@@ -28,7 +28,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 final class FactionMobs {
-    private static final String TAG_MOB = "crawlmode_mob";
     private static final String TAG_FACTION = "crawlmode_faction:";
     private static final String TAG_ABILITY = "crawlmode_ability:";
     private static final int HEAL_EVERY = 80;
@@ -83,7 +82,7 @@ final class FactionMobs {
         mob.setHealth(def.health());
         stat(mob, Attributes.ATTACK_DAMAGE, def.damage());
         def.gear().forEach((slot, itemId) -> equip(mob, slot, itemId));
-        mob.addTag(TAG_MOB);
+        mob.addTag(Factions.MOB_TAG);
         mob.addTag(TAG_FACTION + def.factionId());
         mob.addTag(AchievementAdapter.TAG_RANK + def.rank().key());
         def.abilities().forEach(a -> mob.addTag(TAG_ABILITY + a.key()));
@@ -119,7 +118,7 @@ final class FactionMobs {
         long time = level.getGameTime();
         for (var player : level.players()) {
             AABB area = player.getBoundingBox().inflate(AWARE_RADIUS);
-            for (Mob mob : level.getEntitiesOfClass(Mob.class, area, m -> m.isAlive() && m.entityTags().contains(TAG_MOB))) {
+            for (Mob mob : level.getEntitiesOfClass(Mob.class, area, m -> m.isAlive() && m.entityTags().contains(Factions.MOB_TAG))) {
                 long phase = time + mob.getId();
                 for (Ability ability : Ability.values()) {
                     if (!mob.entityTags().contains(TAG_ABILITY + ability.key())) {

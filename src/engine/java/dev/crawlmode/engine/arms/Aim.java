@@ -4,10 +4,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.stream.IntStream;
 
 public final class Aim {
     private static final double CONE_COSINE = Math.cos(Math.toRadians(35));
+    private static final double SIGHT_COSINE = Math.cos(Math.toRadians(12));
 
     private Aim() {}
 
@@ -27,8 +29,21 @@ public final class Aim {
     }
 
     public static boolean inCone(Point eye, Point look, Point target, double reach) {
+        return eye.distanceTo(target) <= reach && cosine(eye, look, target) >= CONE_COSINE;
+    }
+
+    public static OptionalInt sighted(Point eye, Point look, List<Point> targets, double reach) {
+        return IntStream.range(0, targets.size())
+                .filter(i -> eye.distanceTo(targets.get(i)) <= reach && cosine(eye, look, targets.get(i)) >= SIGHT_COSINE)
+                .boxed()
+                .max(Comparator.comparingDouble(i -> cosine(eye, look, targets.get(i))))
+                .map(OptionalInt::of)
+                .orElseGet(OptionalInt::empty);
+    }
+
+    private static double cosine(Point eye, Point look, Point target) {
         Point towards = target.minus(eye);
-        double distance = towards.length();
-        return distance <= reach && towards.dot(look) >= CONE_COSINE * distance * look.length();
+        double lengths = towards.length() * look.length();
+        return lengths == 0 ? 1 : towards.dot(look) / lengths;
     }
 }

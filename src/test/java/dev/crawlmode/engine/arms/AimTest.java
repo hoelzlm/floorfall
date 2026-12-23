@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.OptionalInt;
 import org.junit.jupiter.api.Test;
 
 class AimTest {
@@ -26,6 +27,14 @@ class AimTest {
         assertFalse(Aim.inCone(ORIGIN, ahead, new Point(0, 0, 8), 7));
         assertFalse(Aim.inCone(ORIGIN, ahead, new Point(0, 0, -2), 7));
         assertFalse(Aim.inCone(ORIGIN, ahead, new Point(5, 0, 1), 7));
+    }
+
+    @Test
+    void theSightedTargetIsTheOneClosestToTheCrosshairInsideANarrowCone() {
+        Point ahead = new Point(0, 0, 1);
+
+        assertEquals(OptionalInt.of(1), Aim.sighted(ORIGIN, ahead, List.of(new Point(1, 0, 8), new Point(0.5, 0, 12)), 16));
+        assertEquals(OptionalInt.empty(), Aim.sighted(ORIGIN, ahead, List.of(new Point(4, 0, 8), new Point(0, 0, 17)), 16));
     }
 
     @Test

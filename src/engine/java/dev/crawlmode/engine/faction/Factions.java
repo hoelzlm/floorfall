@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 
 public final class Factions {
+    public static final String MOB_TAG = "crawlmode_mob";
+
     public static final int MIN_FACTIONS_PER_FLOOR = 3;
 
     private final Map<String, Faction> byId;
