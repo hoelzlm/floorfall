@@ -1,0 +1,41 @@
+{
+  "description": {
+    "translate": "enchantment.crawlmode.house_lights"
+  },
+  "supported_items": "#minecraft:enchantable/head_armor",
+  "weight": 2,
+  "max_level": 1,
+  "min_cost": {
+    "base": 15,
+    "per_level_above_first": 15
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 15
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "head"
+  ],
+  "effects": {
+    "minecraft:tick": [
+      {
+        "effect": {
+          "type": "minecraft:apply_mob_effect",
+          "to_apply": "minecraft:night_vision",
+          "min_duration": 15.0,
+          "max_duration": 15.0,
+          "min_amplifier": 0.0,
+          "max_amplifier": 0.0
+        },
+        "requirements": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:periodic_tick": 20
+          }
+        }
+      }
+    ]
+  }
+}

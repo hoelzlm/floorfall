@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.arms;
 
+import dev.crawlmode.engine.space.Vector;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -13,10 +14,10 @@ public final class Aim {
 
     private Aim() {}
 
-    public static List<Integer> chain(List<Point> targets, int first, double jump, int most) {
+    public static List<Integer> chain(List<Vector> targets, int first, double jump, int most) {
         List<Integer> path = new ArrayList<>(List.of(first));
         while (path.size() < most) {
-            Point from = targets.get(path.getLast());
+            Vector from = targets.get(path.getLast());
             Optional<Integer> next = IntStream.range(0, targets.size()).boxed()
                     .filter(i -> !path.contains(i) && targets.get(i).distanceTo(from) <= jump)
                     .min(Comparator.comparingDouble(i -> targets.get(i).distanceTo(from)));
@@ -28,11 +29,11 @@ public final class Aim {
         return List.copyOf(path);
     }
 
-    public static boolean inCone(Point eye, Point look, Point target, double reach) {
+    public static boolean inCone(Vector eye, Vector look, Vector target, double reach) {
         return eye.distanceTo(target) <= reach && cosine(eye, look, target) >= CONE_COSINE;
     }
 
-    public static OptionalInt sighted(Point eye, Point look, List<Point> targets, double reach) {
+    public static OptionalInt sighted(Vector eye, Vector look, List<Vector> targets, double reach) {
         return IntStream.range(0, targets.size())
                 .filter(i -> eye.distanceTo(targets.get(i)) <= reach && cosine(eye, look, targets.get(i)) >= SIGHT_COSINE)
                 .boxed()
@@ -41,8 +42,8 @@ public final class Aim {
                 .orElseGet(OptionalInt::empty);
     }
 
-    private static double cosine(Point eye, Point look, Point target) {
-        Point towards = target.minus(eye);
+    private static double cosine(Vector eye, Vector look, Vector target) {
+        Vector towards = target.minus(eye);
         double lengths = towards.length() * look.length();
         return lengths == 0 ? 1 : towards.dot(look) / lengths;
     }

@@ -1,5 +1,6 @@
 package dev.crawlmode.arms;
 
+import dev.crawlmode.combat.Monsters;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -45,7 +46,7 @@ abstract class ArmProjectile extends ThrowableItemProjectile {
 
     @Override
     protected boolean canHitEntity(Entity entity) {
-        return Targets.isMonster(entity) && super.canHitEntity(entity);
+        return Monsters.isMonster(entity) && super.canHitEntity(entity);
     }
 
     @Override

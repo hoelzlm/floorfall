@@ -1,5 +1,6 @@
 package dev.crawlmode.arms;
 
+import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.engine.arms.SignatureWeapon;
 import dev.crawlmode.engine.arms.WeaponAbility;
 import java.util.function.Consumer;
@@ -63,7 +64,7 @@ final class SignatureWeaponItem extends Item {
 
     @Override
     public void hurtEnemy(ItemStack stack, LivingEntity victim, LivingEntity attacker) {
-        if (weapon.ability() instanceof WeaponAbility.Vent vent && Targets.isMonster(victim)) {
+        if (weapon.ability() instanceof WeaponAbility.Vent vent && Monsters.isMonster(victim)) {
             stack.set(Arms.GRUDGES.get(), vent.afterHit(stack.getOrDefault(Arms.GRUDGES.get(), 0)));
         }
     }

@@ -1,5 +1,6 @@
 package dev.crawlmode.arms;
 
+import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.engine.arms.Arsenal;
 import dev.crawlmode.engine.arms.Casualty;
 import dev.crawlmode.engine.arms.Explosive;
@@ -70,7 +71,7 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
 
     @Override
     protected boolean canHitEntity(Entity entity) {
-        return Targets.isMonster(entity) && super.canHitEntity(entity);
+        return Monsters.isMonster(entity) && super.canHitEntity(entity);
     }
 
     @Override
@@ -258,7 +259,7 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
 
     private void shake(LivingEntity victim, Vec3 centre) {
         if (bomb.payload() instanceof Payload.Burn) {
-            if (Targets.isMonster(victim)) {
+            if (Monsters.isMonster(victim)) {
                 victim.igniteForSeconds(BURN_SECONDS);
             }
         } else if (!(bomb.payload() instanceof Payload.Smoke)) {

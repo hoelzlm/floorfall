@@ -1,0 +1,86 @@
+{
+  "description": {
+    "translate": "enchantment.crawlmode.rebound"
+  },
+  "supported_items": "#minecraft:enchantable/chest_armor",
+  "weight": 2,
+  "max_level": 3,
+  "min_cost": {
+    "base": 15,
+    "per_level_above_first": 15
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 15
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "chest"
+  ],
+  "exclusive_set": "minecraft:thorns",
+  "effects": {
+    "minecraft:post_attack": [
+      {
+        "enchanted": "victim",
+        "affected": "attacker",
+        "effect": {
+          "type": "minecraft:all_of",
+          "effects": [
+            {
+              "type": "minecraft:damage_entity",
+              "damage_type": "minecraft:thorns",
+              "min_damage": {
+                "type": "minecraft:linear",
+                "base": 2.0,
+                "per_level_above_first": 1.0
+              },
+              "max_damage": {
+                "type": "minecraft:linear",
+                "base": 2.0,
+                "per_level_above_first": 1.0
+              }
+            },
+            {
+              "type": "minecraft:apply_impulse",
+              "direction": [
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "coordinate_scale": [
+                1.0,
+                0.0,
+                1.0
+              ],
+              "magnitude": {
+                "type": "minecraft:linear",
+                "base": 0.5,
+                "per_level_above_first": 0.2
+              }
+            },
+            {
+              "type": "minecraft:apply_impulse",
+              "direction": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "coordinate_scale": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "magnitude": 0.25
+            }
+          ]
+        },
+        "requirements": {
+          "type": "minecraft:damage_source_properties",
+          "predicate": {
+            "is_direct": true
+          }
+        }
+      }
+    ]
+  }
+}

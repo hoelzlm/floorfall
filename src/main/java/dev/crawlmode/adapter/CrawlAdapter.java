@@ -261,6 +261,7 @@ public final class CrawlAdapter {
                 .factions(factions, FloorSpec.factionFiles(FactionMobs.DATA_KIND))
                 .bosses(bosses, FloorSpec.factionFiles(BossAdapter.DATA_KIND))
                 .all());
+        ContentCheck.requireFittingEnchantments(server.registryAccess(), lootTables);
     }
 
     private static CrawlConfig configFromSystemProperties() {

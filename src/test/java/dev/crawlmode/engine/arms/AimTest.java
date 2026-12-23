@@ -4,16 +4,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.space.Vector;
 import java.util.List;
 import java.util.OptionalInt;
 import org.junit.jupiter.api.Test;
 
 class AimTest {
-    private static final Point ORIGIN = new Point(0, 0, 0);
+    private static final Vector ORIGIN = new Vector(0, 0, 0);
 
     @Test
     void aChainJumpsToTheNearestFreshTargetWithinReachUntilItsLimit() {
-        List<Point> targets = List.of(new Point(20, 0, 0), new Point(9, 0, 0), new Point(5, 0, 0), new Point(13, 0, 0));
+        List<Vector> targets = List.of(new Vector(20, 0, 0), new Vector(9, 0, 0), new Vector(5, 0, 0), new Vector(13, 0, 0));
 
         assertEquals(List.of(2, 1, 3), Aim.chain(targets, 2, 5, 3));
         assertEquals(List.of(2, 1, 3), Aim.chain(targets, 2, 5, 10));
@@ -21,25 +22,25 @@ class AimTest {
 
     @Test
     void aConeCoversWhatIsAheadWithinReach() {
-        Point ahead = new Point(0, 0, 1);
+        Vector ahead = new Vector(0, 0, 1);
 
-        assertTrue(Aim.inCone(ORIGIN, ahead, new Point(1, 0, 5), 7));
-        assertFalse(Aim.inCone(ORIGIN, ahead, new Point(0, 0, 8), 7));
-        assertFalse(Aim.inCone(ORIGIN, ahead, new Point(0, 0, -2), 7));
-        assertFalse(Aim.inCone(ORIGIN, ahead, new Point(5, 0, 1), 7));
+        assertTrue(Aim.inCone(ORIGIN, ahead, new Vector(1, 0, 5), 7));
+        assertFalse(Aim.inCone(ORIGIN, ahead, new Vector(0, 0, 8), 7));
+        assertFalse(Aim.inCone(ORIGIN, ahead, new Vector(0, 0, -2), 7));
+        assertFalse(Aim.inCone(ORIGIN, ahead, new Vector(5, 0, 1), 7));
     }
 
     @Test
     void theSightedTargetIsTheOneClosestToTheCrosshairInsideANarrowCone() {
-        Point ahead = new Point(0, 0, 1);
+        Vector ahead = new Vector(0, 0, 1);
 
-        assertEquals(OptionalInt.of(1), Aim.sighted(ORIGIN, ahead, List.of(new Point(1, 0, 8), new Point(0.5, 0, 12)), 16));
-        assertEquals(OptionalInt.empty(), Aim.sighted(ORIGIN, ahead, List.of(new Point(4, 0, 8), new Point(0, 0, 17)), 16));
+        assertEquals(OptionalInt.of(1), Aim.sighted(ORIGIN, ahead, List.of(new Vector(1, 0, 8), new Vector(0.5, 0, 12)), 16));
+        assertEquals(OptionalInt.empty(), Aim.sighted(ORIGIN, ahead, List.of(new Vector(4, 0, 8), new Vector(0, 0, 17)), 16));
     }
 
     @Test
     void aTargetOnTopOfTheCrawlerIsInTheCone() {
-        assertTrue(Aim.inCone(ORIGIN, new Point(0, 0, 1), ORIGIN, 7));
+        assertTrue(Aim.inCone(ORIGIN, new Vector(0, 0, 1), ORIGIN, 7));
     }
 
     @Test
