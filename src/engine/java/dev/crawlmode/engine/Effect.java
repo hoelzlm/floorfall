@@ -1,9 +1,13 @@
 package dev.crawlmode.engine;
 
 import dev.crawlmode.engine.aids.Area;
+import dev.crawlmode.engine.audience.AudienceView;
+import dev.crawlmode.engine.audience.CrateLanding;
+import dev.crawlmode.engine.audience.SponsorGift;
 import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapDot;
 import dev.crawlmode.engine.map.MapSpan;
+import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import java.util.List;
 import java.util.UUID;
@@ -61,6 +65,8 @@ public sealed interface Effect {
 
     record ShowMapDoors(UUID crawler, int floor, List<MapCell> doors) implements Effect {}
 
+    record ShowMapTerrain(UUID crawler, int floor, List<MapTile> tiles) implements Effect {}
+
     record ShowFloorMap(UUID crawler, int floor, List<MapSpan> spans) implements Effect {}
 
     record HideFloorMap(UUID crawler) implements Effect {}
@@ -76,4 +82,14 @@ public sealed interface Effect {
     record ShowCharacterSheet(UUID crawler, CharacterSheet sheet) implements Effect {}
 
     record ClearCharacterSheet(UUID crawler) implements Effect {}
+
+    record ShowAudience(UUID crawler, AudienceView view) implements Effect {}
+
+    record ClearAudience(UUID crawler) implements Effect {}
+
+    record DropSponsorCrate(UUID crawler, SponsorGift gift, CrateLanding landing) implements Effect {}
+
+    record OpenSponsorCrate(UUID crawler, UUID crate) implements Effect {}
+
+    record RefuseSponsorCrate(UUID crawler) implements Effect {}
 }

@@ -33,6 +33,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
     private final ModelPart wheel;
     private final ModelPart orbit;
     private final boolean hasArms;
+    private final RuinPoses ruinPoses;
 
     public CreatureModel(ModelPart root, CreatureShape shape) {
         super(root);
@@ -53,6 +54,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         key = parts.apply("key");
         wheel = parts.apply("wheel");
         orbit = parts.apply("orbit");
+        ruinPoses = new RuinPoses(parts);
     }
 
     private static Function<String, ModelPart> partsOrNothing(Function<String, ModelPart> lookup) {
@@ -76,6 +78,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         idle(state);
         strike(state);
         act(state);
+        ruinPoses.pose(state);
     }
 
     protected void look(CreatureRenderState state) {
@@ -165,7 +168,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         rightArm.xRot -= heaving * 2.8F;
         leftArm.xRot -= heaving * 2.8F;
         body.xRot -= heaving * 0.2F;
-        float casting = state.windup(AbilityKind.HEAL, AbilityKind.RALLY, AbilityKind.BROOD, AbilityKind.ERUPT);
+        float casting = state.windup(AbilityKind.HEAL, AbilityKind.RALLY, AbilityKind.BROOD);
         rightArm.xRot -= casting * (1.6F + tremble * 3);
         leftArm.xRot -= casting * (2.2F - tremble * 3);
         head.xRot -= casting * 0.3F;

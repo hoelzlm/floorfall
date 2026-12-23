@@ -41,7 +41,7 @@ public final class HostBannerClient {
 
     @SubscribeEvent
     static void onClientPayloads(RegisterClientPayloadHandlersEvent event) {
-        event.register(HostLinePayload.TYPE, (payload, context) -> BANNER.say(payload.text()));
+        event.register(HostLinePayload.TYPE, (payload, context) -> BANNER.say(payload.text(), payload.aside()));
     }
 
     @SubscribeEvent
@@ -68,7 +68,7 @@ public final class HostBannerClient {
     }
 
     private static void draw(GuiGraphicsExtractor graphics, Font font, HostBanner.Shown shown) {
-        FloorMapClient.TopSpace space = FloorMapClient.freeTopSpace(graphics.guiWidth());
+        FloorMapClient.TopSpace space = FloorMapClient.freeTopSpace(graphics.guiWidth(), graphics.guiHeight());
         int textWidth = Math.min(MAX_TEXT_WIDTH, space.right() - space.left() - 2 * (MARGIN + PADDING));
         List<FormattedCharSequence> lines = font.split(Component.literal(shown.text()), textWidth);
         int boxWidth = lines.stream().mapToInt(font::width).max().orElse(0) + 2 * PADDING;

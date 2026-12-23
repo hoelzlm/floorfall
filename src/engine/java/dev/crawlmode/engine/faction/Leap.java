@@ -1,18 +1,15 @@
 package dev.crawlmode.engine.faction;
 
-public record Leap(double distance, double rise, int ticks) {
-    public static final double PEAK = 1.2;
+public record Leap(double forward, double up, int ticks) {
+    private static final double GRAVITY = 0.05;
+    private static final int SHORTEST = 8;
 
-    public double forward() {
-        return distance / ticks;
+    public static Leap to(double distance, double rise, double speed, int longest) {
+        int ticks = Math.min(longest, Math.max(SHORTEST, (int) Math.ceil(distance / speed)));
+        return new Leap(distance / ticks, rise / ticks + GRAVITY * (ticks - 1) / 2, ticks);
     }
 
-    public double up(int tick) {
-        return height(tick + 1) - height(tick);
-    }
-
-    private double height(int tick) {
-        double share = (double) tick / ticks;
-        return rise * share + 4 * PEAK * share * (1 - share);
+    public double riseAt(int tick) {
+        return up - GRAVITY * tick;
     }
 }

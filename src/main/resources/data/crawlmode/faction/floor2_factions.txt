@@ -3,9 +3,9 @@
 # offshoots of its own, so count and uses below are the most a Floor can ever fill up with. Only a hatched one, which takes
 # the place of its grub, counts as a kill of its rank; laid and left ones give no experience and no loot.
 
-ability pounce leap cooldown=70 windup=12 active=12 range=2.5-8 damage=6 radius=1.2 particle=minecraft:poof sound=minecraft:entity.spider.ambient
+ability vat_leap leap cooldown=70 windup=12 active=12 range=2.5-8 damage=6 radius=1.2 particle=minecraft:poof sound=minecraft:entity.spider.ambient
 ability snap leap cooldown=60 windup=10 active=9 range=2-6 damage=4 radius=1 particle=minecraft:poof sound=minecraft:entity.fox.aggro
-offshoot vatborn entity=crawlmode:vatborn name="Vatborn" health=28 damage=6 ability=pounce
+offshoot vatborn entity=crawlmode:vatborn name="Vatborn" health=28 damage=6 ability=vat_leap
 offshoot grubling entity=crawlmode:vat_grub name="Grubling" health=5 damage=2
 offshoot loose_dingo entity=crawlmode:dune_dingo name="Loose Dingo" health=9 damage=3 ability=snap
 
@@ -17,7 +17,7 @@ ability lay_brood brood cooldown=200 windup=24 into=grubling count=2 uses=2 part
 ability lance_run charge cooldown=55 windup=12 active=16 range=0-13 damage=6 speed=0.85 particle=minecraft:dust_plume sound=minecraft:entity.fox.screech
 ability lasso lasso cooldown=90 windup=18 range=4-14 damage=2 speed=1.1 look=lasso particle=minecraft:crit sound=minecraft:entity.fishing_bobber.throw
 ability trample charge cooldown=80 windup=16 active=14 range=0-10 damage=8 speed=0.75 particle=minecraft:dust_plume sound=minecraft:entity.hoglin.angry
-ability sand_geyser erupt cooldown=70 windup=24 range=0-16 damage=7 radius=2 particle=minecraft:dust_plume sound=minecraft:entity.breeze.wind_burst
+ability sand_geyser erupt cooldown=70 windup=12 active=14 range=0-16 damage=7 radius=2 speed=0.8 particle=minecraft:dust_plume sound=minecraft:entity.breeze.wind_burst
 
 ability rusting_dive dive cooldown=50 windup=10 active=12 range=0-9 damage=4 speed=0.75 rust=6 particle=minecraft:scrape sound=minecraft:entity.phantom.swoop
 ability needle_fan volley cooldown=70 windup=16 range=0-14 damage=5 speed=0.9 count=5 rust=3 look=needle particle=minecraft:crit sound=minecraft:entity.bee.sting

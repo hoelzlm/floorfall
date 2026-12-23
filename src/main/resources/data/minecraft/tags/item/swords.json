@@ -1,0 +1,7 @@
+{
+  "values": [
+    "crawlmode:bellringer",
+    "crawlmode:second_opinion",
+    "crawlmode:overdue_notice"
+  ]
+}

@@ -103,6 +103,13 @@ public final class Progression {
         return true;
     }
 
+    public void restoreMana(UUID crawler, double amount) {
+        Progress progress = byCrawler.get(crawler);
+        if (progress != null) {
+            progress.mana = Math.clamp(progress.mana + amount, 0, maxMana(progress));
+        }
+    }
+
     public void boost(UUID crawler, Map<Stat, Integer> stats, Map<Bonus, Double> passives) {
         Progress progress = byCrawler.get(crawler);
         if (progress == null) {

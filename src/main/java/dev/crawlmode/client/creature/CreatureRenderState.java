@@ -10,6 +10,7 @@ public class CreatureRenderState extends LivingEntityRenderState {
     public boolean windingUp;
     public float actProgress;
     public boolean airborne;
+    public float opacity = 1;
 
     public float windup(AbilityKind... kinds) {
         if (windingUp) {

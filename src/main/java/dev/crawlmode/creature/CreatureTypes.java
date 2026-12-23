@@ -64,6 +64,7 @@ public final class CreatureTypes {
             case "clockwork_skitter", "gearwork_sentinel", "sparkcaller" -> MachineCreature::new;
             case "dingo_rider", "dingo_packleader" -> RiderCreature::new;
             case "rust_wasp", "hornet_matron", "venom_caller" -> FlyingCreature::new;
+            case "ghost_cutthroat", "ghost_highwayman", "ghost_fence" -> GhostCreature::new;
             default -> CrawlCreature::new;
         };
     }

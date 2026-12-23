@@ -1,14 +1,12 @@
 package dev.crawlmode.enchanting;
 
-import dev.crawlmode.engine.faction.Factions;
-import dev.crawlmode.engine.homing.Heading;
+import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.engine.homing.Homing;
+import dev.crawlmode.engine.space.Vector;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.OwnableEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -32,11 +30,11 @@ final class SeekingProjectiles {
     }
 
     private static void steer(ServerLevel level, Projectile projectile, Homing homing) {
-        List<Heading> prey = level.getEntitiesOfClass(LivingEntity.class, projectile.getBoundingBox().inflate(homing.reach()),
+        List<Vector> prey = level.getEntitiesOfClass(LivingEntity.class, projectile.getBoundingBox().inflate(homing.reach()),
                 entity -> isPrey(entity, projectile.getOwner()) && inTheOpen(level, projectile, entity)).stream()
                 .map(entity -> heading(entity.getBoundingBox().getCenter())).toList();
-        Heading before = heading(projectile.getDeltaMovement());
-        Heading after = homing.steer(heading(projectile.position()), before, prey);
+        Vector before = heading(projectile.getDeltaMovement());
+        Vector after = homing.steer(heading(projectile.position()), before, prey);
         if (!after.equals(before)) {
             projectile.setDeltaMovement(after.x(), after.y(), after.z());
             projectile.needsSync = true;
@@ -44,9 +42,7 @@ final class SeekingProjectiles {
     }
 
     private static boolean isPrey(LivingEntity entity, Entity shooter) {
-        boolean monster = entity instanceof Enemy || entity.entityTags().contains(Factions.MOB_TAG);
-        boolean pet = entity instanceof OwnableEntity ownable && ownable.getOwnerReference() != null;
-        return monster && !pet && entity != shooter && entity.isAlive() && entity.canBeHitByProjectile()
+        return Monsters.isMonster(entity) && entity != shooter && entity.isAlive() && entity.canBeHitByProjectile()
                 && (shooter == null || !shooter.isAlliedTo(entity));
     }
 
@@ -55,7 +51,7 @@ final class SeekingProjectiles {
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, projectile)).getType() == HitResult.Type.MISS;
     }
 
-    private static Heading heading(Vec3 vec) {
-        return new Heading(vec.x, vec.y, vec.z);
+    private static Vector heading(Vec3 vec) {
+        return new Vector(vec.x, vec.y, vec.z);
     }
 }
