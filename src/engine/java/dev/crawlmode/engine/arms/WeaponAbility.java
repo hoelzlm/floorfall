@@ -1,0 +1,86 @@
+package dev.crawlmode.engine.arms;
+
+import java.util.List;
+
+public sealed interface WeaponAbility {
+    double power();
+
+    double reach();
+
+    List<Double> figures();
+
+    record Slam(double power, double reach) implements WeaponAbility {
+        @Override
+        public List<Double> figures() {
+            return List.of(power, reach);
+        }
+    }
+
+    record Lunge(double power, double reach) implements WeaponAbility {
+        @Override
+        public List<Double> figures() {
+            return List.of(power, reach);
+        }
+    }
+
+    record Reap(double power, double reach, double heal, int most) implements WeaponAbility {
+        @Override
+        public List<Double> figures() {
+            return List.of(power, reach, heal, (double) most);
+        }
+
+        public double healed(int struck) {
+            return heal * Math.min(struck, most);
+        }
+    }
+
+    record Vent(double power, double reach, int most) implements WeaponAbility {
+        @Override
+        public List<Double> figures() {
+            return List.of(power, reach, (double) most);
+        }
+
+        public int afterHit(int grudges) {
+            return Math.min(grudges + 1, most);
+        }
+
+        public double blow(int grudges) {
+            return power * Math.min(grudges, most);
+        }
+    }
+
+    record Chain(double power, double reach, double jump, int most) implements WeaponAbility {
+        @Override
+        public List<Double> figures() {
+            return List.of(power, reach, jump, (double) most);
+        }
+    }
+
+    record Frost(double power, double reach, double seconds) implements WeaponAbility {
+        @Override
+        public List<Double> figures() {
+            return List.of(power, reach, seconds);
+        }
+    }
+
+    record Hook(double power, double reach) implements WeaponAbility {
+        @Override
+        public List<Double> figures() {
+            return List.of(power, reach);
+        }
+    }
+
+    record Boomerang(double power, double reach) implements WeaponAbility {
+        @Override
+        public List<Double> figures() {
+            return List.of(power, reach);
+        }
+    }
+
+    record Scatter(double power, double reach, int pieces) implements WeaponAbility {
+        @Override
+        public List<Double> figures() {
+            return List.of(power, reach, (double) pieces);
+        }
+    }
+}
