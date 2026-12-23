@@ -25,7 +25,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 final class CharacterSheetScreen extends Screen {
-    private static final Identifier PANEL = sprite("panel");
+    static final Identifier PANEL = sprite("panel");
     private static final Identifier ROW = sprite("row");
     private static final int PANEL_WIDTH = 236;
     private static final int PANEL_HEIGHT = 226;

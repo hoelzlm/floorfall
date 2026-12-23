@@ -3,7 +3,9 @@ package dev.crawlmode.engine;
 import dev.crawlmode.engine.audience.KillStyle;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.Stairwell;
+import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapRect;
+import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.map.Sighting;
 import java.util.List;
 import java.util.OptionalInt;
@@ -48,6 +50,10 @@ public sealed interface Event {
     record SafeRoomExited(UUID crawler) implements Event {}
 
     record SafeRoomDoorsPlanned(int floor, List<DoorPos> doors) implements Event {}
+
+    record FloorSurveyed(int floor, List<MapTile> tiles) implements Event {}
+
+    record BossesLocated(int floor, List<MapCell> places) implements Event {}
 
     record CrawlerMoved(UUID crawler, int x, int z) implements Event {}
 
