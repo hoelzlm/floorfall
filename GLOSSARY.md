@@ -94,12 +94,24 @@ How far a **Crawler** has grown in this **Crawl**, from 1 to 30. Experience from
 _Avoid_: Rank (that is a monster's), experience level
 
 **Stat**:
-One of five qualities a **Crawler** raises with points: **Might** (melee damage), **Agility** (movement and attack speed), **Vigor** (health), **Wits** (**Mana** and Spell power) and **Presence** (Audience growth and prices).
+One of five qualities a **Crawler** raises with points: **Might** (melee damage), **Agility** (movement and attack speed), **Vigor** (health), **Wits** (**Mana** and **Spell** power) and **Presence** (Audience growth and prices).
 _Avoid_: Attribute (that is Minecraft's), skill
 
 **Mana**:
 What a **Crawler** spends on magic. The pool refills by itself over time, and **Wits** makes it deeper and faster.
 _Avoid_: Energy, magic points
+
+**Spell**:
+Magic a **Crawler** knows for the rest of the **Crawl** and casts for **Mana**, with a cooldown of its own. One Spell is chosen at a time; the cast key casts it. Spells act on monsters or help **Crawlers**, never the other way round.
+_Avoid_: Ability (that is a Shaman's), skill
+
+**Spell Rank**:
+How practised a **Crawler** is in one **Spell**. Casts that take hold raise it, and a higher rank makes that Spell stronger.
+_Avoid_: Level (that is the Crawler's), spell level
+
+**Spell Tome**:
+A book from a **Loot Box** that teaches the **Spell** on its cover and is used up. To a **Crawler** who knows the Spell it counts as practice towards the next **Spell Rank**.
+_Avoid_: Scroll, spellbook
 
 **Character Sheet**:
 The screen where a **Crawler** sees their **Level**, **Mana**, **Stats**, **Viewers** and **Sponsors** and spends **Stat** points.

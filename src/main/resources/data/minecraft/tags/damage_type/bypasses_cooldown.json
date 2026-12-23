@@ -1,5 +1,6 @@
 {
   "values": [
-    "crawlmode:signature"
+    "crawlmode:signature",
+    "crawlmode:spell"
   ]
 }
