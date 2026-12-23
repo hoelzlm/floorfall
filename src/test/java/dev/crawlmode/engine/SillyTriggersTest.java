@@ -24,6 +24,7 @@ class SillyTriggersTest {
         assertEquals(Optional.of("death.fire"), SillyTriggers.death("minecraft:on_fire"));
         assertEquals(Optional.of("death.fire"), SillyTriggers.death("minecraft:in_fire"));
         assertEquals(Optional.of("death.explosion"), SillyTriggers.death("minecraft:explosion"));
+        assertEquals(Optional.of("death.explosion"), SillyTriggers.death("crawlmode:blast"));
         assertEquals(Optional.empty(), SillyTriggers.death("minecraft:player_attack"));
     }
 

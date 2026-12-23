@@ -2,6 +2,8 @@ package dev.crawlmode.adapter;
 
 import com.mojang.logging.LogUtils;
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.arms.Arms;
+import dev.crawlmode.arms.CrawlHooks;
 import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.CrawlConfig;
 import dev.crawlmode.engine.CrawlEngine;
@@ -10,14 +12,18 @@ import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
+import dev.crawlmode.engine.arms.Arsenal;
+import dev.crawlmode.engine.progression.CharacterSheet;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Random;
+import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -69,6 +75,29 @@ public final class CrawlAdapter {
                 apply(engine.handle(e));
             }
         });
+        Arms.register(modBus, new CrawlHooks() {
+            @Override
+            public boolean rescue(UUID crawler, int piecesWorn) {
+                return engine != null && engine.rescue(crawler, piecesWorn);
+            }
+
+            @Override
+            public int mana(UUID crawler) {
+                return sheet(crawler).map(CharacterSheet::mana).orElse(0);
+            }
+
+            @Override
+            public int maxMana(UUID crawler) {
+                return sheet(crawler).map(CharacterSheet::maxMana).orElse(0);
+            }
+
+            @Override
+            public void restoreMana(UUID crawler, double amount) {
+                if (engine != null) {
+                    apply(engine.handle(new Event.ManaRestored(crawler, amount)));
+                }
+            }
+        });
         LootBoxAdapter.register(modBus, e -> {
             if (engine != null) {
                 apply(engine.handle(e));
@@ -112,6 +141,10 @@ public final class CrawlAdapter {
                 elimination.onDeath(e);
             }
         });
+    }
+
+    private static Optional<CharacterSheet> sheet(UUID crawler) {
+        return engine == null ? Optional.empty() : engine.characterSheet(crawler);
     }
 
     private static void onRegisterCommands(RegisterCommandsEvent event) {
@@ -203,7 +236,8 @@ public final class CrawlAdapter {
                 SafeRoomAdapter.loadRules())
                 .withAchievements(AchievementAdapter.load())
                 .withFloorMap(FloorMapAdapter.config())
-                .withProgression(ProgressionAdapter.loadRules());
+                .withProgression(ProgressionAdapter.loadRules())
+                .withArmourSet(Arsenal.shipped().armour());
         SafeRoomAdapter.plannedDoors().forEach((floor, doors) -> {
             engine.handle(new Event.SafeRoomDoorsPlanned(floor, doors));
             LOGGER.info("Safe Room Doors reached the engine: floor {} count {}", floor, doors.size());

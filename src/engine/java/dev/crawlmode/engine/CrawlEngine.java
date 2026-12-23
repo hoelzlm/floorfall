@@ -11,6 +11,7 @@ import dev.crawlmode.engine.map.MapDot;
 import dev.crawlmode.engine.map.MapRect;
 import dev.crawlmode.engine.map.MapSpan;
 import dev.crawlmode.engine.map.Sighting;
+import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.Progression;
 import dev.crawlmode.engine.progression.ProgressionRules;
 import java.util.ArrayList;
@@ -168,6 +169,10 @@ public final class CrawlEngine {
                 progression.ifPresent(p -> p.spendPoints(spent.crawler(), spent.stat(), spent.points()));
                 yield List.of();
             }
+            case Event.ManaRestored restored -> {
+                progression.ifPresent(p -> p.restoreMana(restored.crawler(), restored.amount()));
+                yield List.of();
+            }
             case Event.Triggered triggered -> unlock(triggered.crawler(), triggered.trigger());
         };
     }
@@ -175,6 +180,10 @@ public final class CrawlEngine {
     public CrawlEngine withProgression(ProgressionRules rules) {
         this.progression = Optional.of(new Progression(rules));
         return this;
+    }
+
+    public Optional<CharacterSheet> characterSheet(UUID crawler) {
+        return progression.flatMap(p -> p.sheet(crawler));
     }
 
     private int currentFloor(UUID crawler) {
