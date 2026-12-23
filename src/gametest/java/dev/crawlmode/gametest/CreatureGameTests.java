@@ -29,21 +29,21 @@ final class CreatureGameTests {
     private static final String CONSTRUCTS = "brass_constructs";
     private static final String LLAMAS = "sour_llamas";
     private static final Vec3 CRAWLER_SPOT = new Vec3(1.5, 1, 4.5);
-    private static final int PATIENCE = 600;
+    static final int PATIENCE = 600;
 
     private CreatureGameTests() {}
 
-    private static Factions factions() {
+    static Factions factions() {
         return Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
     }
 
-    private static ServerPlayer crawler(GameTestHelper helper) {
+    static ServerPlayer crawler(GameTestHelper helper) {
         ServerPlayer crawler = MockCrawlers.join(helper);
         crawler.snapTo(helper.absoluteVec(CRAWLER_SPOT), -90, 0);
         return crawler;
     }
 
-    private static CrawlCreature spawn(GameTestHelper helper, String faction, Rank rank, int x, int z) {
+    static CrawlCreature spawn(GameTestHelper helper, String faction, Rank rank, int x, int z) {
         CommandSourceStack source = helper.getLevel().getServer().createCommandSourceStack().withLevel(helper.getLevel())
                 .withPosition(helper.absoluteVec(new Vec3(x + 0.5, 1, z + 0.5)));
         source.getServer().getCommands().performPrefixedCommand(source, "crawl spawn " + faction + " " + rank.key());
@@ -56,13 +56,13 @@ final class CreatureGameTests {
         return found.get(0);
     }
 
-    private static <T extends Mob> T onlyAbilities(T mob) {
+    static <T extends Mob> T onlyAbilities(T mob) {
         mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
         mob.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0);
         return mob;
     }
 
-    private static void succeedWhenHurt(GameTestHelper helper, LivingEntity victim, Mob attacker) {
+    static void succeedWhenHurt(GameTestHelper helper, LivingEntity victim, Mob attacker) {
         helper.succeedWhen(() -> {
             helper.assertTrue(victim.getHealth() < victim.getMaxHealth(), attacker.getName().getString() + " did no damage");
             helper.assertTrue(victim.getLastDamageSource() != null && victim.getLastDamageSource().getEntity() == attacker,
@@ -70,12 +70,12 @@ final class CreatureGameTests {
         });
     }
 
-    private static void fights(GameTestHelper helper, String faction, Rank rank) {
+    static void fights(GameTestHelper helper, String faction, Rank rank) {
         ServerPlayer crawler = crawler(helper);
         succeedWhenHurt(helper, crawler, spawn(helper, faction, rank, 6, 4));
     }
 
-    private static void strikesFrom(GameTestHelper helper, String faction, Rank rank, int x) {
+    static void strikesFrom(GameTestHelper helper, String faction, Rank rank, int x) {
         ServerPlayer crawler = crawler(helper);
         succeedWhenHurt(helper, crawler, onlyAbilities(spawn(helper, faction, rank, x, 4)));
     }

@@ -21,10 +21,12 @@ import net.minecraft.world.phys.Vec3;
 final class AbilityStrikes {
     private AbilityStrikes() {}
 
-    static void hurt(ServerLevel level, LivingEntity attacker, LivingEntity victim, DamageSource source, Ability ability, double damage) {
+    static boolean hurt(ServerLevel level, LivingEntity attacker, LivingEntity victim, DamageSource source, Ability ability, double damage) {
         if (damage > 0 && victim.hurtServer(level, source, (float) damage)) {
             applyEffects(attacker, victim, ability);
+            return true;
         }
+        return false;
     }
 
     static void applyEffects(LivingEntity from, LivingEntity to, Ability ability) {
