@@ -1,0 +1,9 @@
+{
+  "values": [
+    "crawlmode:party_line",
+    "crawlmode:cold_shoulder",
+    "crawlmode:long_goodbye",
+    "crawlmode:return_to_sender",
+    "crawlmode:small_change"
+  ]
+}

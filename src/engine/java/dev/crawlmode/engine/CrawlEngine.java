@@ -2,6 +2,8 @@ package dev.crawlmode.engine;
 
 import dev.crawlmode.engine.aids.Area;
 import dev.crawlmode.engine.aids.StairwellAids;
+import dev.crawlmode.engine.arms.ArmourSet;
+import dev.crawlmode.engine.arms.Rescues;
 import dev.crawlmode.engine.map.FloorMap;
 import dev.crawlmode.engine.map.FloorMapConfig;
 import dev.crawlmode.engine.map.MapCell;
@@ -9,6 +11,7 @@ import dev.crawlmode.engine.map.MapDot;
 import dev.crawlmode.engine.map.MapRect;
 import dev.crawlmode.engine.map.MapSpan;
 import dev.crawlmode.engine.map.Sighting;
+import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.Progression;
 import dev.crawlmode.engine.progression.ProgressionRules;
 import java.util.ArrayList;
@@ -47,6 +50,7 @@ public final class CrawlEngine {
     private final SafeRoomRules safeRoomRules;
     private final Map<UUID, FloorMap> floorMaps = new HashMap<>();
     private final Map<Integer, List<MapCell>> safeRoomDoorCells = new HashMap<>();
+    private Rescues rescues;
     private FloorMapConfig floorMapConfig = FloorMapConfig.DEFAULT;
     private Optional<Progression> progression = Optional.empty();
 
@@ -165,6 +169,10 @@ public final class CrawlEngine {
                 progression.ifPresent(p -> p.spendPoints(spent.crawler(), spent.stat(), spent.points()));
                 yield List.of();
             }
+            case Event.ManaRestored restored -> {
+                progression.ifPresent(p -> p.restoreMana(restored.crawler(), restored.amount()));
+                yield List.of();
+            }
             case Event.Triggered triggered -> unlock(triggered.crawler(), triggered.trigger());
         };
     }
@@ -174,6 +182,10 @@ public final class CrawlEngine {
         return this;
     }
 
+    public Optional<CharacterSheet> characterSheet(UUID crawler) {
+        return progression.flatMap(p -> p.sheet(crawler));
+    }
+
     private int currentFloor(UUID crawler) {
         return floorOf.getOrDefault(crawler, timerFloor);
     }
@@ -181,6 +193,15 @@ public final class CrawlEngine {
     public CrawlEngine withFloorMap(FloorMapConfig floorMapConfig) {
         this.floorMapConfig = floorMapConfig;
         return this;
+    }
+
+    public CrawlEngine withArmourSet(ArmourSet armourSet) {
+        this.rescues = new Rescues(armourSet);
+        return this;
+    }
+
+    public boolean rescue(UUID crawler, int piecesWorn) {
+        return rescues != null && rescues.rescue(crawler, piecesWorn, clock.nowTicks());
     }
 
     public Set<MapCell> revealedCells(UUID crawler) {

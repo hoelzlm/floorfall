@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 
 class ArchitectureTest {
     private static final String ADAPTER_PACKAGE = "dev.crawlmode.adapter";
+    private static final Set<String> STATE_CHECKED_PACKAGES = Set.of(ADAPTER_PACKAGE, "dev.crawlmode.arms");
     private static final String HUB = "CrawlAdapter";
 
     private static final Set<String> SHARED_HELPERS = Set.of("DynamicLevels", "Floors", "HostChat", "Inventories", "ItemStacks",
@@ -165,7 +166,7 @@ class ArchitectureTest {
     void adaptersAddNoStaticMutableState() {
         Set<String> found = new TreeSet<>();
         for (JavaClass type : classesIn("crawl.main.classes")) {
-            if (!type.getPackageName().equals(ADAPTER_PACKAGE)) {
+            if (!STATE_CHECKED_PACKAGES.contains(type.getPackageName())) {
                 continue;
             }
             for (JavaField field : type.getFields()) {

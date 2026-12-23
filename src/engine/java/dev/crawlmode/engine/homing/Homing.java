@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.homing;
 
+import dev.crawlmode.engine.space.Vector;
 import java.util.Comparator;
 import java.util.List;
 
@@ -18,12 +19,12 @@ public record Homing(double degreesPerBlock, double coneDegrees, double reach) {
         }
     }
 
-    public Heading steer(Heading position, Heading velocity, List<Heading> targets) {
+    public Vector steer(Vector position, Vector velocity, List<Vector> targets) {
         double speed = velocity.length();
         if (speed < STANDSTILL) {
             return velocity;
         }
-        Heading ahead = velocity.times(1 / speed);
+        Vector ahead = velocity.times(1 / speed);
         return targets.stream()
                 .map(target -> target.minus(position))
                 .filter(way -> way.length() > STANDSTILL && way.length() <= reach)
@@ -34,15 +35,15 @@ public record Homing(double degreesPerBlock, double coneDegrees, double reach) {
                 .orElse(velocity);
     }
 
-    private static double angle(Heading ahead, Heading way) {
+    private static double angle(Vector ahead, Vector way) {
         return Math.acos(Math.clamp(ahead.dot(way), -1, 1));
     }
 
-    private static Heading turn(Heading ahead, Heading way, double most) {
+    private static Vector turn(Vector ahead, Vector way, double most) {
         if (angle(ahead, way) <= most) {
             return way;
         }
-        Heading aside = way.minus(ahead.times(ahead.dot(way)));
+        Vector aside = way.minus(ahead.times(ahead.dot(way)));
         return ahead.times(Math.cos(most)).plus(aside.times(Math.sin(most) / aside.length()));
     }
 }

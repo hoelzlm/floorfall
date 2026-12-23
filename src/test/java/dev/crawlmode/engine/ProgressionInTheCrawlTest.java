@@ -205,4 +205,23 @@ class ProgressionInTheCrawlTest {
         engine.handle(new Event.CrawlerJoined(BEN));
         assertEquals(GRUNT * 5, experience(engine.handle(new Event.MobKilled(BEN, Rank.GRUNT)), BEN));
     }
+
+    @Test
+    void restoredManaIsAddedAndShownButNeverAboveTheMost() {
+        CrawlEngine engine = crawl(RESPAWN, ANA);
+        levelUp(engine, ANA);
+        engine.handle(new Event.StatPointsSpent(ANA, "wits", 3));
+        CharacterSheet before = engine.characterSheet(ANA).orElseThrow();
+
+        CharacterSheet sipped = shown(engine.handle(new Event.ManaRestored(ANA, 2)), ANA).orElseThrow();
+        CharacterSheet full = shown(engine.handle(new Event.ManaRestored(ANA, 1000)), ANA).orElseThrow();
+
+        assertEquals(before.mana() + 2, sipped.mana());
+        assertEquals(before.maxMana(), full.mana());
+    }
+
+    @Test
+    void aPlayerOutsideTheCrawlHasNoCharacterSheet() {
+        assertEquals(Optional.empty(), waiting(RESPAWN, ANA).characterSheet(ANA));
+    }
 }
