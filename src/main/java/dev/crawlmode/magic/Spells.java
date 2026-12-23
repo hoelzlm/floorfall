@@ -70,21 +70,21 @@ public final class Spells {
     }
 
     public static void celebrateLearning(ServerPlayer reader, SpellDef spell) {
-        celebrate(reader, spell);
+        celebrate(reader, spell.colour());
         SpellShow.sound(reader.level(), reader.position(), Magic.LEARN.get(), 1, 1);
     }
 
     public static void celebrateRankUp(ServerPlayer caster, SpellDef spell) {
-        celebrate(caster, spell);
+        celebrate(caster, spell.colour());
         SpellShow.sound(caster.level(), caster.position(), Magic.RANK_UP.get(), 1, 1);
     }
 
-    private static void celebrate(ServerPlayer crawler, SpellDef spell) {
-        SpellZone.show(crawler.level(), ZoneKind.SEAL, crawler.position(), spell.colour(), 1.6, 40);
-        SpellShow.gesture(crawler.level(), crawler, spell.colour());
+    public static void celebrate(ServerPlayer crawler, int colour) {
+        SpellZone.show(crawler.level(), ZoneKind.SEAL, crawler.position(), colour, 1.6, 40);
+        SpellShow.gesture(crawler.level(), crawler, colour);
         for (int rune = 0; rune < RUNES_LEARNED; rune++) {
             Vec3 at = SpellShow.onCircle(rune, RUNES_PER_TURN).scale(1.5).add(0, 0.1 + 0.07 * rune, 0);
-            SpellShow.drift(crawler.level(), SpellShow.rune(spell.colour()), crawler.position().add(at), new Vec3(0, 0.03, 0));
+            SpellShow.drift(crawler.level(), SpellShow.rune(colour), crawler.position().add(at), new Vec3(0, 0.03, 0));
         }
     }
 
@@ -177,9 +177,14 @@ public final class Spells {
     }
 
     private static boolean frighten(ServerLevel level, ServerPlayer caster, int colour, SpellStrength strength) {
-        List<LivingEntity> victims = SpellTargets.monstersInTheOpen(level, caster.getEyePosition(), strength.radius());
+        return spotlight(level, caster, colour, strength.radius(), strength.powerTicks(), strength.bossShare());
+    }
+
+    public static boolean spotlight(ServerLevel level, ServerPlayer caster, int colour, double radius, int fullTicks,
+            double bossShare) {
+        List<LivingEntity> victims = SpellTargets.monstersInTheOpen(level, caster.getEyePosition(), radius);
         for (LivingEntity victim : victims) {
-            int ticks = (int) (strength.powerTicks() * strength.holdOn(SpellTargets.isBoss(victim)));
+            int ticks = (int) (SpellTargets.isBoss(victim) ? fullTicks * bossShare : fullTicks);
             victim.addEffect(new MobEffectInstance(Magic.STAGE_FRIGHT, ticks, 0, false, true), caster);
             SpellZone.show(level, ZoneKind.BEAM, victim.position(), colour, SPOTLIGHT_WIDTH, SPOTLIGHT_LASTS);
             SpellShow.cloud(level, SpellShow.mote(colour), victim.getEyePosition(), 8, 0.3, 0.05);

@@ -45,7 +45,8 @@ public sealed interface Passive {
 
     record Ricochet(int jumps, double range, double keeps) implements Passive {}
 
-    record Showtime(int kills, double within, double radius, double seconds) implements Passive {
+    record Showtime(int kills, double within, double radius, double seconds, double bosses)
+            implements Passive {
         public int ticks() {
             return Passive.ticks(seconds);
         }

@@ -47,7 +47,7 @@ public final class Arms {
             EFFECTS.register("smoke_blind", () -> new SmokeBlindEffect(MobEffectCategory.HARMFUL, 0x4A4A52));
 
     static final ResourceKey<DamageType> SIGNATURE_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, id("signature"));
-    static final ResourceKey<DamageType> BLAST_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, id("blast"));
+    public static final ResourceKey<DamageType> BLAST_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, id("blast"));
 
     private Arms() {}
 

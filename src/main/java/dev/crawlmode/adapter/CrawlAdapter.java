@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.arms.Arms;
 import dev.crawlmode.arms.CrawlHooks;
+import dev.crawlmode.calling.CallingHooks;
 import dev.crawlmode.creature.CreatureCombat;
 import dev.crawlmode.creature.CreatureTypes;
 import dev.crawlmode.engine.Clock;
@@ -18,6 +19,9 @@ import dev.crawlmode.engine.SafeRoomRules;
 import dev.crawlmode.engine.arms.Arsenal;
 import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.calling.CallingRules;
+import dev.crawlmode.engine.calling.Passive;
+import dev.crawlmode.engine.calling.Punch;
 import dev.crawlmode.engine.content.ContentReferences;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.faction.Factions;
@@ -114,6 +118,26 @@ public final class CrawlAdapter {
                 if (engine != null) {
                     apply(engine.handle(new Event.ManaRestored(crawler, amount)));
                 }
+            }
+        });
+        CallingAdapter.register(modBus, new CallingHooks() {
+            @Override
+            public Optional<Passive> passive(UUID crawler) {
+                return engine == null ? Optional.empty() : engine.passive(crawler);
+            }
+
+            @Override
+            public Optional<Punch> punch(UUID crawler) {
+                return engine == null ? Optional.empty() : engine.punch(crawler);
+            }
+
+            @Override
+            public boolean isChoosing(UUID crawler) {
+                return engine != null && engine.isChoosingCalling(crawler);
+            }
+        }, e -> {
+            if (engine != null) {
+                apply(engine.handle(e));
             }
         });
         LootBoxAdapter.register(modBus, e -> {
@@ -283,6 +307,7 @@ public final class CrawlAdapter {
                 .withProgression(ProgressionAdapter.loadRules())
                 .withSpells(SpellAdapter.rules())
                 .withAudience(audienceRules)
+                .withCallings(CallingAdapter.rules())
                 .withArmourSet(Arsenal.shipped().armour());
         SafeRoomAdapter.plannedDoors().forEach((floor, doors) -> {
             engine.handle(new Event.SafeRoomDoorsPlanned(floor, doors));
@@ -302,6 +327,7 @@ public final class CrawlAdapter {
                 .loot(lootTables, DataFile.read(LootBoxAdapter.TABLES_RESOURCE))
                 .safeRoom(safeRoomRules, DataFile.read(SafeRoomAdapter.RULES_RESOURCE))
                 .audience(audienceRules, DataFile.read(AudienceAdapter.RULES_RESOURCE))
+                .callings(CallingAdapter.rules(), DataFile.read(CallingRules.RESOURCE))
                 .factions(factions, FloorSpec.factionFiles(FactionMobs.DATA_KIND))
                 .creatures(CreatureTypes.creatures(), FloorSpec.factionFiles(CreatureTypes.DATA_KIND))
                 .bosses(bosses, FloorSpec.factionFiles(BossAdapter.DATA_KIND))
@@ -428,6 +454,9 @@ public final class CrawlAdapter {
                 case Effect.SpellRankedUp up -> SpellAdapter.rankUp(server, up);
                 case Effect.ShowSpellbook show -> SpellAdapter.show(server, show);
                 case Effect.ClearSpellbook clear -> SpellAdapter.clear(server, clear);
+                case Effect.ShowCalling show -> CallingAdapter.show(server, show);
+                case Effect.CallingBegins begins -> CallingAdapter.begin(server, begins);
+                case Effect.PassiveStrikes strikes -> CallingAdapter.strike(server, strikes);
                 case Effect.ShowAudience show -> AudienceAdapter.show(server, show);
                 case Effect.ClearAudience clear -> AudienceAdapter.clear(server, clear);
                 case Effect.DropSponsorCrate drop -> dropCrate(drop);

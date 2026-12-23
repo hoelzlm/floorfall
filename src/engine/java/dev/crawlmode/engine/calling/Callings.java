@@ -213,8 +213,7 @@ public final class Callings {
         if (career == null || !(career.stage instanceof Stage.Called called)) {
             return List.of();
         }
-        Passive passive = called.calling().passive();
-        boolean strikes = switch (passive) {
+        boolean strikes = switch (called.calling().passive()) {
             case Passive.Encore encore -> style == KillStyle.SPELL && encore(crawler, encore);
             case Passive.Pack ignored -> true;
             case Passive.Showtime show -> isShow(career, show);
@@ -226,7 +225,7 @@ public final class Callings {
             case Passive.Ricochet ignored -> false;
             case Passive.Belch ignored -> false;
         };
-        return strikes ? List.of(new Effect.PassiveStrikes(crawler, passive)) : List.of();
+        return strikes ? List.of(new Effect.PassiveStrikes(crawler, called.calling())) : List.of();
     }
 
     private boolean encore(UUID crawler, Passive.Encore encore) {

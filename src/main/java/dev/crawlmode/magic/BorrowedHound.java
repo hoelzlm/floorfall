@@ -2,6 +2,9 @@ package dev.crawlmode.magic;
 
 import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.engine.magic.SpellStrength;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,21 +32,37 @@ public final class BorrowedHound extends Wolf {
     static void lend(ServerLevel level, ServerPlayer owner, int colour, SpellStrength strength) {
         level.getEntities(Magic.HOUND.get(), hound -> hound.isOwnedBy(owner)).forEach(BorrowedHound::vanish);
         for (int i = 0; i < strength.count(); i++) {
-            BorrowedHound hound = new BorrowedHound(Magic.HOUND.get(), level);
-            hound.colour = colour;
-            hound.life = strength.ticks();
-            hound.setTame(true, true);
-            hound.setOwner(owner);
-            hound.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(strength.power());
-            Vec3 beside = owner.position().add(SpellShow.onCircle(i, strength.count()).yRot(-owner.getYRot() * 0.0174533F).scale(1.6));
-            hound.snapTo(owner.position(), owner.getYRot(), 0);
-            if (level.noCollision(hound, hound.getBoundingBox().move(beside.subtract(owner.position())))) {
-                hound.setPos(beside);
-            }
-            level.addFreshEntity(hound);
-            SpellZone.show(level, ZoneKind.SEAL, hound.position(), colour, 1.1, 24);
-            SpellShow.cloud(level, SpellShow.mote(colour), SpellTargets.middle(hound), 16, 0.3, 0.03);
+            call(level, owner, colour, strength.power(), strength.ticks(), SpellShow.onCircle(i, strength.count()));
         }
+    }
+
+    public static void join(ServerLevel level, ServerPlayer owner, int colour, double power, int ticks, int most) {
+        List<BorrowedHound> pack = new ArrayList<>(level.getEntities(Magic.HOUND.get(), hound -> hound.isOwnedBy(owner)));
+        if (pack.size() < most) {
+            call(level, owner, colour, power, ticks, SpellShow.onCircle(pack.size(), most));
+            return;
+        }
+        pack.stream().min(Comparator.comparingInt(hound -> hound.life - hound.tickCount)).ifPresent(hound -> {
+            hound.life = Math.max(hound.life, hound.tickCount + ticks);
+            SpellShow.cloud(level, SpellShow.mote(colour), SpellTargets.middle(hound), 16, 0.3, 0.03);
+        });
+    }
+
+    private static void call(ServerLevel level, ServerPlayer owner, int colour, double power, int ticks, Vec3 side) {
+        BorrowedHound hound = new BorrowedHound(Magic.HOUND.get(), level);
+        hound.colour = colour;
+        hound.life = ticks;
+        hound.setTame(true, true);
+        hound.setOwner(owner);
+        hound.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(power);
+        Vec3 beside = owner.position().add(side.yRot(-owner.getYRot() * 0.0174533F).scale(1.6));
+        hound.snapTo(owner.position(), owner.getYRot(), 0);
+        if (level.noCollision(hound, hound.getBoundingBox().move(beside.subtract(owner.position())))) {
+            hound.setPos(beside);
+        }
+        level.addFreshEntity(hound);
+        SpellZone.show(level, ZoneKind.SEAL, hound.position(), colour, 1.1, 24);
+        SpellShow.cloud(level, SpellShow.mote(colour), SpellTargets.middle(hound), 16, 0.3, 0.03);
     }
 
     @Override

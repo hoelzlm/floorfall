@@ -25,7 +25,7 @@ luck | the wheel stopped there and nobody checked
 # pack         a kill calls a hound that bites for power and stays seconds, at most most at a time
 # defiance     below this share of health, hits heal share of their damage
 # ricochet     arrows fly on to jumps more monsters within range and keep a share of the damage
-# showtime     so many kills within so many seconds frighten every monster in radius for seconds
+# showtime     so many kills within so many seconds frighten every monster in radius for seconds, a Boss for the share bosses of it
 # belch        eating hurts and pushes monsters in radius and heals
 calling | human_cannonball | Human Cannonball | ff8a3c | own-blast=3 | you blew yourself up {count} times | vigor+5 agility+4 | crawlmode:short_fuse*12 | cannonball throw=1.15 power=3 radius=4 most=20 | Your own blasts do not hurt, they throw you where you look. You land like a wrecking ball.
 calling | party_popper | Party Popper | ff4f8b | explosion-kill=6 | you blew up {count} monsters | vigor+4 presence+5 | crawlmode:short_fuse*6 crawlmode:group_hug*4 | chain-burst share=0.5 least=8 most=24 radius=4.5 | Whatever you kill with an explosion explodes too. So does whatever that kills.
@@ -35,5 +35,5 @@ calling | professional_stranger | Professional Stranger | 6f8f9f | room=60 | you
 calling | overbooked_dog_sitter | Overbooked Dog Sitter | 8fb4ff | kill=120 | nobody should kill {count} monsters without staff | presence+4 vigor+5 | spell=borrowed_hounds | pack power=5 seconds=15 most=3 | Every kill calls a ghostly hound to your side. Three at most, they get jealous.
 calling | difficult_patient | Difficult Patient | 5fd07a | close-call=4 | you nearly died {count} times and learned nothing | vigor+3 might+6 | crawlmode:red_rescue*3 | defiance below=0.4 share=0.5 | Badly hurt, you refuse to die: every hit heals you for half the damage.
 calling | trick_shot_uncle | Trick Shot Uncle | e8c24a | ranged-kill=8 | you shot {count} monsters from where it was safe | agility+7 might+2 | minecraft:bow minecraft:arrow*64 | ricochet jumps=2 range=10 keeps=0.8 | Your arrows bounce to two more monsters. You call every shot afterwards.
-calling | scene_stealer | Scene Stealer | ffd23c | silly=3 | {count} silly Achievements are no accident | presence+6 agility+4 | crawlmode:chimney_bomb*6 | showtime kills=3 within=6 radius=12 seconds=5 | Three quick kills, and the spotlight hits. Every monster near you panics and runs.
+calling | scene_stealer | Scene Stealer | ffd23c | silly=3 | {count} silly Achievements are no accident | presence+6 agility+4 | crawlmode:chimney_bomb*6 | showtime kills=3 within=6 radius=12 seconds=5 bosses=0.25 | Three quick kills, and the spotlight hits. Every monster near you panics and runs.
 calling | competitive_eater | Competitive Eater | c98b4e | meal=15 | we watched you eat {count} meals, some with a fork | vigor+8 | minecraft:pumpkin_pie*32 | belch power=9 radius=5 heal=3 | Finish any food, and your burp knocks down the room. You are never quite full.

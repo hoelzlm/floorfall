@@ -37,7 +37,8 @@ final class PassiveLine {
             case "pack" -> new Passive.Pack(number("power"), number("seconds"), whole("most"));
             case "defiance" -> new Passive.Defiance(share("below"), share("share"));
             case "ricochet" -> new Passive.Ricochet(whole("jumps"), number("range"), share("keeps"));
-            case "showtime" -> new Passive.Showtime(whole("kills"), number("within"), number("radius"), number("seconds"));
+            case "showtime" -> new Passive.Showtime(whole("kills"), number("within"), number("radius"), number("seconds"),
+                    share("bosses"));
             case "belch" -> new Passive.Belch(number("power"), number("radius"), number("heal"));
             default -> throw new CallingFormatException("unknown passive '" + kind + "'");
         };

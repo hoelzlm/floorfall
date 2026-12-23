@@ -53,7 +53,7 @@ class CallingsInTheCrawlTest {
             calling | dogs | Dogs | ff8800 | kill=2 | you killed {count} | might+5 | minecraft:apple | pack power=4 seconds=10 most=3 | Barks.
             calling | patient | Patient | ff8800 | close-call=2 | you nearly died {count} times | vigor+5 | minecraft:apple | defiance below=0.4 share=0.5 | Heals.
             calling | uncle | Uncle | ff8800 | ranged-kill=2 | you shot {count} | agility+5 | minecraft:bow | ricochet jumps=2 range=10 keeps=0.8 | Bounces.
-            calling | crowd | Crowd | ff8800 | silly=1 | you did {count} silly thing | presence+5 | minecraft:apple | showtime kills=3 within=6 radius=10 seconds=5 | Shines.
+            calling | crowd | Crowd | ff8800 | silly=1 | you did {count} silly thing | presence+5 | minecraft:apple | showtime kills=3 within=6 radius=10 seconds=5 bosses=0.25 | Shines.
             calling | eater | Eater | ff8800 | meal=2 | you ate {count} meals | vigor+5 | minecraft:apple | belch power=6 radius=5 heal=2 | Burps.
             """;
 
@@ -358,14 +358,14 @@ class CallingsInTheCrawlTest {
         KnownSpell zap = last(effects, Effect.ShowSpellbook.class).orElseThrow().book().spells().getFirst();
         assertEquals(0, zap.cooldownLeft());
         assertEquals(mana + 8, engine.characterSheet(ANA).orElseThrow().mana());
-        assertInstanceOf(Passive.Encore.class, last(effects, Effect.PassiveStrikes.class).orElseThrow().passive());
+        assertInstanceOf(Passive.Encore.class, last(effects, Effect.PassiveStrikes.class).orElseThrow().calling().passive());
         assertTrue(last(engine.handle(new Event.KillSeen(ANA, KillStyle.WEAPON, 1)), Effect.PassiveStrikes.class).isEmpty());
     }
 
     @Test
     void everyKillCallsAHoundOfThePack() {
         assertInstanceOf(Passive.Pack.class, last(called("dogs").handle(new Event.KillSeen(ANA, KillStyle.WEAPON, 1)),
-                Effect.PassiveStrikes.class).orElseThrow().passive());
+                Effect.PassiveStrikes.class).orElseThrow().calling().passive());
     }
 
     @Test
