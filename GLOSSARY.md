@@ -198,5 +198,5 @@ Four pieces of armour that belong together and give their set effect only when a
 _Avoid_: Outfit, kit
 
 **Rescue**:
-Surviving a deadly blow with half a heart thanks to a full **Armour Set**, with a long cooldown that leaving the game does not reset. The collapse of a **Floor** cannot be survived this way.
+Surviving a deadly blow with half a heart thanks to a full **Armour Set**, with a long cooldown that leaving the game does not reset but a new **Crawl** does. The collapse of a **Floor** cannot be survived this way.
 _Avoid_: Totem, extra life

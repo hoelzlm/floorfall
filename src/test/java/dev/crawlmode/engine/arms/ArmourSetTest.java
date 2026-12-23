@@ -7,7 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.CrawlConfig;
 import dev.crawlmode.engine.CrawlEngine;
+import dev.crawlmode.engine.EliminationConfig;
 import dev.crawlmode.engine.Event;
+import dev.crawlmode.engine.HostLineSource;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -65,5 +67,19 @@ class ArmourSetTest {
         engine.handle(new Event.CrawlerJoined(ONE));
 
         assertFalse(engine.rescue(ONE, 4));
+    }
+
+    @Test
+    void aFreshCrawlStartsWithTheRescueReady() {
+        Clock clock = () -> now;
+        CrawlEngine engine = new CrawlEngine(clock, new CrawlConfig(72_000), HostLineSource.SILENT,
+                new EliminationConfig(EliminationConfig.Mode.PERMANENT, true)).withArmourSet(SET);
+        engine.handle(new Event.CrawlerJoined(ONE));
+        engine.handle(new Event.ApocalypseCommanded());
+        engine.rescue(ONE, 4);
+        engine.handle(new Event.CrawlerDied(ONE));
+        engine.handle(new Event.FreshCrawlChosen(ONE));
+
+        assertTrue(engine.rescue(ONE, 4));
     }
 }

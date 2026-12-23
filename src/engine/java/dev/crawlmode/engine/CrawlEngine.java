@@ -583,6 +583,9 @@ public final class CrawlEngine {
         if (achievements != null) {
             achievements.reset();
         }
+        if (rescues != null) {
+            rescues.forgetAll();
+        }
         eliminated.clear();
         winners.clear();
         apocalypseHappened = false;
