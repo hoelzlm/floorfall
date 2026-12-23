@@ -44,7 +44,7 @@ ability clutch clutch cooldown=200 windup=30 into=brood_egg count=3 radius=5 par
 ability belly_flop leap cooldown=130 windup=24 active=14 range=2.5-12 damage=14 radius=2.5 particle=minecraft:falling_honey sound=minecraft:entity.slime.jump
 ability brood_vomit puddle cooldown=70 windup=20 range=0-16 damage=4 radius=2.8 speed=0.6 lasts=160 effect=minecraft:slowness:2:30 look=mash particle=minecraft:falling_honey sound=minecraft:entity.slime.attack
 ability crack_open hatch cooldown=60 windup=60 after=80 into=broodling particle=minecraft:falling_honey sound=minecraft:entity.turtle.egg_crack
-offshoot broodling entity=crawlmode:vatborn name="Broodling" health=24 damage=3 ability=vat_leap
+offshoot broodling entity=crawlmode:vatborn name="Broodling" health=24 damage=2 ability=vat_leap
 offshoot brood_egg entity=crawlmode:brood_egg name="Brood Egg" health=14 damage=1 ability=crack_open
 
 ability war_howl howl cooldown=200 windup=36 into=royal_dingo count=3 particle=minecraft:dust_plume sound=minecraft:event.raid.horn

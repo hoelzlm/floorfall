@@ -1,10 +1,10 @@
 # Floor 3 bosses, loaded together with bosses.txt. Same format. Exactly one of the three reveals a Stairwell.
 
-boss ghost_bandits entity=crawlmode:hollow_king name="The Hollow King of Thieves" health=1400 damage=6 tier=gold reveals=true bar=blue signature=shell_game
+boss ghost_bandits entity=crawlmode:hollow_king name="The Hollow King of Thieves" health=1600 damage=6 tier=gold reveals=true bar=blue signature=shell_game
 phase ghost_bandits from=100 ability=shell_game ability=kings_hand ability=kings_coins
 phase ghost_bandits from=50 ability=shell_game ability=kings_flourish ability=kings_hand ability=kings_coins pace=125
 
-boss wild_beasts entity=crawlmode:mother_of_tusks name="Mother of Tusks" health=1300 damage=5 tier=gold bar=green signature=rockfall
+boss wild_beasts entity=crawlmode:mother_of_tusks name="Mother of Tusks" health=1500 damage=5 tier=gold bar=green signature=rockfall
 phase wild_beasts from=100 ability=rockfall ability=tusk_upheaval ability=trample_down ability=boulder_fling
 phase wild_beasts from=50 ability=rockfall ability=trample_down ability=tusk_upheaval ability=boulder_fling summon=tusk_cub summon=tusk_cub pace=125
 
