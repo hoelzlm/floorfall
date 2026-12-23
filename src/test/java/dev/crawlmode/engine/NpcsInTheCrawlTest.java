@@ -17,6 +17,7 @@ import java.io.StringReader;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -75,7 +76,7 @@ class NpcsInTheCrawlTest {
     }
 
     private static List<Effect> buy(CrawlEngine engine, UUID crawler, int offer, int coins) {
-        return engine.handle(new Event.OfferChosen(crawler, offer, coins));
+        return engine.handle(new Event.OfferChosen(crawler, offer, coins, Set.of("shop")));
     }
 
     private static boolean sold(List<Effect> effects) {
@@ -106,6 +107,31 @@ class NpcsInTheCrawlTest {
         CrawlEngine engine = crawl(ANA);
         talk(engine, ANA, "shop");
         assertEquals(List.of(new Effect.ShowShop(ANA, new Shop("shop", List.of(new Offer(BREAD, 20, 2))))), buy(engine, ANA, 0, 19));
+    }
+
+    @Test
+    void aTradeEndsWhenItsTraderIsNotBesideTheCrawler() {
+        CrawlEngine engine = crawl(ANA);
+        talk(engine, ANA, "shop");
+        assertEquals(List.of(new Effect.CloseShop(ANA)), engine.handle(new Event.OfferChosen(ANA, 0, 100, Set.of("host"))));
+        assertEquals(List.of(), buy(engine, ANA, 0, 100));
+    }
+
+    @Test
+    void aTradeEndsWithTheStayInTheSafeRoom() {
+        CrawlEngine engine = crawl(ANA);
+        engine.handle(new Event.SafeRoomDoorUsed(ANA, new DoorPos(1, 0, 64, 0, DoorFacing.NORTH)));
+        talk(engine, ANA, "shop");
+        assertTrue(engine.handle(new Event.SafeRoomExited(ANA)).contains(new Effect.CloseShop(ANA)));
+        assertEquals(List.of(), buy(engine, ANA, 0, 100));
+    }
+
+    @Test
+    void aTradeEndsWithTheDescent() {
+        CrawlEngine engine = crawl(ANA);
+        talk(engine, ANA, "shop");
+        descend(engine, ANA);
+        assertEquals(List.of(), buy(engine, ANA, 0, 100));
     }
 
     @Test

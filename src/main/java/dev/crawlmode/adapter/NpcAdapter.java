@@ -17,9 +17,11 @@ import dev.crawlmode.network.ShopPayload;
 import dev.crawlmode.npc.CrawlNpc;
 import dev.crawlmode.npc.NpcTypes;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -82,9 +84,9 @@ final class NpcAdapter {
     }
 
     private static Event choice(ServerPlayer crawler, int offer) {
-        boolean near = !crawler.level().getEntitiesOfClass(CrawlNpc.class,
-                crawler.getBoundingBox().inflate(TALKING_DISTANCE)).isEmpty();
-        return near ? new Event.OfferChosen(crawler.getUUID(), offer, coinsOf(crawler)) : new Event.ShopLeft(crawler.getUUID());
+        Set<String> nearby = crawler.level().getEntitiesOfClass(CrawlNpc.class, crawler.getBoundingBox().inflate(TALKING_DISTANCE))
+                .stream().map(npc -> npc.traits().id()).collect(Collectors.toSet());
+        return new Event.OfferChosen(crawler.getUUID(), offer, coinsOf(crawler), nearby);
     }
 
     static void spawn(ServerLevel level, String id, BlockPos at, float yaw) {

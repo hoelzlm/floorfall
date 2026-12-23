@@ -183,7 +183,7 @@ public final class CrawlEngine {
                 onLanding.remove(left.crawler());
                 seeTheTimer.remove(left.crawler());
                 callings.ifPresent(c -> c.left(left.crawler()));
-                yield npcs.map(n -> n.trading().leave(left.crawler())).orElse(List.of());
+                yield leaveShop(left.crawler());
             }
             case Event.CrawlerJoined joined -> {
                 floorTimer.advance(clock.nowTicks(), !crawlers.isEmpty());
@@ -293,10 +293,10 @@ public final class CrawlEngine {
                     .map(n -> n.talk(talked.crawler(), talked.npc(), situationOf(talked), discount(talked.crawler())))
                     .orElse(List.of());
             case Event.OfferChosen chosen -> npcs.filter(n -> plays(chosen.crawler()))
-                    .map(n -> n.trading().buy(chosen.crawler(), chosen.offer(), chosen.coins(),
+                    .map(n -> n.trading().buy(chosen.crawler(), chosen.offer(), chosen.coins(), chosen.nearby(),
                             currentFloor(chosen.crawler()), discount(chosen.crawler())))
                     .orElse(List.of());
-            case Event.ShopLeft left -> npcs.map(n -> n.trading().leave(left.crawler())).orElse(List.of());
+            case Event.ShopLeft left -> leaveShop(left.crawler());
             case Event.PetEggUsed used -> {
                 if (!plays(used.crawler())) {
                     yield said("pet.not-yet", used.crawler());
@@ -795,11 +795,16 @@ public final class CrawlEngine {
         }
         List<Effect> effects = new ArrayList<>();
         effects.add(new Effect.ExitSafeRoom(crawler, door));
+        effects.addAll(leaveShop(crawler));
         effects.addAll(resendMap(crawler));
         if (safeRoomRules.regenerates()) {
             effects.add(new Effect.StopSafeRoomRegeneration(crawler));
         }
         return effects;
+    }
+
+    private List<Effect> leaveShop(UUID crawler) {
+        return npcs.map(n -> n.trading().leave(crawler)).orElse(List.of());
     }
 
     public boolean isInSafeRoom(UUID crawler) {
@@ -1071,6 +1076,7 @@ public final class CrawlEngine {
         floorOf.put(crawler, floor + 1);
         progression.ifPresent(p -> p.descended(crawler, floor));
         List<Effect> effects = new ArrayList<>(deleteMap(crawler));
+        effects.addAll(leaveShop(crawler));
         effects.add(new Effect.PullToFloor(crawler, floor + 1));
         callings.ifPresent(c -> effects.addAll(c.arrive(crawler, floor + 1, host)));
         return effects;
