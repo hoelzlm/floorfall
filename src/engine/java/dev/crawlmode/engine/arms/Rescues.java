@@ -19,4 +19,8 @@ public final class Rescues {
         readyAt.put(crawler, now + (long) set.rescueCooldownSeconds() * Arsenal.TICKS_PER_SECOND);
         return true;
     }
+
+    public void forgetAll() {
+        readyAt.clear();
+    }
 }

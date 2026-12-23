@@ -31,6 +31,7 @@ page | Your Keys
 {key key.crawlmode.cast_spell}: cast your Spell
 {key key.crawlmode.next_spell}: next Spell
 {key key.crawlmode.previous_spell}: previous Spell
+{key key.crawlmode.calling}: your Calling
 {key key.use}: use, open, throw, talk
 Change them in Options, Controls. This page will notice.
 
@@ -72,6 +73,11 @@ Presence: a bigger Audience, lower prices
 page | Spells
 Use a Spell Tome to learn its Spell. Casting takes Mana, the blue bar, which refills by itself. Then the Spell must cool down.
 Casting a Spell often raises its rank, up to {max-rank}. No casting in the Safe Room. We just had it cleaned.
+
+page | Your Calling
+On Floor 3 you become something. We offer three Callings, based on the footage of your crimes.
+Nothing touches you while you choose. After a minute the Host picks. Do not let the Host pick.
+{key key.crawlmode.calling}: choose
 
 page | Named Weapons
 Some weapons have a name and a trick. Swing them as usual, or use them for the trick, which then cools down.

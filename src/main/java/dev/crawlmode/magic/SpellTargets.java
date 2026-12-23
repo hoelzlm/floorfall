@@ -17,7 +17,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-final class SpellTargets {
+public final class SpellTargets {
     static final ResourceKey<DamageType> SPELL_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Magic.id("spell"));
     private static final double AIM_CONE_COSINE = Math.cos(Math.toRadians(20));
 
@@ -27,7 +27,7 @@ final class SpellTargets {
         return entity.entityTags().stream().anyMatch(tag -> tag.startsWith(Bosses.MOB_TAG));
     }
 
-    static Vec3 middle(Entity entity) {
+    public static Vec3 middle(Entity entity) {
         return entity.getBoundingBox().getCenter();
     }
 
@@ -37,7 +37,7 @@ final class SpellTargets {
                         && entity.getBoundingBox().distanceToSqr(centre) <= radius * radius);
     }
 
-    static List<LivingEntity> monstersInTheOpen(ServerLevel level, Vec3 centre, double radius) {
+    public static List<LivingEntity> monstersInTheOpen(ServerLevel level, Vec3 centre, double radius) {
         return monstersAround(level, centre, radius).stream().filter(monster -> isOpen(level, centre, monster)).toList();
     }
 
@@ -75,7 +75,7 @@ final class SpellTargets {
         victim.hurtServer(level, level.damageSources().source(SPELL_DAMAGE, direct, caster), (float) amount);
     }
 
-    static void push(LivingEntity victim, Vec3 change, double hold) {
+    public static void push(LivingEntity victim, Vec3 change, double hold) {
         double kept = hold * (1 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
         if (kept > 0) {
             victim.setDeltaMovement(victim.getDeltaMovement().add(change.scale(kept)));

@@ -50,6 +50,7 @@ A restart of the server, or leaving a single-player world, ends a running Crawl.
 | `K` | Character Sheet |
 | `R` | Cast the chosen Spell |
 | `V` / `B` | Next / previous Spell |
+| `H` | Choose your Calling on Floor 3, later read what it does |
 
 Change them under *Options > Controls > Key Binds*. Everything else (opening, throwing, talking, reading) is the normal use button.
 
@@ -59,6 +60,7 @@ Change them under *Options > Controls > Key Binds*. Everything else (opening, th
 | --- | --- | --- |
 | `/crawl apocalypse` | Starts the Crawl now | Operators (level 2), or a world with cheats |
 | `/crawl spawn <faction> <rank>` | Spawns one monster, for example `/crawl spawn marble_goblins grunt` (ranks: `grunt`, `elite`, `shaman`) | Operators |
+| `/crawl calling <id>` | Gives you a Calling, for example `/crawl calling party_popper` (ids: `data/crawlmode/calling/callings.txt`) | Operators, for themselves |
 | `/crawlgame skip [minutes]` | Sets the time left on the Floor Timer. Without a number: 10 minutes, when the Stairwells open | Operators |
 | `/stairwell` | Takes you down as if you stood in a Stairwell. Sealed Stairwells stay sealed | Operators, for themselves |
 | `/crawlgame fresh` | Starts a fresh Crawl | An eliminated player in single-player |

@@ -4,6 +4,8 @@ import dev.crawlmode.engine.aids.Area;
 import dev.crawlmode.engine.audience.AudienceView;
 import dev.crawlmode.engine.audience.CrateLanding;
 import dev.crawlmode.engine.audience.SponsorGift;
+import dev.crawlmode.engine.calling.Calling;
+import dev.crawlmode.engine.calling.CallingView;
 import dev.crawlmode.engine.handbook.HandbookPage;
 import dev.crawlmode.engine.magic.Refusal;
 import dev.crawlmode.engine.magic.SpellStrength;
@@ -123,6 +125,12 @@ public sealed interface Effect {
     record ShowSpellbook(UUID crawler, Spellbook book) implements Effect {}
 
     record ClearSpellbook(UUID crawler) implements Effect {}
+
+    record ShowCalling(UUID crawler, CallingView view) implements Effect {}
+
+    record CallingBegins(UUID crawler, String calling) implements Effect {}
+
+    record PassiveStrikes(UUID crawler, Calling calling) implements Effect {}
 
     record ShowAudience(UUID crawler, AudienceView view) implements Effect {}
 
