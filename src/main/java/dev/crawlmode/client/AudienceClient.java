@@ -29,7 +29,6 @@ public final class AudienceClient {
     private static final int MARGIN = 4;
     private static final int PADDING = 3;
     private static final int HEIGHT = 13;
-    private static final int BELOW_EFFECT_ICONS = 54;
     private static final int BACKGROUND = 0xA0101018;
     private static final int TEXT = 0xFFFFFFFF;
     private static final double CATCH_UP = 0.2;
@@ -105,7 +104,7 @@ public final class AudienceClient {
         int width = 4 * PADDING + 2 * ICON + minecraft.font.width(count);
         boolean mapInTheWay = FloorMapSettings.CORNER.get() == FloorMapSettings.Corner.TOP_LEFT;
         int left = mapInTheWay ? graphics.guiWidth() - MARGIN - width : MARGIN;
-        int top = mapInTheWay ? BELOW_EFFECT_ICONS : MARGIN;
+        int top = mapInTheWay ? graphics.guiHeight() - MARGIN - HEIGHT : MARGIN;
         graphics.fill(left, top, left + width, top + HEIGHT, BACKGROUND);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, eye(), left + PADDING, top + 2, ICON, ICON);
         graphics.text(minecraft.font, count, left + 2 * PADDING + ICON, top + PADDING, TEXT);
