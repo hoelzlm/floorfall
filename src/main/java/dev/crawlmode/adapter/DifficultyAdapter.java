@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -28,13 +29,21 @@ final class DifficultyAdapter {
             }
         });
         NeoForge.EVENT_BUS.addListener((LivingIncomingDamageEvent event) -> {
-            difficulty.get().ifPresent(chosen -> event.setAmount(dealt(event.getSource(), event.getAmount(), chosen)));
+            difficulty.get().ifPresent(chosen -> event.setAmount(
+                    taken(event.getEntity(), dealt(event.getSource(), event.getAmount(), chosen))));
         });
     }
 
     static float dealt(DamageSource source, float amount, Difficulty difficulty) {
         Entity attacker = source.getEntity();
         return attacker != null && ofTheCrawl(attacker) ? amount * (float) difficulty.damageFactor() : amount;
+    }
+
+    static float taken(LivingEntity victim, float amount) {
+        AttributeInstance health = victim.getAttribute(Attributes.MAX_HEALTH);
+        AttributeModifier factor = health == null || !ofTheCrawl(victim) ? null : health.getModifier(HEALTH);
+        double wanted = factor == null ? 0 : health.getBaseValue() * (1 + factor.amount());
+        return wanted > health.getValue() ? (float) (amount * health.getValue() / wanted) : amount;
     }
 
     private static boolean ofTheCrawl(Entity entity) {

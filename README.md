@@ -83,8 +83,8 @@ The files appear in the `config` folder after the first start. The rules of the 
 | --- | --- | --- |
 | `EASY` | 75% | 60% |
 | `NORMAL` | 100% | 100% |
-| `HARD` | 140% | 130% |
-| `BRUTAL` | 200% | 175% |
+| `HARD` | 130% | 120% |
+| `BRUTAL` | 160% | 140% |
 
 Minecraft's own difficulty counts on top of this one. A system property, given to Java as `-Dcrawlmode.difficulty=hard`, wins over the file.
 

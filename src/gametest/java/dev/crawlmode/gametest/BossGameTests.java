@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 
 final class BossGameTests {
     private static final int LONG = 6000;
-    private static final int WARLORD_HEALTH = 170;
+    private static final int WARLORD_HEALTH = 560;
 
     private BossGameTests() {}
 

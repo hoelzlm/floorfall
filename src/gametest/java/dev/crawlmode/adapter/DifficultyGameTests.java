@@ -32,8 +32,8 @@ final class DifficultyGameTests {
         mob.setHealth(50);
         DifficultyAdapter.toughen(mob, Difficulty.HARD);
         DifficultyAdapter.toughen(mob, Difficulty.HARD);
-        helper.assertValueEqual(Math.round(mob.getMaxHealth()), 140, "most health");
-        helper.assertValueEqual(Math.round(mob.getHealth()), 70, "health of a half-dead monster");
+        helper.assertValueEqual(Math.round(mob.getMaxHealth()), 130, "most health");
+        helper.assertValueEqual(Math.round(mob.getHealth()), 65, "health of a half-dead monster");
         helper.succeed();
     }
 
@@ -41,9 +41,20 @@ final class DifficultyGameTests {
     static void onlyMonstersOfTheCrawlHitHarder(GameTestHelper helper) {
         DamageSource ours = helper.getLevel().damageSources().mobAttack(monster(helper));
         DamageSource wild = helper.getLevel().damageSources().mobAttack(helper.spawn(EntityTypes.HUSK, new BlockPos(6, 1, 4)));
-        helper.assertValueEqual(DifficultyAdapter.dealt(ours, 10, Difficulty.BRUTAL), 17.5F, "damage of a Faction monster");
+        helper.assertValueEqual(DifficultyAdapter.dealt(ours, 10, Difficulty.BRUTAL), 14F, "damage of a Faction monster");
         helper.assertValueEqual(DifficultyAdapter.dealt(wild, 10, Difficulty.BRUTAL), 10F, "damage of a wild monster");
         helper.assertValueEqual(DifficultyAdapter.dealt(helper.getLevel().damageSources().lava(), 10, Difficulty.BRUTAL), 10F, "damage of lava");
+        helper.succeed();
+    }
+
+    @CrawlGameTest
+    static void healthBeyondWhatMinecraftAllowsCountsAsLessHarm(GameTestHelper helper) {
+        Mob mob = monster(helper);
+        mob.getAttribute(Attributes.MAX_HEALTH).removeModifiers();
+        helper.assertValueEqual(DifficultyAdapter.taken(mob, 10), 10F, "damage without a Difficulty");
+        mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1280);
+        DifficultyAdapter.toughen(mob, Difficulty.BRUTAL);
+        helper.assertValueEqual(DifficultyAdapter.taken(mob, 10), 5F, "damage to a monster with twice the most health");
         helper.succeed();
     }
 }
