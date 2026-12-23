@@ -1,6 +1,7 @@
 package dev.crawlmode;
 
 import dev.crawlmode.adapter.CrawlAdapter;
+import dev.crawlmode.enchanting.Enchanting;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -12,5 +13,6 @@ public final class CrawlMode {
 
     public CrawlMode(IEventBus modBus, ModContainer container) {
         CrawlAdapter.register(modBus, container);
+        Enchanting.register(modBus);
     }
 }
