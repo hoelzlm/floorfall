@@ -12,7 +12,7 @@
   "enchantment.crawlmode.blazing": "Blazing",
   "enchantment.crawlmode.blazing.desc": "Sets what you hit on fire. Hits burning targets harder.",
   "enchantment.crawlmode.seeking": "Seeking",
-  "enchantment.crawlmode.seeking.desc": "Shots curve towards the monster nearest your aim and make it glow.",
+  "enchantment.crawlmode.seeking.desc": "Shots curve towards monsters and make them glow.",
   "enchantment.crawlmode.weeping": "Weeping",
   "enchantment.crawlmode.weeping.desc": "Opens a wound that keeps hurting after the hit.",
   "enchantment.crawlmode.spoilsport": "Spoilsport",
@@ -38,7 +38,7 @@
   "enchantment.crawlmode.spring_heels": "Spring Heels",
   "enchantment.crawlmode.spring_heels.desc": "You jump higher and can fall further unhurt.",
   "enchantment.crawlmode.exit_strategy": "Exit Strategy",
-  "enchantment.crawlmode.exit_strategy.desc": "When something hits you, you run faster for a few seconds.",
+  "enchantment.crawlmode.exit_strategy.desc": "A hit you take makes you run faster for a while.",
   "effect.crawlmode.spoiled": "Spoiled",
   "crawlmode.host.name": "The Host",
   "itemGroup.crawlmode": "Dungeon Crawl"
