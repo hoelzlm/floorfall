@@ -19,7 +19,7 @@ public final class AudienceRules {
     private static final String MOMENT = "moment";
     private static final String ON_FLOOR = "on-floor";
     private static final Map<String, Integer> SETTINGS = Map.of("start", 1, "low-health", 1, "multi-kill", 2,
-            "repeat", 2, "boredom", 2, "rising", 1, "chatter", 2, "crate", 2);
+            "repeat", 2, "boredom", 2, "rising", 1, "chatter", 2, "crate", 4);
     private static final Set<String> SHARES = Set.of("low-health 1", "repeat 1", "boredom 2");
     private static final int COLOUR_DIGITS = 6;
 
@@ -63,9 +63,6 @@ public final class AudienceRules {
         if (milestones.isEmpty() || sponsors.isEmpty()) {
             throw new AudienceFormatException("needs at least one milestone and one sponsor");
         }
-        if (nearestCrate() > farthestCrate()) {
-            throw new AudienceFormatException("crate: the fewest steps are more than the most");
-        }
     }
 
     private void parse(String[] fields) {
@@ -100,6 +97,9 @@ public final class AudienceRules {
             if (SHARES.contains(key + " " + i) && values[i - 1] >= 1) {
                 throw new AudienceFormatException("must be a share below 1, not " + fields[i]);
             }
+        }
+        if (key.equals("crate") && (values[0] > values[1] || values[2] > values[3])) {
+            throw new AudienceFormatException("the least is more than the most");
         }
         put(key, values);
     }
@@ -225,11 +225,8 @@ public final class AudienceRules {
         return value("chatter", 1);
     }
 
-    int nearestCrate() {
-        return (int) value("crate", 0);
-    }
-
-    int farthestCrate() {
-        return (int) value("crate", 1);
+    CrateLanding crateLanding() {
+        return new CrateLanding((int) value("crate", 0), (int) value("crate", 1), (int) value("crate", 2),
+                (int) value("crate", 3));
     }
 }

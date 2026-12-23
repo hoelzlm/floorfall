@@ -178,7 +178,7 @@ public final class Audience {
             if (present.contains(crawler)) {
                 loseTheBored(following, seconds);
                 if (!following.onTheWay.isEmpty() && stage.canReceiveCrate(crawler)) {
-                    effects.add(new Effect.DropSponsorCrate(crawler, following.onTheWay.element()));
+                    effects.add(new Effect.DropSponsorCrate(crawler, following.onTheWay.element(), rules.crateLanding()));
                 }
             }
         });

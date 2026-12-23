@@ -2,6 +2,7 @@ package dev.crawlmode.engine;
 
 import dev.crawlmode.engine.aids.Area;
 import dev.crawlmode.engine.audience.AudienceView;
+import dev.crawlmode.engine.audience.CrateLanding;
 import dev.crawlmode.engine.audience.SponsorGift;
 import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapDot;
@@ -83,7 +84,7 @@ public sealed interface Effect {
 
     record ClearAudience(UUID crawler) implements Effect {}
 
-    record DropSponsorCrate(UUID crawler, SponsorGift gift) implements Effect {}
+    record DropSponsorCrate(UUID crawler, SponsorGift gift, CrateLanding landing) implements Effect {}
 
     record OpenSponsorCrate(UUID crawler, UUID crate) implements Effect {}
 

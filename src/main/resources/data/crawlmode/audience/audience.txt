@@ -33,8 +33,8 @@ boredom | 60 | 0.05
 rising | 6
 # chatter | least seconds between two Audience lines | seconds of silence after any other Host line
 chatter | 50 | 12
-# crate | fewest steps from the Crawler | most steps
-crate | 3 | 9
+# crate | fewest steps from the Crawler | most steps | least free height it falls through | most
+crate | 3 | 9 | 3 | 14
 
 # milestone | viewers | Loot Box a sponsor sends, once in a Crawl
 milestone | 25000 | copper

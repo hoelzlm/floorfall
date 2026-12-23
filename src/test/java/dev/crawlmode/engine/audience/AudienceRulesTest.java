@@ -45,7 +45,7 @@ class AudienceRulesTest {
     @Test
     void badLinesAreRejectedWithTheirLineNumber() {
         for (String bad : List.of("applause | 3", "moment | juggling | 5", "moment | kill | many", "moment | kill | 0",
-                "on-floor | 9 | 2", "repeat | 1.5 | 20", "boredom | 60", "milestone | 500 | wooden",
+                "on-floor | 9 | 2", "repeat | 1.5 | 20", "boredom | 60", "crate | 9 | 3 | 3 | 12", "milestone | 500 | wooden",
                 "sponsor | a | A | red | kill | minecraft:cake | 1", "sponsor | a | A | FF0000 | juggling | minecraft:cake | 1",
                 "sponsor | a | A | FF0000 | kill | minecraft:cake | 1.5")) {
             assertTrue(failure("# ok\n" + bad).startsWith("line 2: "), bad);

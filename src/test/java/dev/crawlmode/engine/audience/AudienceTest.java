@@ -44,7 +44,7 @@ class AudienceTest {
             boredom | 60 | 0.1
             rising | 5
             chatter | 50 | 10
-            crate | 3 | 9
+            crate | 3 | 9 | 3 | 12
             milestone | 1000 | copper
             milestone | 2000 | gold
             sponsor | boom | Boom Co. | FF0000 | explosion-kill own-blast | minecraft:tnt | 2
