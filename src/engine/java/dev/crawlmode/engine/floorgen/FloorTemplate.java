@@ -47,6 +47,8 @@ public final class FloorTemplate {
     public record Marker(int x, int y, int z) {}
 
     private static final String RESERVED = ".newsk";
+    private static final char SEAL = '%';
+    private static final String AIR = "minecraft:air";
 
     private final String name;
     private final Role role;
@@ -54,16 +56,18 @@ public final class FloorTemplate {
     private final Map<Character, String> palette;
     private final char[][][] grid;
     private final Marker marker;
+    private final List<Marker> seals;
     private final Map<Furniture, List<Marker>> furniture;
 
     private FloorTemplate(String name, Role role, int height, Map<Character, String> palette, char[][][] grid, Marker marker,
-            Map<Furniture, List<Marker>> furniture) {
+            List<Marker> seals, Map<Furniture, List<Marker>> furniture) {
         this.name = name;
         this.role = role;
         this.height = height;
         this.palette = palette;
         this.grid = grid;
         this.marker = marker;
+        this.seals = seals;
         this.furniture = furniture;
     }
 
@@ -81,6 +85,17 @@ public final class FloorTemplate {
 
     public Optional<Marker> stairwellMarker() {
         return Optional.ofNullable(marker);
+    }
+
+    public List<Marker> sealMarkers() {
+        return seals;
+    }
+
+    public boolean isSeal(int x, int y, int z) {
+        if (x < 0 || x >= SIZE || z < 0 || z >= SIZE || y < 0 || y >= height) {
+            return false;
+        }
+        return grid[y][z][x] == SEAL;
     }
 
     public List<String> paletteBlocks() {
@@ -115,9 +130,19 @@ public final class FloorTemplate {
                 return Optional.of(new TemplateBlock(palette.get('#'), true));
             }
             default -> {
-                return Optional.of(new TemplateBlock(palette.get(c), false));
+                String id = palette.get(c);
+                return AIR.equals(id) ? Optional.empty() : Optional.of(new TemplateBlock(id, false));
             }
         }
+    }
+
+    boolean fitsArrival() {
+        int x = Math.floorMod(SpawnPoint.ARRIVAL.x(), SIZE);
+        int y = SpawnPoint.ARRIVAL.y() - FloorLayout.FLOOR_Y;
+        int z = Math.floorMod(SpawnPoint.ARRIVAL.z(), SIZE);
+        return blockAt(x, y - 1, z, Set.of()).isPresent()
+                && blockAt(x, y, z, Set.of()).isEmpty()
+                && blockAt(x, y + 1, z, Set.of()).isEmpty();
     }
 
     public static FloorTemplate parse(String text) {
@@ -128,6 +153,7 @@ public final class FloorTemplate {
         String[] lines = text.split("\\R");
         char[][][] grid = null;
         Marker marker = null;
+        List<Marker> seals = new ArrayList<>();
         List<Marker> cells = new ArrayList<>();
         List<Furniture> kinds = new ArrayList<>();
         int i = 0;
@@ -187,6 +213,11 @@ public final class FloorTemplate {
                                 kinds.add(kind);
                                 cells.add(new Marker(px, from, pz));
                             });
+                            if (c == SEAL) {
+                                for (int y = from; y <= to; y++) {
+                                    seals.add(new Marker(px, y, pz));
+                                }
+                            }
                             if (c == 'X') {
                                 if (marker != null) {
                                     throw new FloorTemplateFormatException("More than one Stairwell marker in " + name);
@@ -222,6 +253,9 @@ public final class FloorTemplate {
         if (role != Role.STAIRWELL_ROOM && marker != null) {
             throw new FloorTemplateFormatException("Only stairwell rooms may have an X marker: " + name);
         }
+        if (role != Role.STAIRWELL_ROOM && !seals.isEmpty()) {
+            throw new FloorTemplateFormatException("Only stairwell rooms may have a seal: " + name);
+        }
         Map<Furniture, List<Marker>> furniture = new EnumMap<>(Furniture.class);
         if (role == Role.SAFE_ROOM) {
             for (char reserved : palette.keySet()) {
@@ -240,7 +274,7 @@ public final class FloorTemplate {
                 }
             }
         }
-        return new FloorTemplate(name, role, height, Map.copyOf(palette), grid, marker, Map.copyOf(furniture));
+        return new FloorTemplate(name, role, height, Map.copyOf(palette), grid, marker, List.copyOf(seals), Map.copyOf(furniture));
     }
 
     private static String[] need(String[] parts, int count, String line) {

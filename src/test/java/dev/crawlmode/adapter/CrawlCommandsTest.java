@@ -1,0 +1,82 @@
+package dev.crawlmode.adapter;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.OptionalInt;
+import org.junit.jupiter.api.Test;
+
+class CrawlCommandsTest {
+    private record Source(boolean operator) {}
+
+    private final List<String> calls = new ArrayList<>();
+    private final CommandDispatcher<Source> dispatcher = new CommandDispatcher<>();
+
+    CrawlCommandsTest() {
+        CrawlCommands.register(dispatcher, Source::operator, new CrawlCommands.Hooks<>() {
+            @Override
+            public void apocalypse(Source source) {
+                calls.add("apocalypse");
+            }
+
+            @Override
+            public void skip(Source source, OptionalInt minutes) {
+                calls.add("skip " + minutes);
+            }
+
+            @Override
+            public void stairwell(Source source) {
+                calls.add("stairwell");
+            }
+
+            @Override
+            public void fresh(Source source) {
+                calls.add("fresh");
+            }
+
+            @Override
+            public void leave(Source source) {
+                calls.add("leave");
+            }
+        });
+    }
+
+    @Test
+    void skipIsRefusedForANonOperator() {
+        assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("crawlgame skip", new Source(false)));
+        assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("crawlgame skip 5", new Source(false)));
+        assertEquals(List.of(), calls);
+    }
+
+    @Test
+    void skipRunsForAnOperator() throws CommandSyntaxException {
+        dispatcher.execute("crawlgame skip", new Source(true));
+        dispatcher.execute("crawlgame skip 5", new Source(true));
+
+        assertEquals(List.of("skip OptionalInt.empty", "skip OptionalInt[5]"), calls);
+    }
+
+    @Test
+    void stairwellIsRefusedForANonOperator() {
+        assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("stairwell", new Source(false)));
+        assertEquals(List.of(), calls);
+    }
+
+    @Test
+    void apocalypseIsRefusedForANonOperator() {
+        assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("crawl apocalypse", new Source(false)));
+        assertEquals(List.of(), calls);
+    }
+
+    @Test
+    void freshAndLeaveStayOpenToEveryoneForTheChatButtons() throws CommandSyntaxException {
+        dispatcher.execute("crawlgame fresh", new Source(false));
+        dispatcher.execute("crawlgame leave", new Source(false));
+
+        assertEquals(List.of("fresh", "leave"), calls);
+    }
+}

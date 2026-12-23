@@ -26,6 +26,14 @@ public final class TemplateLibrary {
         return lib;
     }
 
+    static List<FloorTemplate> fittingArrival(List<FloorTemplate> templates) {
+        List<FloorTemplate> fitting = templates.stream().filter(FloorTemplate::fitsArrival).toList();
+        if (fitting.isEmpty()) {
+            throw new FloorTemplateFormatException("No template leaves the arrival spot free with ground below it");
+        }
+        return fitting;
+    }
+
     public List<FloorTemplate> rooms() {
         return List.copyOf(rooms);
     }

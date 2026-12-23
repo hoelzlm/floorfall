@@ -93,12 +93,29 @@ class EliminationTest {
 
         List<Effect> effects = engine.handle(new Event.FreshCrawlChosen(CARL));
 
-        assertEquals(List.of(new Effect.RestoreWorld(CARL)), effects);
+        assertEquals(List.of(new Effect.DiscardFloor(1), new Effect.DiscardFloor(2), new Effect.DiscardFloor(3),
+                new Effect.RestoreWorld(CARL)), effects);
         assertEquals(false, engine.apocalypseHappened());
         assertEquals(false, engine.isEliminated(CARL));
         assertEquals(List.of(new Effect.PullToFloor(CARL, 1),
                 new Effect.HostSays(CARL, new HostLine("apocalypse", "apocalypse"))),
                 engine.handle(new Event.ApocalypseCommanded()));
+    }
+
+    @Test
+    void newCrawlDiscardsEveryFloorAndEverySafeRoomOfThePreviousOne() {
+        CrawlEngine engine = engine(SINGLE_PLAYER, CARL);
+        engine.handle(new Event.SafeRoomDoorUsed(CARL, new DoorPos(1, 1, 64, 1, DoorFacing.NORTH)));
+        engine.handle(new Event.CrawlerDied(CARL));
+        engine.handle(new Event.CrawlerJoined(DONUT));
+        engine.handle(new Event.SafeRoomDoorUsed(DONUT, new DoorPos(1, 1, 64, 1, DoorFacing.NORTH)));
+
+        List<Effect> effects = engine.handle(new Event.FreshCrawlChosen(CARL));
+
+        assertEquals(true, effects.contains(new Effect.DeleteSafeRoom(DONUT)));
+        for (int floor = 1; floor <= CrawlEngine.FINAL_FLOOR; floor++) {
+            assertEquals(true, effects.contains(new Effect.DiscardFloor(floor)));
+        }
     }
 
     @Test

@@ -1,6 +1,5 @@
 package dev.crawlmode.adapter;
 
-import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.logging.LogUtils;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.engine.Clock;
@@ -17,6 +16,7 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Random;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -40,6 +40,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -68,6 +69,7 @@ public final class CrawlAdapter {
                 apply(engine.handle(e));
             }
         });
+        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> TemplateFloorAdapter.deleteLeftovers(e.getServer()));
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onServerStarting);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onServerStopped);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onPlayerLoggedIn);
@@ -85,9 +87,9 @@ public final class CrawlAdapter {
                 apply(engine.handle(e));
             }
         });
-        TemplateFloorAdapter.register(crawler -> {
+        TemplateFloorAdapter.register(e -> {
             if (engine != null) {
-                apply(engine.handle(new Event.StairwellUsed(crawler)));
+                apply(engine.handle(e));
             }
         });
         SafeRoomAdapter.register(e -> {
@@ -108,23 +110,60 @@ public final class CrawlAdapter {
     }
 
     private static void onRegisterCommands(RegisterCommandsEvent event) {
-        CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
-        new EliminationBridge(() -> server, e -> engine.handle(e), CrawlAdapter::apply).registerCommands(d);
-        d.register(Commands.literal("crawl")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(Commands.literal("apocalypse").executes(ctx -> {
-                    if (engine != null) {
-                        LOGGER.info("Apocalypse triggered by command");
-                        apply(engine.handle(new Event.ApocalypseCommanded()));
+        CrawlCommands.register(event.getDispatcher(), Commands.hasPermission(Commands.LEVEL_GAMEMASTERS),
+                new CrawlCommands.Hooks<CommandSourceStack>() {
+                    @Override
+                    public void apocalypse(CommandSourceStack source) {
+                        if (engine != null) {
+                            LOGGER.info("Apocalypse triggered by command");
+                            apply(engine.handle(new Event.ApocalypseCommanded()));
+                        }
                     }
-                    return 1;
-                })));
-        d.register(Commands.literal("stairwell").executes(ctx -> {
-            if (engine != null && ctx.getSource().getEntity() instanceof ServerPlayer player) {
-                apply(engine.handle(new Event.StairwellUsed(player.getUUID())));
+
+                    @Override
+                    public void skip(CommandSourceStack source, OptionalInt minutes) {
+                        CrawlAdapter.skip(source, minutes);
+                    }
+
+                    @Override
+                    public void stairwell(CommandSourceStack source) {
+                        if (engine != null && source.getEntity() instanceof ServerPlayer player) {
+                            apply(engine.handle(new Event.StairwellUsed(player.getUUID())));
+                        }
+                    }
+
+                    @Override
+                    public void fresh(CommandSourceStack source) {
+                        if (elimination != null) {
+                            elimination.choose(source, true);
+                        }
+                    }
+
+                    @Override
+                    public void leave(CommandSourceStack source) {
+                        if (elimination != null) {
+                            elimination.choose(source, false);
+                        }
+                    }
+                });
+    }
+
+    private static void skip(CommandSourceStack source, OptionalInt minutes) {
+        if (engine == null) {
+            return;
+        }
+        List<Effect> effects = engine.handle(new Event.FloorSkipped(minutes));
+        apply(effects);
+        for (Effect effect : effects) {
+            switch (effect) {
+                case Effect.TimerSkipped skipped -> source.sendSuccess(
+                        () -> Component.literal("Floor Timer set to " + (skipped.remainingTicks() / 20) + " seconds remaining"),
+                        true);
+                case Effect.SkipRefused ignored -> source.sendFailure(
+                        Component.literal("No Crawl or Floor is running, nothing to skip"));
+                default -> {}
             }
-            return 1;
-        }));
+        }
     }
 
     private static void onTravel(EntityTravelToDimensionEvent event) {
@@ -151,6 +190,7 @@ public final class CrawlAdapter {
     private static void onServerStarting(ServerStartingEvent event) {
         server = event.getServer();
         TemplateFloorAdapter.init(server);
+        SafeRoomAdapter.deleteLeftovers(server);
         Clock clock = () -> server.getTickCount();
         CrawlConfig config = configFromSystemProperties();
         engine = new CrawlEngine(clock, config, loadHostLines(),
@@ -194,6 +234,9 @@ public final class CrawlAdapter {
     private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (engine != null && event.getEntity() instanceof ServerPlayer player) {
             apply(engine.handle(new Event.CrawlerJoined(player.getUUID())));
+            if (Floors.numberOf(player.level()).isPresent()) {
+                apply(engine.handle(new Event.CrawlerFoundOnFloor(player.getUUID())));
+            }
         }
     }
 
@@ -207,7 +250,7 @@ public final class CrawlAdapter {
     private static void onServerTick(ServerTickEvent.Post event) {
         if (engine != null) {
             apply(engine.tick());
-            TemplateFloorAdapter.tick(server);
+            TemplateFloorAdapter.tick(server, e -> apply(engine.handle(e)));
             SafeRoomAdapter.tick(server);
             FloorMapAdapter.tick(server, e -> apply(engine.handle(e)));
         }
@@ -252,6 +295,8 @@ public final class CrawlAdapter {
                         timerHud.show(player, timer.remainingTicks());
                     }
                 }
+                case Effect.OpenStairwells open -> TemplateFloorAdapter.openStairwells(server, open.floor());
+                case Effect.SealStairwells seal -> TemplateFloorAdapter.sealStairwells(server, seal.floor());
                 case Effect.StairwellSealed sealed -> StairwellAdapter.sealed(server, sealed);
                 case Effect.Collapse collapse -> StairwellAdapter.collapse(server, collapse);
                 case Effect.ShowWinScreen win -> WinAdapter.showWinScreen(server, win);
@@ -262,6 +307,7 @@ public final class CrawlAdapter {
                 case Effect.EnterSafeRoom enter -> SafeRoomAdapter.enter(server, enter);
                 case Effect.HandOverSafeRoomContents handOver -> SafeRoomAdapter.handOver(server, handOver);
                 case Effect.DeleteSafeRoom delete -> SafeRoomAdapter.delete(server, delete);
+                case Effect.DiscardFloor discard -> TemplateFloorAdapter.discard(server, discard.floor());
                 case Effect.ExitSafeRoom exit -> SafeRoomAdapter.exit(server, exit);
                 case Effect.StartSafeRoomRegeneration start -> SafeRoomAdapter.startRegeneration(server, start);
                 case Effect.StopSafeRoomRegeneration stop -> SafeRoomAdapter.stopRegeneration(server, stop);

@@ -33,7 +33,7 @@ The final ten minutes of a **Floor Timer**, the only time a **Stairwell** can be
 _Avoid_: Grace period, open period
 
 **Stairwell**:
-A hidden, unguarded exit of a **Floor** that leads down to the next **Floor**. A **Floor** has several, found by exploring, with **Stairwell Aids**, or by chance.
+An unguarded exit of a **Floor** that leads down to the next **Floor**, built as a recognisable old stone stairway going down. Its place is unknown until a **Crawler** finds it by exploring, with **Stairwell Aids**, or by chance, but once seen it is plain to recognise and needs no digging. A **Floor** has several.
 _Avoid_: Portal, stairs, exit
 
 **Faction**:
@@ -57,7 +57,7 @@ The top rank of a **Faction**, optional and not guarding a **Stairwell**. Defeat
 _Avoid_: Guardian, miniboss
 
 **Stairwell Aid**:
-An item that helps find a hidden **Stairwell** without giving its exact position: Seeker's Draught, Echo Chime, Revealing Lantern or Fragment Map. Using one paints a rough area containing a **Stairwell** on the user's **Floor Map**, never an exact spot.
+An item that helps find a hidden **Stairwell** without giving its exact position on the map: Seeker's Draught, Echo Chime, Revealing Lantern or Fragment Map. Using one paints a rough area containing a **Stairwell** on the user's **Floor Map**, never an exact spot; the Revealing Lantern also outlines the nearest **Stairwell** within about 40 blocks for 30 seconds. An aid that finds nothing is not spent.
 _Avoid_: Compass, hint item
 
 **System**:

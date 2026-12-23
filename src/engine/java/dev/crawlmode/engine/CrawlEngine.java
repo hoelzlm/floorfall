@@ -33,6 +33,7 @@ public final class CrawlEngine {
     private FloorTimer floorTimer;
     private int timerFloor = 1;
     private boolean windowAnnounced;
+    private final Set<UUID> onLanding = new LinkedHashSet<>();
     public static final int FINAL_FLOOR = 3;
     private final Set<UUID> winners = new LinkedHashSet<>();
     private final Map<UUID, Integer> floorOf = new HashMap<>();
@@ -91,6 +92,7 @@ public final class CrawlEngine {
             case Event.CrawlerLeft left -> {
                 floorTimer.advance(clock.nowTicks(), !crawlers.isEmpty());
                 crawlers.remove(left.crawler());
+                onLanding.remove(left.crawler());
                 yield List.of();
             }
             case Event.CrawlerJoined joined -> {
@@ -112,6 +114,8 @@ public final class CrawlEngine {
                 }
                 yield said("apocalypse-start", joined.crawler());
             }
+            case Event.CrawlerFoundOnFloor found -> apocalypseHappened
+                    ? List.of() : List.of(new Effect.RestoreWorld(found.crawler()));
             case Event.ApocalypseCommanded ignored -> apocalypse();
             case Event.CrawlerDied died -> died(died.crawler());
             case Event.FreshCrawlChosen chosen -> freshCrawl(chosen.crawler());
@@ -131,14 +135,9 @@ public final class CrawlEngine {
             case Event.BossKilled killed -> revealBossArea(killed);
             case Event.LootBoxGranted granted -> giveLootBox(granted);
             case Event.LootBoxOpened opened -> openLootBox(opened);
-            case Event.StairwellUsed used -> {
-                boolean onTimerFloor = Integer.valueOf(timerFloor).equals(floorOf.get(used.crawler()));
-                List<Effect> effects = new ArrayList<>(useStairwell(used.crawler()));
-                if (onTimerFloor) {
-                    effects.addAll(unlock(used.crawler(), "reach.stairwell"));
-                }
-                yield effects;
-            }
+            case Event.StairwellUsed used -> descend(used.crawler());
+            case Event.LandingsScanned scanned -> scanLandings(scanned.standing());
+            case Event.FloorSkipped skipped -> skipFloor(skipped);
             case Event.MobKilled killed -> unlock(killed.crawler(), "kill." + killed.rank().key());
             case Event.Triggered triggered -> unlock(triggered.crawler(), triggered.trigger());
         };
@@ -301,8 +300,20 @@ public final class CrawlEngine {
         return eliminate(crawler);
     }
 
+    private List<Effect> scanLandings(Set<UUID> standing) {
+        onLanding.retainAll(standing);
+        List<Effect> effects = new ArrayList<>();
+        for (UUID crawler : standing) {
+            if (floorOf.containsKey(crawler) && !eliminated.contains(crawler) && onLanding.add(crawler)) {
+                effects.addAll(descend(crawler));
+            }
+        }
+        return effects;
+    }
+
     private List<Effect> eliminate(UUID crawler) {
         eliminated.add(crawler);
+        onLanding.remove(crawler);
         floorOf.remove(crawler);
         List<Effect> effects = new ArrayList<>(deleteMap(crawler));
         effects.addAll(leaveSafeRoom(crawler));
@@ -383,6 +394,9 @@ public final class CrawlEngine {
         for (UUID room : safeRoomsCreated) {
             effects.add(new Effect.DeleteSafeRoom(room));
         }
+        for (int floor = 1; floor <= FINAL_FLOOR; floor++) {
+            effects.add(new Effect.DiscardFloor(floor));
+        }
         eliminated.clear();
         winners.clear();
         apocalypseHappened = false;
@@ -398,6 +412,7 @@ public final class CrawlEngine {
         toldBoxRule.clear();
         buffetServedAt.clear();
         windowAnnounced = false;
+        onLanding.clear();
         startedAt = clock.nowTicks();
         effects.add(new Effect.RestoreWorld(crawler));
         return effects;
@@ -459,9 +474,15 @@ public final class CrawlEngine {
         }
         if (floorTimer.windowOpen() && !windowAnnounced) {
             windowAnnounced = true;
+            effects.add(new Effect.OpenStairwells(timerFloor));
             for (UUID crawler : onTimerFloor) {
                 effects.addAll(said("descent-window", crawler));
                 effects.addAll(unlock(crawler, "reach.descent-window"));
+            }
+            for (UUID crawler : onTimerFloor) {
+                if (onLanding.contains(crawler)) {
+                    effects.addAll(descend(crawler));
+                }
             }
         }
         if (floorTimer.displayChanged()) {
@@ -488,6 +509,34 @@ public final class CrawlEngine {
         floorTimer.start(collapsedAt);
         floorTimer.advance(clock.nowTicks(), !crawlers.isEmpty());
         windowAnnounced = false;
+        effects.add(new Effect.SealStairwells(timerFloor));
+        return effects;
+    }
+
+    private List<Effect> skipFloor(Event.FloorSkipped skipped) {
+        if (!apocalypseHappened || crawlersOn(timerFloor).isEmpty()) {
+            return List.of(new Effect.SkipRefused());
+        }
+        floorTimer.advance(clock.nowTicks(), !crawlers.isEmpty());
+        floorTimer.setRemaining(skipped.minutesRemaining().isPresent()
+                ? FloorTimer.minutesToTicks(skipped.minutesRemaining().getAsInt())
+                : FloorTimer.DESCENT_WINDOW_TICKS);
+        List<Effect> effects = new ArrayList<>(List.of(new Effect.TimerSkipped(floorTimer.remaining())));
+        if (!floorTimer.windowOpen()) {
+            if (windowAnnounced) {
+                effects.add(new Effect.SealStairwells(timerFloor));
+            }
+            windowAnnounced = false;
+        }
+        return effects;
+    }
+
+    private List<Effect> descend(UUID crawler) {
+        boolean onTimerFloor = Integer.valueOf(timerFloor).equals(floorOf.get(crawler));
+        List<Effect> effects = new ArrayList<>(useStairwell(crawler));
+        if (onTimerFloor) {
+            effects.addAll(unlock(crawler, "reach.stairwell"));
+        }
         return effects;
     }
 
@@ -504,6 +553,7 @@ public final class CrawlEngine {
         if (!floorTimer.windowOpen()) {
             return List.of(new Effect.StairwellSealed(crawler, floorTimer.untilWindow()));
         }
+        onLanding.remove(crawler);
         if (floor == FINAL_FLOOR) {
             winners.add(crawler);
             floorOf.remove(crawler);

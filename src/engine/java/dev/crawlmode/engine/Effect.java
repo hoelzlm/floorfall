@@ -32,6 +32,10 @@ public sealed interface Effect {
 
     record StairwellSealed(UUID crawler, long opensInTicks) implements Effect {}
 
+    record OpenStairwells(int floor) implements Effect {}
+
+    record SealStairwells(int floor) implements Effect {}
+
     record Collapse(UUID crawler, int floor) implements Effect {}
 
     record ShowWinScreen(UUID crawler) implements Effect {}
@@ -48,6 +52,8 @@ public sealed interface Effect {
 
     record DeleteSafeRoom(UUID crawler) implements Effect {}
 
+    record DiscardFloor(int floor) implements Effect {}
+
     record RevealMapCells(UUID crawler, int floor, List<MapSpan> spans) implements Effect {}
 
     record PaintMapArea(UUID crawler, int floor, Area area) implements Effect {}
@@ -61,4 +67,8 @@ public sealed interface Effect {
     record UpdateMapDots(UUID crawler, int floor, List<MapDot> dots) implements Effect {}
 
     record ServeBuffet(UUID crawler, List<LootItem> items) implements Effect {}
+
+    record TimerSkipped(long remainingTicks) implements Effect {}
+
+    record SkipRefused() implements Effect {}
 }

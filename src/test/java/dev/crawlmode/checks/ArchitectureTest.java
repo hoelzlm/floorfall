@@ -7,6 +7,7 @@ import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaField;
+import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import java.io.File;
@@ -27,7 +28,7 @@ class ArchitectureTest {
     private static final String ADAPTER_PACKAGE = "dev.crawlmode.adapter";
     private static final String HUB = "CrawlAdapter";
 
-    private static final Set<String> SHARED_HELPERS = Set.of("Floors", "HostChat", "Inventories", "ItemStacks");
+    private static final Set<String> SHARED_HELPERS = Set.of("DynamicLevels", "Floors", "HostChat", "Inventories", "ItemStacks");
 
     private static final Map<String, Set<String>> ALLOWED_ADAPTER_DEPENDENCIES = Map.of(
             "AidAdapter", Set.of("TemplateFloorAdapter"),
@@ -37,7 +38,16 @@ class ArchitectureTest {
             "BossAdapter", Set.of("FactionMobs"),
             "StairwellAdapter", Set.of("TimerHud"));
 
-    private static final Set<String> REFLECTION_ALLOWED = Set.of("SafeRoomAdapter");
+    private static final Map<String, Set<String>> ALLOWED_SIBLING_CALLS = Map.of(
+            "AidAdapter->TemplateFloorAdapter", Set.of("layoutFor"),
+            "BossAdapter->FactionMobs", Set.of("factions", "spawn"),
+            "LootBoxAdapter->AidAdapter", Set.of("stack"),
+            "StairwellAdapter->TimerHud", Set.of("format"),
+            "TemplateFloorAdapter->BossAdapter", Set.of("bossCells", "clear", "discard", "init", "isClosedGateBlock", "onCellBuilt"),
+            "TemplateFloorAdapter->FactionMobs", Set.of("clear", "factions", "spawnAll", "tick"),
+            "TemplateFloorAdapter->SafeRoomAdapter", Set.of("onCellBuilt", "plan"));
+
+    private static final Set<String> REFLECTION_ALLOWED = Set.of("DynamicLevels");
 
     private static final Set<String> STATIC_STATE_BASELINE = Set.of(
             "dev.crawlmode.adapter.CrawlAdapter.timerHud",
@@ -108,6 +118,31 @@ class ArchitectureTest {
             }
         }
         assertTrue(violations.isEmpty(), "Adapter dependencies outside the allowlist:\n" + String.join("\n", violations));
+    }
+
+    @Test
+    void siblingAdaptersCallOnlyTheListedMethods() {
+        Set<String> found = new TreeSet<>();
+        for (JavaClass type : classesIn("crawl.main.classes")) {
+            if (!type.getPackageName().equals(ADAPTER_PACKAGE) || topLevel(type).equals(HUB)) {
+                continue;
+            }
+            String from = topLevel(type);
+            for (JavaMethodCall call : type.getMethodCallsFromSelf()) {
+                JavaClass owner = call.getTargetOwner();
+                String to = topLevel(owner);
+                if (owner.getPackageName().equals(ADAPTER_PACKAGE) && !to.equals(from) && !SHARED_HELPERS.contains(to)) {
+                    found.add(from + "->" + to + "." + call.getTarget().getName());
+                }
+            }
+        }
+        Set<String> allowed = new TreeSet<>();
+        ALLOWED_SIBLING_CALLS.forEach((edge, methods) -> methods.forEach(m -> allowed.add(edge + "." + m)));
+        List<String> violations = new ArrayList<>();
+        found.stream().filter(call -> !allowed.contains(call)).forEach(call -> violations.add("new: " + call));
+        allowed.stream().filter(call -> !found.contains(call)).forEach(call -> violations.add("gone, remove from list: " + call));
+        assertTrue(violations.isEmpty(), "Sibling adapter calls outside the listed methods (CODING_STANDARDS: Adapters meet through the hub):\n"
+                + String.join("\n", violations));
     }
 
     @Test

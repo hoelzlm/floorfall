@@ -16,11 +16,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
-import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,7 +26,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -36,9 +33,6 @@ import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
@@ -57,10 +51,7 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.portal.TeleportTransition;
-import net.minecraft.world.level.storage.DerivedLevelData;
-import net.minecraft.world.level.storage.LevelStorageSource.LevelStorageAccess;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
@@ -178,6 +169,26 @@ final class SafeRoomAdapter {
         ROOMS.clear();
         DOORS.clear();
         PENDING_ENTRIES.clear();
+    }
+
+    static void deleteLeftovers(MinecraftServer server) {
+        try {
+            Path namespaceDir = DynamicLevels.namespaceFolder(server, DynamicLevels.keyOf(CrawlMode.MOD_ID, ROOM_PREFIX));
+            if (!Files.isDirectory(namespaceDir)) {
+                return;
+            }
+            try (Stream<Path> children = Files.list(namespaceDir)) {
+                for (Path leftover : children.filter(p -> p.getFileName().toString().startsWith(ROOM_PREFIX)).toList()) {
+                    try {
+                        DynamicLevels.deleteRecursively(leftover);
+                    } catch (IOException e) {
+                        LOGGER.error("Could not delete leftover Safe Room folder {}", leftover, e);
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException | IOException | RuntimeException e) {
+            LOGGER.error("Could not look for leftover Safe Room folders", e);
+        }
     }
 
     static void tick(MinecraftServer server) {
@@ -304,33 +315,15 @@ final class SafeRoomAdapter {
         if (room == null) {
             return;
         }
-        ServerLevel overworld = server.overworld();
-        for (ServerPlayer inside : List.copyOf(room.players())) {
-            var spawn = overworld.getRespawnData().pos();
-            inside.teleport(new TeleportTransition(overworld, Vec3.atBottomCenterOf(spawn), Vec3.ZERO, 0f, 0f,
-                    TeleportTransition.DO_NOTHING));
-        }
+        DynamicLevels.evacuate(server, room);
         server.schedule(new TickTask(server.getTickCount(), () -> removeLevel(server, delete.crawler(), room)));
     }
 
     private static void removeLevel(MinecraftServer server, UUID crawler, ServerLevel room) {
         try {
-            levelsOf(server).remove(room.dimension());
-            room.close();
-            deleteRecursively(storageOf(server).getDimensionPath(room.dimension()));
+            DynamicLevels.remove(server, room);
         } catch (ReflectiveOperationException | IOException | RuntimeException e) {
             LOGGER.error("Could not delete Safe Room of {}", crawler, e);
-        }
-    }
-
-    private static void deleteRecursively(Path root) throws IOException {
-        if (!Files.exists(root)) {
-            return;
-        }
-        try (Stream<Path> paths = Files.walk(root)) {
-            for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) {
-                Files.delete(path);
-            }
         }
     }
 
@@ -350,13 +343,8 @@ final class SafeRoomAdapter {
         }
         try {
             ServerLevel template = server.getLevel(Floors.key(TEMPLATE_FLOOR));
-            ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION,
-                    Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, ROOM_PREFIX + crawler));
-            LevelStem stem = new LevelStem(template.dimensionTypeRegistration(), template.getChunkSource().getGenerator());
-            ServerLevel room = new ServerLevel(server, executorOf(server), storageOf(server),
-                    new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()), key, stem, false,
-                    0L, List.of(), false);
-            levelsOf(server).put(key, room);
+            ServerLevel room = DynamicLevels.create(server,
+                    DynamicLevels.keyOf(CrawlMode.MOD_ID, ROOM_PREFIX + crawler), template, 0L);
             ROOMS.put(crawler, room);
             build(room);
             return room;
@@ -413,27 +401,5 @@ final class SafeRoomAdapter {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-    }
-
-    private static Object field(MinecraftServer server, String name) throws ReflectiveOperationException {
-        Class<?> type = MinecraftServer.class;
-        Field field = type.getDeclaredField(name);
-        field.setAccessible(true);
-        return field.get(server);
-    }
-
-    private static Executor executorOf(MinecraftServer server) throws ReflectiveOperationException {
-        return (Executor) field(server, "executor");
-    }
-
-    private static LevelStorageAccess storageOf(
-            MinecraftServer server) throws ReflectiveOperationException {
-        return (LevelStorageAccess) field(server, "storageSource");
-    }
-
-    @SuppressWarnings("unchecked")
-    private static Map<ResourceKey<Level>, ServerLevel> levelsOf(MinecraftServer server)
-            throws ReflectiveOperationException {
-        return (Map<ResourceKey<Level>, ServerLevel>) field(server, "levels");
     }
 }

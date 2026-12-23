@@ -5,6 +5,7 @@ import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.aids.Area;
 import dev.crawlmode.engine.aids.StairwellAids;
 import dev.crawlmode.engine.floorgen.FloorLayout;
+import dev.crawlmode.engine.floorgen.Stairwell;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -89,7 +90,7 @@ final class AidAdapter {
             }
             Optional<FloorLayout> layout = TemplateFloorAdapter.layoutFor(level);
             if (layout.isEmpty() || !activate(id, server, crawler, layout.get(), handle)) {
-                crawler.sendSystemMessage(Component.literal("The aid fizzles. Nothing answers."), true);
+                crawler.sendSystemMessage(Component.literal(fizzle(id)), true);
                 return InteractionResult.FAIL;
             }
             if (StairwellAids.CONSUMED_ON_USE && !crawler.getAbilities().instabuild) {
@@ -97,6 +98,12 @@ final class AidAdapter {
             }
             return InteractionResult.SUCCESS;
         }
+    }
+
+    private static String fizzle(String id) {
+        return id.equals(StairwellAids.REVEALING_LANTERN)
+                ? "The lantern glows, but no Stairwell is near."
+                : "The aid fizzles. Nothing answers.";
     }
 
     private static boolean activate(String id, ServerLevel level, ServerPlayer player, FloorLayout layout,
@@ -126,10 +133,12 @@ final class AidAdapter {
                 level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1f, pitch);
             }
             case StairwellAids.REVEALING_LANTERN -> {
-                var blocks = StairwellAids.revealingLantern(layout, x, y, z);
-                player.sendSystemMessage(Component.literal(blocks.isEmpty()
-                        ? "The lantern glows, but nothing hides nearby." : "The lantern shows what the walls hide."), true);
-                mark(level, blocks, ParticleTypes.END_ROD, StairwellAids.LANTERN_REVEAL_TICKS);
+                var well = StairwellAids.revealingLantern(x, z, wells);
+                if (well.isEmpty()) {
+                    return false;
+                }
+                player.sendSystemMessage(Component.literal("The lantern outlines a Stairwell."), true);
+                mark(level, stairwellOutline(well.get()), ParticleTypes.END_ROD, StairwellAids.LANTERN_REVEAL_TICKS);
             }
             case StairwellAids.FRAGMENT_MAP -> {
                 Optional<Area> area = StairwellAids.fragmentMap(x, z, wells, level.getSeed());
@@ -149,6 +158,19 @@ final class AidAdapter {
 
     private static void mark(ServerLevel level, List<StairwellAids.Pos> points, ParticleOptions particle, int ticks) {
         ACTIVE.add(new Marks(level, points, particle, level.getServer().overworld().getGameTime() + ticks));
+    }
+
+    private static List<StairwellAids.Pos> stairwellOutline(Stairwell well) {
+        List<StairwellAids.Pos> points = new ArrayList<>();
+        for (int y = well.y(); y <= well.y() + 3; y++) {
+            for (int d = -2; d <= 2; d++) {
+                points.add(new StairwellAids.Pos(well.x() + d, y, well.z() - 2));
+                points.add(new StairwellAids.Pos(well.x() + d, y, well.z() + 2));
+                points.add(new StairwellAids.Pos(well.x() - 2, y, well.z() + d));
+                points.add(new StairwellAids.Pos(well.x() + 2, y, well.z() + d));
+            }
+        }
+        return points;
     }
 
     private static List<StairwellAids.Pos> outline(Area area, int y) {

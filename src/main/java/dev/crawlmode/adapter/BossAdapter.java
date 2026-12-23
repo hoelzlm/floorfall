@@ -91,6 +91,10 @@ final class BossAdapter {
         FLOORS.clear();
     }
 
+    static void discard(int floor) {
+        FLOORS.remove(floor);
+    }
+
     static boolean isClosedGateBlock(int floor, int x, int y, int z) {
         FloorBosses f = FLOORS.get(floor);
         Gate gate = f == null ? null : f.gateBlocks().get(new GateGeometry.Pos(x, y, z));

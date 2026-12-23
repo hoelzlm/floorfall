@@ -64,8 +64,17 @@ class FloorSpecTest {
     }
 
     private static boolean walkable(FloorTemplate t, int x, int z) {
-        return (t.blockAt(x, 1, z, EnumSet.allOf(Side.class)).map(TemplateBlock::secret).orElse(true))
-                && (t.blockAt(x, 2, z, EnumSet.allOf(Side.class)).map(TemplateBlock::secret).orElse(true));
+        for (int y = 1; y < t.height() - 1; y++) {
+            if (passable(t, x, y, z) && passable(t, x, y + 1, z) && t.blockAt(x, y - 1, z, EnumSet.allOf(Side.class)).isPresent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean passable(FloorTemplate t, int x, int y, int z) {
+        return t.blockAt(x, y, z, EnumSet.allOf(Side.class))
+                .map(b -> b.secret() || t.isSeal(x, y, z) || b.blockId().contains("_stairs")).orElse(true);
     }
 
     private static Set<Integer> reach(FloorTemplate t, int sx, int sz) {
