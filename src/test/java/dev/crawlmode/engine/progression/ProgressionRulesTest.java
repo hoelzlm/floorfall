@@ -49,12 +49,12 @@ class ProgressionRulesTest {
         assertRefused("max-level | 30", "max-level | 1", "at least 2");
         assertRefused("points-per-level | 3", "points-per-level", "expected 2 fields");
         assertRefused("curve | 90 | 25", "curve | 0 | 25", "at least 1");
-        assertRefused("award | kill.grunt | 8", "award | kill.grnut | 8", "unknown award 'kill.grnut'");
-        assertRefused("award | kill.grunt | 8", "award | kill.grunt | -8", "at least 0");
+        assertRefused("award | kill.grunt | 11", "award | kill.grnut | 11", "unknown award 'kill.grnut'");
+        assertRefused("award | kill.grunt | 11", "award | kill.grunt | -8", "at least 0");
         assertRefused("floor | 2 | 3", "floor | 9 | 3", "unknown Floor 9");
         assertRefused("per-point | max-mana | 1.5", "per-point | max-manna | 1.5", "unknown bonus 'max-manna'");
         assertRefused("mana | 40 | 1", "mana | 40 | NaN", "not a number 'NaN'");
-        assertRefused("award | kill.elite | 18", "award | kill.grunt | 18", "'kill.grunt' is already set");
+        assertRefused("award | kill.elite | 24", "award | kill.grunt | 24", "'kill.grunt' is already set");
     }
 
     @Test

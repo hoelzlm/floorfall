@@ -20,18 +20,18 @@ ability headbutt charge cooldown=110 windup=14 active=10 range=3-10 damage=9 spe
 ability bad_batch lob cooldown=90 windup=14 range=3-15 damage=3 radius=3 speed=0.6 effect=minecraft:poison:1:80 look=flask particle=minecraft:item_slime sound=minecraft:entity.witch.throw
 
 faction marble_goblins floor=1 name="Marble Goblins"
-mob marble_goblins grunt entity=crawlmode:hall_goblin name="Hall Goblin" health=14 damage=3 weight=60 ability=firecracker
-mob marble_goblins elite entity=crawlmode:goblin_brute name="Goblin Brute" health=38 damage=6 weight=28 ability=shoulder_charge
+mob marble_goblins grunt entity=crawlmode:hall_goblin name="Hall Goblin" health=14 damage=3 weight=66 ability=firecracker
+mob marble_goblins elite entity=crawlmode:goblin_brute name="Goblin Brute" health=38 damage=6 weight=22 ability=shoulder_charge
 mob marble_goblins shaman entity=crawlmode:goblin_hexer name="Goblin Hexer" health=24 damage=2 weight=12 ability=heal_allies ability=rally ability=hex_bolt
 
 faction brass_constructs floor=1 name="Brass Constructs"
-mob brass_constructs grunt entity=crawlmode:clockwork_skitter name="Clockwork Skitter" health=16 damage=3 weight=60 ability=overwind
-mob brass_constructs elite entity=crawlmode:gearwork_sentinel name="Gearwork Sentinel" health=42 damage=6 weight=28 ability=ground_slam ability=steam_jet
+mob brass_constructs grunt entity=crawlmode:clockwork_skitter name="Clockwork Skitter" health=16 damage=3 weight=66 ability=overwind
+mob brass_constructs elite entity=crawlmode:gearwork_sentinel name="Gearwork Sentinel" health=42 damage=6 weight=22 ability=ground_slam ability=steam_jet
 mob brass_constructs shaman entity=crawlmode:sparkcaller name="Sparkcaller" health=26 damage=3 weight=12 ability=heal_allies ability=spark_bolt
 
 faction sour_llamas floor=1 name="Sour Llama Gang"
-mob sour_llamas grunt entity=crawlmode:llama_rustler name="Llama Rustler" health=15 damage=3 weight=60 ability=sour_spit
-mob sour_llamas elite entity=crawlmode:llama_enforcer name="Llama Enforcer" health=40 damage=7 weight=28 ability=headbutt
+mob sour_llamas grunt entity=crawlmode:llama_rustler name="Llama Rustler" health=15 damage=3 weight=66 ability=sour_spit
+mob sour_llamas elite entity=crawlmode:llama_enforcer name="Llama Enforcer" health=40 damage=7 weight=22 ability=headbutt
 mob sour_llamas shaman entity=crawlmode:llama_alchemist name="Llama Alchemist" health=26 damage=2 weight=12 ability=rally ability=bad_batch
 
 # What the Bosses of Floor 1 do (bosses.txt says in which phase). Offshoots below are the helpers a Boss calls.

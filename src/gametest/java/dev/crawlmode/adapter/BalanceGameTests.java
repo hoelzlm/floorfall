@@ -5,8 +5,14 @@ import dev.crawlmode.adapter.SparringBout.Result;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.faction.Faction;
 import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.engine.floorgen.Cell;
+import dev.crawlmode.engine.floorgen.CellPos;
+import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorSpec;
+import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.gametest.CrawlGameTest;
+import dev.crawlmode.gametest.Crawls;
+import dev.crawlmode.gametest.MockCrawlers;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -23,6 +29,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -190,5 +197,30 @@ final class BalanceGameTests {
             }
         }
         card.fight(() -> judges.forEach(Runnable::run));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = MAX_TICKS)
+    static void aRoomOfFloorOneDoesNotBringTheWholeFloor(GameTestHelper helper) {
+        Card card = new Card(helper);
+        FloorSpec spec = FloorSpec.forFloor(1).orElseThrow();
+        List<Cell> rooms = Crawls.layout(helper.getLevel().getServer(), spec).cells().stream()
+                .filter(cell -> cell.area() > 0 && cell.template().role() == FloorTemplate.Role.ROOM
+                        && cell.template().stairwellMarker().isEmpty() && !BossAdapter.bossCells(1).contains(cell.pos())).toList();
+        List<ServerPlayer> crawlers = Stream.generate(() -> MockCrawlers.join(helper)).limit(12).toList();
+        Crawls.apocalypse(helper.getLevel().getServer());
+        for (int i = 0; i < crawlers.size(); i++) {
+            CellPos cell = rooms.get(i * 5 % rooms.size()).pos();
+            SparringBout bout = new SparringBout(SparringGear.IRON, List.of(), CAREFUL);
+            SparringBout.Ring ring = new SparringBout.Ring(helper, crawlers.get(i).level(), crawlers.get(i),
+                    new BlockPos(cell.originX(), FloorLayout.FLOOR_Y, cell.originZ()));
+            card.rings.put(ring, bout);
+            card.matches.add(new Match("IRON in the room at " + ring.corner().toShortString(), List.of(bout)));
+            bout.enter(ring);
+        }
+        card.fight(() -> {
+            double lost = card.matches.stream().mapToDouble(match -> match.mean(Result::healthBars)).average().orElseThrow();
+            helper.assertTrue(lost > 0.1 && lost < 2.5, "a real room costs " + lost + " health bars");
+            card.rings.values().forEach(bout -> helper.assertTrue(bout.mostAtOnce() <= 8, bout.mostAtOnce() + " monsters at once"));
+        });
     }
 }

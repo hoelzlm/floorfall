@@ -28,7 +28,6 @@ import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Block;
@@ -52,10 +51,11 @@ final class SparringBout {
     private static final int ROOM = 16;
     private static final int TALL = 8;
     private static final int REACTION = 8;
+    private static final int QUIET = 60;
     private static final double RUN = 2.8;
     private static final double SAFE_DISTANCE = 6;
 
-    record Ring(GameTestHelper helper, ServerPlayer crawler, BlockPos corner) {
+    record Ring(GameTestHelper helper, ServerLevel level, ServerPlayer crawler, BlockPos corner) {
         static Ring build(GameTestHelper helper, BlockPos corner) {
             ServerLevel level = helper.getLevel();
             for (BlockPos at : BlockPos.betweenClosed(corner, corner.offset(ROOM, TALL, ROOM))) {
@@ -63,22 +63,25 @@ final class SparringBout {
                         || at.getZ() == corner.getZ() || at.getZ() == corner.getZ() + ROOM;
                 level.setBlock(at, (at.getY() == corner.getY() || edge ? Blocks.STONE : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS);
             }
-            return new Ring(helper, MockCrawlers.join(helper), corner);
+            return new Ring(helper, level, MockCrawlers.join(helper), corner);
         }
 
         private void enter() {
-            helper.getLevel().getEntitiesOfClass(Entity.class, space(), entity -> !(entity instanceof ServerPlayer)).forEach(Entity::discard);
-            crawler.teleportTo(helper.getLevel(), corner.getX() + 3.5, corner.getY() + 1, corner.getZ() + 8.5, Set.of(), -90, 0, false);
-            helper.getLevel().getChunkSource().move(crawler);
+            crawler.teleportTo(level, corner.getX() + 3.5, corner.getY() + 1, corner.getZ() + 8.5, Set.of(), -90, 0, false);
+            level.getChunkSource().move(crawler);
             crawler.removeAllEffects();
         }
 
         private boolean isAwake() {
-            return helper.getLevel().isPositionEntityTicking(corner) && helper.getLevel().isPositionEntityTicking(corner.offset(ROOM, 0, ROOM));
+            return level.isPositionEntityTicking(corner) && level.isPositionEntityTicking(corner.offset(ROOM, 0, ROOM));
         }
 
         private AABB space() {
             return AABB.encapsulatingFullBlocks(corner, corner.offset(ROOM, TALL, ROOM));
+        }
+
+        private boolean holds(Entity entity) {
+            return space().contains(entity.position());
         }
 
         void rest() {
@@ -104,6 +107,8 @@ final class SparringBout {
     private ServerPlayer crawler;
     private ServerLevel level;
     private boolean started;
+    private int quiet;
+    private int most;
     private Result result;
     private int ticks;
     private double damage;
@@ -119,9 +124,13 @@ final class SparringBout {
     void enter(Ring ring) {
         this.ring = ring;
         crawler = ring.crawler();
-        level = ring.helper().getLevel();
+        level = ring.level();
         ring.enter();
         gear.equip(ring.helper(), crawler);
+    }
+
+    int mostAtOnce() {
+        return most;
     }
 
     Optional<Result> result() {
@@ -156,14 +165,21 @@ final class SparringBout {
             return;
         }
         ticks++;
-        List<CrawlCreature> enemies = level.getEntitiesOfClass(CrawlCreature.class, ring.space(), LivingEntity::isAlive);
-        if (enemies.isEmpty() || ticks >= TIME_LIMIT) {
+        List<CrawlCreature> enemies = level.getEntitiesOfClass(CrawlCreature.class, ring.space().inflate(ROOM, 0, ROOM),
+                enemy -> enemy.isAlive() && (ring.holds(enemy) || enemy.getTarget() == crawler));
+        quiet = enemies.isEmpty() ? quiet + 1 : 0;
+        if (quiet > (opponents.isEmpty() ? QUIET : 0) || ticks >= TIME_LIMIT) {
             result = new Result(ticks / 20.0, damage, biggest, biggestFrom, crawler.getMaxHealth(), enemies.isEmpty(),
                     Map.copyOf(sources));
-            enemies.forEach(Entity::discard);
+            if (!opponents.isEmpty()) {
+                enemies.forEach(Entity::discard);
+            }
             return;
         }
-        fight(prey(enemies), enemies);
+        if (!enemies.isEmpty()) {
+            most = Math.max(most, enemies.size());
+            fight(prey(enemies), enemies);
+        }
     }
 
     private void spawn(String opponent, Vec3 at) {
@@ -175,7 +191,8 @@ final class SparringBout {
     }
 
     private CrawlCreature prey(List<CrawlCreature> enemies) {
-        Comparator<CrawlCreature> nearest = Comparator.comparingDouble(crawler::distanceToSqr);
+        Comparator<CrawlCreature> nearest = Comparator.<CrawlCreature, Boolean>comparing(enemy -> !crawler.hasLineOfSight(enemy))
+                .thenComparingDouble(crawler::distanceToSqr);
         Optional<CrawlCreature> boss = enemies.stream().filter(CrawlCreature::isBoss).min(nearest);
         Optional<CrawlCreature> helper = enemies.stream().filter(enemy -> !enemy.isBoss()).min(nearest);
         if (boss.isPresent() && helper.isPresent()) {
