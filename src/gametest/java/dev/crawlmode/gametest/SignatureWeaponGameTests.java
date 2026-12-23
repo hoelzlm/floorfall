@@ -1,0 +1,135 @@
+package dev.crawlmode.gametest;
+
+import java.util.List;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Mob;
+
+final class SignatureWeaponGameTests {
+    private static final float DOWN_AT_A_MONSTER = 15;
+
+    private SignatureWeaponGameTests() {}
+
+    @CrawlGameTest
+    static void bellringerSlamsEveryMonsterAroundAndThenCoolsDown(GameTestHelper helper) {
+        ServerPlayer crawler = ArmsBench.crawlerHolding(helper, "bellringer");
+        ServerPlayer companion = ArmsBench.companion(helper, 3.5, 3.5);
+        List<Mob> monsters = List.of(ArmsBench.monster(helper, 4, 4), ArmsBench.monster(helper, 1, 6));
+        ArmsBench.use(crawler);
+        ArmsBench.assertHurt(helper, monsters);
+        monsters.forEach(monster -> helper.assertTrue(monster.getDeltaMovement().y > 0.2, "monster was not thrown up"));
+        ArmsBench.assertUnhurt(helper, companion);
+        helper.assertTrue(crawler.getCooldowns().isOnCooldown(crawler.getMainHandItem()), "no cooldown");
+        helper.assertValueEqual(crawler.getMainHandItem().getDamageValue(), 1, "durability used");
+        float health = monsters.getFirst().getHealth();
+        ArmsBench.use(crawler);
+        helper.assertValueEqual(monsters.getFirst().getHealth(), health, "monster health after a use on cooldown");
+        helper.succeed();
+    }
+
+    @CrawlGameTest
+    static void secondOpinionLungesThroughMonsters(GameTestHelper helper) {
+        ServerPlayer crawler = ArmsBench.crawlerHolding(helper, "second_opinion");
+        List<Mob> onTheWay = List.of(ArmsBench.monster(helper, 4, 4), ArmsBench.monster(helper, 6, 4));
+        Mob aside = ArmsBench.monster(helper, 4, 7);
+        ArmsBench.use(crawler);
+        ArmsBench.assertHurt(helper, onTheWay);
+        helper.assertValueEqual(aside.getHealth(), aside.getMaxHealth(), "health of the monster beside the path");
+        helper.assertTrue(crawler.getDeltaMovement().x > 1, "the Crawler did not lunge");
+        helper.succeed();
+    }
+
+    @CrawlGameTest
+    static void overdueNoticeHealsPerMonsterReaped(GameTestHelper helper) {
+        ServerPlayer crawler = ArmsBench.crawlerHolding(helper, "overdue_notice");
+        crawler.setHealth(10);
+        List<Mob> monsters = List.of(ArmsBench.monster(helper, 4, 4), ArmsBench.monster(helper, 2, 6));
+        ArmsBench.use(crawler);
+        ArmsBench.assertHurt(helper, monsters);
+        helper.assertValueEqual(crawler.getHealth(), 13.0F, "health after reaping two monsters");
+        helper.succeed();
+    }
+
+    @CrawlGameTest
+    static void grudgekeeperVentsOnlyWhatItStored(GameTestHelper helper) {
+        ServerPlayer crawler = ArmsBench.crawlerHolding(helper, "grudgekeeper");
+        crawler.setXRot(DOWN_AT_A_MONSTER);
+        Mob monster = ArmsBench.monster(helper, 4, 4);
+        ArmsBench.use(crawler);
+        helper.assertValueEqual(monster.getHealth(), monster.getMaxHealth(), "health without a grudge");
+        helper.assertFalse(crawler.getCooldowns().isOnCooldown(crawler.getMainHandItem()), "a use without effect must not cool down");
+        crawler.attack(monster);
+        float afterTheHit = monster.getHealth();
+        helper.assertTrue(afterTheHit < monster.getMaxHealth(), "the hit did nothing");
+        ArmsBench.use(crawler);
+        float afterVenting = monster.getHealth();
+        helper.assertTrue(afterVenting < afterTheHit, "the grudge did nothing");
+        crawler.getCooldowns().removeCooldown(crawler.getCooldowns().getCooldownGroup(crawler.getMainHandItem()));
+        ArmsBench.use(crawler);
+        helper.assertValueEqual(monster.getHealth(), afterVenting, "health after venting with no grudge left");
+        helper.succeed();
+    }
+
+    @CrawlGameTest
+    static void partyLineJumpsFromMonsterToMonster(GameTestHelper helper) {
+        ServerPlayer crawler = ArmsBench.crawlerHolding(helper, "party_line");
+        crawler.setXRot(DOWN_AT_A_MONSTER);
+        ServerPlayer companion = ArmsBench.companion(helper, 5.5, 5.5);
+        List<Mob> monsters = List.of(ArmsBench.monster(helper, 5, 4), ArmsBench.monster(helper, 6, 7), ArmsBench.monster(helper, 6, 1));
+        ArmsBench.use(crawler);
+        ArmsBench.assertHurt(helper, monsters);
+        ArmsBench.assertUnhurt(helper, companion);
+        helper.succeed();
+    }
+
+    @CrawlGameTest
+    static void coldShoulderSlowsWhatIsAheadOnly(GameTestHelper helper) {
+        ServerPlayer crawler = ArmsBench.crawlerHolding(helper, "cold_shoulder");
+        Mob ahead = ArmsBench.monster(helper, 5, 4);
+        Mob behind = ArmsBench.monster(helper, 0, 4);
+        ArmsBench.use(crawler);
+        ArmsBench.assertHurt(helper, List.of(ahead));
+        helper.assertTrue(ahead.hasEffect(MobEffects.SLOWNESS), "the monster ahead is not slowed");
+        helper.assertValueEqual(behind.getHealth(), behind.getMaxHealth(), "health of the monster behind");
+        helper.succeed();
+    }
+
+    @CrawlGameTest
+    static void longGoodbyePullsTheMonsterIn(GameTestHelper helper) {
+        ArmsBench.wall(helper);
+        ServerPlayer crawler = ArmsBench.crawlerHolding(helper, "long_goodbye");
+        Mob monster = ArmsBench.monster(helper, 7, 4);
+        ArmsBench.use(crawler);
+        helper.succeedWhen(() -> {
+            ArmsBench.assertHurt(helper, List.of(monster));
+            helper.assertTrue(monster.getDeltaMovement().x < -0.5, "the monster is not pulled towards the Crawler");
+        });
+    }
+
+    @CrawlGameTest
+    static void returnToSenderHitsOnTheWayOutAndBack(GameTestHelper helper) {
+        ArmsBench.wall(helper);
+        ServerPlayer crawler = ArmsBench.crawlerHolding(helper, "return_to_sender");
+        Mob monster = ArmsBench.monster(helper, 5, 4);
+        ArmsBench.use(crawler);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(monster.getHealth() < monster.getMaxHealth() - 12, "the monster was not hit twice");
+            helper.assertFalse(crawler.getMainHandItem().isEmpty(), "the weapon left the hand");
+            ArmsBench.assertWallStands(helper);
+        });
+    }
+
+    @CrawlGameTest
+    static void smallChangeHitsWithSeveralCoins(GameTestHelper helper) {
+        ArmsBench.wall(helper);
+        ServerPlayer crawler = ArmsBench.crawlerHolding(helper, "small_change");
+        ServerPlayer companion = ArmsBench.companion(helper, 3.5, 4.5);
+        Mob monster = ArmsBench.monster(helper, 4, 4);
+        ArmsBench.use(crawler);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(monster.getHealth() < monster.getMaxHealth() - 7, "fewer than two coins hit");
+            ArmsBench.assertUnhurt(helper, companion);
+        });
+    }
+}

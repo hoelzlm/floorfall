@@ -24,6 +24,11 @@ class CrawlCommandsTest {
             }
 
             @Override
+            public void spawn(Source source, String faction, String rank) {
+                calls.add("spawn " + faction + " " + rank);
+            }
+
+            @Override
             public void skip(Source source, OptionalInt minutes) {
                 calls.add("skip " + minutes);
             }
@@ -43,6 +48,15 @@ class CrawlCommandsTest {
                 calls.add("leave");
             }
         });
+    }
+
+    @Test
+    void spawnNamesAFactionAndARankAndIsForOperatorsOnly() throws CommandSyntaxException {
+        assertThrows(CommandSyntaxException.class,
+                () -> dispatcher.execute("crawl spawn marble_goblins grunt", new Source(false)));
+        dispatcher.execute("crawl spawn marble_goblins grunt", new Source(true));
+
+        assertEquals(List.of("spawn marble_goblins grunt"), calls);
     }
 
     @Test

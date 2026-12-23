@@ -1,7 +1,7 @@
 package dev.crawlmode.magic;
 
+import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.engine.boss.Bosses;
-import dev.crawlmode.engine.faction.Factions;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -11,10 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -26,14 +23,8 @@ final class SpellTargets {
 
     private SpellTargets() {}
 
-    static boolean isMonster(Entity entity) {
-        boolean owned = entity instanceof OwnableEntity ownable && ownable.getOwnerReference() != null;
-        return entity instanceof LivingEntity && !(entity instanceof Player) && !owned
-                && (entity instanceof Enemy || entity.entityTags().contains(Factions.MOB_TAG));
-    }
-
     static boolean isBoss(Entity entity) {
-        return entity.entityTags().stream().anyMatch(tag -> tag.startsWith(Bosses.TAG_PREFIX));
+        return entity.entityTags().stream().anyMatch(tag -> tag.startsWith(Bosses.MOB_TAG));
     }
 
     static Vec3 middle(Entity entity) {
@@ -42,7 +33,7 @@ final class SpellTargets {
 
     static List<LivingEntity> monstersAround(ServerLevel level, Vec3 centre, double radius) {
         return level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(centre, 2 * radius, 2 * radius, 2 * radius),
-                entity -> entity.isAlive() && isMonster(entity)
+                entity -> entity.isAlive() && Monsters.isMonster(entity)
                         && entity.getBoundingBox().distanceToSqr(centre) <= radius * radius);
     }
 

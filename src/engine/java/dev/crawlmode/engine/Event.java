@@ -2,7 +2,9 @@ package dev.crawlmode.engine;
 
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.Stairwell;
+import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapRect;
+import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.map.Sighting;
 import java.util.List;
 import java.util.OptionalInt;
@@ -46,6 +48,10 @@ public sealed interface Event {
 
     record SafeRoomDoorsPlanned(int floor, List<DoorPos> doors) implements Event {}
 
+    record FloorSurveyed(int floor, List<MapTile> tiles) implements Event {}
+
+    record BossesLocated(int floor, List<MapCell> places) implements Event {}
+
     record CrawlerMoved(UUID crawler, int x, int z) implements Event {}
 
     record EntitiesScanned(UUID crawler, int x, int z, List<Sighting> sightings) implements Event {}
@@ -68,4 +74,6 @@ public sealed interface Event {
     record SpellsCycled(UUID crawler, int steps) implements Event {}
 
     record SpellResolved(UUID crawler, String spell, boolean tookHold) implements Event {}
+
+    record ManaRestored(UUID crawler, double amount) implements Event {}
 }

@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 final class SpellGameTests {
-    private static final String ANY_BOSS = Bosses.TAG_PREFIX + "test";
+    private static final String ANY_BOSS = Bosses.MOB_TAG + "test";
 
     private SpellGameTests() {}
 

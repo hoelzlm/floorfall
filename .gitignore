@@ -6,3 +6,4 @@ run/
 .claude/settings.local.json
 .claude/worktrees/
 .vscode/
+__pycache__/

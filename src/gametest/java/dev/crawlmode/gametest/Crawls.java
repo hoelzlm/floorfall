@@ -58,9 +58,7 @@ public final class Crawls {
     static void end(MinecraftServer server) {
         ServerPlayer last = MockCrawlers.join(server.overworld());
         die(last);
-        if (last.isSpectator()) {
-            fresh(last);
-        }
+        fresh(last);
         MockCrawlers.leaveAll(server);
     }
 

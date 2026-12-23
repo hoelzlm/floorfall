@@ -9,9 +9,10 @@ from pathlib import Path
 
 from PIL import Image
 
+from drawing import ASSETS, CLEAR, mix, save, solid, sprite
+
 RESOURCES = Path(__file__).resolve().parents[2] / "src/main/resources"
-TEXTURES = RESOURCES / "assets/crawlmode/textures"
-CLEAR = (0, 0, 0, 0)
+TEXTURES = ASSETS / "textures"
 INK = (20, 14, 32)
 GLOW = (255, 252, 240)
 LEATHER = (74, 44, 52)
@@ -277,11 +278,7 @@ BOOK = """
 """
 
 
-def mix(one, other, share):
-    return tuple(round(a + (b - a) * share) for a, b in zip(one[:3], other[:3]))
-
-
-def solid(colour, alpha=255):
+def veiled(colour, alpha):
     return (*colour[:3], max(0, min(255, round(alpha))))
 
 
@@ -290,20 +287,8 @@ def tones(colour):
             "e": mix(colour, INK, 0.58), "o": mix(colour, INK, 0.86)}
 
 
-def sprite(rows, palette):
-    rows = rows.strip("\n").split("\n")
-    image = Image.new("RGBA", (max(map(len, rows)), len(rows)), CLEAR)
-    for y, row in enumerate(rows):
-        for x, key in enumerate(row):
-            if key != ".":
-                image.putpixel((x, y), solid(palette[key]))
-    return image
-
-
-def save(image, name):
-    path = TEXTURES / (name + ".png")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    image.save(path, optimize=True)
+def drawn(rows, palette):
+    return sprite(rows.strip("\n").split("\n"), palette)
 
 
 def spells():
@@ -314,14 +299,14 @@ def spells():
 
 
 def icon(spell, colour):
-    return sprite(ICONS[spell], {**EXTRAS, **tones(colour)})
+    return drawn(ICONS[spell], {**EXTRAS, **tones(colour)})
 
 
 def tome(spell, colour):
     cover = mix(colour, INK, 0.38)
     palette = {"o": mix(cover, INK, 0.8), "l": mix(LEATHER, INK, 0.25), "h": mix(cover, GLOW, 0.22), "d": mix(cover, INK, 0.3),
                "e": mix(cover, INK, 0.5), "m": GOLD, "P": PAPER, "p": mix(PAPER, INK, 0.25), "C": cover}
-    image = sprite(BOOK, palette)
+    image = drawn(BOOK, palette)
     rnd = random.Random(spell)
     for y in range(16):
         for x in range(16):
@@ -342,7 +327,7 @@ def paint(size, texel):
         for x in range(size):
             grey, alpha = texel((x + 0.5) / size * 2 - 1, (y + 0.5) / size * 2 - 1)
             if alpha > 0:
-                image.putpixel((x, y), solid((round(255 * min(1, grey)),) * 3, 255 * min(1, alpha)))
+                image.putpixel((x, y), veiled((round(255 * min(1, grey)),) * 3, 255 * min(1, alpha)))
     return image
 
 
@@ -409,7 +394,7 @@ def bubble():
             rim = best[1] - best[0]
             alpha = 235 if rim < 1.6 else 120 if rim < 3 else 52
             shine = 1 if rim < 1.6 else 0.9
-            image.putpixel((x, y), solid((round(255 * shine),) * 3, alpha))
+            image.putpixel((x, y), veiled((round(255 * shine),) * 3, alpha))
     return image
 
 
@@ -420,7 +405,7 @@ def vortex():
             return 0, 0
         arm = 0.5 + 0.5 * math.cos(3 * angle + 9 * math.sqrt(r))
         core = max(0, 1 - r * 4)
-        return 0.6 + 0.4 * arm, (arm ** 2 * (1 - r) * 1.7 + core) if r > 0.06 else 1
+        return 0.6 + 0.4 * arm, (arm ** 1.5 * min(1, (1 - r) * 2.2) + core) if r > 0.06 else 1
     return paint(64, texel)
 
 
@@ -434,7 +419,7 @@ def bolt():
             edge = 4.6 + 2.6 * abs(math.cos(2 * angle + 0.35 * r)) ** 3
             if r < edge:
                 tone = mix(pink, GLOW, 0.95) if r < 2.2 else mix(pink, GLOW, 0.45) if r < 3.6 else pink if r < 5 else mix(pink, INK, 0.3)
-                image.putpixel((x, y), solid(tone, 255 if r < 5 else 190))
+                image.putpixel((x, y), veiled(tone, 255 if r < 5 else 190))
     return image
 
 
@@ -456,9 +441,9 @@ abwwbbkkbbwwba..
 
 def moth():
     colour = dict(spells())["lantern_moth"]
-    drawn = sprite("\n".join(row[:14] for row in MOTH.strip("\n").split("\n")), {**EXTRAS, **tones(colour), "o": (96, 64, 40), "k": (70, 44, 36)})
+    whole = drawn("\n".join(row[:14] for row in MOTH.strip("\n").split("\n")), {**EXTRAS, **tones(colour), "o": (96, 64, 40), "k": (70, 44, 36)})
     image = Image.new("RGBA", (16, 16), CLEAR)
-    half = drawn.crop((0, 0, 7, 12))
+    half = whole.crop((0, 0, 7, 12))
     image.paste(half, (1, 2))
     image.paste(half.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (8, 2))
     return image
@@ -475,7 +460,7 @@ def spike():
                 if abs(off) <= half:
                     edge = abs(off) > half - 0.9
                     tone = mix(ice, (60, 110, 190), 0.45) if edge else mix(ice, GLOW, 0.8) if off < -0.5 else mix(ice, (120, 180, 240), 0.3)
-                    image.putpixel((x, y), solid(tone, 235))
+                    image.putpixel((x, y), veiled(tone, 235))
     return image
 
 
@@ -511,7 +496,7 @@ def curtain():
                     tone = mix(tone, fire, min(1, heat * 2.4)) if heat < 0.4 else mix(fire, (255, 232, 130), min(1, (heat - 0.4) * 2.2))
                     if heat > 0.8:
                         tone = mix((255, 232, 130), GLOW, (heat - 0.8) * 4)
-                image.putpixel((x, frame * 48 + y), solid(tone, 238))
+                image.putpixel((x, frame * 48 + y), veiled(tone, 238))
     return image
 
 
@@ -527,10 +512,10 @@ def hound():
             light = 0.55 * wisp + 0.45 * grain[y][x // 2 * 2]
             tone = mix(mix(blue, INK, 0.42), mix(blue, GLOW, 0.5), light)
             fade = max(0, (y - 20) / 8) if x < 17 and y >= 18 else 0
-            image.putpixel((x, y), solid(tone, 215 - 150 * min(1, fade)))
+            image.putpixel((x, y), veiled(tone, 215 - 150 * min(1, fade)))
     for x in range(4, 10):
         for y in range(4, 10):
-            image.putpixel((x, y), solid(mix(blue, GLOW, 0.35 if y < 6 else 0.5), 235))
+            image.putpixel((x, y), veiled(mix(blue, GLOW, 0.35 if y < 6 else 0.5), 235))
     for x, tone in ((4, GLOW), (5, (120, 240, 255)), (8, (120, 240, 255)), (9, GLOW)):
         image.putpixel((x, 6), solid(tone))
     for x in range(4, 7):
@@ -570,7 +555,7 @@ def build():
         save(mote(step), "particle/mote_" + str(step))
     for draw in (seal, bubble, vortex, bolt, moth, spike, rock, curtain, hound):
         save(draw(), "entity/spell/" + draw.__name__)
-    save(sprite(STAGE_FRIGHT, {**EXTRAS, **tones(dict(spells())["stage_fright"]), "b": (150, 214, 255), "a": GLOW}), "mob_effect/stage_fright")
+    save(drawn(STAGE_FRIGHT, {**EXTRAS, **tones(dict(spells())["stage_fright"]), "b": (150, 214, 255), "a": GLOW}), "mob_effect/stage_fright")
 
 
 def preview(path):

@@ -4,4 +4,4 @@ The engine decides whether a Crawler may cast (known Spell, Mana, cooldown, no S
 
 - `CastSpell` is always the last effect of its batch. The answer produces newer state while the batch is still being applied, so any update after it would show the client stale Mana.
 - Spells that last (curtain, falling rocks, dome, vortex, hounds, moth) are entities that are never saved. They end with their time, with their caster leaving the level, and with the Floor being discarded, and no list of running Spells has to be kept in step.
-- A Spell touches only monsters (`SpellTargets.isMonster`): never a Crawler, never anything owned. It needs an open line to what it hits, so nothing works through a wall. It changes no block except the lantern moth, which puts an invisible light into air and takes it away again.
+- A Spell touches only monsters (`Monsters.isMonster`): never a Crawler, never anything owned. It needs an open line to what it hits, so nothing works through a wall. It changes no block except the lantern moth, which puts an invisible light into air and takes it away again.

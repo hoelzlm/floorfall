@@ -56,6 +56,18 @@ _Avoid_: Captain, mage
 The top rank of a **Faction**, optional and not guarding a **Stairwell**. Defeating it opens a larger area of the **Floor** and may reveal a **Stairwell**.
 _Avoid_: Guardian, miniboss
 
+**Creature**:
+One of the mod's own monsters, with its own shape, texture, size and voice, which a **Faction** puts at one of its ranks.
+_Avoid_: Custom mob, model
+
+**Ability**:
+A special attack or support act of a monster, listed in the data and shown by a **Windup** before it takes effect.
+_Avoid_: Skill, power, **Spell** (those belong to **Crawlers**)
+
+**Windup**:
+The visible moment between a monster starting an **Ability** and the **Ability** striking, long enough for a **Crawler** to react.
+_Avoid_: Cast time, telegraph
+
 **Stairwell Aid**:
 An item that helps find a hidden **Stairwell** without giving its exact position on the map: Seeker's Draught, Echo Chime, Revealing Lantern or Fragment Map. Using one paints a rough area containing a **Stairwell** on the user's **Floor Map**, never an exact spot; the Revealing Lantern also outlines the nearest **Stairwell** within about 40 blocks for 30 seconds. An aid that finds nothing is not spent.
 _Avoid_: Compass, hint item
@@ -118,8 +130,12 @@ A visible entrance to the **Safe Room** found on a **Floor**, at least four per 
 _Avoid_: Portal, entrance
 
 **Floor Map**:
-A **Crawler**'s own map of the **Floor** they are on, part of the game's interface and shown as a corner minimap or held open full-screen. It starts empty on every **Floor** and fills in as the **Crawler** explores, with **Safe Room Doors** shown prominently once revealed, and a **Boss** defeat revealing a larger area. It marks monsters in red, **NPCs** in white and other **Crawlers** in blue. It is hidden inside the **Safe Room** and for an eliminated **Crawler**.
+A **Crawler**'s own map of the **Floor** they are on, part of the game's interface and shown as a corner minimap or held open full-screen. It starts empty on every **Floor** and fills in as the **Crawler** explores, with **Safe Room Doors** shown prominently once revealed, and a **Boss** defeat revealing a larger area. North is always up and an arrow shows where the **Crawler** stands and looks. It draws **Terrain**, marks monsters in red, **NPCs** in white, other **Crawlers** in blue and a living **Boss** with a crowned skull wherever it stands on revealed cells; a **Stairwell** is never marked and looks like plain floor. It zooms on a key, and the full-screen view has a legend. It is hidden inside the **Safe Room** and for an eliminated **Crawler**.
 _Avoid_: Minimap (for the whole concept), radar, waypoint map
+
+**Terrain**:
+What the **Floor Map** shows for one column of blocks: wall, floor, doorway, obstacle, grass or water. It says where a **Crawler** can walk, not what the blocks are made of.
+_Avoid_: Block colour, map colour
 
 **Reveal**:
 Marking cells of the **Floor Map** as explored, by walking near them or by a **Boss** defeat. Revealed cells stay on the map for the rest of that **Floor**.
@@ -136,3 +152,23 @@ _Avoid_: Ping, blip
 **NPC**:
 A non-hostile character of the **Crawl** that a **Crawler** can trade with, get items from, learn from, or keep as a pet. Not yet designed.
 _Avoid_: Villager, vendor
+
+**Signature Weapon**:
+A weapon that exists only in the **Crawl**, found in **Loot Boxes**, with its own look and one ability on use that then cools down. Its ability strikes monsters only.
+_Avoid_: Artifact, unique, legendary
+
+**Explosive**:
+A thrown item spent on use that hurts monsters and its thrower. It never hurts another **Crawler** and never breaks a block.
+_Avoid_: Bomb (for the whole group), grenade
+
+**Grudge**:
+One stored hit of the **Signature Weapon** Grudgekeeper, kept on the weapon until its ability spends them all.
+_Avoid_: Stack, charge
+
+**Armour Set**:
+Four pieces of armour that belong together and give their set effect only when all four are worn. The first is Stunt Double: less damage from the wearer's own **Explosives** and a **Rescue**.
+_Avoid_: Outfit, kit
+
+**Rescue**:
+Surviving a deadly blow with half a heart thanks to a full **Armour Set**, with a long cooldown that leaving the game does not reset. The collapse of a **Floor** cannot be survived this way.
+_Avoid_: Totem, extra life

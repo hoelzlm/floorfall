@@ -1,11 +1,13 @@
 package dev.crawlmode.magic;
 
+import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.engine.magic.SpellStrength;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -30,7 +32,8 @@ public final class BorrowedHound extends Wolf {
             BorrowedHound hound = new BorrowedHound(Magic.HOUND.get(), level);
             hound.colour = colour;
             hound.life = strength.ticks();
-            hound.tame(owner);
+            hound.setTame(true, true);
+            hound.setOwner(owner);
             hound.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(strength.power());
             Vec3 beside = owner.position().add(SpellShow.onCircle(i, strength.count()).yRot(-owner.getYRot() * 0.0174533F).scale(1.6));
             hound.snapTo(owner.position(), owner.getYRot(), 0);
@@ -46,12 +49,13 @@ public final class BorrowedHound extends Wolf {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, true));
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 5, true, false,
+                (target, level) -> Monsters.isMonster(target)));
     }
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return SpellTargets.isMonster(target) && super.canAttack(target);
+        return Monsters.isMonster(target) && super.canAttack(target);
     }
 
     @Override
@@ -72,6 +76,12 @@ public final class BorrowedHound extends Wolf {
             SpellShow.cloud(level, SpellShow.mote(colour), SpellTargets.middle(this), 24, 0.3, 0.05);
         }
         discard();
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        setOwnerReference(null);
+        super.die(source);
     }
 
     @Override

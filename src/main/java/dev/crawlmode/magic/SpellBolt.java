@@ -1,5 +1,6 @@
 package dev.crawlmode.magic;
 
+import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.enchanting.Enchanting;
 import dev.crawlmode.engine.homing.Homing;
 import dev.crawlmode.engine.magic.SpellStrength;
@@ -62,7 +63,7 @@ public final class SpellBolt extends ThrowableProjectile {
 
     @Override
     protected boolean canHitEntity(Entity entity) {
-        return super.canHitEntity(entity) && SpellTargets.isMonster(entity);
+        return super.canHitEntity(entity) && Monsters.isMonster(entity);
     }
 
     @Override

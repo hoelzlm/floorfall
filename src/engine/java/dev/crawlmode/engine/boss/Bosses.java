@@ -17,7 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 
 public final class Bosses {
-    public static final String TAG_PREFIX = "crawlmode_boss:";
+    public static final String MOB_TAG = "crawlmode_boss:";
 
     private final Map<String, BossDef> byFaction;
 

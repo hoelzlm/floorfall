@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 
 class ArchitectureTest {
     private static final String ADAPTER_PACKAGE = "dev.crawlmode.adapter";
+    private static final Set<String> STATE_CHECKED_PACKAGES = Set.of(ADAPTER_PACKAGE, "dev.crawlmode.arms");
     private static final String HUB = "CrawlAdapter";
 
     private static final Set<String> SHARED_HELPERS = Set.of("DynamicLevels", "Floors", "HostChat", "Inventories", "ItemStacks",
@@ -47,7 +48,7 @@ class ArchitectureTest {
             "LootBoxAdapter->AidAdapter", Set.of("stack"),
             "StairwellAdapter->TimerHud", Set.of("format"),
             "TemplateFloorAdapter->BossAdapter", Set.of("bossCells", "clear", "discard", "init", "isClosedGateBlock", "onCellBuilt"),
-            "TemplateFloorAdapter->FactionMobs", Set.of("clear", "factions", "spawnAll", "tick"),
+            "TemplateFloorAdapter->FactionMobs", Set.of("clear", "factions", "spawnAll"),
             "TemplateFloorAdapter->SafeRoomAdapter", Set.of("onCellBuilt", "plan"));
 
     private static final Set<String> REFLECTION_ALLOWED = Set.of("DynamicLevels");
@@ -165,7 +166,7 @@ class ArchitectureTest {
     void adaptersAddNoStaticMutableState() {
         Set<String> found = new TreeSet<>();
         for (JavaClass type : classesIn("crawl.main.classes")) {
-            if (!type.getPackageName().equals(ADAPTER_PACKAGE)) {
+            if (!STATE_CHECKED_PACKAGES.contains(type.getPackageName())) {
                 continue;
             }
             for (JavaField field : type.getFields()) {

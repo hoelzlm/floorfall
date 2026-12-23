@@ -1,5 +1,6 @@
 package dev.crawlmode.magic;
 
+import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.engine.magic.SpellStrength;
 import java.util.List;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -63,7 +64,7 @@ final class AreaSpells {
             return;
         }
         AABB around = new AABB(hem, hem.add(across).add(0, CURTAIN_HEIGHT, 0)).inflate(CURTAIN_DEPTH);
-        for (LivingEntity monster : level.getEntitiesOfClass(LivingEntity.class, around, SpellTargets::isMonster)) {
+        for (LivingEntity monster : level.getEntitiesOfClass(LivingEntity.class, around, Monsters::isMonster)) {
             Vec3 way = monster.position().subtract(hem);
             double along = Math.clamp(way.dot(across) / Math.max(across.lengthSqr(), 1e-6), 0, 1);
             Vec3 gap = way.subtract(across.scale(along));
@@ -153,7 +154,7 @@ final class AreaSpells {
 
     private static boolean isHostile(Projectile missile) {
         return missile.getDeltaMovement().length() > MISSILE_AT_REST && missile.getOwner() instanceof LivingEntity shooter
-                && !(shooter instanceof Player) && SpellTargets.isMonster(shooter);
+                && !(shooter instanceof Player) && Monsters.isMonster(shooter);
     }
 
     static boolean vortex(ServerLevel level, ServerPlayer caster, int colour, SpellStrength strength) {

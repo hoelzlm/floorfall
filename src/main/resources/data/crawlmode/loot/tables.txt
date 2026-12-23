@@ -17,6 +17,12 @@ copper food minecraft:bread weight=5 count=4
 copper food minecraft:cooked_beef weight=3 count=3
 copper aid fragment_map weight=2
 copper aid echo_chime weight=1
+copper gear crawlmode:small_change weight=1
+copper gear crawlmode:second_opinion weight=1
+copper gear crawlmode:short_fuse weight=3 count=2
+copper gear crawlmode:chimney_bomb weight=2 count=2
+copper gear crawlmode:red_rescue weight=3
+copper gear crawlmode:blue_refill weight=2
 
 silver rolls 3
 silver gear minecraft:iron_sword weight=3 enchant=minecraft:sharpness:2
@@ -39,6 +45,16 @@ silver food minecraft:golden_carrot weight=4 count=6
 silver aid echo_chime weight=2
 silver aid revealing_lantern weight=1
 silver aid fragment_map weight=2
+silver gear crawlmode:second_opinion weight=2
+silver gear crawlmode:return_to_sender weight=2
+silver gear crawlmode:cold_shoulder weight=1
+silver gear crawlmode:short_fuse weight=2 count=4
+silver gear crawlmode:firewater_jug weight=2 count=3
+silver gear crawlmode:doorstep_surprise weight=2 count=3
+silver gear crawlmode:red_rescue weight=3 count=2
+silver gear crawlmode:blue_refill weight=2 count=2
+silver gear crawlmode:stunt_double_boots weight=1
+silver gear crawlmode:stunt_double_helmet weight=1
 
 gold rolls 4
 gold gear minecraft:diamond_sword weight=3 enchant=minecraft:sharpness:3
@@ -60,6 +76,18 @@ gold gear crawlmode:skipstone_tome weight=1
 gold food minecraft:golden_apple weight=3 count=2
 gold aid seekers_draught weight=2
 gold aid revealing_lantern weight=2
+gold gear crawlmode:bellringer weight=2
+gold gear crawlmode:cold_shoulder weight=2
+gold gear crawlmode:long_goodbye weight=2
+gold gear crawlmode:grudgekeeper weight=2
+gold gear crawlmode:doorstep_surprise weight=1 count=5
+gold gear crawlmode:group_hug weight=2 count=3
+gold gear crawlmode:red_rescue weight=2 count=3
+gold gear crawlmode:blue_refill weight=2 count=3
+gold gear crawlmode:stunt_double_helmet weight=1
+gold gear crawlmode:stunt_double_chestplate weight=1
+gold gear crawlmode:stunt_double_leggings weight=1
+gold gear crawlmode:stunt_double_boots weight=1
 
 radiant rolls 5
 radiant gear minecraft:netherite_sword weight=3 enchant=minecraft:sharpness:5 enchant=crawlmode:blazing:2
@@ -80,3 +108,12 @@ radiant gear crawlmode:cold_reception_tome weight=1
 radiant food minecraft:enchanted_golden_apple weight=2
 radiant aid seekers_draught weight=3
 radiant aid revealing_lantern weight=3
+radiant gear crawlmode:overdue_notice weight=3
+radiant gear crawlmode:party_line weight=3
+radiant gear crawlmode:bellringer weight=2 enchant=minecraft:unbreaking:3
+radiant gear crawlmode:grudgekeeper weight=2 enchant=minecraft:sharpness:3
+radiant gear crawlmode:group_hug weight=2 count=6
+radiant gear crawlmode:red_rescue weight=1 count=5
+radiant gear crawlmode:blue_refill weight=1 count=5
+radiant gear crawlmode:stunt_double_chestplate weight=2 enchant=minecraft:protection:3
+radiant gear crawlmode:stunt_double_leggings weight=2 enchant=minecraft:protection:3

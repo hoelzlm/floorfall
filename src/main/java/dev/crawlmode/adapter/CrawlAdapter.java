@@ -2,6 +2,10 @@ package dev.crawlmode.adapter;
 
 import com.mojang.logging.LogUtils;
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.arms.Arms;
+import dev.crawlmode.arms.CrawlHooks;
+import dev.crawlmode.creature.CreatureCombat;
+import dev.crawlmode.creature.CreatureTypes;
 import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.CrawlConfig;
 import dev.crawlmode.engine.CrawlEngine;
@@ -11,19 +15,24 @@ import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.LootTables;
 import dev.crawlmode.engine.SafeRoomRules;
+import dev.crawlmode.engine.arms.Arsenal;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.content.ContentReferences;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.faction.Factions;
+import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.floorgen.FloorSpec;
+import dev.crawlmode.engine.progression.CharacterSheet;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Random;
+import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -59,6 +68,8 @@ public final class CrawlAdapter {
 
     public static void register(IEventBus modBus, ModContainer container) {
         FloorMapAdapter.register(modBus, container);
+        CreatureTypes.register(modBus);
+        CreatureCombat.register(modBus, FactionMobs::factions);
         HostChat.register(modBus);
         CreativeTab.register(modBus);
         AidAdapter.register(modBus, e -> {
@@ -74,6 +85,29 @@ public final class CrawlAdapter {
         SpellAdapter.register(modBus, e -> {
             if (engine != null) {
                 apply(engine.handle(e));
+            }
+        });
+        Arms.register(modBus, new CrawlHooks() {
+            @Override
+            public boolean rescue(UUID crawler, int piecesWorn) {
+                return engine != null && engine.rescue(crawler, piecesWorn);
+            }
+
+            @Override
+            public int mana(UUID crawler) {
+                return sheet(crawler).map(CharacterSheet::mana).orElse(0);
+            }
+
+            @Override
+            public int maxMana(UUID crawler) {
+                return sheet(crawler).map(CharacterSheet::maxMana).orElse(0);
+            }
+
+            @Override
+            public void restoreMana(UUID crawler, double amount) {
+                if (engine != null) {
+                    apply(engine.handle(new Event.ManaRestored(crawler, amount)));
+                }
             }
         });
         LootBoxAdapter.register(modBus, e -> {
@@ -121,6 +155,10 @@ public final class CrawlAdapter {
         });
     }
 
+    private static Optional<CharacterSheet> sheet(UUID crawler) {
+        return engine == null ? Optional.empty() : engine.characterSheet(crawler);
+    }
+
     private static void onRegisterCommands(RegisterCommandsEvent event) {
         CrawlCommands.register(event.getDispatcher(), Commands.hasPermission(Commands.LEVEL_GAMEMASTERS),
                 new CrawlCommands.Hooks<CommandSourceStack>() {
@@ -130,6 +168,11 @@ public final class CrawlAdapter {
                             LOGGER.info("Apocalypse triggered by command");
                             apply(engine.handle(new Event.ApocalypseCommanded()));
                         }
+                    }
+
+                    @Override
+                    public void spawn(CommandSourceStack source, String faction, String rank) {
+                        CrawlAdapter.spawn(source, faction, rank);
                     }
 
                     @Override
@@ -158,6 +201,16 @@ public final class CrawlAdapter {
                         }
                     }
                 });
+    }
+
+    private static void spawn(CommandSourceStack source, String factionId, String rankKey) {
+        BlockPos at = BlockPos.containing(source.getPosition());
+        boolean spawned = FactionMobs.factions().mob(factionId, rankKey)
+                .map(mob -> FactionMobs.spawn(source.getLevel(), new PlannedSpawn(mob, at.getX(), at.getY(), at.getZ())))
+                .isPresent();
+        if (!spawned) {
+            source.sendFailure(Component.literal("No room here, or no " + rankKey + " in a Faction " + factionId));
+        }
     }
 
     private static void skip(CommandSourceStack source, OptionalInt minutes) {
@@ -214,11 +267,13 @@ public final class CrawlAdapter {
                 .withAchievements(AchievementAdapter.load())
                 .withFloorMap(FloorMapAdapter.config())
                 .withProgression(ProgressionAdapter.loadRules())
-                .withSpells(SpellAdapter.rules());
+                .withSpells(SpellAdapter.rules())
+                .withArmourSet(Arsenal.shipped().armour());
         SafeRoomAdapter.plannedDoors().forEach((floor, doors) -> {
             engine.handle(new Event.SafeRoomDoorsPlanned(floor, doors));
             LOGGER.info("Safe Room Doors reached the engine: floor {} count {}", floor, doors.size());
         });
+        TemplateFloorAdapter.surveys().forEach((floor, tiles) -> engine.handle(new Event.FloorSurveyed(floor, tiles)));
         timerHud = new TimerHud(config.floorTimerTicks());
         elimination = new EliminationBridge(() -> server, e -> engine.handle(e), CrawlAdapter::apply);
         LOGGER.info("Crawl engine ready");
@@ -231,6 +286,7 @@ public final class CrawlAdapter {
                 .loot(lootTables, DataFile.read(LootBoxAdapter.TABLES_RESOURCE))
                 .safeRoom(safeRoomRules, DataFile.read(SafeRoomAdapter.RULES_RESOURCE))
                 .factions(factions, FloorSpec.factionFiles(FactionMobs.DATA_KIND))
+                .creatures(CreatureTypes.creatures(), FloorSpec.factionFiles(CreatureTypes.DATA_KIND))
                 .bosses(bosses, FloorSpec.factionFiles(BossAdapter.DATA_KIND))
                 .all());
         ContentCheck.requireFittingEnchantments(server.registryAccess(), lootTables);
@@ -281,6 +337,7 @@ public final class CrawlAdapter {
             apply(engine.tick());
             TemplateFloorAdapter.tick(server, e -> apply(engine.handle(e)));
             SafeRoomAdapter.tick(server);
+            BossAdapter.tick(server, e -> apply(engine.handle(e)));
             FloorMapAdapter.tick(server, e -> apply(engine.handle(e)));
         }
     }
@@ -332,6 +389,7 @@ public final class CrawlAdapter {
                 case Effect.StartSafeRoomRegeneration start -> SafeRoomAdapter.startRegeneration(server, start);
                 case Effect.StopSafeRoomRegeneration stop -> SafeRoomAdapter.stopRegeneration(server, stop);
                 case Effect.RevealMapCells reveal -> FloorMapAdapter.reveal(server, reveal);
+                case Effect.ShowMapTerrain show -> FloorMapAdapter.showTerrain(server, show);
                 case Effect.PaintMapArea paint -> FloorMapAdapter.paint(server, paint);
                 case Effect.ShowMapDoors show -> FloorMapAdapter.showDoors(server, show);
                 case Effect.ShowFloorMap show -> FloorMapAdapter.show(server, show);

@@ -2,15 +2,21 @@ package dev.crawlmode.engine;
 
 import dev.crawlmode.engine.aids.Area;
 import dev.crawlmode.engine.aids.StairwellAids;
+import dev.crawlmode.engine.arms.ArmourSet;
+import dev.crawlmode.engine.arms.Rescues;
+import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.magic.SpellRules;
 import dev.crawlmode.engine.magic.Spellcasting;
+import dev.crawlmode.engine.map.DotKind;
 import dev.crawlmode.engine.map.FloorMap;
 import dev.crawlmode.engine.map.FloorMapConfig;
 import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapDot;
 import dev.crawlmode.engine.map.MapRect;
 import dev.crawlmode.engine.map.MapSpan;
+import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.map.Sighting;
+import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.Progression;
 import dev.crawlmode.engine.progression.ProgressionRules;
 import java.util.ArrayList;
@@ -21,7 +27,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
+import java.util.stream.Collectors;
 
 public final class CrawlEngine {
     private final Clock clock;
@@ -49,6 +57,9 @@ public final class CrawlEngine {
     private final SafeRoomRules safeRoomRules;
     private final Map<UUID, FloorMap> floorMaps = new HashMap<>();
     private final Map<Integer, List<MapCell>> safeRoomDoorCells = new HashMap<>();
+    private final Map<Integer, Map<CellPos, MapTile>> mapTiles = new HashMap<>();
+    private final Map<Integer, List<MapCell>> bossPlaces = new HashMap<>();
+    private Rescues rescues;
     private FloorMapConfig floorMapConfig = FloorMapConfig.DEFAULT;
     private Optional<Progression> progression = Optional.empty();
     private Optional<Spellcasting> spellcasting = Optional.empty();
@@ -154,6 +165,15 @@ public final class CrawlEngine {
                         planned.doors().stream().map(d -> new MapCell(d.x(), d.z())).toList());
                 yield List.of();
             }
+            case Event.FloorSurveyed surveyed -> {
+                mapTiles.put(surveyed.floor(),
+                        surveyed.tiles().stream().collect(Collectors.toMap(MapTile::pos, Function.identity())));
+                yield List.of();
+            }
+            case Event.BossesLocated located -> {
+                bossPlaces.put(located.floor(), List.copyOf(located.places()));
+                yield List.of();
+            }
             case Event.CrawlerMoved moved -> reveal(moved);
             case Event.EntitiesScanned scanned -> showDots(scanned);
             case Event.StairwellAidUsed used -> paintAid(used);
@@ -183,6 +203,10 @@ public final class CrawlEngine {
             }
             case Event.SpellResolved resolved -> spellcasting
                     .map(s -> s.resolve(resolved.crawler(), resolved.spell(), resolved.tookHold())).orElse(List.of());
+            case Event.ManaRestored restored -> {
+                progression.ifPresent(p -> p.restoreMana(restored.crawler(), restored.amount()));
+                yield List.of();
+            }
             case Event.Triggered triggered -> unlock(triggered.crawler(), triggered.trigger());
         };
     }
@@ -201,6 +225,10 @@ public final class CrawlEngine {
         return spellcasting.map(s -> s.casts(crawler)).orElse(Map.of());
     }
 
+    public Optional<CharacterSheet> characterSheet(UUID crawler) {
+        return progression.flatMap(p -> p.sheet(crawler));
+    }
+
     private int currentFloor(UUID crawler) {
         return floorOf.getOrDefault(crawler, timerFloor);
     }
@@ -208,6 +236,15 @@ public final class CrawlEngine {
     public CrawlEngine withFloorMap(FloorMapConfig floorMapConfig) {
         this.floorMapConfig = floorMapConfig;
         return this;
+    }
+
+    public CrawlEngine withArmourSet(ArmourSet armourSet) {
+        this.rescues = new Rescues(armourSet);
+        return this;
+    }
+
+    public boolean rescue(UUID crawler, int piecesWorn) {
+        return rescues != null && rescues.rescue(crawler, piecesWorn, clock.nowTicks());
     }
 
     public Set<MapCell> revealedCells(UUID crawler) {
@@ -226,6 +263,10 @@ public final class CrawlEngine {
         }
         List<Effect> effects = new ArrayList<>();
         effects.add(new Effect.ShowFloorMap(crawler, map.floor(), map.spans()));
+        List<MapTile> tiles = map.shownTiles(tilesOf(map.floor()));
+        if (!tiles.isEmpty()) {
+            effects.add(new Effect.ShowMapTerrain(crawler, map.floor(), tiles));
+        }
         List<MapCell> doors = map.shownDoors();
         if (!doors.isEmpty()) {
             effects.add(new Effect.ShowMapDoors(crawler, map.floor(), doors));
@@ -235,6 +276,10 @@ public final class CrawlEngine {
         }
         map.forgetDots();
         return effects;
+    }
+
+    private Map<CellPos, MapTile> tilesOf(int floor) {
+        return mapTiles.getOrDefault(floor, Map.of());
     }
 
     private List<Effect> showDots(Event.EntitiesScanned scanned) {
@@ -251,6 +296,11 @@ public final class CrawlEngine {
             long dz = (long) sighting.z() - scanned.z();
             if (dx * dx + dz * dz <= reach && map.isRevealed(sighting.x(), sighting.z())) {
                 dots.add(new MapDot(sighting.kind(), sighting.x(), sighting.z()));
+            }
+        }
+        for (MapCell boss : bossPlaces.getOrDefault(floor, List.of())) {
+            if (map.isRevealed(boss.x(), boss.z())) {
+                dots.add(new MapDot(DotKind.BOSS, boss.x(), boss.z()));
             }
         }
         return map.showDots(dots) ? List.of(new Effect.UpdateMapDots(crawler, floor, dots)) : List.of();
@@ -288,6 +338,10 @@ public final class CrawlEngine {
         List<Effect> effects = new ArrayList<>();
         if (!spans.isEmpty()) {
             effects.add(new Effect.RevealMapCells(crawler, floor, spans));
+        }
+        List<MapTile> tiles = map.newlyVisibleTiles(spans, tilesOf(floor));
+        if (!tiles.isEmpty()) {
+            effects.add(new Effect.ShowMapTerrain(crawler, floor, tiles));
         }
         List<MapCell> doors = map.newlyVisibleDoors(safeRoomDoorCells.getOrDefault(floor, List.of()));
         if (!doors.isEmpty()) {
