@@ -47,7 +47,7 @@ class ArchitectureTest {
             "LootBoxAdapter->AidAdapter", Set.of("stack"),
             "StairwellAdapter->TimerHud", Set.of("format"),
             "TemplateFloorAdapter->BossAdapter", Set.of("bossCells", "clear", "discard", "init", "isClosedGateBlock", "onCellBuilt"),
-            "TemplateFloorAdapter->FactionMobs", Set.of("clear", "factions", "spawnAll", "tick"),
+            "TemplateFloorAdapter->FactionMobs", Set.of("clear", "factions", "spawnAll"),
             "TemplateFloorAdapter->SafeRoomAdapter", Set.of("onCellBuilt", "plan"));
 
     private static final Set<String> REFLECTION_ALLOWED = Set.of("DynamicLevels");

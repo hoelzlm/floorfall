@@ -7,6 +7,10 @@ import dev.crawlmode.engine.SafeRoomRules;
 import dev.crawlmode.engine.boss.BossDef;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.content.ContentReference.Kind;
+import dev.crawlmode.engine.faction.Ability;
+import dev.crawlmode.engine.faction.AppliedEffect;
+import dev.crawlmode.engine.faction.Creature;
+import dev.crawlmode.engine.faction.Creatures;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.MobDef;
 import java.util.ArrayList;
@@ -40,7 +44,14 @@ public final class ContentReferences {
     public ContentReferences factions(Factions factions, List<DataFile> files) {
         List<MobDef> mobs = factions.all().stream().flatMap(faction -> faction.mobs().values().stream()).toList();
         return add(Kind.ENTITY, mobs.stream().map(MobDef::entity), files)
-                .add(Kind.ITEM, mobs.stream().flatMap(mob -> mob.gear().values().stream()), files);
+                .add(Kind.ITEM, mobs.stream().flatMap(mob -> mob.gear().values().stream()), files)
+                .add(Kind.EFFECT, factions.abilities().stream().flatMap(a -> a.effects().stream()).map(AppliedEffect::effect), files)
+                .add(Kind.PARTICLE, factions.abilities().stream().map(Ability::particle), files)
+                .add(Kind.SOUND, factions.abilities().stream().map(Ability::sound), files);
+    }
+
+    public ContentReferences creatures(Creatures creatures, List<DataFile> files) {
+        return add(Kind.SOUND, creatures.all().stream().flatMap(Creature::requiredSounds), files);
     }
 
     public ContentReferences bosses(Bosses bosses, List<DataFile> files) {

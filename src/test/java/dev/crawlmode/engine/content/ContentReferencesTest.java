@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.crawlmode.engine.LootTables;
 import dev.crawlmode.engine.SafeRoomRules;
 import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.faction.Creatures;
 import dev.crawlmode.engine.faction.Factions;
 import java.io.StringReader;
 import java.util.List;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 class ContentReferencesTest {
     private static final String FACTIONS = """
+            ability rally rally cooldown=9 windup=9 radius=9 effect=minecraft:speed:1:9 particle=minecraft:flame sound=minecraft:entity.pig.hurt
             faction a floor=1 name="A"
             mob a grunt entity=minecraft:zombie name="G" health=1 damage=1 weight=3 mainhand=minecraft:stone_sword
             mob a elite entity=minecraft:husk name="E" health=1 damage=1 weight=2
@@ -46,7 +48,30 @@ class ContentReferencesTest {
                 Factions.load(new StringReader(FACTIONS + MORE_FACTIONS)), List.of(new DataFile("factions.txt", FACTIONS)));
 
         assertTrue(references.all().contains(
-                new ContentReference(ContentReference.Kind.ITEM, "minecraft:stone_sword", "factions.txt line 2")));
+                new ContentReference(ContentReference.Kind.ITEM, "minecraft:stone_sword", "factions.txt line 3")));
+    }
+
+    @Test
+    void theEffectParticleAndSoundOfAnAbilityAreReferenced() {
+        List<ContentReference> references = new ContentReferences().factions(
+                Factions.load(new StringReader(FACTIONS + MORE_FACTIONS)), List.of(new DataFile("factions.txt", FACTIONS))).all();
+
+        assertTrue(references.contains(
+                new ContentReference(ContentReference.Kind.PARTICLE, "minecraft:flame", "factions.txt line 1")));
+        assertTrue(references.contains(
+                new ContentReference(ContentReference.Kind.SOUND, "minecraft:entity.pig.hurt", "factions.txt line 1")));
+        assertTrue(references.stream().anyMatch(
+                reference -> reference.kind() == ContentReference.Kind.EFFECT && reference.id().equals("minecraft:speed")));
+    }
+
+    @Test
+    void theVoiceOfACreatureNeedsAHurtAndADeathSound() {
+        String line = "creature imp width=1 height=1 eye=0.8 speed=0.3 voice=minecraft:entity.pig";
+        List<ContentReference> references = new ContentReferences().creatures(
+                Creatures.load(new StringReader(line)), List.of(new DataFile("creatures.txt", line))).all();
+
+        assertEquals(List.of("minecraft:entity.pig.hurt", "minecraft:entity.pig.death"),
+                references.stream().map(ContentReference::id).toList());
     }
 
     @Test

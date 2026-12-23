@@ -74,6 +74,9 @@ final class ContentCheck {
             case ITEM -> Registries.ITEM;
             case ENTITY -> Registries.ENTITY_TYPE;
             case ENCHANTMENT -> Registries.ENCHANTMENT;
+            case EFFECT -> Registries.MOB_EFFECT;
+            case PARTICLE -> Registries.PARTICLE_TYPE;
+            case SOUND -> Registries.SOUND_EVENT;
         };
     }
 }
