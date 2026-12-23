@@ -1,6 +1,8 @@
 package dev.crawlmode.engine;
 
 import dev.crawlmode.engine.aids.Area;
+import dev.crawlmode.engine.audience.AudienceView;
+import dev.crawlmode.engine.audience.SponsorGift;
 import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapDot;
 import dev.crawlmode.engine.map.MapSpan;
@@ -76,4 +78,14 @@ public sealed interface Effect {
     record ShowCharacterSheet(UUID crawler, CharacterSheet sheet) implements Effect {}
 
     record ClearCharacterSheet(UUID crawler) implements Effect {}
+
+    record ShowAudience(UUID crawler, AudienceView view) implements Effect {}
+
+    record ClearAudience(UUID crawler) implements Effect {}
+
+    record DropSponsorCrate(UUID crawler, SponsorGift gift) implements Effect {}
+
+    record OpenSponsorCrate(UUID crawler, UUID crate) implements Effect {}
+
+    record RefuseSponsorCrate(UUID crawler) implements Effect {}
 }

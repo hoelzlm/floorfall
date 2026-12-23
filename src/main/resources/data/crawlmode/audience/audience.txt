@@ -1,0 +1,57 @@
+# The Audience: who watches a Crawler, what they like and who pays for it. Fields are separated by |.
+# Pace aimed at: two to four sponsor crates on Floor 1, five to seven in a whole Crawl. AudiencePaceTest checks it.
+
+# start | viewers at the beginning, also the fewest a Crawler can have
+start | 1000
+
+# moment | name | viewers it wins on Floor 1
+moment | kill | 1000
+moment | new-weapon | 3000
+moment | explosion-kill | 2500
+moment | spell-kill | 2500
+moment | close-call | 2000
+moment | own-blast | 4000
+moment | close-kill | 4000
+moment | multi-kill | 5000
+moment | silly | 6000
+moment | boss-kill | 30000
+
+# on-floor | number | factor on every moment there
+on-floor | 1 | 1
+on-floor | 2 | 2.5
+on-floor | 3 | 5
+
+# low-health | share of health at or below which a kill or a hit is a close one
+low-health | 0.25
+# multi-kill | kills | within seconds
+multi-kill | 3 | 4
+# repeat | share a moment is worth right after the same one | seconds until one repeat is forgotten
+repeat | 0.7 | 20
+# boredom | seconds without a moment until viewers leave | share that leaves each minute
+boredom | 60 | 0.05
+# rising | seconds the count is shown as rising after a gain
+rising | 6
+# chatter | least seconds between two Audience lines | seconds of silence after any other Host line
+chatter | 50 | 12
+# crate | fewest steps from the Crawler | most steps
+crate | 3 | 9
+
+# milestone | viewers | Loot Box a sponsor sends, once in a Crawl
+milestone | 25000 | copper
+milestone | 75000 | silver
+milestone | 200000 | silver
+milestone | 400000 | gold
+milestone | 800000 | gold
+milestone | 1500000 | radiant
+milestone | 3000000 | radiant
+
+# sponsor | id | brand | colour | moments it loves, separated by spaces | what it adds to the Loot Box | count
+# The sponsor whose moments won the most viewers since its last gift sends the next one.
+# Each needs a line audience.sponsor.<id> in host/lines.txt, said when its crate is opened.
+sponsor | fusewell | Fusewell & Daughters | FF8A1E | explosion-kill own-blast | crawlmode:short_fuse | 4
+sponsor | wandwagon | Wandwagon | 9B6BFF | spell-kill | crawlmode:blue_refill | 2
+sponsor | near_miss | Near Miss Mutual | FF4D5E | close-kill close-call | crawlmode:red_rescue | 2
+sponsor | crowd_cutlery | Crowd Control Cutlery | 5FD0E6 | multi-kill | crawlmode:firewater_jug | 2
+sponsor | big_casserole | Colossal Casserole Co. | E8B04A | boss-kill | minecraft:golden_apple | 2
+sponsor | oopsie | Oopsie Fizz | FF7AD1 | silly | minecraft:cake | 1
+sponsor | try_it_on | Try-It-On Tools | 7BD65A | new-weapon | crawlmode:doorstep_surprise | 2
