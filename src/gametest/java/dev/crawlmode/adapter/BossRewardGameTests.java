@@ -1,0 +1,209 @@
+package dev.crawlmode.adapter;
+
+import dev.crawlmode.creature.BossLook;
+import dev.crawlmode.creature.CrawlCreature;
+import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.boss.GateGeometry;
+import dev.crawlmode.engine.boss.Lair;
+import dev.crawlmode.engine.faction.Faction;
+import dev.crawlmode.engine.faction.PlannedSpawn;
+import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.engine.floorgen.Cell;
+import dev.crawlmode.engine.floorgen.CellPos;
+import dev.crawlmode.engine.floorgen.FloorLayout;
+import dev.crawlmode.engine.floorgen.FloorTemplate;
+import dev.crawlmode.gametest.CrawlGameTest;
+import dev.crawlmode.gametest.Crawls;
+import dev.crawlmode.gametest.Enchanted;
+import dev.crawlmode.gametest.MockCrawlers;
+import dev.crawlmode.network.HostLinePayload;
+import dev.crawlmode.npc.NpcTypes;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+
+final class BossRewardGameTests {
+    private static final int LONG = 6000;
+    private static final int ITS_OWN_AND_THE_ACHIEVEMENTS = 2;
+    private static final int MIDDLE = FloorTemplate.SIZE / 2;
+
+    private BossRewardGameTests() {}
+
+    private record Hall(GameTestHelper helper, ServerPlayer crawler, AtomicReference<CrawlCreature> found) {
+        static Hall enter(GameTestHelper helper) {
+            Hall hall = new Hall(helper, MockCrawlers.join(helper), new AtomicReference<>());
+            Crawls.apocalypse(helper.getLevel().getServer());
+            helper.onEachTick(() -> hall.crawler.setHealth(hall.crawler.getMaxHealth()));
+            return hall;
+        }
+
+        GameTestSequence fighting() {
+            List<CellPos> cells = List.copyOf(BossAdapter.bossCells(1));
+            return helper.startSequence().thenWaitUntil(() -> {
+                if (found.get() == null) {
+                    CellPos cell = cells.get((int) (helper.getTick() / 40 % cells.size()));
+                    crawler.teleportTo(cell.originX() + MIDDLE, FloorLayout.FLOOR_Y + 1, cell.originZ() + MIDDLE);
+                }
+                crawler.level().getEntitiesOfClass(CrawlCreature.class, crawler.getBoundingBox().inflate(FloorTemplate.SIZE),
+                        mob -> mob.entityTags().contains(Bosses.MOB_TAG + revealer())).forEach(found::set);
+                helper.assertTrue(found.get() != null, "no Boss found");
+                stay();
+                helper.assertTrue(boss().bossLook().mood() == BossLook.Mood.FIGHTING, "the Boss is " + boss().bossLook());
+            });
+        }
+
+        private static String revealer() {
+            Bosses bosses = BossAdapter.loadBosses();
+            return FactionMobs.factions().forFloor(1).stream().map(Faction::id).filter(id -> bosses.of(id).revealsStairwell()).findFirst().orElseThrow();
+        }
+
+        CrawlCreature boss() {
+            return found.get();
+        }
+
+        void stay() {
+            Lair lair = Lair.around(boss().getBlockX(), boss().getBlockZ());
+            Vec3 centre = new Vec3(lair.centreX(), boss().getY(), lair.centreZ());
+            Vec3 way = centre.subtract(boss().position()).multiply(1, 0, 1);
+            Vec3 at = boss().position().add((way.length() < 0.5 ? new Vec3(1, 0, 0) : way.normalize()).scale(2.5));
+            crawler.teleportTo(at.x, at.y, at.z);
+        }
+
+        void beat() {
+            stay();
+            boss().damageCooldownTime = 0;
+            boss().hurtServer(crawler.level(), crawler.damageSources().playerAttack(crawler), 1000);
+            helper.assertTrue(boss().isDeadOrDying(), "the Boss still stands");
+        }
+
+        boolean opensItsGates() {
+            FloorLayout layout = TemplateFloorAdapter.layoutFor(boss().level()).orElseThrow();
+            int area = layout.cellAt(boss().getX(), boss().getZ()).orElseThrow().area();
+            return layout.gates().stream().filter(gate -> gate.parentArea() == area).flatMap(gate -> GateGeometry.blocks(layout, gate).stream())
+                    .noneMatch(at -> BossAdapter.isClosedGateBlock(1, at.x(), at.y(), at.z()));
+        }
+
+        int boxes() {
+            ItemStack box = LootBoxAdapter.stack(LootTier.GOLD);
+            return crawler.getInventory().getNonEquipmentItems().stream().filter(stack -> ItemStack.isSameItem(stack, box))
+                    .mapToInt(ItemStack::getCount).sum();
+        }
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aBossGivesItsRewardsExactlyOnce(GameTestHelper helper) {
+        Hall hall = Hall.enter(helper);
+        hall.fighting().thenExecute(() -> helper.assertValueEqual(hall.boxes(), 0, "boxes before the fight"))
+                .thenWaitUntil(hall::beat)
+                .thenWaitUntil(() -> helper.assertTrue(hall.boss().isRemoved(), "the Boss is not gone"))
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    CrawlCreature boss = hall.boss();
+                    helper.assertValueEqual(hall.boxes(), ITS_OWN_AND_THE_ACHIEVEMENTS, "Loot Boxes");
+                    helper.assertTrue(hall.opensItsGates(), "a gate behind the Boss is still closed");
+                    List<String> hints = MockCrawlers.received(hall.crawler(), HostLinePayload.class).stream().map(HostLinePayload::text)
+                            .filter(text -> text.contains("Stairwell") && text.contains("map")).toList();
+                    helper.assertValueEqual(hints.size(), 1, "hints at the Stairwell");
+                    helper.assertTrue(Arrays.stream("north south east west".split(" ")).anyMatch(hints.getFirst()::contains),
+                            "no direction in " + hints);
+                    helper.assertFalse(hints.getFirst().matches(".*\\d.*"), "coordinates in " + hints);
+                    helper.assertTrue(hall.crawler().getInventory().getNonEquipmentItems().stream().anyMatch(stack -> stack.is(NpcTypes.COIN))
+                            || !boss.level().getEntitiesOfClass(ItemEntity.class, boss.getBoundingBox().inflate(MIDDLE),
+                            item -> item.getItem().is(NpcTypes.COIN)).isEmpty(), "no Crawl Coins");
+                })
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aBossCountsAsNoEliteButUpstartKnowsIt(GameTestHelper helper) {
+        Hall hall = Hall.enter(helper);
+        hall.fighting().thenWaitUntil(() -> {
+            hall.stay();
+            helper.assertTrue(hall.boss().bossLook().mood() == BossLook.Mood.FIGHTING, "not fighting");
+            ServerPlayer crawler = hall.crawler();
+            float plain = Enchanted.damageOfHit(crawler, new ItemStack(Items.IRON_SWORD), hall.boss());
+            float upstart = Enchanted.damageOfHit(crawler, Enchanted.with(helper, Items.IRON_SWORD, "upstart", 2), hall.boss());
+            helper.assertTrue(plain > 0, "the Boss took nothing");
+            helper.assertTrue(upstart > plain + 3, "Upstart did " + upstart + " instead of more than " + plain);
+            LivingDeathEvent death = new LivingDeathEvent(hall.boss(), crawler.damageSources().playerAttack(crawler));
+            helper.assertValueEqual(AchievementAdapter.eventFor(death), Optional.empty(), "event for a Boss kill");
+        }).thenSucceed();
+    }
+
+    private record Border(Cell village, int dx, int dz) {
+        Vec3 inside(double blocks) {
+            return edge(blocks);
+        }
+
+        Vec3 outside(double blocks) {
+            return edge(-blocks);
+        }
+
+        private Vec3 edge(double inwards) {
+            double x = village.pos().originX() + MIDDLE + dx * (MIDDLE - inwards);
+            double z = village.pos().originZ() + MIDDLE + dz * (MIDDLE - inwards);
+            return new Vec3(x, FloorLayout.FLOOR_Y + 1, z);
+        }
+    }
+
+    private static Border border(ServerLevel level) {
+        FloorLayout layout = TemplateFloorAdapter.layoutFor(level).orElseThrow();
+        for (Cell cell : layout.cells()) {
+            if (cell.template().role() == FloorTemplate.Role.VILLAGE) {
+                for (int[] way : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    Optional<Cell> next = layout.cell(new CellPos(cell.pos().x() + way[0], cell.pos().z() + way[1]));
+                    if (next.filter(other -> other.template().role() != FloorTemplate.Role.VILLAGE).isPresent()
+                            && cell.open().stream().anyMatch(side -> side.dx == way[0] && side.dz == way[1])) {
+                        return new Border(cell, way[0], way[1]);
+                    }
+                }
+            }
+        }
+        throw new IllegalStateException("no village with a way out");
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aMonsterGivesUpItsChaseAtTheEdgeOfAVillage(GameTestHelper helper) {
+        ServerPlayer crawler = MockCrawlers.join(helper);
+        Crawls.apocalypse(helper.getLevel().getServer());
+        ServerLevel level = helper.getLevel().getServer().getLevel(Floors.key(3));
+        Border border = border(level);
+        FloorLayout layout = TemplateFloorAdapter.layoutFor(level).orElseThrow();
+        AtomicReference<Mob> chaser = new AtomicReference<>();
+        helper.onEachTick(() -> crawler.setHealth(crawler.getMaxHealth()));
+        Vec3 bait = border.outside(3);
+        Vec3 refuge = border.inside(4);
+        crawler.teleportTo(level, bait.x, bait.y, bait.z, Set.of(), 0, 0, false);
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    helper.assertTrue(layout.isVillage(refuge.x, refuge.z) && !layout.isVillage(bait.x, bait.z), "wrong border");
+                    helper.assertTrue(level.isPositionEntityTicking(crawler.blockPosition()), "the Floor does not tick yet");
+                    Vec3 start = border.outside(9);
+                    chaser.set(FactionMobs.spawn(level, new PlannedSpawn(
+                            FactionMobs.factions().faction("wild_beasts").mob(Rank.GRUNT), (int) Math.floor(start.x), (int) start.y,
+                            (int) Math.floor(start.z))));
+                    helper.assertTrue(chaser.get() != null, "no room for the monster");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(chaser.get().getTarget() == crawler, "no chase"))
+                .thenExecute(() -> crawler.teleportTo(refuge.x, refuge.y, refuge.z))
+                .thenExecuteFor(120, () -> helper.assertFalse(layout.isVillage(chaser.get().getX(), chaser.get().getZ()),
+                        "a monster in the village"))
+                .thenExecute(() -> helper.assertTrue(chaser.get().getTarget() == null, "still hunting"))
+                .thenWaitUntil(() -> helper.assertTrue(
+                        chaser.get().position().distanceTo(Vec3.atBottomCenterOf(chaser.get().getHomePosition())) < 9, "not back home"))
+                .thenSucceed();
+    }
+}

@@ -99,7 +99,7 @@ for x, y, w, h in ((-16, 5, 5, 27), (11, 5, 5, 27), (-11, 5, 22, 5), (-11, 27, 2
     body.box((x, y, -11), (w, h, 4), brass.WORN, art={"front": framed(w, h)})
 heart = body.part("heart", at=(0, 18, -8.5))
 heart.box((-9, -8, 0), (18, 16, 1), brass.COAL, art={"front": [spread(18, "k", "i")] * 16})
-heart.box((-5, -5, -1), (10, 10, 2), brass.GLASS, art={"front": ["kkccccccck"[:10], "kccCCCCcck", "ccCCwwCCcc", "cCCwwwwCCc", "cCwwwwwwCc", "cCwwwwwwCc", "cCCwwwwCCc", "ccCCwwCCcc",
+heart.box((-5, -5, -1), (10, 10, 2), brass.GLASS, art={"front": ["kkccccccck"[:10], "kccCCCCcck", "ccCCCCCCcc", "cCCFFFFCCc", "cCFFFFFFCc", "cCFFFFFFCc", "cCCFFFFCCc", "ccCCCCCCcc",
                                                                 "kccCCCCcck", "kkcccccckk"]})
 for side, sign in (("right", -1), ("left", 1)):
     door = body.part(side + "_door", at=(sign * 11, 18.5, -11))

@@ -16,9 +16,13 @@ import dev.crawlmode.engine.floorgen.SafeRoomDoorPlanner;
 import dev.crawlmode.engine.floorgen.SpawnPoint;
 import dev.crawlmode.engine.floorgen.Stairwell;
 import dev.crawlmode.engine.floorgen.TemplateLibrary;
+import dev.crawlmode.engine.floorgen.TraderPlanner;
+import dev.crawlmode.engine.floorgen.TraderSpot;
 import dev.crawlmode.engine.map.MapSurvey;
 import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.map.Material;
+import dev.crawlmode.engine.npc.Npc;
+import dev.crawlmode.npc.NpcTypes;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -330,6 +334,11 @@ final class TemplateFloorAdapter {
         FactionMobs.spawnAll(level, SpawnPlanner.forCell(cell, floor.areas(), FactionMobs::bodyOf, floor.seed()));
         BossAdapter.onCellBuilt(level, floor.spec().floor(), cell);
         SafeRoomAdapter.onCellBuilt(level, floor.spec().floor(), pos);
+        for (TraderSpot spot : TraderPlanner.plan(floor.layout(), NpcTypes.NPCS.villageTraders().stream().map(Npc::id).toList())) {
+            if (spot.cell().equals(pos)) {
+                NpcAdapter.spawn(level, spot.trader(), new BlockPos(spot.x(), spot.y(), spot.z()), 0F);
+            }
+        }
     }
 
     private static BlockState state(String id) {

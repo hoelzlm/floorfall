@@ -9,6 +9,8 @@ import dev.crawlmode.engine.audience.Audience;
 import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.audience.Stage;
 import dev.crawlmode.engine.floorgen.CellPos;
+import dev.crawlmode.engine.magic.SpellRules;
+import dev.crawlmode.engine.magic.Spellcasting;
 import dev.crawlmode.engine.map.DotKind;
 import dev.crawlmode.engine.map.FloorMap;
 import dev.crawlmode.engine.map.FloorMapConfig;
@@ -18,6 +20,11 @@ import dev.crawlmode.engine.map.MapRect;
 import dev.crawlmode.engine.map.MapSpan;
 import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.map.Sighting;
+import dev.crawlmode.engine.npc.NpcService;
+import dev.crawlmode.engine.npc.Situation;
+import dev.crawlmode.engine.pet.PetRules;
+import dev.crawlmode.engine.pet.PetState;
+import dev.crawlmode.engine.pet.Pets;
 import dev.crawlmode.engine.progression.Bonus;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.Progression;
@@ -66,6 +73,9 @@ public final class CrawlEngine {
     private Rescues rescues;
     private FloorMapConfig floorMapConfig = FloorMapConfig.DEFAULT;
     private Optional<Progression> progression = Optional.empty();
+    private Optional<NpcService> npcs = Optional.empty();
+    private Optional<Pets> pets = Optional.empty();
+    private Optional<Spellcasting> spellcasting = Optional.empty();
     private Optional<Audience> audience = Optional.empty();
 
     public CrawlEngine(Clock clock, CrawlConfig config) {
@@ -115,8 +125,20 @@ public final class CrawlEngine {
 
     private List<Effect> withUpdates(List<Effect> effects) {
         List<Effect> all = new ArrayList<>(effects);
+        spellcasting.ifPresent(s -> all.addAll(s.updates(host, clock.nowTicks())));
         progression.ifPresent(p -> all.addAll(p.updates(host)));
+        pets.ifPresent(p -> {
+            for (Effect effect : effects) {
+                if (effect instanceof Effect.PullToFloor pull) {
+                    p.showAgain(pull.crawler());
+                }
+            }
+            all.addAll(p.updates(crawlers, this::levelOf));
+        });
         audience.ifPresent(a -> all.addAll(a.updates(host, List.copyOf(all))));
+        List<Effect> casts = all.stream().filter(Effect.CastSpell.class::isInstance).toList();
+        all.removeAll(casts);
+        all.addAll(casts);
         return all;
     }
 
@@ -126,12 +148,13 @@ public final class CrawlEngine {
                 floorTimer.advance(clock.nowTicks(), !crawlers.isEmpty());
                 crawlers.remove(left.crawler());
                 onLanding.remove(left.crawler());
-                yield List.of();
+                yield npcs.map(n -> n.trading().leave(left.crawler())).orElse(List.of());
             }
             case Event.CrawlerJoined joined -> {
                 floorTimer.advance(clock.nowTicks(), !crawlers.isEmpty());
                 crawlers.add(joined.crawler());
                 progression.ifPresent(p -> p.showAgain(joined.crawler()));
+                spellcasting.ifPresent(s -> s.showAgain(joined.crawler()));
                 audience.ifPresent(a -> a.showAgain(joined.crawler()));
                 if (winners.contains(joined.crawler())) {
                     yield List.of();
@@ -140,9 +163,14 @@ public final class CrawlEngine {
                     yield List.of(new Effect.Spectate(joined.crawler()));
                 }
                 if (apocalypseHappened) {
+                    if (isInSafeRoom(joined.crawler()) && currentFloor(joined.crawler()) >= timerFloor) {
+                        yield stayInSafeRoom(joined.crawler());
+                    }
+                    safeRoomOrigin.remove(joined.crawler());
                     int floor = Math.max(timerFloor, floorOf.getOrDefault(joined.crawler(), timerFloor));
                     floorOf.put(joined.crawler(), floor);
                     progression.ifPresent(p -> p.begin(joined.crawler()));
+                    spellcasting.ifPresent(s -> s.begin(joined.crawler()));
                     audience.ifPresent(a -> a.begin(joined.crawler()));
                     List<Effect> effects = new ArrayList<>();
                     effects.add(new Effect.PullToFloor(joined.crawler(), floor));
@@ -200,6 +228,15 @@ public final class CrawlEngine {
                 progression.ifPresent(p -> p.spendPoints(spent.crawler(), spent.stat(), spent.points()));
                 yield List.of();
             }
+            case Event.SpellTomeRead read -> spellcasting.map(s -> s.readTome(read.crawler(), read.spell())).orElse(List.of());
+            case Event.SpellCastAsked asked -> spellcasting
+                    .map(s -> s.cast(asked.crawler(), isInSafeRoom(asked.crawler()), clock.nowTicks())).orElse(List.of());
+            case Event.SpellsCycled cycled -> {
+                spellcasting.ifPresent(s -> s.cycle(cycled.crawler(), cycled.steps()));
+                yield List.of();
+            }
+            case Event.SpellResolved resolved -> spellcasting
+                    .map(s -> s.resolve(resolved.crawler(), resolved.spell(), resolved.tookHold())).orElse(List.of());
             case Event.ManaRestored restored -> {
                 progression.ifPresent(p -> p.restoreMana(restored.crawler(), restored.amount()));
                 yield List.of();
@@ -210,14 +247,93 @@ public final class CrawlEngine {
             case Event.SponsorCrateDropped dropped -> watch(a -> a.crateDropped(dropped.crawler(), dropped.crate()));
             case Event.SponsorCrateOpened opened -> openSponsorCrate(opened.crawler(), opened.crate());
             case Event.Triggered triggered -> unlock(triggered.crawler(), triggered.trigger());
+            case Event.CrawlerArrived arrived -> {
+                pets.ifPresent(p -> p.showAgain(arrived.crawler()));
+                yield List.of();
+            }
+            case Event.MonsterLooted looted -> dropCoins(looted);
+            case Event.NpcTalkedTo talked -> npcs.filter(n -> plays(talked.crawler()))
+                    .map(n -> n.talk(talked.crawler(), talked.npc(), situationOf(talked), discount(talked.crawler())))
+                    .orElse(List.of());
+            case Event.OfferChosen chosen -> npcs.filter(n -> plays(chosen.crawler()))
+                    .map(n -> n.trading().buy(chosen.crawler(), chosen.offer(), chosen.coins(),
+                            currentFloor(chosen.crawler()), discount(chosen.crawler())))
+                    .orElse(List.of());
+            case Event.ShopLeft left -> npcs.map(n -> n.trading().leave(left.crawler())).orElse(List.of());
+            case Event.PetEggUsed used -> {
+                pets.filter(p -> plays(used.crawler())).ifPresent(p -> p.hatch(used.crawler(), host));
+                yield List.of();
+            }
+            case Event.PetDowned downed -> {
+                pets.ifPresent(p -> p.downed(downed.crawler(), clock.nowTicks(), host));
+                yield List.of();
+            }
             case Event.Counted counted -> tally.count(counted.crawler(), counted.kind()).stream()
                     .flatMap(trigger -> unlock(counted.crawler(), trigger).stream()).toList();
         };
     }
 
+    public CrawlEngine withNpcs(NpcService service) {
+        this.npcs = Optional.of(service);
+        return this;
+    }
+
+    public CrawlEngine withPets(PetRules rules) {
+        this.pets = Optional.of(new Pets(rules));
+        return this;
+    }
+
+    public Optional<PetState> pet(UUID crawler) {
+        return pets.flatMap(p -> p.of(crawler, levelOf(crawler)));
+    }
+
+    private boolean plays(UUID crawler) {
+        return apocalypseHappened && crawlers.contains(crawler) && !eliminated.contains(crawler) && !winners.contains(crawler);
+    }
+
+    private int levelOf(UUID crawler) {
+        return characterSheet(crawler).map(CharacterSheet::level).orElse(1);
+    }
+
+    private double discount(UUID crawler) {
+        return progression.map(p -> p.bonus(crawler, Bonus.PRICE_DISCOUNT)).orElse(0.0);
+    }
+
+    private Situation situationOf(Event.NpcTalkedTo talked) {
+        UUID crawler = talked.crawler();
+        floorTimer.advance(clock.nowTicks(), !crawlers.isEmpty());
+        Situation.Companion companion = pet(crawler)
+                .map(pet -> pet.resting() ? Situation.Companion.RESTING : Situation.Companion.WELL)
+                .orElse(Situation.Companion.NONE);
+        return new Situation(currentFloor(crawler), floorTimer.remaining(), floorTimer.untilWindow(),
+                characterSheet(crawler).map(CharacterSheet::unspentPoints).orElse(0), talked.belongings(), companion);
+    }
+
+    private List<Effect> dropCoins(Event.MonsterLooted looted) {
+        if (!plays(looted.crawler())) {
+            return List.of();
+        }
+        return npcs.map(n -> n.trading().rules().coins(looted.rank(), currentFloor(looted.crawler()), lootPick))
+                .map(coins -> List.<Effect>of(new Effect.DropCoins(looted.crawler(), looted.monster(), coins))).orElse(List.of());
+    }
+
+    private List<Effect> endCompany(UUID crawler) {
+        pets.ifPresent(p -> p.end(crawler));
+        return npcs.map(n -> n.end(crawler)).orElse(List.of());
+    }
+
     public CrawlEngine withProgression(ProgressionRules rules) {
         this.progression = Optional.of(new Progression(rules));
         return this;
+    }
+
+    public CrawlEngine withSpells(SpellRules rules) {
+        this.spellcasting = Optional.of(new Spellcasting(rules, progression.orElseThrow()));
+        return this;
+    }
+
+    public Map<String, Integer> spellCasts(UUID crawler) {
+        return spellcasting.map(s -> s.casts(crawler)).orElse(Map.of());
     }
 
     public CrawlEngine withAudience(AudienceRules rules) {
@@ -457,6 +573,7 @@ public final class CrawlEngine {
         }
         if (elimination.mode() == EliminationConfig.Mode.RESPAWN) {
             progression.ifPresent(p -> p.showAgain(crawler));
+            spellcasting.ifPresent(s -> s.showAgain(crawler));
             return List.of(new Effect.PullToFloor(crawler, currentFloor(crawler)));
         }
         return eliminate(crawler);
@@ -476,10 +593,12 @@ public final class CrawlEngine {
     private List<Effect> eliminate(UUID crawler) {
         eliminated.add(crawler);
         progression.ifPresent(p -> p.end(crawler));
+        spellcasting.ifPresent(s -> s.end(crawler));
         audience.ifPresent(a -> a.end(crawler));
         onLanding.remove(crawler);
         floorOf.remove(crawler);
         List<Effect> effects = new ArrayList<>(deleteMap(crawler));
+        effects.addAll(endCompany(crawler));
         effects.addAll(leaveSafeRoom(crawler));
         effects.add(new Effect.Spectate(crawler));
         if (safeRoomsCreated.remove(crawler)) {
@@ -513,6 +632,16 @@ public final class CrawlEngine {
         if (first) {
             effects.addAll(said("saferoom.welcome", crawler));
         }
+        return effects;
+    }
+
+    private List<Effect> stayInSafeRoom(UUID crawler) {
+        List<Effect> effects = new ArrayList<>();
+        effects.add(new Effect.EnterSafeRoom(crawler, false, List.of()));
+        if (safeRoomRules.regenerates()) {
+            effects.add(new Effect.StartSafeRoomRegeneration(crawler, safeRoomRules.regenerationAmplifier()));
+        }
+        pets.ifPresent(p -> p.showAgain(crawler));
         return effects;
     }
 
@@ -562,6 +691,10 @@ public final class CrawlEngine {
             effects.add(new Effect.DiscardFloor(floor));
         }
         progression.ifPresent(Progression::endAll);
+        for (UUID known : Set.copyOf(floorOf.keySet())) {
+            effects.addAll(endCompany(known));
+        }
+        spellcasting.ifPresent(Spellcasting::endAll);
         audience.ifPresent(Audience::endAll);
         tally = new SillyTriggers.Tally();
         if (achievements != null) {
@@ -633,6 +766,7 @@ public final class CrawlEngine {
 
     public List<Effect> tick() {
         progression.ifPresent(p -> p.tick(clock.nowTicks(), crawlers));
+        pets.ifPresent(p -> p.tick(clock.nowTicks(), host));
         List<Effect> effects = new ArrayList<>(apocalypseTick());
         effects.addAll(floorTick());
         audience.ifPresent(a -> effects.addAll(a.tick(crawlers)));
@@ -733,9 +867,11 @@ public final class CrawlEngine {
         if (floor == FINAL_FLOOR) {
             winners.add(crawler);
             progression.ifPresent(p -> p.end(crawler));
+            spellcasting.ifPresent(s -> s.end(crawler));
             audience.ifPresent(a -> a.end(crawler));
             floorOf.remove(crawler);
             List<Effect> effects = new ArrayList<>(deleteMap(crawler));
+            effects.addAll(endCompany(crawler));
             effects.addAll(leaveSafeRoom(crawler));
             effects.addAll(said("win", crawler));
             if (safeRoomsCreated.remove(crawler)) {
@@ -786,6 +922,7 @@ public final class CrawlEngine {
             effects.add(new Effect.PullToFloor(crawler, 1));
             floorOf.put(crawler, 1);
             progression.ifPresent(p -> p.begin(crawler));
+            spellcasting.ifPresent(s -> s.begin(crawler));
             audience.ifPresent(a -> a.begin(crawler));
             host.lineFor("apocalypse").ifPresent(line -> effects.add(new Effect.HostSays(crawler, line)));
         }

@@ -25,6 +25,10 @@ class SafeRoomTemplateTest {
     }
 
     private static String room(String topRow, String secondRow) {
+        return room(topRow, secondRow, "gt");
+    }
+
+    private static String room(String topRow, String secondRow, String thirdRow) {
         StringBuilder sb = new StringBuilder();
         sb.append("name tiny_room\nrole safe_room\nheight 2\n");
         sb.append("palette # minecraft:stone\npalette F minecraft:oak_planks\n");
@@ -35,7 +39,8 @@ class SafeRoomTemplateTest {
         sb.append("layer 1\n");
         sb.append(topRow).append(".".repeat(16 - topRow.length())).append('\n');
         sb.append(secondRow).append(".".repeat(16 - secondRow.length())).append('\n');
-        for (int z = 2; z < 16; z++) {
+        sb.append(thirdRow).append(".".repeat(16 - thirdRow.length())).append('\n');
+        for (int z = 3; z < 16; z++) {
             sb.append(".".repeat(16)).append('\n');
         }
         return sb.toString();
@@ -56,6 +61,16 @@ class SafeRoomTemplateTest {
         assertEquals(List.of(new FloorTemplate.Marker(5, 1, 0)), t.markers(FloorTemplate.Furniture.ARRIVAL));
         assertEquals(List.of(new FloorTemplate.Marker(6, 1, 0), new FloorTemplate.Marker(7, 1, 0)),
                 t.markers(FloorTemplate.Furniture.PANTRY_BARREL));
+    }
+
+    @Test
+    void aRoomHasOneSpotForItsGuideAndOneForItsTrader() {
+        FloorTemplate t = FloorTemplate.parse(valid());
+        assertEquals(List.of(new FloorTemplate.Marker(0, 1, 2)), t.markers(FloorTemplate.Furniture.GUIDE));
+        assertEquals(List.of(new FloorTemplate.Marker(1, 1, 2)), t.markers(FloorTemplate.Furniture.TRADER));
+        for (String wrong : List.of("g", "t", "ggt", "gtt")) {
+            assertThrows(FloorTemplateFormatException.class, () -> FloorTemplate.parse(room("cccfdayy", "", wrong)), wrong);
+        }
     }
 
     @Test
@@ -177,7 +192,7 @@ class SafeRoomTemplateTest {
         Set<List<Integer>> reachable = reachableFromArrival(t);
 
         for (FloorTemplate.Furniture kind : List.of(FloorTemplate.Furniture.CHEST, FloorTemplate.Furniture.FOOD_POT,
-                FloorTemplate.Furniture.EXIT_DOOR)) {
+                FloorTemplate.Furniture.EXIT_DOOR, FloorTemplate.Furniture.GUIDE, FloorTemplate.Furniture.TRADER)) {
             for (FloorTemplate.Marker m : t.markers(kind)) {
                 assertTrue(touchesReachable(reachable, m), kind + " at " + m + " is walled in");
             }

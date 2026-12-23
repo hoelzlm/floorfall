@@ -24,7 +24,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -83,9 +82,14 @@ final class BossAdapter {
 
     static List<ServerPlayer> audience(ServerLevel level, Mob boss, String factionId) {
         Optional<FloorBosses> floor = Floors.lookup(level, FLOORS);
-        OptionalInt area = floor.flatMap(bosses -> bosses.plan().of(factionId)).stream().mapToInt(BossPlacement::area).findFirst();
-        return level.players().stream().filter(player -> area.isEmpty() ? player.distanceTo(boss) <= FloorTemplate.SIZE
-                : floor.get().layout().cellAt(player.getX(), player.getZ()).filter(cell -> cell.area() == area.getAsInt()).isPresent()).toList();
+        Optional<Integer> area = floor.flatMap(bosses -> bosses.plan().of(factionId)).map(BossPlacement::area)
+                .filter(own -> areaAt(floor.get(), boss).equals(Optional.of(own)));
+        return level.players().stream().filter(player -> area.isPresent() ? areaAt(floor.get(), player).equals(area)
+                : player.distanceTo(boss) <= FloorTemplate.SIZE).toList();
+    }
+
+    private static Optional<Integer> areaAt(FloorBosses floor, Entity entity) {
+        return floor.layout().cellAt(entity.getX(), entity.getZ()).map(Cell::area);
     }
 
     static void tick(MinecraftServer server, Consumer<Event> handle) {

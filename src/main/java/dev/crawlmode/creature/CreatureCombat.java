@@ -47,6 +47,10 @@ public final class CreatureCombat {
         Hatchery hatchery = new Hatchery(factions);
         ATTACHMENTS.register(modBus);
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent event) -> {
+            if (event.loadedFromDisk() && event.getEntity().entityTags().contains(BossDriver.TAG_DECOY)) {
+                event.setCanceled(true);
+                return;
+            }
             if (event.getLevel() instanceof ServerLevel && event.getEntity() instanceof Mob mob) {
                 if (mob instanceof CrawlCreature creature) {
                     creature.standOn(grounds);

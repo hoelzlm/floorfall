@@ -20,12 +20,18 @@ import dev.crawlmode.engine.arms.Arsenal;
 import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.boss.BossMoment;
 import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.content.ContentReference;
 import dev.crawlmode.engine.content.ContentReferences;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.floorgen.FloorSpec;
+import dev.crawlmode.engine.npc.Npc;
+import dev.crawlmode.engine.npc.Npcs;
+import dev.crawlmode.engine.pet.PetRules;
 import dev.crawlmode.engine.progression.CharacterSheet;
+import dev.crawlmode.engine.trade.ShopRules;
+import dev.crawlmode.npc.NpcTypes;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -98,7 +104,23 @@ public final class CrawlAdapter {
                 apply(engine.handle(e));
             }
         });
+        NpcTypes.register(modBus);
+        NpcAdapter.register(modBus, e -> {
+            if (engine != null) {
+                apply(engine.handle(e));
+            }
+        });
+        PetAdapter.register(e -> {
+            if (engine != null) {
+                apply(engine.handle(e));
+            }
+        });
         ProgressionAdapter.register(modBus, e -> {
+            if (engine != null) {
+                apply(engine.handle(e));
+            }
+        });
+        SpellAdapter.register(modBus, e -> {
             if (engine != null) {
                 apply(engine.handle(e));
             }
@@ -167,6 +189,7 @@ public final class CrawlAdapter {
         SafeRoomAdapter.registerRules(crawler -> engine != null && engine.isInSafeRoom(crawler));
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent e) -> {
             if (engine != null) {
+                NpcAdapter.looted(e).ifPresent(ev -> apply(engine.handle(ev)));
                 AchievementAdapter.eventFor(e).ifPresent(ev -> apply(engine.handle(ev)));
                 AchievementAdapter.sillyEventsFor(e).forEach(ev -> apply(engine.handle(ev)));
             }
@@ -302,8 +325,11 @@ public final class CrawlAdapter {
                 .withAchievements(AchievementAdapter.load())
                 .withFloorMap(FloorMapAdapter.config())
                 .withProgression(ProgressionAdapter.loadRules())
+                .withSpells(SpellAdapter.rules())
                 .withAudience(audienceRules)
-                .withArmourSet(Arsenal.shipped().armour());
+                .withArmourSet(Arsenal.shipped().armour())
+                .withNpcs(NpcAdapter.loadService())
+                .withPets(NpcTypes.PET_RULES);
         SafeRoomAdapter.plannedDoors().forEach((floor, doors) -> {
             engine.handle(new Event.SafeRoomDoorsPlanned(floor, doors));
             LOGGER.info("Safe Room Doors reached the engine: floor {} count {}", floor, doors.size());
@@ -318,6 +344,7 @@ public final class CrawlAdapter {
             AudienceRules audienceRules) {
         Factions factions = FactionMobs.factions();
         Bosses bosses = BossAdapter.loadBosses();
+        ShopRules shops = ShopRules.load(DataFile.read(ShopRules.RESOURCE), NpcTypes.NPCS);
         ContentCheck.requireKnown(server.registryAccess(), new ContentReferences()
                 .loot(lootTables, DataFile.read(LootBoxAdapter.TABLES_RESOURCE))
                 .safeRoom(safeRoomRules, DataFile.read(SafeRoomAdapter.RULES_RESOURCE))
@@ -325,8 +352,12 @@ public final class CrawlAdapter {
                 .factions(factions, FloorSpec.factionFiles(FactionMobs.DATA_KIND))
                 .creatures(CreatureTypes.creatures(), FloorSpec.factionFiles(CreatureTypes.DATA_KIND))
                 .bosses(bosses, FloorSpec.factionFiles(BossAdapter.DATA_KIND))
+                .goods(shops.goods(), DataFile.read(ShopRules.RESOURCE))
+                .add(ContentReference.Kind.SOUND, NpcTypes.NPCS.all().stream().map(Npc::voice), List.of(DataFile.read(Npcs.RESOURCE)))
+                .add(ContentReference.Kind.SOUND, NpcTypes.PET_RULES.requiredSounds().stream(), List.of(DataFile.read(PetRules.RESOURCE)))
                 .all());
         ContentCheck.requireFittingEnchantments(server.registryAccess(), lootTables);
+        ContentCheck.requireFittingEnchantments(server.registryAccess(), ShopRules.RESOURCE, shops.goods());
     }
 
     private static CrawlConfig configFromSystemProperties() {
@@ -365,6 +396,7 @@ public final class CrawlAdapter {
     private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (engine != null && event.getEntity() instanceof ServerPlayer player) {
             engine.handle(new Event.CrawlerLeft(player.getUUID()));
+            PetAdapter.dismiss(server, player.getUUID());
             timerHud.remove(player.getUUID());
         }
     }
@@ -374,6 +406,7 @@ public final class CrawlAdapter {
             apply(engine.tick());
             TemplateFloorAdapter.tick(server, e -> apply(engine.handle(e)));
             SafeRoomAdapter.tick(server);
+            PetAdapter.tick(server, engine::pet);
             BossAdapter.tick(server, e -> apply(engine.handle(e)));
             FloorMapAdapter.tick(server, e -> apply(engine.handle(e)));
         }
@@ -442,6 +475,21 @@ public final class CrawlAdapter {
                 case Effect.UpdateMapDots dots -> FloorMapAdapter.showDots(server, dots);
                 case Effect.ShowCharacterSheet show -> ProgressionAdapter.show(server, show);
                 case Effect.ClearCharacterSheet clear -> ProgressionAdapter.clear(server, clear);
+                case Effect.DropCoins drop -> NpcAdapter.dropCoins(server, drop);
+                case Effect.NpcSays says -> NpcAdapter.say(server, says);
+                case Effect.ShowShop show -> NpcAdapter.showShop(server, show, goods -> LootBoxAdapter.stackFor(server, goods));
+                case Effect.CloseShop close -> NpcAdapter.closeShop(server, close);
+                case Effect.TakeCoins take -> NpcAdapter.takeCoins(server, take);
+                case Effect.HandGoods goods -> LootBoxAdapter.handItems(server, goods.crawler(), List.of(goods.goods()));
+                case Effect.ConsumePetEgg consume -> PetAdapter.consumeEgg(server, consume);
+                case Effect.ShowPet show -> PetAdapter.show(server, show);
+                case Effect.DismissPet dismiss -> PetAdapter.dismiss(server, dismiss.crawler());
+                case Effect.CastSpell cast -> SpellAdapter.cast(server, cast, e -> apply(engine.handle(e)));
+                case Effect.SpellRefused refused -> SpellAdapter.refuse(server, refused);
+                case Effect.TomeStudied studied -> SpellAdapter.study(server, studied);
+                case Effect.SpellRankedUp up -> SpellAdapter.rankUp(server, up);
+                case Effect.ShowSpellbook show -> SpellAdapter.show(server, show);
+                case Effect.ClearSpellbook clear -> SpellAdapter.clear(server, clear);
                 case Effect.ShowAudience show -> AudienceAdapter.show(server, show);
                 case Effect.ClearAudience clear -> AudienceAdapter.clear(server, clear);
                 case Effect.DropSponsorCrate drop -> dropCrate(drop);

@@ -12,6 +12,8 @@ import dev.crawlmode.engine.SafeRoomRules;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.engine.floorgen.Side;
+import dev.crawlmode.engine.npc.Npc;
+import dev.crawlmode.npc.NpcTypes;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -373,6 +375,16 @@ final class SafeRoomAdapter {
         roomPositions(FloorTemplate.Furniture.CHEST).forEach(at -> room.setBlockAndUpdate(at, chest));
         BlockState barrel = Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP);
         roomPositions(FloorTemplate.Furniture.PANTRY_BARREL).forEach(at -> room.setBlockAndUpdate(at, barrel));
+        roomPositions(FloorTemplate.Furniture.GUIDE).forEach(at -> settle(room, NpcTypes.NPCS.guide(), at));
+        roomPositions(FloorTemplate.Furniture.TRADER).forEach(at -> settle(room, NpcTypes.NPCS.safeRoomTrader(), at));
+    }
+
+    private static void settle(ServerLevel room, Npc npc, BlockPos at) {
+        NpcAdapter.spawn(room, npc.id(), at, yawTowards(at, ROOM_SPAWN));
+    }
+
+    private static float yawTowards(BlockPos from, BlockPos to) {
+        return (float) Math.toDegrees(Math.atan2(from.getX() - to.getX(), to.getZ() - from.getZ()));
     }
 
     private static BlockState parse(String spec) {

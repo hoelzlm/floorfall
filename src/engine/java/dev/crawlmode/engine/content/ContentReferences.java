@@ -33,8 +33,11 @@ public final class ContentReferences {
     }
 
     public ContentReferences loot(LootTables tables, DataFile file) {
-        List<LootItem> items = Stream.of(LootTier.values()).flatMap(tier -> tables.entries(tier).stream())
-                .filter(item -> item.kind() != LootItem.Kind.AID).toList();
+        return goods(Stream.of(LootTier.values()).flatMap(tier -> tables.entries(tier).stream()).toList(), file);
+    }
+
+    public ContentReferences goods(List<LootItem> goods, DataFile file) {
+        List<LootItem> items = goods.stream().filter(item -> item.kind() != LootItem.Kind.AID).toList();
         return add(Kind.ITEM, items.stream().map(LootItem::id), List.of(file))
                 .add(Kind.ENCHANTMENT, items.stream().flatMap(item -> item.enchants().keySet().stream()), List.of(file));
     }

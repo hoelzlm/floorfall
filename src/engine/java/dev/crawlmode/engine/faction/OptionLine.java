@@ -44,7 +44,7 @@ public record OptionLine(List<String> tokens) {
         return new Options(values);
     }
 
-    static boolean isId(String text) {
+    public static boolean isId(String text) {
         return text.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");
     }
 
@@ -104,7 +104,7 @@ public record OptionLine(List<String> tokens) {
         }
     }
 
-    static int wholeNumber(String text, String what) {
+    public static int wholeNumber(String text, String what) {
         try {
             int value = Integer.parseInt(text);
             if (value >= 1) {
