@@ -100,7 +100,8 @@ final class AudienceGameTests {
                     helper.assertFalse(crate.isRemoved(), "somebody else opened or broke the crate");
                     crawler.interactOn(crate, InteractionHand.MAIN_HAND, Vec3.ZERO);
                     helper.assertTrue(crate.isRemoved(), "the crate is still there");
-                    helper.assertValueEqual(count(crawler, ArmsBench.stack("copper_loot_box").getItem()), 1, "Loot Boxes");
+                    helper.assertValueEqual(count(crawler, ArmsBench.stack("copper_loot_box").getItem()), 2,
+                            "Loot Boxes, one of the crate and one for the Achievement of a first crate");
                     helper.assertValueEqual(count(crawler, ArmsBench.stack("red_rescue").getItem()), 2, "the sponsor's own gift");
                     helper.assertValueEqual(view(crawler).backers().getFirst().brand(), "Near Miss Mutual", "sponsor");
                 })

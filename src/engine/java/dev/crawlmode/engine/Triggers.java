@@ -1,0 +1,27 @@
+package dev.crawlmode.engine;
+
+import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.engine.feat.Feat;
+import java.util.Map;
+import java.util.stream.Stream;
+
+public final class Triggers {
+    public static final String BOSS_KILL = "kill.boss";
+    public static final String DEADLY_FALL = "death.fall";
+    static final String STAIRWELL_REACHED = "reach.stairwell";
+    static final String DESCENT_WINDOW_REACHED = "reach.descent-window";
+
+    private Triggers() {}
+
+    static String killOf(Rank rank) {
+        return "kill." + rank.key();
+    }
+
+    static boolean canFire(String trigger, Map<Feat, Long> most) {
+        return Stream.of(BOSS_KILL, DEADLY_FALL, STAIRWELL_REACHED, DESCENT_WINDOW_REACHED, SillyTriggers.WASTED_BOX)
+                .anyMatch(trigger::equals)
+                || Stream.of(Rank.values()).map(Triggers::killOf).anyMatch(trigger::equals)
+                || SillyTriggers.allTriggers().contains(trigger)
+                || most.entrySet().stream().anyMatch(feat -> feat.getKey().reaches(trigger, feat.getValue()));
+    }
+}
