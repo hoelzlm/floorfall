@@ -369,16 +369,16 @@ public final class CrawlAdapter {
 
     private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (engine != null && event.getEntity() instanceof ServerPlayer player) {
-            apply(engine.handle(new Event.CrawlerJoined(player.getUUID())));
             if (Floors.numberOf(player.level()).isPresent()) {
                 apply(engine.handle(new Event.CrawlerFoundOnFloor(player.getUUID())));
             }
+            apply(engine.handle(new Event.CrawlerJoined(player.getUUID())));
         }
     }
 
     private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (engine != null && event.getEntity() instanceof ServerPlayer player) {
-            engine.handle(new Event.CrawlerLeft(player.getUUID()));
+            apply(engine.handle(new Event.CrawlerLeft(player.getUUID())));
             PetAdapter.dismiss(server, player.getUUID());
             timerHud.remove(player.getUUID());
         }
@@ -433,6 +433,8 @@ public final class CrawlAdapter {
                         timerHud.show(player, timer.remainingTicks());
                     }
                 }
+                case Effect.HideTimer hide -> timerHud.remove(hide.crawler());
+                case Effect.BeginAnew ignored -> apply(engine.handle(new Event.ApocalypseCommanded()));
                 case Effect.OpenStairwells open -> TemplateFloorAdapter.openStairwells(server, open.floor());
                 case Effect.SealStairwells seal -> TemplateFloorAdapter.sealStairwells(server, seal.floor());
                 case Effect.StairwellSealed sealed -> StairwellAdapter.sealed(server, sealed);

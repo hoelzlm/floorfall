@@ -193,6 +193,23 @@ class NpcsInTheCrawlTest {
     }
 
     @Test
+    void theGuideTellsAnEarlyArrivalAboutTheirOwnFloor() {
+        CrawlEngine engine = new CrawlEngine(clock, new CrawlConfig(72_000), HostLineSource.SILENT)
+                .withNpcs(new NpcService(NPCS, Tips.load(new DataFile("tips.txt",
+                        "window-open | {minutes-left}, go.\nalways | {minutes-left}, opens in {minutes-until-window}.")),
+                        ShopRules.load(new DataFile("shops.txt", SHOPS), NPCS)));
+        engine.handle(new Event.CrawlerJoined(ANA));
+        engine.handle(new Event.CrawlerJoined(BEN));
+        engine.handle(new Event.ApocalypseCommanded());
+        engine.handle(new Event.FloorSkipped(OptionalInt.of(7)));
+        engine.tick();
+        engine.handle(new Event.StairwellUsed(ANA));
+
+        assertEquals(List.of(new Effect.NpcSays(ANA, "host", "97 minutes, opens in 87 minutes.")), talk(engine, ANA, "host"));
+        assertEquals(List.of(new Effect.NpcSays(BEN, "host", "7 minutes, go.")), talk(engine, BEN, "host"));
+    }
+
+    @Test
     void monstersDropCoinsByRankAndFloor() {
         CrawlEngine engine = crawl(ANA);
         assertEquals(List.of(new Effect.DropCoins(ANA, MONSTER, 1)),

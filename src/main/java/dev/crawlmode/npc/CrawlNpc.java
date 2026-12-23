@@ -16,6 +16,8 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.Vec3;
 
 public final class CrawlNpc extends PathfinderMob {
     private static final float NOTICES_FROM = 10;
@@ -65,6 +67,21 @@ public final class CrawlNpc extends PathfinderMob {
 
     @Override
     protected void doPush(Entity entity) {}
+
+    @Override
+    public void setDeltaMovement(Vec3 motion) {
+        super.setDeltaMovement(new Vec3(0, Math.min(0, motion.y), 0));
+    }
+
+    @Override
+    public PushReaction getPistonPushReaction() {
+        return PushReaction.IGNORE_ENTITY;
+    }
+
+    @Override
+    protected boolean canRide(Entity vehicle) {
+        return false;
+    }
 
     @Override
     public boolean canBeLeashed() {

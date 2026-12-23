@@ -7,14 +7,18 @@ import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.StringReader;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
@@ -88,5 +92,73 @@ final class FloorGameTests {
                 helper.assertFalse(crawler.level().getBlockState(crawler.blockPosition().below()).isAir(), "no ground under a Crawler");
             }
         });
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void theCommandAfterTheEndBeginsANewCrawlForEveryoneOnline(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerPlayer fallen = MockCrawlers.join(helper);
+        Crawls.apocalypse(server);
+        ServerLevel oldFloor = fallen.level();
+        Crawls.die(fallen);
+        ServerPlayer late = MockCrawlers.join(helper);
+        helper.assertValueEqual(late.level().dimension(), Level.OVERWORLD, "dimension of someone who joins after the end");
+        Crawls.apocalypse(server);
+        helper.succeedWhen(() -> {
+            for (ServerPlayer crawler : List.of(fallen, late)) {
+                helper.assertTrue(crawler.level() == server.getLevel(FLOOR_1) && crawler.level() != oldFloor,
+                        "a Crawler is on " + crawler.level().dimension().identifier());
+                helper.assertFalse(crawler.isSpectator(), "a Crawler still spectates");
+            }
+        });
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void anEliminatedSpectatorWhoWasAwayPlaysTheNextCrawl(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerPlayer fallen = MockCrawlers.join(helper);
+        ServerPlayer other = MockCrawlers.join(helper);
+        Crawls.apocalypse(server);
+        ServerLevel oldFloor = fallen.level();
+        Crawls.die(fallen);
+        MockCrawlers.leave(fallen);
+        Crawls.die(other);
+        Crawls.apocalypse(server);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(server.getLevel(FLOOR_1) != oldFloor, "Floor 1 was not replaced"))
+                .thenExecute(() -> {
+                    ServerPlayer back = MockCrawlers.comeBackWhereTheyLeft(helper, fallen);
+                    helper.assertTrue(back.level() == server.getLevel(FLOOR_1), "on " + back.level().dimension().identifier());
+                    helper.assertFalse(back.isSpectator(), "still a spectator");
+                })
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void theTimerBarDisappearsWhenTheCrawlEnds(GameTestHelper helper) {
+        ServerPlayer crawler = MockCrawlers.join(helper);
+        Crawls.apocalypse(helper.getLevel().getServer());
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertValueEqual(timerBars(crawler), 1, "timer bars"))
+                .thenExecute(() -> Crawls.die(crawler))
+                .thenWaitUntil(() -> helper.assertValueEqual(timerBars(crawler), 0, "timer bars after the end"))
+                .thenSucceed();
+    }
+
+    private static int timerBars(ServerPlayer crawler) {
+        int[] bars = {0};
+        MockCrawlers.packets(crawler, ClientboundBossEventPacket.class).forEach(packet -> packet.dispatch(new ClientboundBossEventPacket.Handler() {
+            @Override
+            public void add(UUID id, Component name, float progress, BossEvent.BossBarColor color, BossEvent.BossBarOverlay overlay,
+                    boolean darkenScreen, boolean playMusic, boolean createWorldFog) {
+                bars[0]++;
+            }
+
+            @Override
+            public void remove(UUID id) {
+                bars[0]--;
+            }
+        }));
+        return bars[0];
     }
 }

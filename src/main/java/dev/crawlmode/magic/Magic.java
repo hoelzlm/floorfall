@@ -97,6 +97,7 @@ public final class Magic {
         MOB_EFFECTS.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(HOUND.get(), Wolf.createAttributes().build()));
         NeoForge.EVENT_BUS.addListener(StageFrightEffect::keepUntargeting);
+        NeoForge.EVENT_BUS.addListener(LanternMoth::leaveWith);
     }
 
     public static SpellRules rules() {

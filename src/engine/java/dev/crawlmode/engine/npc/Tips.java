@@ -24,7 +24,7 @@ public final class Tips {
     private static final long SOON = 15 * TICKS_PER_MINUTE;
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{([^}]*)}");
     private static final Map<String, Predicate<Situation>> CONDITIONS = conditions();
-    private static final Map<String, Function<Situation, Number>> NUMBERS = Map.of(
+    private static final Map<String, Function<Situation, Object>> NUMBERS = Map.of(
             "floor", Situation::floor,
             "points", Situation::unspentPoints,
             "coins", situation -> situation.belongings().coins(),
@@ -65,8 +65,9 @@ public final class Tips {
         return known;
     }
 
-    private static long minutes(long ticks) {
-        return Math.ceilDiv(Math.max(0, ticks), TICKS_PER_MINUTE);
+    private static String minutes(long ticks) {
+        long minutes = Math.ceilDiv(Math.max(0, ticks), TICKS_PER_MINUTE);
+        return minutes == 1 ? "1 minute" : minutes + " minutes";
     }
 
     public static Tips load(DataFile file) {

@@ -132,7 +132,11 @@ final class AreaSpells {
 
     private static void keepOut(ServerLevel level, SpellZone zone, SpellStrength strength) {
         Vec3 centre = zone.position();
+        Vec3 chest = centre.add(0, 1, 0);
         for (LivingEntity monster : SpellTargets.monstersAround(level, centre, zone.radius())) {
+            if (!SpellTargets.isOpen(level, chest, monster)) {
+                continue;
+            }
             Vec3 way = outward(centre, monster).scale(BUBBLE_PUSH);
             SpellTargets.push(monster, way, strength.holdOn(SpellTargets.isBoss(monster)));
             if (monster.tickCount % 6 == 0) {
@@ -141,7 +145,7 @@ final class AreaSpells {
         }
         AABB around = AABB.ofSize(centre, 2 * zone.radius(), 2 * zone.radius(), 2 * zone.radius());
         for (Projectile missile : level.getEntitiesOfClass(Projectile.class, around, AreaSpells::isHostile)) {
-            if (missile.position().distanceTo(centre) <= zone.radius()) {
+            if (missile.position().distanceTo(centre) <= zone.radius() && SpellTargets.isOpen(level, chest, missile)) {
                 SpellShow.cloud(level, SpellShow.mote(zone.colour()), missile.position(), 10, 0.1, 0.1);
                 SpellShow.sound(level, missile.position(), SoundEvents.BUBBLE_POP, 1, 0.8F);
                 missile.discard();

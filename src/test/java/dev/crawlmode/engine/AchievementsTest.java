@@ -37,6 +37,7 @@ class AchievementsTest {
                 TABLES, bound -> 0).withAchievements(Achievements.load(new StringReader(data)));
         engine.handle(new Event.CrawlerJoined(CARL));
         engine.handle(new Event.CrawlerJoined(DONUT));
+        engine.handle(new Event.ApocalypseCommanded());
         return engine;
     }
 
@@ -150,6 +151,21 @@ class AchievementsTest {
         count(engine, 6);
         startAFreshCrawl(engine);
 
+        assertTrue(count(engine, 9).isEmpty());
+        assertTrue(unlocked(count(engine, 1), "ten"));
+    }
+
+    @Test
+    void aFeatBeforeTheApocalypseUnlocksNothingAndCanBeEarnedInTheCrawl() {
+        CrawlEngine engine = new CrawlEngine(new FakeClock(), new CrawlConfig(72_000), HostLineSource.SILENT, TABLES, bound -> 0)
+                .withAchievements(Achievements.load(new StringReader(DATA + "ten | kill.grunt.10 | silver | Ten!")));
+        engine.handle(new Event.CrawlerJoined(CARL));
+        assertTrue(engine.handle(new Event.Triggered(CARL, "death.fall")).isEmpty());
+        assertTrue(count(engine, 10).isEmpty());
+
+        engine.handle(new Event.ApocalypseCommanded());
+
+        assertTrue(unlocked(engine.handle(new Event.Triggered(CARL, "death.fall")), "fell"));
         assertTrue(count(engine, 9).isEmpty());
         assertTrue(unlocked(count(engine, 1), "ten"));
     }

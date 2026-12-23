@@ -18,6 +18,8 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 final class NpcGameTests {
@@ -118,5 +120,28 @@ final class NpcGameTests {
             helper.assertTrue(MockCrawlers.received(crawler, MapDotsPayload.class).getLast().dots().stream()
                     .anyMatch(dot -> dot.kind() == DotKind.NPC), "no white dot");
         }).thenSucceed();
+    }
+
+    @CrawlGameTest(maxTicks = 400)
+    static void neitherAFishingRodNorABoatMovesAnNpc(GameTestHelper helper) {
+        ServerPlayer crawler = MockCrawlers.join(helper);
+        CrawlNpc guide = NpcTypes.all().get(NpcTypes.NPCS.guide().id()).get().create(helper.getLevel(), EntitySpawnReason.EVENT);
+        guide.snapTo(crawler.position().add(4, 0, 0));
+        helper.getLevel().addFreshEntity(guide);
+        Vec3 stood = guide.position();
+        crawler.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.FISHING_ROD));
+        ArmsBench.use(crawler);
+        helper.startSequence()
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    helper.assertTrue(crawler.fishing != null, "no hook in the air");
+                    ArmsBench.use(crawler);
+                    helper.assertFalse(guide.startRiding(EntityTypes.OAK_BOAT.spawn(helper.getLevel(), guide.blockPosition().east(2),
+                            EntitySpawnReason.EVENT)), "the guide sits in a boat");
+                })
+                .thenIdle(20)
+                .thenExecute(() -> helper.assertTrue(guide.position().subtract(stood).horizontalDistance() < 1e-3,
+                        "the guide moved to " + guide.position().subtract(stood)))
+                .thenSucceed();
     }
 }

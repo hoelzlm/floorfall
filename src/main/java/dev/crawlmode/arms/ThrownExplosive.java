@@ -42,6 +42,7 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
     private static final float BURN_SECONDS = 3;
 
     private @Nullable Explosive bomb;
+    private ItemStack thrown = ItemStack.EMPTY;
     private int settledTicks;
     private int lingeringTicks;
     private boolean settled;
@@ -57,6 +58,11 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
     @Override
     protected Item getDefaultItem() {
         return Items.TNT;
+    }
+
+    @Override
+    public ItemStack getWeaponItem() {
+        return thrown.isEmpty() ? getItem() : thrown;
     }
 
     @Override
@@ -173,6 +179,7 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
             setPos(hit.getLocation());
             Show.sound(this, SoundEvents.SPLASH_POTION_BREAK, 1.2F, 0.8F);
             Show.sound(this, ablaze ? SoundEvents.FIRECHARGE_USE : SoundEvents.FIRE_EXTINGUISH, 1.0F, 0.8F);
+            thrown = getItem();
             setItem(ItemStack.EMPTY);
             if (!ablaze) {
                 hurtAround(server);

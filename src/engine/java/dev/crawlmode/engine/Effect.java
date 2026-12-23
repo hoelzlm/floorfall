@@ -24,6 +24,10 @@ public sealed interface Effect {
 
     record ShowTimer(UUID crawler, long remainingTicks) implements Effect {}
 
+    record HideTimer(UUID crawler) implements Effect {}
+
+    record BeginAnew() implements Effect {}
+
     record HostSays(UUID crawler, HostLine line) implements Effect {}
 
     record Spectate(UUID crawler) implements Effect {}

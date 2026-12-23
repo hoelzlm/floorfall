@@ -12,9 +12,10 @@ import net.minecraft.world.item.ItemStack;
 final class HostGameTests {
     private HostGameTests() {}
 
-    @CrawlGameTest
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
     static void everyLineOfOneMomentReachesTheClient(GameTestHelper helper) {
         ServerPlayer crawler = MockCrawlers.join(helper);
+        Crawls.apocalypse(helper.getLevel().getServer());
         ItemStack box = new ItemStack(
                 BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "radiant_loot_box")));
         crawler.setItemInHand(InteractionHand.MAIN_HAND, box);

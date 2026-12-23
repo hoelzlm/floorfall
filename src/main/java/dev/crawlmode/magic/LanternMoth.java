@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 
 public final class LanternMoth extends Entity {
     private static final int DUST_EVERY = 30;
@@ -51,6 +52,12 @@ public final class LanternMoth extends Entity {
         return level.getEntities(Magic.MOTH.get(), moth -> moth.owner == owner);
     }
 
+    static void leaveWith(EntityLeaveLevelEvent event) {
+        if (event.getEntity() instanceof ServerPlayer owner && event.getLevel() instanceof ServerLevel level) {
+            of(level, owner).forEach(LanternMoth::discard);
+        }
+    }
+
     private Vec3 perch() {
         Vec3 ahead = Vec3.directionFromRotation(0, owner.getYRot());
         Vec3 aside = ahead.cross(new Vec3(0, 1, 0));
@@ -82,7 +89,7 @@ public final class LanternMoth extends Entity {
             SpellShow.cloud(level, SpellShow.mote(colour), position(), 1, 0.08, 0.005);
         }
         if (tickCount % DUST_EVERY == 1) {
-            for (LivingEntity monster : SpellTargets.monstersAround(level, position(), radius)) {
+            for (LivingEntity monster : SpellTargets.monstersInTheOpen(level, position(), radius)) {
                 monster.addEffect(new MobEffectInstance(MobEffects.GLOWING, DUST_LASTS, 0, false, false), owner);
                 SpellShow.cloud(level, SpellShow.mote(colour), SpellTargets.middle(monster), 4, 0.3, 0.01);
             }

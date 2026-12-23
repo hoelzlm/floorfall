@@ -111,7 +111,8 @@ final class AudienceAdapter {
         if (style == KillStyle.SPELL) {
             return;
         }
-        ItemStack weapon = source.getDirectEntity() instanceof ItemSupplier thrown ? thrown.getItem() : source.getWeaponItem();
+        ItemStack weapon = source.getDirectEntity() instanceof ItemSupplier thrown && !thrown.getItem().isEmpty()
+                ? thrown.getItem() : source.getWeaponItem();
         if (weapon != null && !weapon.isEmpty()) {
             sink.accept(new Event.KilledWith(killer.getUUID(), BuiltInRegistries.ITEM.getKey(weapon.getItem()).toString()));
         }

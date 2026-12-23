@@ -14,7 +14,7 @@ Take the last one and you are out, with all you carry and all that is in your Sa
 
 page | The Floor Timer
 It is the red bar at the top. A Floor lasts {floor-minutes} minutes. Stairwells stay sealed until the last {window-minutes}.
-At zero the Floor collapses with everybody still on it. Hiding in a Safe Room does not help. People have tried. Person, singular, each time.
+At zero the Floor collapses with everybody still on it. No Safe Room helps, nor does logging out while others play. People have tried.
 
 page | Finding Stairwells
 Look for old stone stairs going down. Your map never marks them.
