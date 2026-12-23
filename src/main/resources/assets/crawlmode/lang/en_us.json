@@ -110,5 +110,9 @@
   "death.attack.crawlmode.signature.item": "%1$s met the %3$s of %2$s",
   "death.attack.crawlmode.blast": "%1$s stood too close",
   "death.attack.crawlmode.blast.player": "%1$s stood too close to the work of %2$s",
-  "death.attack.crawlmode.blast.item": "%1$s stood too close to the work of %2$s"
+  "death.attack.crawlmode.blast.item": "%1$s stood too close to the work of %2$s",
+  "enchantment.crawlmode.blazing": "Blazing",
+  "enchantment.crawlmode.seeking": "Seeking",
+  "crawlmode.host.name": "The Host",
+  "itemGroup.crawlmode": "Dungeon Crawl"
 }

@@ -118,6 +118,17 @@ public final class FloorMapClient {
         drawMap(graphics, minecraft, left, top, size, size, PIXELS_PER_BLOCK);
     }
 
+    record TopSpace(int left, int right) {}
+
+    static TopSpace freeTopSpace(int guiWidth) {
+        int taken = mapVisible(Minecraft.getInstance()) ? FloorMapSettings.SIZE.getAsInt() + MARGIN : 0;
+        return switch (FloorMapSettings.CORNER.get()) {
+            case TOP_LEFT -> new TopSpace(taken, guiWidth);
+            case TOP_RIGHT -> new TopSpace(0, guiWidth - taken);
+            case BOTTOM_LEFT, BOTTOM_RIGHT -> new TopSpace(0, guiWidth);
+        };
+    }
+
     private static boolean mapVisible(Minecraft minecraft) {
         ClientLevel level = minecraft.level;
         return level != null && minecraft.player != null && !minecraft.player.isSpectator()

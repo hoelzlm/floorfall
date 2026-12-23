@@ -1,11 +1,11 @@
 package dev.crawlmode.arms;
 
 import dev.crawlmode.engine.arms.ArmourSet;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -28,8 +28,6 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 
 final class StuntDouble {
     private static final ArmourSet SET = Arms.ARSENAL.armour();
-    private static final List<EquipmentSlot> SLOTS =
-            List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
     private static final int ENCHANTABILITY = 14;
     private static final float TOUGHNESS = 1.5F;
 
@@ -44,7 +42,8 @@ final class StuntDouble {
     }
 
     static int piecesWorn(LivingEntity wearer) {
-        return (int) SLOTS.stream().filter(slot -> wearer.getItemBySlot(slot).getItem() instanceof Piece).count();
+        return (int) Stream.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)
+                .filter(slot -> wearer.getItemBySlot(slot).getItem() instanceof Piece).count();
     }
 
     static double ownBlast(LivingEntity thrower, double damage) {

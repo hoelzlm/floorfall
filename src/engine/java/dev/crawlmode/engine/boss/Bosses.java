@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -46,7 +47,7 @@ public final class Bosses {
             throw new UncheckedIOException(e);
         }
         validate(defs, factions);
-        return new Bosses(Map.copyOf(defs));
+        return new Bosses(Collections.unmodifiableMap(defs));
     }
 
     private static void validate(Map<String, BossDef> defs, Factions factions) {
@@ -168,6 +169,10 @@ public final class Bosses {
             tokens.add(cur.toString());
         }
         return tokens;
+    }
+
+    public List<BossDef> all() {
+        return List.copyOf(byFaction.values());
     }
 
     public BossDef of(String factionId) {

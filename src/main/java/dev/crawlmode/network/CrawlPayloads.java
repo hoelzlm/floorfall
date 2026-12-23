@@ -1,14 +1,13 @@
 package dev.crawlmode.network;
 
+import dev.crawlmode.CrawlMode;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class CrawlPayloads {
-    private static final String PROTOCOL_VERSION = "1";
-
     private CrawlPayloads() {}
 
     public static PayloadRegistrar registrar(RegisterPayloadHandlersEvent event) {
-        return event.registrar(PROTOCOL_VERSION);
+        return event.registrar(CrawlMode.PROTOCOL_VERSION);
     }
 }

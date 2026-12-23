@@ -28,6 +28,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 final class FactionMobs {
+    static final String DATA_KIND = "factions";
     private static final String TAG_FACTION = "crawlmode_faction:";
     private static final String TAG_ABILITY = "crawlmode_ability:";
     private static final int HEAL_EVERY = 80;
@@ -42,7 +43,7 @@ final class FactionMobs {
 
     static Factions factions() {
         if (factions == null) {
-            factions = Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
+            factions = Factions.load(new StringReader(FloorSpec.readFactionData(DATA_KIND)));
         }
         return factions;
     }

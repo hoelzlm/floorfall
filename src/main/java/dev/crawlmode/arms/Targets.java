@@ -4,6 +4,7 @@ import dev.crawlmode.engine.arms.Aim;
 import dev.crawlmode.engine.arms.Casualty;
 import dev.crawlmode.engine.arms.Point;
 import dev.crawlmode.engine.faction.Factions;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -13,10 +14,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -67,12 +66,16 @@ final class Targets {
     }
 
     static Optional<LivingEntity> aimedAt(LivingEntity viewer, ServerLevel level, double reach) {
-        HitResult hit = ProjectileUtil.getHitResultOnViewVector(viewer, Targets::isMonster, reach);
-        if (hit instanceof EntityHitResult struck && struck.getEntity() instanceof LivingEntity monster) {
-            return Optional.of(monster);
-        }
         List<LivingEntity> seen = monstersSeen(viewer, level, reach);
-        OptionalInt sighted = Aim.sighted(point(viewer.getEyePosition()), point(viewer.getLookAngle()),
+        Vec3 eye = viewer.getEyePosition();
+        Vec3 end = eye.add(viewer.getLookAngle().scale(reach));
+        Optional<LivingEntity> underTheCrosshair = seen.stream()
+                .filter(monster -> crosses(monster.getBoundingBox(), eye, end))
+                .min(Comparator.comparingDouble(monster -> distance(monster, eye)));
+        if (underTheCrosshair.isPresent()) {
+            return underTheCrosshair;
+        }
+        OptionalInt sighted = Aim.sighted(point(eye), point(viewer.getLookAngle()),
                 seen.stream().map(Targets::middle).toList(), reach);
         return sighted.isPresent() ? Optional.of(seen.get(sighted.getAsInt())) : Optional.empty();
     }

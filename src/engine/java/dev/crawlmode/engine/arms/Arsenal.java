@@ -1,12 +1,9 @@
 package dev.crawlmode.engine.arms;
 
+import dev.crawlmode.engine.content.DataFile;
 import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.Reader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
+import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -26,14 +23,7 @@ public final class Arsenal {
     private Arsenal() {}
 
     public static Arsenal shipped() {
-        try (InputStream in = Arsenal.class.getResourceAsStream(RESOURCE)) {
-            if (in == null) {
-                throw new IllegalStateException("Missing " + RESOURCE);
-            }
-            return load(new InputStreamReader(in, StandardCharsets.UTF_8));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        return load(new StringReader(DataFile.read(RESOURCE).text()));
     }
 
     public static Arsenal load(Reader reader) {
