@@ -45,6 +45,7 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureRend
         if (mob instanceof CrawlCreature creature) {
             state.act = creature.act().orElse(null);
             state.windingUp = creature.isWindingUp();
+            state.airborne = creature.isNoGravity();
             state.actProgress = creature.actProgress(partialTicks);
             state.opacity = creature.opacity(partialTicks);
         }

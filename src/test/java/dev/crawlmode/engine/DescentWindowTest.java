@@ -80,11 +80,11 @@ class DescentWindowTest {
     }
 
     @Test
-    void timerDoesNotShowOnTheNextFloorBeforeTheCollapse() {
+    void timerOnTheNextFloorAddsTheTimeLeftOnTheFloorAbove() {
         start(CARL);
         tickTo(25 * MIN);
         engine.handle(new Event.StairwellUsed(CARL));
-        assertTrue(tickTo(26 * MIN).stream().noneMatch(e -> e instanceof Effect.ShowTimer));
+        assertTrue(tickTo(26 * MIN).contains(new Effect.ShowTimer(CARL, TIMER - 26 * MIN + FLOOR_2_TIMER)));
     }
 
     @Test

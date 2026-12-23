@@ -114,11 +114,34 @@ class FloorSkipTest {
     }
 
     @Test
-    void skipWithNoCrawlerOnTheFloorIsRefused() {
+    void skipAfterEveryoneWentDownEarlyMovesOnToTheirFloor() {
         startCrawl(CARL);
         engine.handle(new Event.FloorSkipped(OptionalInt.empty()));
         engine.handle(new Event.StairwellUsed(CARL));
 
-        assertEquals(List.of(new Effect.SkipRefused()), engine.handle(new Event.FloorSkipped(OptionalInt.of(5))));
+        List<Effect> skipped = engine.handle(new Event.FloorSkipped(OptionalInt.empty()));
+
+        assertTrue(skipped.contains(new Effect.TimerSkipped(10 * MIN)));
+        assertEquals(List.of(new Effect.PullToFloor(CARL, 3)), engine.handle(new Event.StairwellUsed(CARL)));
+    }
+
+    @Test
+    void anEarlyArrivalSeesTheTimeUntilTheirOwnFloorCollapses() {
+        startCrawl(CARL);
+        engine.handle(new Event.FloorSkipped(OptionalInt.empty()));
+        engine.handle(new Event.StairwellUsed(CARL));
+
+        assertTrue(tickTo(20).contains(new Effect.ShowTimer(CARL, 10 * MIN - 20 + TIMER)));
+    }
+
+    @Test
+    void anEarlyArrivalKeepsTheirTimeWhenTheFloorAboveCollapses() {
+        startCrawl(CARL);
+        engine.handle(new Event.FloorSkipped(OptionalInt.empty()));
+        engine.handle(new Event.StairwellUsed(CARL));
+
+        tickTo(10 * MIN);
+
+        assertTrue(tickTo(10 * MIN + 20).contains(new Effect.ShowTimer(CARL, TIMER - 20)));
     }
 }

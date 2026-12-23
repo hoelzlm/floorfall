@@ -8,11 +8,13 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -44,14 +46,36 @@ public class CrawlCreature extends Monster {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(2, traits().keepsDistance()
-                ? new HoldDistanceGoal(this, traits().keepDistance())
-                : new MeleeAttackGoal(this, 1.0, true));
-        goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.7));
+        goalSelector.addGoal(2, fightingGoal());
+        goalSelector.addGoal(7, wanderingGoal());
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    protected Goal fightingGoal() {
+        return traits().keepsDistance()
+                ? new HoldDistanceGoal(this, traits().keepDistance())
+                : new MeleeAttackGoal(this, 1.0, true);
+    }
+
+    protected Goal wanderingGoal() {
+        return new WaterAvoidingRandomStrollGoal(this, 0.7);
+    }
+
+    public boolean isHelpless() {
+        return false;
+    }
+
+    @Override
+    protected int getBaseExperienceReward(ServerLevel level) {
+        return Allegiance.isUnpaid(this) ? 0 : super.getBaseExperienceReward(level);
+    }
+
+    @Override
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return !Allegiance.isUnpaid(this) && super.shouldDropLoot(level);
     }
 
     @Override
