@@ -6,7 +6,9 @@ back, so its face looks along -z. A part sits `at` a pivot relative to its paren
 and their size. The texture layout is packed here and written into the shape file, so nobody places UVs by hand.
 
 The client animates parts by name (CreatureModel): head, neck, jaw, body, right_arm/left_arm, *_leg (right_, left_ and
-optionally front_, mid_, hind_), *_ear, tail, key (winds), wheel (rolls), orbit (circles). Other names just follow
+optionally front_, mid_, hind_), *_ear, tail, key (winds), wheel (rolls), orbit (circles), right_wing/left_wing and
+right_rear_wing/left_rear_wing (flap), abdomen (curls), segment_1 to segment_4 (crawl), cocoon (seen only while hatching),
+rider, rider_head, lance, banner, scarf and coil (ride). Other names just follow
 their parent.
 """
 

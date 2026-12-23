@@ -2,10 +2,12 @@ package dev.crawlmode.engine.faction;
 
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public record Ability(String id, AbilityKind kind, int cooldown, int windup, int active, double minRange, double maxRange,
         double damage, double radius, double speed, double healthBelow, List<AppliedEffect> effects, String look,
-        String particle, String sound) {
+        String particle, String sound, Specials specials) {
     public static final int SHORTEST_WINDUP = 5;
     private static final double EDGE_SHARE = 0.5;
     private static final double JET_CONE = 0.8;
@@ -21,7 +23,7 @@ public record Ability(String id, AbilityKind kind, int cooldown, int windup, int
         AbilityKind kind = AbilityKind.fromKey(kindKey)
                 .orElseThrow(() -> new FactionFormatException("unknown ability kind '" + kindKey + "'"));
         OptionLine.Options options = line.optionsFrom(3);
-        options.allowOnly(OPTIONS);
+        options.allowOnly(Stream.concat(OPTIONS.stream(), Specials.OPTIONS.stream()).collect(Collectors.toSet()));
         for (String key : kind.required()) {
             if (!options.has(key)) {
                 throw new FactionFormatException("a " + kind.key() + " ability needs '" + key + "'");
@@ -39,7 +41,8 @@ public record Ability(String id, AbilityKind kind, int cooldown, int windup, int
         return new Ability(id, kind, options.count("cooldown"), windup, options.has("active") ? options.count("active") : 0,
                 range[0], range[1], optional(options, "damage"), optional(options, "radius"), optional(options, "speed"), below,
                 options.all("effect").stream().map(AppliedEffect::parse).toList(),
-                options.has("look") ? options.text("look") : "", options.id("particle"), options.id("sound"));
+                options.has("look") ? options.text("look") : "", options.id("particle"), options.id("sound"),
+                Specials.parse(options));
     }
 
     private static double optional(OptionLine.Options options, String key) {

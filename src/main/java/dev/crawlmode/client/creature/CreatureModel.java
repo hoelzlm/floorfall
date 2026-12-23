@@ -17,6 +17,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
 
     private record Leg(ModelPart part, int phase) {}
 
+    protected final Function<String, ModelPart> parts;
     private final List<Leg> legs;
     private final boolean scuttles;
     private final ModelPart body;
@@ -36,7 +37,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
 
     public CreatureModel(ModelPart root, CreatureShape shape) {
         super(root);
-        Function<String, ModelPart> parts = partsOrNothing(root.createPartLookup());
+        parts = partsOrNothing(root.createPartLookup());
         scuttles = shape.partNames().stream().anyMatch(name -> name.endsWith("_mid_leg"));
         legs = shape.partNames().stream().filter(name -> name.endsWith("_leg"))
                 .map(name -> new Leg(parts.apply(name), phase(name, scuttles))).toList();
@@ -143,10 +144,10 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
 
     protected void act(CreatureRenderState state) {
         float tremble = Mth.sin(state.ageInTicks * 2.6F) * 0.05F;
-        float throwing = state.windup(AbilityKind.LOB);
+        float throwing = state.windup(AbilityKind.LOB, AbilityKind.PUDDLE);
         rightArm.xRot -= throwing * 2.7F;
         body.yRot += throwing * 0.35F;
-        float aiming = Math.max(state.windup(AbilityKind.SHOOT, AbilityKind.JET), state.striking(AbilityKind.JET) ? 1 : 0);
+        float aiming = Math.max(state.windup(AbilityKind.SHOOT, AbilityKind.JET, AbilityKind.SWARM), state.striking(AbilityKind.JET) ? 1 : 0);
         if (hasArms) {
             rightArm.xRot = Mth.lerp(aiming, rightArm.xRot, -1.5F + tremble);
         } else {
@@ -167,10 +168,16 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         rightArm.xRot -= heaving * 2.8F;
         leftArm.xRot -= heaving * 2.8F;
         body.xRot -= heaving * 0.2F;
-        float casting = state.windup(AbilityKind.HEAL, AbilityKind.RALLY);
+        float casting = state.windup(AbilityKind.HEAL, AbilityKind.RALLY, AbilityKind.BROOD);
         rightArm.xRot -= casting * (1.6F + tremble * 3);
         leftArm.xRot -= casting * (2.2F - tremble * 3);
         head.xRot -= casting * 0.3F;
+        float crouching = state.windup(AbilityKind.LEAP);
+        float leaping = state.striking(AbilityKind.LEAP) ? 1 : 0;
+        body.y += crouching * 3;
+        body.xRot += crouching * 0.25F - leaping * 0.3F;
+        rightArm.xRot -= crouching * 0.9F - leaping * 0.8F;
+        leftArm.xRot -= crouching * 0.9F - leaping * 0.8F;
         float overheating = state.windup(AbilityKind.DETONATE);
         body.zRot += overheating * Mth.sin(state.ageInTicks * 3.1F) * 0.12F;
         key.yRot += overheating * state.ageInTicks * 1.2F;

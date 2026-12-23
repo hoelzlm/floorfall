@@ -7,6 +7,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,9 +19,14 @@ import net.minecraft.world.phys.Vec3;
 
 public final class AbilityMissile extends ThrowableProjectile {
     private static final int LONGEST_FLIGHT = 100;
+    private static final double PULL_PER_BLOCK = 0.16;
+    private static final double HARDEST_PULL = 1.8;
     private static final EntityDataAccessor<String> LOOK =
             SynchedEntityData.defineId(AbilityMissile.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> FALLS =
+            SynchedEntityData.defineId(AbilityMissile.class, EntityDataSerializers.BOOLEAN);
+
+    private static final EntityDataAccessor<Boolean> ROPED =
             SynchedEntityData.defineId(AbilityMissile.class, EntityDataSerializers.BOOLEAN);
 
     private Ability ability;
@@ -36,7 +42,8 @@ public final class AbilityMissile extends ThrowableProjectile {
         missile.setPos(from);
         missile.setDeltaMovement(velocity);
         missile.getEntityData().set(LOOK, ability.look());
-        missile.getEntityData().set(FALLS, ability.kind() == AbilityKind.LOB);
+        missile.getEntityData().set(FALLS, ability.kind() == AbilityKind.LOB || ability.kind() == AbilityKind.PUDDLE);
+        missile.getEntityData().set(ROPED, ability.kind() == AbilityKind.LASSO);
         level.addFreshEntity(missile);
     }
 
@@ -44,10 +51,15 @@ public final class AbilityMissile extends ThrowableProjectile {
         return getEntityData().get(LOOK);
     }
 
+    public boolean isRoped() {
+        return getEntityData().get(ROPED);
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(LOOK, "");
         builder.define(FALLS, false);
+        builder.define(ROPED, false);
     }
 
     @Override
@@ -68,7 +80,8 @@ public final class AbilityMissile extends ThrowableProjectile {
 
     @Override
     public void tick() {
-        if (level() instanceof ServerLevel && ability != null && ability.kind() == AbilityKind.GRASP) {
+        if (level() instanceof ServerLevel && ability != null
+                && (ability.kind() == AbilityKind.GRASP || ability.kind() == AbilityKind.SWARM)) {
             GraspingHand.steer(this);
         }
         super.tick();
@@ -84,14 +97,18 @@ public final class AbilityMissile extends ThrowableProjectile {
     @Override
     protected void onHitEntity(EntityHitResult hit) {
         super.onHitEntity(hit);
-        if (level() instanceof ServerLevel level && ability != null && ability.kind() != AbilityKind.LOB
+        if (level() instanceof ServerLevel level && ability != null && !getEntityData().get(FALLS)
                 && hit.getEntity() instanceof LivingEntity victim && getOwner() instanceof LivingEntity owner) {
             if (ability.kind() == AbilityKind.SCATTER) {
                 victim.damageCooldownTime = 0;
             }
-            boolean hurt = AbilityStrikes.hurt(level, owner, victim, damageSources().mobProjectile(this, owner), ability, ability.damage());
+            DamageSource source = damageSources().mobProjectile(this, owner);
+            boolean hurt = AbilityStrikes.hurt(level, owner, victim, source, ability, ability.damage());
             if (hurt && ability.kind() == AbilityKind.GRASP) {
                 GraspingHand.pull(owner, victim);
+            } else if (hurt && isRoped()) {
+                double pull = Math.min(HARDEST_PULL, victim.distanceTo(owner) * PULL_PER_BLOCK);
+                victim.knockback(pull, victim.getX() - owner.getX(), victim.getZ() - owner.getZ(), source, (float) ability.damage());
             }
         }
     }
@@ -102,6 +119,8 @@ public final class AbilityMissile extends ThrowableProjectile {
         if (level() instanceof ServerLevel level && ability != null) {
             if (ability.kind() == AbilityKind.LOB && getOwner() instanceof LivingEntity owner) {
                 AbilityStrikes.blast(level, owner, this, hit.getLocation(), ability);
+            } else if (ability.kind() == AbilityKind.PUDDLE && getOwner() instanceof LivingEntity owner) {
+                AbilityPuddle.spill(level, owner, ability, hit.getLocation());
             } else {
                 AbilityStrikes.particles(level, ability, hit.getLocation(), 12, 0.15, 0.1);
             }

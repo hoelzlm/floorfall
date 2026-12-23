@@ -1,0 +1,82 @@
+package dev.crawlmode.creature;
+
+import dev.crawlmode.engine.faction.Ability;
+import dev.crawlmode.engine.faction.Factions;
+import dev.crawlmode.engine.faction.Offshoot;
+import java.util.Optional;
+import java.util.function.Supplier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.Vec3;
+
+final class Hatchery {
+    private static final double[] SPREAD = {0, 1, -1, 1.6, -1.6};
+
+    private final Supplier<Factions> factions;
+
+    Hatchery(Supplier<Factions> factions) {
+        this.factions = factions;
+    }
+
+    void hatch(ServerLevel level, Mob mob, Ability ability) {
+        place(level, mob, ability.specials().into()).ifPresent(grown -> {
+            Allegiance.succeed(mob, grown);
+            join(level, mob, grown);
+            AbilityStrikes.particles(level, ability, grown.position().add(0, grown.getBbHeight() / 2, 0), 40, 0.5, 0.1);
+            mob.discard();
+        });
+    }
+
+    void brood(ServerLevel level, Mob mob, Ability ability) {
+        for (int i = 0; i < ability.specials().count(); i++) {
+            bringUnpaid(level, mob, ability.specials().into()).ifPresent(young ->
+                    AbilityStrikes.particles(level, ability, young.position().add(0, 0.3, 0), 12, 0.3, 0.05));
+        }
+    }
+
+    void leaveBehind(ServerLevel level, Mob mob) {
+        Allegiance.leavesOf(mob).forEach((id, count) -> {
+            for (int i = 0; i < count; i++) {
+                bringUnpaid(level, mob, id);
+            }
+        });
+    }
+
+    private Optional<Mob> bringUnpaid(ServerLevel level, Mob mob, String id) {
+        Optional<Mob> placed = place(level, mob, id);
+        placed.ifPresent(young -> {
+            Allegiance.adopt(mob, young);
+            join(level, mob, young);
+        });
+        return placed;
+    }
+
+    private Optional<Mob> place(ServerLevel level, Mob from, String id) {
+        Offshoot offshoot = factions.get().offshoot(id).orElseThrow();
+        Object created = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(offshoot.entity())).create(level, EntitySpawnReason.CONVERSION);
+        if (!(created instanceof Mob mob)) {
+            return Optional.empty();
+        }
+        double turn = from.getRandom().nextDouble() * Math.PI * 2;
+        for (double away : SPREAD) {
+            Vec3 at = from.position().add(Math.cos(turn) * away, 0, Math.sin(turn) * away);
+            mob.snapTo(at.x, at.y, at.z, from.getYHeadRot(), 0);
+            mob.setYHeadRot(from.getYHeadRot());
+            mob.setYBodyRot(from.getYHeadRot());
+            if (level.noCollision(mob)) {
+                Muster.outfit(mob, offshoot.name(), offshoot.health(), offshoot.damage());
+                offshoot.abilities().forEach(ability -> Allegiance.teach(mob, ability));
+                return Optional.of(mob);
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static void join(ServerLevel level, Mob from, Mob mob) {
+        level.addFreshEntity(mob);
+        mob.setTarget(from.getTarget());
+    }
+}

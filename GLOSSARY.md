@@ -60,6 +60,10 @@ _Avoid_: Guardian, miniboss
 One of the mod's own monsters, with its own shape, texture, size and voice, which a **Faction** puts at one of its ranks.
 _Avoid_: Custom mob, model
 
+**Offshoot**:
+A **Creature** that comes out of another monster: hatched from it, laid by it, or left behind when it dies. It never brings another one, and only a hatched one counts as a kill.
+_Avoid_: Summon, spawn, minion
+
 **Ability**:
 A special attack or support act of a monster, listed in the data and shown by a **Windup** before it takes effect.
 _Avoid_: Skill, power, **Spell** (those belong to **Crawlers**)
