@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 public final class Triggers {
     public static final String BOSS_KILL = "kill.boss";
     public static final String DEADLY_FALL = "death.fall";
+    static final String CRAWL_WON = "crawl.won";
     public static final String MEAL = "meal";
     static final String STAIRWELL_REACHED = "reach.stairwell";
     static final String DESCENT_WINDOW_REACHED = "reach.descent-window";
@@ -19,7 +20,7 @@ public final class Triggers {
     }
 
     static boolean canFire(String trigger, Map<Feat, Long> most) {
-        return Stream.of(BOSS_KILL, DEADLY_FALL, STAIRWELL_REACHED, DESCENT_WINDOW_REACHED, SillyTriggers.WASTED_BOX)
+        return Stream.of(BOSS_KILL, DEADLY_FALL, CRAWL_WON, STAIRWELL_REACHED, DESCENT_WINDOW_REACHED, SillyTriggers.WASTED_BOX)
                 .anyMatch(trigger::equals)
                 || Stream.of(Rank.values()).map(Triggers::killOf).anyMatch(trigger::equals)
                 || SillyTriggers.allTriggers().contains(trigger)

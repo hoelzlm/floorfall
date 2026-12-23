@@ -1,6 +1,7 @@
 package dev.crawlmode.engine.faction;
 
 import dev.crawlmode.engine.floorgen.Cell;
+import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.engine.floorgen.StandingRoom;
@@ -8,12 +9,17 @@ import dev.crawlmode.engine.space.Body;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.Function;
 
 public final class SpawnPlanner {
-    public static final int MOBS_PER_ROOM = 4;
+    public static final int MOBS_PER_ROOM = 3;
 
     private SpawnPlanner() {}
+
+    public static List<PlannedSpawn> forCell(Cell cell, FactionAreas areas, Set<CellPos> lairs, Function<String, Body> bodies, long seed) {
+        return lairs.contains(cell.pos()) ? List.of() : forCell(cell, areas, bodies, seed);
+    }
 
     public static List<PlannedSpawn> forCell(Cell cell, FactionAreas areas, Function<String, Body> bodies, long seed) {
         if (cell.area() < 1 || cell.template().stairwellMarker().isPresent()

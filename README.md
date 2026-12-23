@@ -8,9 +8,17 @@ On the way there are nine Factions of monsters and their Bosses, Safe Rooms, Loo
 
 > **Unofficial fan work.** This mod is inspired by the book series *Dungeon Crawler Carl*. It is not affiliated with, endorsed by or connected to its author or publisher. All names, characters and texts in the mod are its own, and nothing is quoted from the books. It is also not an official Minecraft product, and is neither approved by nor associated with Mojang or Microsoft.
 
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Two goblins attack in a marble hall](docs/images/fight.jpg) A fight on Floor 1 | ![A wooden farmhouse with chests, beds and a trader](docs/images/safe-room.jpg) Your Safe Room, with its guide and a trader |
+| ![A huge brass machine in a marble hall](docs/images/clockwork-colossus.jpg) The Clockwork Colossus | ![A hooded king with two ghostly swords](docs/images/hollow-king.jpg) The Hollow King of Thieves |
+| ![A village with market stalls](docs/images/village.jpg) The village of Floor 3 | ![Three cards, each with a Calling](docs/images/calling.jpg) Choosing a Calling |
+
 ## Install
 
-You need Minecraft **26.3**, NeoForge **26.3.0.118** or newer for 26.3, and the mod's jar, `crawlmode-0.1.0.jar`. If you were not given a jar, [build it](#build-from-source). The mod has to be on the server **and** on every player's game.
+You need Minecraft **26.3**, NeoForge **26.3.0.118** or newer for 26.3, and the mod's jar, `crawlmode-1.0.0.jar`. If you were not given a jar, [build it](#build-from-source). The mod has to be on the server **and** on every player's game.
 
 ### For a player
 
@@ -38,6 +46,8 @@ A restart of the server, or leaving a single-player world, ends a running Crawl.
 - **Safe Rooms.** Wooden doors with a lantern lead to a room that is yours alone. Nothing can hurt you there, but the Floor Timer goes on.
 - **Loot Boxes.** Open them in your Safe Room. Anywhere else they burst and the prize is gone.
 - **Getting stronger.** Kills, descents and Achievements give experience. Each Level gives points to spend on the Character Sheet.
+- **Bosses.** Every Faction has one, three to a Floor. A Boss waits in its own room, fights in phases and shows each attack before it lands: get off the marks on the ground. Every Boss has one big trick of its own, and some leave it dazed if you answer them well. Beating a Boss gives a gold or radiant Loot Box and opens a gate, and one Boss per Floor gives away a Stairwell. Alone and with the gear of its Floor, plan one to two minutes and bring potions.
+- **Your Calling.** On Floor 3 you choose one of three Callings, offered for how you have played so far. A Calling changes your Stats, gives you a Passive that works by itself, and a Spell or an item to start with. Nothing can touch you while you choose, but after a minute the Host chooses for you.
 - **Winning.** Take a Stairwell on Floor 3. You go home with what you carry and what is in your Safe Room chests.
 - **Dying.** By default you are out and watch the others. Alone, you can choose a fresh Crawl in the chat.
 
@@ -83,8 +93,8 @@ The files appear in the `config` folder after the first start. The rules of the 
 | --- | --- | --- |
 | `EASY` | 75% | 60% |
 | `NORMAL` | 100% | 100% |
-| `HARD` | 140% | 130% |
-| `BRUTAL` | 200% | 175% |
+| `HARD` | 130% | 120% |
+| `BRUTAL` | 160% | 140% |
 
 Minecraft's own difficulty counts on top of this one. A system property, given to Java as `-Dcrawlmode.difficulty=hard`, wins over the file.
 

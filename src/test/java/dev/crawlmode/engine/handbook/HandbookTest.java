@@ -48,7 +48,7 @@ class HandbookTest {
     @Test
     void theNumbersAreThoseOfThisCrawl() {
         assertEquals(List.of(new HandbookPart.Words(
-                        "45 of 3, last 10, hard: monsters have 140% health and deal 130% damage, not final")),
+                        "45 of 3, last 10, hard: monsters have 130% health and deal 120% damage, not final")),
                 write("page | A\n{floor-minutes} of {floors}, last {window-minutes}, {difficulty}, {elimination}",
                         RESPAWN, false).getFirst().paragraphs().getFirst());
     }

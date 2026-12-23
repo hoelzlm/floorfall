@@ -15,6 +15,7 @@ import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.faction.SpawnPlanner;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -144,7 +145,7 @@ class FloorThreeTest {
             boolean built = false;
             for (int z = 0; z < 16 && !built; z++) {
                 for (int x = 0; x < 16 && !built; x++) {
-                    built = t.blockAt(x, 1, z, Set.of()).isPresent();
+                    built = t.blockAt(x, 1, z, EnumSet.allOf(Side.class)).isPresent();
                 }
             }
             assertTrue(built, t.name() + " has no structures");

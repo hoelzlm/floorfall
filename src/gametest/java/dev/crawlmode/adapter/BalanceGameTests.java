@@ -1,0 +1,226 @@
+package dev.crawlmode.adapter;
+
+import com.mojang.logging.LogUtils;
+import dev.crawlmode.adapter.SparringBout.Result;
+import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.faction.Faction;
+import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.engine.floorgen.Cell;
+import dev.crawlmode.engine.floorgen.CellPos;
+import dev.crawlmode.engine.floorgen.FloorLayout;
+import dev.crawlmode.engine.floorgen.FloorSpec;
+import dev.crawlmode.engine.floorgen.FloorTemplate;
+import dev.crawlmode.gametest.CrawlGameTest;
+import dev.crawlmode.gametest.Crawls;
+import dev.crawlmode.gametest.MockCrawlers;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.ToDoubleFunction;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import org.slf4j.Logger;
+
+final class BalanceGameTests {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final int MAX_TICKS = SparringBout.TIME_LIMIT * 4;
+    private static final int APART = 32;
+    private static final int PER_ROW = 8;
+    private static final int RINGS = 40;
+    private static final BlockPos FIRST = new BlockPos(1000, 120, 1000);
+    private static final double CAREFUL = 0.75;
+    private static final double CARELESS = 0;
+    private static final int ROUNDS = Integer.getInteger("crawlmode.balance.rounds", 1);
+    private static final String HEALTH_BARS = "health bars lost";
+
+    private BalanceGameTests() {}
+
+    private record Match(String label, List<SparringBout> rounds) {
+        private boolean isOver() {
+            return rounds.stream().allMatch(bout -> bout.result().isPresent());
+        }
+
+        private Stream<Result> results() {
+            return rounds.stream().map(bout -> bout.result().orElseThrow());
+        }
+
+        private double mean(ToDoubleFunction<Result> measure) {
+            return results().mapToDouble(measure).average().orElseThrow();
+        }
+
+        private Result worstHit() {
+            return results().max(Comparator.comparingDouble(Result::biggestShare)).orElseThrow();
+        }
+
+        private String sources() {
+            Map<String, Double> bars = new HashMap<>();
+            results().forEach(result -> result.sources().forEach((from, damage) ->
+                    bars.merge(from, damage / result.maxHealth() / rounds.size(), Double::sum)));
+            return bars.entrySet().stream().sorted(Map.Entry.<String, Double>comparingByValue().reversed()).limit(4)
+                    .map(from -> String.format(Locale.ROOT, "%s %.2f", from.getKey(), from.getValue())).collect(Collectors.joining(", "));
+        }
+
+        private String row() {
+            return String.format(Locale.ROOT, "%-60s %5.1f s | %5.2f dmg/s | %4.2f bars | worst hit %3.0f%% (%s) | %s%s", label,
+                    mean(Result::seconds), mean(result -> result.damage() / result.seconds()), mean(Result::healthBars),
+                    worstHit().biggestShare() * 100, worstHit().biggestHitFrom(), sources(), results().allMatch(Result::won) ? "" : " NOT WON");
+        }
+    }
+
+    private static final class Card {
+        private final GameTestHelper helper;
+        private final Map<SparringBout.Ring, SparringBout> rings = new LinkedHashMap<>();
+        private final Set<Match> reported = new HashSet<>();
+        private final Deque<SparringBout> waiting = new ArrayDeque<>();
+        private final List<Match> matches = new ArrayList<>();
+
+        private Card(GameTestHelper helper) {
+            this.helper = helper;
+        }
+
+        private Match match(SparringGear gear, double attention, String... opponents) {
+            List<SparringBout> rounds = new ArrayList<>();
+            for (int round = 0; round < ROUNDS; round++) {
+                rounds.add(new SparringBout(gear, List.of(opponents), attention));
+            }
+            Match match = new Match(gear + (attention == CARELESS ? " careless" : "") + " vs " + String.join(" + ", opponents), rounds);
+            matches.add(match);
+            waiting.addAll(rounds);
+            return match;
+        }
+
+        @SubscribeEvent(priority = EventPriority.LOWEST)
+        void onDamage(LivingDamageEvent.Pre event) {
+            rings.forEach((ring, bout) -> {
+                if (ring.crawler() == event.getEntity()) {
+                    bout.hurt(event.getNewDamage(), event.getSource().getEntity(), event.getSource().getMsgId());
+                    event.setNewDamage(0);
+                }
+            });
+        }
+
+        private void report() {
+            matches.stream().filter(match -> match.isOver() && reported.add(match))
+                    .forEach(match -> LOGGER.info("[Balance] {}", match.row()));
+        }
+
+        private void tick() {
+            report();
+            for (Map.Entry<SparringBout.Ring, SparringBout> taken : rings.entrySet()) {
+                taken.getKey().rest();
+                taken.getValue().tick();
+                if (taken.getValue().result().isPresent() && !waiting.isEmpty()) {
+                    taken.setValue(waiting.poll());
+                    taken.getValue().enter(taken.getKey());
+                }
+            }
+        }
+
+        private void fight(Runnable judge) {
+            for (int i = 0; i < RINGS && !waiting.isEmpty(); i++) {
+                SparringBout.Ring ring = SparringBout.Ring.build(helper, FIRST.offset(i % PER_ROW * APART, 0, i / PER_ROW * APART));
+                rings.put(ring, waiting.poll());
+                rings.get(ring).enter(ring);
+            }
+            NeoForge.EVENT_BUS.register(this);
+            helper.onEachTick(this::tick);
+            helper.startSequence()
+                    .thenWaitUntil(() -> helper.assertTrue(matches.stream().allMatch(Match::isOver),
+                            "still fighting: " + rings.values().stream().filter(bout -> bout.result().isEmpty()).map(SparringBout::state).toList()))
+                    .thenExecute(() -> {
+                        NeoForge.EVENT_BUS.unregister(this);
+                        report();
+                        judge.run();
+                    })
+                    .thenSucceed();
+        }
+    }
+
+    private static String foe(Faction faction, Rank rank) {
+        return faction.id() + " " + rank.key();
+    }
+
+    private static void between(GameTestHelper helper, Match match, String what, ToDoubleFunction<Result> measure, double least, double most) {
+        double value = match.mean(measure);
+        helper.assertTrue(value >= least && value <= most,
+                String.format(Locale.ROOT, "%s: %s is %.2f, wanted %.2f to %.2f", match.label(), what, value, least, most));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = MAX_TICKS)
+    static void fightsAreAsHardAsIntended(GameTestHelper helper) {
+        Card card = new Card(helper);
+        List<Runnable> judges = new ArrayList<>();
+        List<SparringGear> arriving = List.of(SparringGear.IRON, SparringGear.FLOOR_2, SparringGear.FLOOR_3);
+        List<SparringGear> later = List.of(SparringGear.FLOOR_1, SparringGear.FLOOR_2_LATE, SparringGear.FLOOR_3_LATE);
+        for (FloorSpec spec : FloorSpec.ALL) {
+            SparringGear gear = arriving.get(spec.floor() - 1);
+            SparringGear better = later.get(spec.floor() - 1);
+            for (Faction faction : FactionMobs.factions().forFloor(spec.floor())) {
+                String grunt = foe(faction, Rank.GRUNT);
+                String elite = foe(faction, Rank.ELITE);
+                String shaman = foe(faction, Rank.SHAMAN);
+                if (spec.floor() == 1) {
+                    Match first = card.match(SparringGear.BARE_HANDS, CAREFUL, grunt);
+                    judges.add(() -> between(helper, first, HEALTH_BARS, Result::healthBars, 0, 1));
+                    card.match(SparringGear.BARE_HANDS, CAREFUL, grunt, grunt);
+                    card.match(SparringGear.BARE_HANDS, CAREFUL, elite);
+                }
+                card.match(gear, CAREFUL, grunt);
+                card.match(gear, CAREFUL, elite);
+                card.match(gear, CAREFUL, shaman);
+                Match pair = card.match(gear, CAREFUL, grunt, grunt);
+                judges.add(() -> between(helper, pair, HEALTH_BARS, Result::healthBars, 0, 0.8));
+                for (SparringGear worn : List.of(gear, better)) {
+                    Match room = card.match(worn, CAREFUL, grunt, elite, shaman, grunt);
+                    judges.add(() -> between(helper, room, HEALTH_BARS, Result::healthBars, 0.05, 2));
+                }
+                Match boss = card.match(better, CAREFUL, faction.id() + " " + Bosses.RANK_KEY);
+                Match tanked = card.match(better, CARELESS, faction.id() + " " + Bosses.RANK_KEY);
+                judges.add(() -> between(helper, boss, "seconds", Result::seconds, 35, 150));
+                judges.add(() -> between(helper, boss, HEALTH_BARS, Result::healthBars, 0.3, 8));
+                judges.add(() -> between(helper, tanked, "the worst hit as a share of health", Result::biggestShare, 0.05, 0.9));
+            }
+        }
+        card.fight(() -> judges.forEach(Runnable::run));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = MAX_TICKS)
+    static void aRoomOfFloorOneDoesNotBringTheWholeFloor(GameTestHelper helper) {
+        Card card = new Card(helper);
+        FloorSpec spec = FloorSpec.forFloor(1).orElseThrow();
+        List<Cell> rooms = Crawls.layout(helper.getLevel().getServer(), spec).cells().stream()
+                .filter(cell -> cell.area() > 0 && cell.template().role() == FloorTemplate.Role.ROOM
+                        && cell.template().stairwellMarker().isEmpty() && !BossAdapter.bossCells(1).contains(cell.pos())).toList();
+        List<ServerPlayer> crawlers = Stream.generate(() -> MockCrawlers.join(helper)).limit(12).toList();
+        Crawls.apocalypse(helper.getLevel().getServer());
+        for (int i = 0; i < crawlers.size(); i++) {
+            CellPos cell = rooms.get(i * 5 % rooms.size()).pos();
+            SparringBout bout = new SparringBout(SparringGear.IRON, List.of(), CAREFUL);
+            SparringBout.Ring ring = new SparringBout.Ring(helper, crawlers.get(i).level(), crawlers.get(i),
+                    new BlockPos(cell.originX(), FloorLayout.FLOOR_Y, cell.originZ()));
+            card.rings.put(ring, bout);
+            card.matches.add(new Match("IRON in the room at " + ring.corner().toShortString(), List.of(bout)));
+            bout.enter(ring);
+        }
+        card.fight(() -> {
+            double lost = card.matches.stream().mapToDouble(match -> match.mean(Result::healthBars)).average().orElseThrow();
+            helper.assertTrue(lost > 0.1 && lost < 2.5, "a real room costs " + lost + " health bars");
+            card.rings.values().forEach(bout -> helper.assertTrue(bout.mostAtOnce() <= 8, bout.mostAtOnce() + " monsters at once"));
+        });
+    }
+}

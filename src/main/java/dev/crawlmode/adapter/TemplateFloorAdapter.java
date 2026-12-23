@@ -359,7 +359,8 @@ final class TemplateFloorAdapter {
                 }
             }
         }
-        FactionMobs.spawnAll(level, SpawnPlanner.forCell(cell, floor.areas(), FactionMobs::bodyOf, floor.seed()));
+        FactionMobs.spawnAll(level, SpawnPlanner.forCell(cell, floor.areas(), BossAdapter.bossCells(floor.spec().floor()),
+                FactionMobs::bodyOf, floor.seed()));
         BossAdapter.onCellBuilt(level, floor.spec().floor(), cell);
         SafeRoomAdapter.onCellBuilt(level, floor.spec().floor(), pos);
         for (TraderSpot spot : floor.traders()) {

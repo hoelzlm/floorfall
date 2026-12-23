@@ -58,6 +58,7 @@ public final class FloorTemplate {
 
     private static final String RESERVED = ".newsk";
     private static final char SEAL = '%';
+    private static final int VILLAGE_WALL = 3;
     private static final String AIR = "minecraft:air";
 
     private final String name;
@@ -129,7 +130,7 @@ public final class FloorTemplate {
         }
         char c = grid[y][z][x];
         if (c == 0 || c == '.' || Furniture.marks(c, role)) {
-            return Optional.empty();
+            return walledOff(x, y, z, open) ? Optional.of(new TemplateBlock(palette.get('#'), false)) : Optional.empty();
         }
         switch (c) {
             case 'n', 'e', 's', 'w' -> {
@@ -144,6 +145,12 @@ public final class FloorTemplate {
                 return AIR.equals(id) ? Optional.empty() : Optional.of(new TemplateBlock(id, false));
             }
         }
+    }
+
+    private boolean walledOff(int x, int y, int z, Set<Side> open) {
+        return role == Role.VILLAGE && y > 0 && y <= VILLAGE_WALL
+                && (z == 0 && !open.contains(Side.NORTH) || z == SIZE - 1 && !open.contains(Side.SOUTH)
+                || x == 0 && !open.contains(Side.WEST) || x == SIZE - 1 && !open.contains(Side.EAST));
     }
 
     boolean fitsArrival() {

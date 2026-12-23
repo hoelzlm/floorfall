@@ -75,7 +75,7 @@ class CrawlSettingsTest {
     void everyDifficultySaysWhatItDoes() {
         assertEquals("easy: monsters have 75% health and deal 60% damage", Difficulty.EASY.describe());
         assertEquals("normal: monsters have 100% health and deal 100% damage", Difficulty.NORMAL.describe());
-        assertEquals("hard: monsters have 140% health and deal 130% damage", Difficulty.HARD.describe());
-        assertEquals("brutal: monsters have 200% health and deal 175% damage", Difficulty.BRUTAL.describe());
+        assertEquals("hard: monsters have 130% health and deal 120% damage", Difficulty.HARD.describe());
+        assertEquals("brutal: monsters have 160% health and deal 140% damage", Difficulty.BRUTAL.describe());
     }
 }

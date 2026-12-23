@@ -5,8 +5,8 @@ import java.util.Locale;
 public enum Difficulty {
     EASY(0.75, 0.6),
     NORMAL(1, 1),
-    HARD(1.4, 1.3),
-    BRUTAL(2, 1.75);
+    HARD(1.3, 1.2),
+    BRUTAL(1.6, 1.4);
 
     private final double healthFactor;
     private final double damageFactor;

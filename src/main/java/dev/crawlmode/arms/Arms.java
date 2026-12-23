@@ -76,6 +76,7 @@ public final class Arms {
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
         StuntDouble.register(hooks::rescue);
+        LastingCooldowns.register();
         NeoForge.EVENT_BUS.addListener(Arms::keepSmokedMonstersBlind);
     }
 

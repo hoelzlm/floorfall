@@ -6,6 +6,7 @@ import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.MobDef;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.FloorSpec;
+import dev.crawlmode.engine.floorgen.FloorTemplate;
 import java.io.StringReader;
 import java.util.List;
 import java.util.Map;
@@ -78,6 +79,13 @@ final class CreatureGameTests {
     static void strikesFrom(GameTestHelper helper, String faction, Rank rank, int x) {
         ServerPlayer crawler = crawler(helper);
         succeedWhenHurt(helper, crawler, onlyAbilities(spawn(helper, faction, rank, x, 4)));
+    }
+
+    @CrawlGameTest
+    static void aMonsterDoesNotNoticeACrawlerInTheNextRoom(GameTestHelper helper) {
+        double sees = spawn(helper, GOBLINS, Rank.GRUNT, 6, 4).getAttributeValue(Attributes.FOLLOW_RANGE);
+        helper.assertTrue(sees > FloorTemplate.SIZE / 2.0 && sees < FloorTemplate.SIZE, "a Grunt sees " + sees + " blocks far");
+        helper.succeed();
     }
 
     @CrawlGameTest(maxTicks = PATIENCE)

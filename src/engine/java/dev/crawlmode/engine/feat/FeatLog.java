@@ -38,6 +38,10 @@ public final class FeatLog {
         return style == KillStyle.EXPLOSION ? Optional.of(add(crawler, Feat.EXPLOSION_KILLS, 1)) : Optional.empty();
     }
 
+    public Optional<Reached> bossKilled(UUID crawler) {
+        return Optional.of(add(crawler, Feat.BOSSES_KILLED, 1));
+    }
+
     public Optional<Reached> killedWith(UUID crawler, String weapon) {
         Set<String> used = recordOf(crawler).weapons;
         return signatureWeapons.contains(weapon) && used.add(weapon)
@@ -62,6 +66,7 @@ public final class FeatLog {
             case Effect.OpenSponsorCrate open -> Optional.of(add(open.crawler(), Feat.CRATES_OPENED, 1));
             case Effect.HandGoods goods -> Optional.of(add(goods.crawler(), Feat.GOODS_BOUGHT, 1));
             case Effect.TakeCoins take -> Optional.of(add(take.crawler(), Feat.COINS_SPENT, take.coins()));
+            case Effect.CallingBegins begins -> Optional.of(add(begins.crawler(), Feat.CALLINGS_BEGUN, 1));
             case Effect.ConsumePetEgg egg -> Optional.of(add(egg.crawler(), Feat.PETS_HATCHED, 1));
             case Effect.ShowPet show when show.pet().resting() -> Optional.of(add(show.crawler(), Feat.PET_RESTS, 1));
             default -> Optional.empty();

@@ -64,6 +64,16 @@ class SpawnPlannerTest {
     }
 
     @Test
+    void aLairHoldsNobodyButItsBoss() throws Exception {
+        FloorLayout layout = layout(11);
+        FactionAreas areas = FactionAreas.assign(factions().forFloor(1), layout.areaCount());
+        Cell lair = layout.cells().stream().filter(cell -> !SpawnPlanner.forCell(cell, areas, Bodies::of, 11).isEmpty())
+                .findFirst().orElseThrow();
+        assertEquals(List.of(), SpawnPlanner.forCell(lair, areas, Set.of(lair.pos()), Bodies::of, 11));
+        assertEquals(SpawnPlanner.forCell(lair, areas, Bodies::of, 11), SpawnPlanner.forCell(lair, areas, Set.of(), Bodies::of, 11));
+    }
+
+    @Test
     void planningIsDeterministicAndRarityFollowsRank() throws Exception {
         FloorLayout layout = layout(3);
         FactionAreas areas = FactionAreas.assign(factions().forFloor(1), layout.areaCount());

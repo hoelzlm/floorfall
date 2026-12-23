@@ -37,7 +37,8 @@ import net.minecraft.world.phys.Vec3;
 
 final class BossGameTests {
     private static final int LONG = 6000;
-    private static final int WARLORD_HEALTH = 170;
+    private static final int TOUGH = 100;
+    private static final int WARLORD_HEALTH = 700;
 
     private BossGameTests() {}
 
@@ -54,6 +55,7 @@ final class BossGameTests {
             arena = FloorArena.enter(helper);
             crawler = arena.crawler();
             origin = Vec3.atLowerCornerOf(arena.origin());
+            crawler.getAttribute(Attributes.MAX_HEALTH).setBaseValue(TOUGH);
             helper.onEachTick(() -> {
                 if (immortal) {
                     crawler.setHealth(crawler.getMaxHealth());
@@ -333,7 +335,7 @@ final class BossGameTests {
     static void theLastLightSparesOnlyWhoeverStandsInALamp(GameTestHelper helper) {
         Fight fight = new Fight(helper, "ash_cult");
         ServerPlayer other = fight.arena.companion(1.5, 1.5);
-        other.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+        other.getAttribute(Attributes.MAX_HEALTH).setBaseValue(TOUGH);
         fight.signature(AbilityKind.LAST_LIGHT, wound -> wound.thenExecute(() -> {
             fight.immortal = false;
             fight.crawler.setHealth(fight.crawler.getMaxHealth());

@@ -7,10 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.crawlmode.engine.arms.Arsenal;
 import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.audience.KillStyle;
+import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.calling.CallingRules;
 import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.feat.Feat;
 import dev.crawlmode.engine.feat.FeatLog;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.magic.SpellDef;
 import dev.crawlmode.engine.magic.SpellRules;
 import dev.crawlmode.engine.npc.Belongings;
@@ -60,6 +64,7 @@ class AchievementTriggersTest {
                 .withProgression(ProgressionRules.load(shipped("progression/progression.txt")))
                 .withSpells(SpellRules.shipped())
                 .withAudience(AudienceRules.load(shipped("audience/audience.txt")))
+                .withCallings(CallingRules.shipped())
                 .withPets(PetRules.shipped())
                 .withNpcs(new NpcService(npcs, Tips.load(DataFile.read(Tips.RESOURCE)),
                         ShopRules.load(DataFile.read(ShopRules.RESOURCE), npcs)));
@@ -100,7 +105,10 @@ class AchievementTriggersTest {
                 Map.entry(Feat.GOODS_BOUGHT, 20L),
                 Map.entry(Feat.COINS_SPENT, (long) COINS_OF_A_WHOLE_CRAWL),
                 Map.entry(Feat.PETS_HATCHED, 1L),
-                Map.entry(Feat.PET_RESTS, (long) KILLS_OF_A_WHOLE_CRAWL)));
+                Map.entry(Feat.PET_RESTS, (long) KILLS_OF_A_WHOLE_CRAWL),
+                Map.entry(Feat.BOSSES_KILLED, (long) Bosses.load(new StringReader(FloorSpec.readFactionData("bosses")),
+                        Factions.load(new StringReader(FloorSpec.readFactionData("factions")))).all().size()),
+                Map.entry(Feat.CALLINGS_BEGUN, 1L)));
         assertEquals(EnumSet.allOf(Feat.class), most.keySet());
 
         assertEquals(List.of(), achievements().all().stream().map(Achievement::trigger)
@@ -230,6 +238,24 @@ class AchievementTriggersTest {
     void thePetIsAnAchievement() {
         assertTrue(won(engine.handle(new Event.PetEggUsed(ANA)), "proud-parent"));
         assertTrue(won(engine.handle(new Event.PetDowned(ANA)), "nap-time"));
+    }
+
+    @Test
+    void severalBossesAndAllOfThemAreAchievements() {
+        assertFalse(won(killBosses(2), "boss-hat-trick"));
+        assertTrue(won(killBosses(1), "boss-hat-trick"));
+        assertFalse(won(killBosses(5), "clean-sweep"));
+        assertTrue(won(killBosses(1), "clean-sweep"));
+    }
+
+    @Test
+    void beginningACallingAndWinningAreAchievements() {
+        descend();
+        descend();
+        assertTrue(won(engine.handle(new Event.CallingGranted(ANA, "party_popper")), "career-change"));
+        engine.handle(new Event.FloorSkipped(OptionalInt.empty()));
+        engine.tick();
+        assertTrue(won(engine.handle(new Event.StairwellUsed(ANA)), "roll-credits"));
     }
 
     @Test

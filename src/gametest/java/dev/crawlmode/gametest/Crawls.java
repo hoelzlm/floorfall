@@ -38,13 +38,15 @@ public final class Crawls {
     }
 
     public static void walkIntoFactionArea(ServerPlayer crawler, int floor) {
-        FloorSpec spec = FloorSpec.forFloor(floor).orElseThrow();
-        long seed = spec.seedFor(crawler.level().getServer().overworld().getSeed());
-        CellPos cell = FloorLayout.generate(seed, templates(spec), spec).cells().stream()
+        CellPos cell = layout(crawler.level().getServer(), FloorSpec.forFloor(floor).orElseThrow()).cells().stream()
                 .filter(candidate -> candidate.area() > 0 && candidate.template().role() == FloorTemplate.Role.ROOM
                         && candidate.template().stairwellMarker().isEmpty())
                 .findFirst().orElseThrow().pos();
         crawler.teleportTo(cell.originX() + FloorTemplate.SIZE / 2.0, FloorLayout.FLOOR_Y + 1, cell.originZ() + FloorTemplate.SIZE / 2.0);
+    }
+
+    public static FloorLayout layout(MinecraftServer server, FloorSpec spec) {
+        return FloorLayout.generate(spec.seedFor(server.overworld().getSeed()), templates(spec), spec);
     }
 
     private static TemplateLibrary templates(FloorSpec spec) {
