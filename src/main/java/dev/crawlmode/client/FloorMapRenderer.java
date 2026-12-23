@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 final class FloorMapRenderer {
     private enum Mark {
-        SELF("self", 9),
+        SELF("self", 11),
         CRAWLER("crawler", 7),
         NPC("npc", 7),
         MONSTER("monster", 7),
@@ -52,8 +52,9 @@ final class FloorMapRenderer {
     private static final Component NORTH = label("north");
     private static final int UNEXPLORED_SIZE = 16;
     private static final int FRAME = 4;
-    private static final int PAINTED = 0x5030D0FF;
+    private static final int PAINTED = 0x3030D0FF;
     private static final int PAINTED_EDGE = 0xFF60E0FF;
+    private static final int NORTH_PLATE = 0xFF34303E;
     private static final int OUTLINE = 0xFF18141E;
     private static final int TEXT = 0xFFFFFFFF;
     private static final int QUIET_TEXT = 0xFFB4B4C0;
@@ -117,7 +118,7 @@ final class FloorMapRenderer {
     }
 
     private static String zoomText(double zoom) {
-        return zoom < 1 ? "1/" + Math.round(1 / zoom) : String.valueOf(Math.round(zoom));
+        return (zoom < 1 ? "1/" + Math.round(1 / zoom) : String.valueOf(Math.round(zoom))) + "x";
     }
 
     private List<LegendRow> legend() {
@@ -206,6 +207,7 @@ final class FloorMapRenderer {
         graphics.pose().translate(-Mark.SELF.size / 2f, -Mark.SELF.size / 2f);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Mark.SELF.sprite, 0, 0, Mark.SELF.size, Mark.SELF.size);
         graphics.pose().popMatrix();
+        graphics.fill(middleX - 5, top, middleX + 5, top + 10, NORTH_PLATE);
         graphics.centeredText(minecraft.font, NORTH, middleX, top + 1, TEXT);
         graphics.disableScissor();
     }
