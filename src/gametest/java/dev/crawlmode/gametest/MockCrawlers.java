@@ -15,7 +15,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.players.NameAndId;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
@@ -23,9 +26,18 @@ public final class MockCrawlers {
     private MockCrawlers() {}
 
     public static ServerPlayer join(GameTestHelper helper) {
-        ServerPlayer crawler = join(helper.getLevel());
+        ServerPlayer crawler = keepTicking(helper, join(helper.getLevel()));
         crawler.snapTo(helper.absoluteVec(new Vec3(2.5, 1.0, 4.5)), -90.0F, 0.0F);
         crawler.setYHeadRot(-90.0F);
+        return crawler;
+    }
+
+    public static ServerPlayer rejoin(GameTestHelper helper, ServerPlayer crawler) {
+        crawler.level().getServer().getPlayerList().remove(crawler);
+        return keepTicking(helper, join(helper.getLevel(), crawler.getGameProfile()));
+    }
+
+    private static ServerPlayer keepTicking(GameTestHelper helper, ServerPlayer crawler) {
         helper.onEachTick(() -> {
             arrive(crawler);
             crawler.connection.tick();
@@ -34,11 +46,16 @@ public final class MockCrawlers {
     }
 
     static ServerPlayer join(ServerLevel level) {
-        MinecraftServer server = level.getServer();
         UUID id = UUID.randomUUID();
-        CommonListenerCookie cookie = CommonListenerCookie.createInitial(
-                new GameProfile(id, "mock-" + id.toString().substring(0, 8)), false);
+        return join(level, new GameProfile(id, "mock-" + id.toString().substring(0, 8)));
+    }
+
+    private static ServerPlayer join(ServerLevel level, GameProfile profile) {
+        MinecraftServer server = level.getServer();
+        CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
         ServerPlayer crawler = new MockCrawler(server, level, cookie);
+        server.getPlayerList().loadPlayerData(new NameAndId(profile)).ifPresent(saved -> crawler.load(
+                TagValueInput.create(ProblemReporter.DISCARDING, server.registryAccess(), saved)));
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         NetworkRegistry.configureMockConnection(connection);
