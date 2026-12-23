@@ -18,17 +18,22 @@ import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.engine.floorgen.Gate;
+import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapRect;
 import java.io.StringReader;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,11 +42,16 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 final class BossAdapter {
     static final String DATA_KIND = "bosses";
-    private static final String TAG_BOSS = "crawlmode_boss:";
+    private static final int FLOOR_MAP_INTERVAL_TICKS = 5;
     private static final BlockState GATE_STATE = Blocks.IRON_BARS.defaultBlockState();
 
     private record FloorBosses(FloorLayout layout, BossPlan plan, BossEncounter encounter,
-            Map<GateGeometry.Pos, Gate> gateBlocks) {}
+            Map<GateGeometry.Pos, Gate> gateBlocks, Map<String, MapCell> places, Map<String, UUID> spawned) {
+        void lose(String factionId) {
+            places.remove(factionId);
+            spawned.remove(factionId);
+        }
+    }
 
     private static final Map<Integer, FloorBosses> FLOORS = new HashMap<>();
 
@@ -49,6 +59,9 @@ final class BossAdapter {
 
     static void register(Consumer<Event> lootGranted) {
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent event) -> {
+            if (event.getEntity() instanceof Mob boss && boss.level() instanceof ServerLevel level) {
+                Floors.lookup(level, FLOORS).ifPresent(floor -> factionLedBy(boss).ifPresent(floor::lose));
+            }
             if (!(event.getEntity() instanceof Mob mob) || !(KillCredit.of(event).orElse(null) instanceof ServerPlayer killer)
                     || !(mob.level() instanceof ServerLevel level)) {
                 return;
@@ -57,16 +70,34 @@ final class BossAdapter {
             if (floor == null) {
                 return;
             }
-            for (String tag : mob.entityTags()) {
-                if (tag.startsWith(TAG_BOSS)) {
-                    String factionId = tag.substring(TAG_BOSS.length());
-                    floor.encounter().onBossKilled(factionId, killer.getUUID())
-                            .ifPresent(kill -> {
-                                applyKill(level, floor, killer, kill, lootGranted);
-                                revealArea(floor, factionId, mob, killer, lootGranted);
-                            });
-                }
+            factionLedBy(mob).ifPresent(factionId -> floor.encounter().onBossKilled(factionId, killer.getUUID())
+                    .ifPresent(kill -> {
+                        applyKill(level, floor, killer, kill, lootGranted);
+                        revealArea(floor, factionId, mob, killer, lootGranted);
+                    }));
+        });
+    }
+
+    private static Optional<String> factionLedBy(Mob mob) {
+        return mob.entityTags().stream().filter(tag -> tag.startsWith(Bosses.MOB_TAG))
+                .map(tag -> tag.substring(Bosses.MOB_TAG.length())).findFirst();
+    }
+
+    static void tick(MinecraftServer server, Consumer<Event> handle) {
+        if (server.getTickCount() % FLOOR_MAP_INTERVAL_TICKS != 0) {
+            return;
+        }
+        FLOORS.forEach((number, floor) -> {
+            ServerLevel level = server.getLevel(Floors.key(number));
+            if (level != null) {
+                floor.spawned().forEach((factionId, id) -> {
+                    Entity boss = level.getEntity(id);
+                    if (boss != null) {
+                        floor.places().put(factionId, new MapCell(boss.getBlockX(), boss.getBlockZ()));
+                    }
+                });
             }
+            handle.accept(new Event.BossesLocated(number, List.copyOf(floor.places().values())));
         });
     }
 
@@ -83,7 +114,10 @@ final class BossAdapter {
                 gateBlocks.put(p, gate);
             }
         }
-        FLOORS.put(floor, new FloorBosses(floorLayout, plan, new BossEncounter(floorLayout, areas, plan), gateBlocks));
+        Map<String, MapCell> places = new HashMap<>();
+        plan.placements().forEach(p -> places.put(p.def().factionId(), new MapCell(p.x(), p.z())));
+        FLOORS.put(floor, new FloorBosses(floorLayout, plan, new BossEncounter(floorLayout, areas, plan), gateBlocks,
+                places, new HashMap<>()));
     }
 
     static Set<CellPos> bossCells(int floor) {
@@ -120,18 +154,21 @@ final class BossAdapter {
         }
         for (BossPlacement p : f.plan().placementsIn(cell.pos())) {
             if (!f.encounter().isDead(p.def().factionId())) {
-                spawnBoss(level, p);
+                spawnBoss(level, f, p);
             }
         }
     }
 
-    private static void spawnBoss(ServerLevel level, BossPlacement placement) {
+    private static void spawnBoss(ServerLevel level, FloorBosses floor, BossPlacement placement) {
         BossDef def = placement.def();
         MobDef mob = new MobDef(def.factionId(), Rank.ELITE, def.entity(), def.name(), def.health(), def.damage(), 1,
                 def.gear(), List.of());
         Mob spawned = FactionMobs.spawn(level, new PlannedSpawn(mob, placement.x(), placement.y(), placement.z()));
         if (spawned != null) {
-            spawned.addTag(TAG_BOSS + def.factionId());
+            spawned.addTag(Bosses.MOB_TAG + def.factionId());
+            floor.spawned().put(def.factionId(), spawned.getUUID());
+        } else {
+            floor.lose(def.factionId());
         }
     }
 

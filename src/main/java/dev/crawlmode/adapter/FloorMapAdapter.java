@@ -5,11 +5,14 @@ import dev.crawlmode.client.FloorMapClient;
 import dev.crawlmode.client.FloorMapSettings;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
+import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.map.DotKind;
 import dev.crawlmode.engine.map.FloorMapConfig;
 import dev.crawlmode.engine.map.Sighting;
 import dev.crawlmode.network.MapDoorsPayload;
 import dev.crawlmode.network.MapDotsPayload;
+import dev.crawlmode.network.MapTerrainPayload;
 import dev.crawlmode.network.PaintMapAreaPayload;
 import dev.crawlmode.network.RevealMapPayload;
 import dev.crawlmode.network.ShowFloorMapPayload;
@@ -78,11 +81,20 @@ final class FloorMapAdapter {
                 if (!other.isSpectator()) {
                     sightings.add(new Sighting(DotKind.CRAWLER, other.getBlockX(), other.getBlockZ()));
                 }
-            } else if (entity instanceof Enemy) {
+            } else if (isMonster(entity)) {
                 sightings.add(new Sighting(DotKind.MONSTER, entity.getBlockX(), entity.getBlockZ()));
             }
         }
         return new Event.EntitiesScanned(viewer.getUUID(), viewer.getBlockX(), viewer.getBlockZ(), sightings);
+    }
+
+    private static boolean isMonster(LivingEntity entity) {
+        boolean boss = entity.entityTags().stream().anyMatch(tag -> tag.startsWith(Bosses.MOB_TAG));
+        return !boss && (entity instanceof Enemy || entity.entityTags().contains(Factions.MOB_TAG));
+    }
+
+    static void showTerrain(MinecraftServer server, Effect.ShowMapTerrain show) {
+        send(server, show.crawler(), new MapTerrainPayload(show.floor(), show.tiles()));
     }
 
     static void reveal(MinecraftServer server, Effect.RevealMapCells reveal) {
@@ -119,6 +131,7 @@ final class FloorMapAdapter {
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(CrawlMode.PROTOCOL_VERSION);
         toClient(registrar, RevealMapPayload.TYPE, RevealMapPayload.CODEC, FloorMapClient::receive);
+        toClient(registrar, MapTerrainPayload.TYPE, MapTerrainPayload.CODEC, FloorMapClient::receive);
         toClient(registrar, PaintMapAreaPayload.TYPE, PaintMapAreaPayload.CODEC, FloorMapClient::receive);
         toClient(registrar, MapDoorsPayload.TYPE, MapDoorsPayload.CODEC, FloorMapClient::receive);
         toClient(registrar, ShowFloorMapPayload.TYPE, ShowFloorMapPayload.CODEC, FloorMapClient::receive);

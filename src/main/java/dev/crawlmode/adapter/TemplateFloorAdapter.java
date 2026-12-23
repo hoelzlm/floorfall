@@ -16,6 +16,9 @@ import dev.crawlmode.engine.floorgen.SafeRoomDoorPlanner;
 import dev.crawlmode.engine.floorgen.SpawnPoint;
 import dev.crawlmode.engine.floorgen.Stairwell;
 import dev.crawlmode.engine.floorgen.TemplateLibrary;
+import dev.crawlmode.engine.map.MapSurvey;
+import dev.crawlmode.engine.map.MapTile;
+import dev.crawlmode.engine.map.Material;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -35,7 +38,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -240,6 +246,26 @@ final class TemplateFloorAdapter {
 
     static Optional<FloorLayout> layoutFor(Level level) {
         return stateOf(level).map(FloorState::layout);
+    }
+
+    static Map<Integer, List<MapTile>> surveys() {
+        Map<Integer, List<MapTile>> surveys = new HashMap<>();
+        FLOORS.forEach((floor, state) -> surveys.put(floor, state.layout().cells().stream()
+                .map(cell -> MapSurvey.of(cell, id -> materialOf(state(id)))).toList()));
+        return surveys;
+    }
+
+    private static Material materialOf(BlockState state) {
+        if (state.getFluidState().is(FluidTags.WATER)) {
+            return Material.WATER;
+        }
+        if (state.is(BlockTags.STAIRS) || state.is(BlockTags.SLABS)) {
+            return Material.STEP;
+        }
+        if (state.is(Blocks.GRASS_BLOCK)) {
+            return Material.TURF;
+        }
+        return state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty() ? Material.OPEN : Material.SOLID;
     }
 
     static BlockPos prepareSpawn(ServerLevel level) {
