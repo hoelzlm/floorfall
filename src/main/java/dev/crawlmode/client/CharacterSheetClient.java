@@ -96,10 +96,14 @@ public final class CharacterSheetClient {
         boolean mapInTheWay = FloorMapSettings.CORNER.get() == FloorMapSettings.Corner.BOTTOM_LEFT;
         int left = mapInTheWay ? graphics.guiWidth() - WIDTH - MARGIN : MARGIN;
         int top = graphics.guiHeight() - HEIGHT;
-        graphics.text(minecraft.font, Component.translatable("hud.crawlmode.level", shown.level()), left, top, TEXT);
+        Component level = Component.translatable("hud.crawlmode.level", shown.level());
+        graphics.text(minecraft.font, level, left, top, TEXT);
         if (shown.unspentPoints() > 0) {
             Component points = Component.translatable("hud.crawlmode.points", shown.unspentPoints(),
                     OPEN_KEY.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.WHITE));
+            if (minecraft.font.width(level) + minecraft.font.width(points) >= WIDTH) {
+                points = Component.literal("+" + shown.unspentPoints());
+            }
             graphics.text(minecraft.font, points, left + WIDTH - minecraft.font.width(points), top, POINTS_TEXT);
         }
         drawExperience(graphics, shown, left, top + EXPERIENCE_TOP, WIDTH, EXPERIENCE_HEIGHT);
