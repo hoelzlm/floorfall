@@ -228,6 +228,17 @@ public final class CrawlAdapter {
                     }
 
                     @Override
+                    public void calling(CommandSourceStack source, String calling) {
+                        if (engine != null && source.getEntity() instanceof ServerPlayer player) {
+                            List<Effect> effects = engine.handle(new Event.CallingGranted(player.getUUID(), calling));
+                            apply(effects);
+                            if (effects.isEmpty()) {
+                                source.sendFailure(Component.literal("No Calling " + calling + ", or this Crawler has one"));
+                            }
+                        }
+                    }
+
+                    @Override
                     public void skip(CommandSourceStack source, OptionalInt minutes) {
                         CrawlAdapter.skip(source, minutes);
                     }

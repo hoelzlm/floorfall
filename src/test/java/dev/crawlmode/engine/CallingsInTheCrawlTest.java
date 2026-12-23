@@ -363,6 +363,15 @@ class CallingsInTheCrawlTest {
     }
 
     @Test
+    void anOperatorGivesAnyCallingAtAnyTimeButOnlyOnce() {
+        CrawlEngine engine = crawl();
+        assertEquals(List.of(), engine.handle(new Event.CallingGranted(ANA, "nonsense")));
+        assertEquals(new CallingView.Called("boom"), view(engine.handle(new Event.CallingGranted(ANA, "boom")), ANA).orElseThrow());
+        assertEquals(List.of(), engine.handle(new Event.CallingGranted(ANA, "fists")));
+        assertEquals(Optional.empty(), view(walkToFloorThree(engine), ANA));
+    }
+
+    @Test
     void everyKillCallsAHoundOfThePack() {
         assertInstanceOf(Passive.Pack.class, last(called("dogs").handle(new Event.KillSeen(ANA, KillStyle.WEAPON, 1)),
                 Effect.PassiveStrikes.class).orElseThrow().calling().passive());

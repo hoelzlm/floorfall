@@ -251,6 +251,8 @@ public final class CrawlEngine {
                 watch(a -> a.killed(seen.crawler(), seen.style(), seen.healthShare()));
                 yield callings.map(c -> c.killed(seen.crawler(), seen.style())).orElse(List.of());
             }
+            case Event.CallingGranted granted -> callings
+                    .map(c -> c.grant(granted.crawler(), granted.calling(), host)).orElse(List.of());
             case Event.CallingChosen chosen -> callings
                     .map(c -> c.choose(chosen.crawler(), chosen.calling(), host)).orElse(List.of());
             case Event.KilledWith with -> watch(a -> a.killedWith(with.crawler(), with.weapon()));

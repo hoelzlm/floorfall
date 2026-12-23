@@ -119,6 +119,15 @@ public final class Callings {
                 .map(offer -> call(crawler, career, offer, CHOSEN_TOPIC, host)).orElse(List.of());
     }
 
+    public List<Effect> grant(UUID crawler, String calling, HostLineSource host) {
+        Career career = byCrawler.get(crawler);
+        if (career == null || career.stage instanceof Stage.Called) {
+            return List.of();
+        }
+        return rules.find(calling).map(found -> call(crawler, career, new CallingOffer(calling, found.reason(career.footage)),
+                CHOSEN_TOPIC, host)).orElse(List.of());
+    }
+
     public List<Effect> tick(HostLineSource host) {
         int passed = (int) (clock.nowTicks() - lastTick);
         lastTick = clock.nowTicks();

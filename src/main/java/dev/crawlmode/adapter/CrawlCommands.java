@@ -14,6 +14,8 @@ final class CrawlCommands {
 
         void spawn(S source, String faction, String rank);
 
+        void calling(S source, String calling);
+
         void skip(S source, OptionalInt minutes);
 
         void stairwell(S source);
@@ -32,6 +34,12 @@ final class CrawlCommands {
                     hooks.apocalypse(ctx.getSource());
                     return 1;
                 }))
+                .then(LiteralArgumentBuilder.<S>literal("calling")
+                        .then(RequiredArgumentBuilder.<S, String>argument("calling", StringArgumentType.word())
+                                .executes(ctx -> {
+                                    hooks.calling(ctx.getSource(), StringArgumentType.getString(ctx, "calling"));
+                                    return 1;
+                                })))
                 .then(LiteralArgumentBuilder.<S>literal("spawn")
                         .then(RequiredArgumentBuilder.<S, String>argument("faction", StringArgumentType.word())
                                 .then(RequiredArgumentBuilder.<S, String>argument("rank", StringArgumentType.word())

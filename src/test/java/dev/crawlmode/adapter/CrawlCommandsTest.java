@@ -29,6 +29,11 @@ class CrawlCommandsTest {
             }
 
             @Override
+            public void calling(Source source, String calling) {
+                calls.add("calling " + calling);
+            }
+
+            @Override
             public void skip(Source source, OptionalInt minutes) {
                 calls.add("skip " + minutes);
             }
@@ -57,6 +62,14 @@ class CrawlCommandsTest {
         dispatcher.execute("crawl spawn marble_goblins grunt", new Source(true));
 
         assertEquals(List.of("spawn marble_goblins grunt"), calls);
+    }
+
+    @Test
+    void callingNamesACallingAndIsForOperatorsOnly() throws CommandSyntaxException {
+        assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("crawl calling party_popper", new Source(false)));
+        dispatcher.execute("crawl calling party_popper", new Source(true));
+
+        assertEquals(List.of("calling party_popper"), calls);
     }
 
     @Test
