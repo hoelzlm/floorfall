@@ -8,6 +8,14 @@ On the way there are nine Factions of monsters and their Bosses, Safe Rooms, Loo
 
 > **Unofficial fan work.** This mod is inspired by the book series *Dungeon Crawler Carl*. It is not affiliated with, endorsed by or connected to its author or publisher. All names, characters and texts in the mod are its own, and nothing is quoted from the books. It is also not an official Minecraft product, and is neither approved by nor associated with Mojang or Microsoft.
 
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Two goblins attack in a marble hall](docs/images/fight.jpg) A fight on Floor 1 | ![A wooden farmhouse with chests, beds and a trader](docs/images/safe-room.jpg) Your Safe Room, with its guide and a trader |
+| ![A huge brass machine in a marble hall](docs/images/clockwork-colossus.jpg) The Clockwork Colossus | ![A hooded king with two ghostly swords](docs/images/hollow-king.jpg) The Hollow King of Thieves |
+| ![A village with market stalls](docs/images/village.jpg) The village of Floor 3 | ![Three cards, each with a Calling](docs/images/calling.jpg) Choosing a Calling |
+
 ## Install
 
 You need Minecraft **26.3**, NeoForge **26.3.0.118** or newer for 26.3, and the mod's jar, `crawlmode-1.0.0.jar`. If you were not given a jar, [build it](#build-from-source). The mod has to be on the server **and** on every player's game.
