@@ -267,6 +267,7 @@ public final class CrawlAdapter {
             engine.handle(new Event.SafeRoomDoorsPlanned(floor, doors));
             LOGGER.info("Safe Room Doors reached the engine: floor {} count {}", floor, doors.size());
         });
+        TemplateFloorAdapter.surveys().forEach((floor, tiles) -> engine.handle(new Event.FloorSurveyed(floor, tiles)));
         timerHud = new TimerHud(config.floorTimerTicks());
         elimination = new EliminationBridge(() -> server, e -> engine.handle(e), CrawlAdapter::apply);
         LOGGER.info("Crawl engine ready");
@@ -330,6 +331,7 @@ public final class CrawlAdapter {
             apply(engine.tick());
             TemplateFloorAdapter.tick(server, e -> apply(engine.handle(e)));
             SafeRoomAdapter.tick(server);
+            BossAdapter.tick(server, e -> apply(engine.handle(e)));
             FloorMapAdapter.tick(server, e -> apply(engine.handle(e)));
         }
     }
@@ -381,6 +383,7 @@ public final class CrawlAdapter {
                 case Effect.StartSafeRoomRegeneration start -> SafeRoomAdapter.startRegeneration(server, start);
                 case Effect.StopSafeRoomRegeneration stop -> SafeRoomAdapter.stopRegeneration(server, stop);
                 case Effect.RevealMapCells reveal -> FloorMapAdapter.reveal(server, reveal);
+                case Effect.ShowMapTerrain show -> FloorMapAdapter.showTerrain(server, show);
                 case Effect.PaintMapArea paint -> FloorMapAdapter.paint(server, paint);
                 case Effect.ShowMapDoors show -> FloorMapAdapter.showDoors(server, show);
                 case Effect.ShowFloorMap show -> FloorMapAdapter.show(server, show);
