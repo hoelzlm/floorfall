@@ -192,6 +192,17 @@ final class SafeRoomAdapter {
         }
     }
 
+    static void leaveGoneRoom(MinecraftServer server, ServerPlayer player) {
+        boolean savedInAnotherRoom = server.getPlayerList().loadPlayerData(player.nameAndId())
+                .flatMap(saved -> saved.getString("Dimension"))
+                .filter(saved -> saved.startsWith(CrawlMode.MOD_ID + ":" + ROOM_PREFIX))
+                .filter(saved -> !saved.equals(player.level().dimension().identifier().toString()))
+                .isPresent();
+        if (savedInAnotherRoom) {
+            DynamicLevels.sendToOverworldSpawn(server, player);
+        }
+    }
+
     static void tick(MinecraftServer server) {
         if (PENDING_ENTRIES.isEmpty()) {
             return;

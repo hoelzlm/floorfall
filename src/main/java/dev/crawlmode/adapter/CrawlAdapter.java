@@ -383,6 +383,7 @@ public final class CrawlAdapter {
 
     private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (engine != null && event.getEntity() instanceof ServerPlayer player) {
+            SafeRoomAdapter.leaveGoneRoom(server, player);
             if (Floors.numberOf(player.level()).isPresent()) {
                 apply(engine.handle(new Event.CrawlerFoundOnFloor(player.getUUID())));
             }
