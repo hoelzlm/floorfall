@@ -26,7 +26,8 @@ import org.junit.jupiter.api.Test;
 
 class ArchitectureTest {
     private static final String ADAPTER_PACKAGE = "dev.crawlmode.adapter";
-    private static final Set<String> STATE_CHECKED_PACKAGES = Set.of(ADAPTER_PACKAGE, "dev.crawlmode.arms");
+    private static final Set<String> STATE_CHECKED_PACKAGES = Set.of(ADAPTER_PACKAGE, "dev.crawlmode.arms", "dev.crawlmode.magic",
+            "dev.crawlmode.creature", "dev.crawlmode.npc", "dev.crawlmode.enchanting", "dev.crawlmode.calling", "dev.crawlmode.combat");
     private static final String HUB = "CrawlAdapter";
 
     private static final Set<String> SHARED_HELPERS = Set.of("DynamicLevels", "Floors", "HostChat", "Inventories", "ItemStacks",
@@ -72,7 +73,11 @@ class ArchitectureTest {
             "dev.crawlmode.adapter.SafeRoomAdapter.ROOMS",
             "dev.crawlmode.adapter.BossAdapter.FLOORS",
             "dev.crawlmode.adapter.AidAdapter.ACTIVE",
-            "dev.crawlmode.adapter.AidAdapter.BY_ID");
+            "dev.crawlmode.adapter.AidAdapter.BY_ID",
+            "dev.crawlmode.creature.Allegiance.PERSONAL",
+            "dev.crawlmode.creature.CreatureTypes.TYPES",
+            "dev.crawlmode.magic.Magic.VOICES",
+            "dev.crawlmode.npc.NpcTypes.TYPES");
 
     private static final String MAP_RECT = "dev.crawlmode.engine.map.MapRect";
 

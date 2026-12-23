@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -28,7 +29,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class Magic {
@@ -66,8 +66,6 @@ public final class Magic {
     private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> VOICES = RULES.spells().stream()
             .collect(Collectors.toUnmodifiableMap(SpellDef::id, spell -> sound("spell." + spell.id())));
 
-    private static Map<String, DeferredItem<SpellTomeItem>> tomes = Map.of();
-
     private static final class TintedParticleType extends ParticleType<ColorParticleOption> {
         private TintedParticleType() {
             super(false);
@@ -87,9 +85,8 @@ public final class Magic {
     private Magic() {}
 
     public static void register(IEventBus modBus, BiConsumer<UUID, String> tomeRead) {
-        tomes = RULES.spells().stream().collect(Collectors.toUnmodifiableMap(SpellDef::id,
-                spell -> ITEMS.registerItem(spell.id() + TOME_SUFFIX, properties -> new SpellTomeItem(spell, tomeRead,
-                        properties.stacksTo(STACK)))));
+        RULES.spells().forEach(spell -> ITEMS.registerItem(spell.id() + TOME_SUFFIX,
+                properties -> new SpellTomeItem(spell, tomeRead, properties.stacksTo(STACK))));
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
         PARTICLES.register(modBus);
@@ -105,7 +102,7 @@ public final class Magic {
     }
 
     public static Item tome(String spell) {
-        return tomes.get(spell).get();
+        return BuiltInRegistries.ITEM.getOptional(id(spell + TOME_SUFFIX)).orElseThrow();
     }
 
     static SoundEvent voice(String spell) {

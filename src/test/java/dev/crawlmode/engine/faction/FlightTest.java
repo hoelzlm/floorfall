@@ -9,7 +9,7 @@ import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 class FlightTest {
-    private static final String WASP = "creature wasp width=0.8 height=1 eye=0.5 speed=0.3 voice=minecraft:entity.bee hover=2 grounded=80";
+    private static final String WASP = "creature wasp width=0.8 height=1 eye=0.5 speed=0.3 voice=minecraft:entity.bee behaviour=flyer hover=2 grounded=80";
 
     private static Creature creature(String line) {
         return Creatures.load(new StringReader(line)).creature("wasp").orElseThrow();
@@ -18,12 +18,12 @@ class FlightTest {
     @Test
     void aCreatureThatHoversFlies() {
         assertEquals(new Flight(2, 80), creature(WASP).flight());
-        assertFalse(creature(WASP.replace(" hover=2 grounded=80", "")).flight().flies());
+        assertFalse(creature(WASP.replace(" behaviour=flyer hover=2 grounded=80", "")).flight().flies());
     }
 
     @Test
     void onlyAFlierCanBeGrounded() {
-        assertThrows(DataFormatException.class, () -> creature(WASP.replace(" hover=2", "")));
+        assertThrows(DataFormatException.class, () -> creature(WASP.replace(" behaviour=flyer hover=2", "")));
     }
 
     @Test

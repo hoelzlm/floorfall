@@ -146,9 +146,13 @@ _Avoid_: Ability (that is a Shaman's), skill
 How practised a **Crawler** is in one **Spell**. Casts that take hold raise it, and a higher rank makes that Spell stronger.
 _Avoid_: Level (that is the Crawler's), spell level
 
+**Spellbook**:
+All **Spells** a **Crawler** knows, with their **Spell Ranks** and cooldowns, and which one is chosen. It is no item.
+_Avoid_: Spell list, tome
+
 **Spell Tome**:
 A book from a **Loot Box** that teaches the **Spell** on its cover and is used up. To a **Crawler** who knows the Spell it counts as practice towards the next **Spell Rank**.
-_Avoid_: Scroll, spellbook
+_Avoid_: Scroll, **Spellbook** (that is what a **Crawler** knows)
 
 **Character Sheet**:
 The screen where a **Crawler** sees their **Calling**, **Level**, **Mana**, **Stats**, **Viewers** and **Sponsors** and spends **Stat** points.

@@ -30,6 +30,8 @@ public final class Audience {
         private double viewers;
         private double idleSeconds;
         private long lastGain;
+        private long lastAudienceLine;
+        private long lastOtherLine;
         private int milestonesReached;
         private String talkingPoint = "";
         private int talkingPointWeight = -1;
@@ -44,21 +46,10 @@ public final class Audience {
         private final Map<UUID, SponsorGift> crates = new HashMap<>();
     }
 
-    private static final class HostSilence {
-        private long lastAudienceLine;
-        private long lastOtherLine;
-
-        private HostSilence(long longAgo) {
-            lastAudienceLine = longAgo;
-            lastOtherLine = longAgo;
-        }
-    }
-
     private final AudienceRules rules;
     private final Clock clock;
     private final Stage stage;
     private final Map<UUID, Following> byCrawler = new LinkedHashMap<>();
-    private final Map<UUID, HostSilence> silences = new HashMap<>();
     private final Set<UUID> cleared = new LinkedHashSet<>();
     private long ticksToSecond;
     private long lastTick;
@@ -76,6 +67,8 @@ public final class Audience {
             Following following = new Following();
             following.viewers = rules.start();
             following.lastGain = longAgo();
+            following.lastAudienceLine = longAgo();
+            following.lastOtherLine = longAgo();
             return following;
         });
     }
@@ -205,15 +198,15 @@ public final class Audience {
     public List<Effect> updates(HostLineSource host, List<Effect> others) {
         long now = clock.nowTicks();
         for (Effect other : others) {
-            if (other instanceof Effect.HostSays says && !says.line().aside()) {
-                silenceOf(says.crawler()).lastOtherLine = now;
+            if (other instanceof Effect.HostSays says && !says.line().aside() && byCrawler.containsKey(says.crawler())) {
+                byCrawler.get(says.crawler()).lastOtherLine = now;
             }
         }
         List<Effect> effects = new ArrayList<>();
         cleared.forEach(crawler -> effects.add(new Effect.ClearAudience(crawler)));
         cleared.clear();
         byCrawler.forEach((crawler, following) -> {
-            speak(host, crawler, following).forEach(line -> effects.add(new Effect.HostSays(crawler, line)));
+            speak(host, following).forEach(line -> effects.add(new Effect.HostSays(crawler, line)));
             AudienceView view = viewOf(following);
             if (!view.equals(following.shown)) {
                 following.shown = view;
@@ -223,9 +216,8 @@ public final class Audience {
         return effects;
     }
 
-    private List<HostLine> speak(HostLineSource host, UUID crawler, Following following) {
+    private List<HostLine> speak(HostLineSource host, Following following) {
         long now = clock.nowTicks();
-        HostSilence silence = silenceOf(crawler);
         List<HostLine> lines = new ArrayList<>();
         while (!following.announced.isEmpty()) {
             SponsorGift gift = following.announced.remove();
@@ -233,25 +225,21 @@ public final class Audience {
                     .replace("{viewers}", AudienceView.count((long) following.viewers))
                     .replace("{sponsor}", gift.sponsor().brand()))));
         }
-        boolean mayChat = lines.isEmpty() && now - silence.lastAudienceLine >= Clock.ticks(rules.chatterGapSeconds())
-                && now - silence.lastOtherLine >= Clock.ticks(rules.silenceAfterOthersSeconds());
+        boolean mayChat = lines.isEmpty() && now - following.lastAudienceLine >= Clock.ticks(rules.chatterGapSeconds())
+                && now - following.lastOtherLine >= Clock.ticks(rules.silenceAfterOthersSeconds());
         if (mayChat && !following.talkingPoint.isEmpty()) {
             line(host, following.talkingPoint).ifPresent(lines::add);
         }
         following.talkingPoint = "";
         following.talkingPointWeight = -1;
         if (!lines.isEmpty()) {
-            silence.lastAudienceLine = now;
+            following.lastAudienceLine = now;
         }
         return lines;
     }
 
     private static Optional<HostLine> line(HostLineSource host, String topic) {
         return host.lineFor(HostLine.ASIDE_TOPICS + topic);
-    }
-
-    private HostSilence silenceOf(UUID crawler) {
-        return silences.computeIfAbsent(crawler, id -> new HostSilence(longAgo()));
     }
 
     private long longAgo() {

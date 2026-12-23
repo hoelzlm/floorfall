@@ -72,6 +72,7 @@ final class TemplateFloorAdapter {
         private final FloorLayout layout;
         private final FactionAreas areas;
         private final long seed;
+        private final List<TraderSpot> traders;
         private final Set<BlockPos> placed = new HashSet<>();
         private boolean stairwellsOpen;
 
@@ -80,6 +81,7 @@ final class TemplateFloorAdapter {
             this.layout = layout;
             this.areas = areas;
             this.seed = seed;
+            this.traders = TraderPlanner.plan(layout, NpcTypes.NPCS.villageTraders().stream().map(Npc::id).toList());
         }
 
         FloorSpec spec() {
@@ -96,6 +98,10 @@ final class TemplateFloorAdapter {
 
         long seed() {
             return seed;
+        }
+
+        List<TraderSpot> traders() {
+            return traders;
         }
 
         Set<BlockPos> placed() {
@@ -356,7 +362,7 @@ final class TemplateFloorAdapter {
         FactionMobs.spawnAll(level, SpawnPlanner.forCell(cell, floor.areas(), FactionMobs::bodyOf, floor.seed()));
         BossAdapter.onCellBuilt(level, floor.spec().floor(), cell);
         SafeRoomAdapter.onCellBuilt(level, floor.spec().floor(), pos);
-        for (TraderSpot spot : TraderPlanner.plan(floor.layout(), NpcTypes.NPCS.villageTraders().stream().map(Npc::id).toList())) {
+        for (TraderSpot spot : floor.traders()) {
             if (spot.cell().equals(pos)) {
                 NpcAdapter.spawn(level, spot.trader(), new BlockPos(spot.x(), spot.y(), spot.z()), 0F);
             }

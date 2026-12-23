@@ -7,17 +7,17 @@ creature bloated_grub width=1.5 height=1.8 eye=0.9 speed=0.2 steady=70 voice=min
 creature pupa_brewer width=0.8 height=2.2 eye=1.8 speed=0.22 keep=8 voice=minecraft:entity.endermite pitch=55
 creature vatborn width=0.9 height=2.2 eye=1.8 speed=0.33 voice=minecraft:entity.spider pitch=70
 
-creature dingo_rider width=1.0 height=1.9 eye=1.6 speed=0.36 keep=7 voice=minecraft:entity.fox pitch=80
-creature dingo_packleader width=1.3 height=2.6 eye=2.2 speed=0.33 keep=8 steady=40 voice=minecraft:entity.hoglin pitch=120
+creature dingo_rider width=1.0 height=1.9 eye=1.6 speed=0.36 keep=7 behaviour=rider voice=minecraft:entity.fox pitch=80
+creature dingo_packleader width=1.3 height=2.6 eye=2.2 speed=0.33 keep=8 steady=40 behaviour=rider voice=minecraft:entity.hoglin pitch=120
 creature dingo_mystic width=0.8 height=2.2 eye=1.7 speed=0.26 keep=9 voice=minecraft:entity.husk pitch=130
 creature dune_dingo width=0.9 height=1.4 eye=1.1 speed=0.35 voice=minecraft:entity.fox pitch=60
 
-creature rust_wasp width=0.9 height=0.9 eye=0.6 speed=0.34 keep=4.5 hover=1.8 grounded=80 voice=minecraft:entity.bee pitch=85
-creature hornet_matron width=1.4 height=2.2 eye=1.7 speed=0.28 keep=6 hover=1.2 grounded=50 steady=40 voice=minecraft:entity.bee pitch=50
-creature venom_caller width=0.9 height=2.1 eye=1.7 speed=0.26 keep=8 hover=0.8 grounded=60 voice=minecraft:entity.phantom pitch=140
+creature rust_wasp width=0.9 height=0.9 eye=0.6 speed=0.34 keep=4.5 hover=1.8 grounded=80 behaviour=flyer voice=minecraft:entity.bee pitch=85
+creature hornet_matron width=1.4 height=2.2 eye=1.7 speed=0.28 keep=6 hover=1.2 grounded=50 steady=40 behaviour=flyer voice=minecraft:entity.bee pitch=50
+creature venom_caller width=0.9 height=2.1 eye=1.7 speed=0.26 keep=8 hover=0.8 grounded=60 behaviour=flyer voice=minecraft:entity.phantom pitch=140
 
 # The Bosses. The brood egg is a helper of the Brood Mother: it cannot walk, only hatch.
 creature brood_mother width=2.8 height=3.1 eye=2.2 speed=0.2 steady=100 lair=true voice=minecraft:entity.ravager pitch=60
-creature brood_egg width=0.9 height=1.1 eye=0.6 speed=0.01 steady=100 voice=minecraft:entity.slime pitch=140
+creature brood_egg width=0.9 height=1.1 eye=0.6 speed=0.01 steady=100 behaviour=still voice=minecraft:entity.slime pitch=140
 creature dingo_king width=2.2 height=4.0 eye=3.4 speed=0.29 steady=100 lair=true voice=minecraft:entity.hoglin pitch=70
-creature hive_queen width=2.0 height=3.3 eye=2.7 speed=0.3 keep=6 hover=1 steady=100 lair=true voice=minecraft:entity.phantom pitch=60
+creature hive_queen width=2.0 height=3.3 eye=2.7 speed=0.3 keep=6 hover=1 steady=100 lair=true behaviour=flyer voice=minecraft:entity.phantom pitch=60
