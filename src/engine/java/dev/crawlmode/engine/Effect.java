@@ -14,7 +14,9 @@ import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapDot;
 import dev.crawlmode.engine.map.MapSpan;
 import dev.crawlmode.engine.map.MapTile;
+import dev.crawlmode.engine.pet.PetState;
 import dev.crawlmode.engine.progression.CharacterSheet;
+import dev.crawlmode.engine.trade.Shop;
 import java.util.List;
 import java.util.UUID;
 
@@ -88,6 +90,24 @@ public sealed interface Effect {
     record ShowCharacterSheet(UUID crawler, CharacterSheet sheet) implements Effect {}
 
     record ClearCharacterSheet(UUID crawler) implements Effect {}
+
+    record DropCoins(UUID crawler, UUID monster, int coins) implements Effect {}
+
+    record NpcSays(UUID crawler, String npc, String text) implements Effect {}
+
+    record ShowShop(UUID crawler, Shop shop) implements Effect {}
+
+    record CloseShop(UUID crawler) implements Effect {}
+
+    record TakeCoins(UUID crawler, int coins) implements Effect {}
+
+    record HandGoods(UUID crawler, LootItem goods) implements Effect {}
+
+    record ConsumePetEgg(UUID crawler) implements Effect {}
+
+    record ShowPet(UUID crawler, PetState pet) implements Effect {}
+
+    record DismissPet(UUID crawler) implements Effect {}
 
     record TomeStudied(UUID crawler, String spell, TomeOutcome outcome) implements Effect {}
 

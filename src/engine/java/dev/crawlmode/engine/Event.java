@@ -7,6 +7,7 @@ import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapRect;
 import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.map.Sighting;
+import dev.crawlmode.engine.npc.Belongings;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -91,4 +92,18 @@ public sealed interface Event {
     record CallingChosen(UUID crawler, String calling) implements Event {}
 
     record ManaRestored(UUID crawler, double amount) implements Event {}
+
+    record CrawlerArrived(UUID crawler) implements Event {}
+
+    record MonsterLooted(UUID crawler, UUID monster, Rank rank, boolean boss) implements Event {}
+
+    record NpcTalkedTo(UUID crawler, String npc, Belongings belongings) implements Event {}
+
+    record OfferChosen(UUID crawler, int offer, int coins) implements Event {}
+
+    record ShopLeft(UUID crawler) implements Event {}
+
+    record PetEggUsed(UUID crawler) implements Event {}
+
+    record PetDowned(UUID crawler) implements Event {}
 }

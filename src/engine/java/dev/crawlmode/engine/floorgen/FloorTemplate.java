@@ -24,7 +24,9 @@ public final class FloorTemplate {
         FOOD_POT('f', 1),
         EXIT_DOOR('d', 1),
         ARRIVAL('a', 1),
-        PANTRY_BARREL('y', 2);
+        PANTRY_BARREL('y', 2),
+        GUIDE('g', 1),
+        TRADER('t', 1);
 
         private final char symbol;
         private final int required;
@@ -41,6 +43,14 @@ public final class FloorTemplate {
                 }
             }
             return Optional.empty();
+        }
+
+        private int requiredIn(Role role) {
+            return role == Role.SAFE_ROOM || role == Role.VILLAGE && this == TRADER ? required : 0;
+        }
+
+        static boolean marks(char symbol, Role role) {
+            return of(symbol).filter(kind -> kind.requiredIn(role) > 0).isPresent();
         }
     }
 
@@ -118,7 +128,7 @@ public final class FloorTemplate {
             return Optional.empty();
         }
         char c = grid[y][z][x];
-        if (c == 0 || c == '.' || role == Role.SAFE_ROOM && Furniture.of(c).isPresent()) {
+        if (c == 0 || c == '.' || Furniture.marks(c, role)) {
             return Optional.empty();
         }
         switch (c) {
@@ -240,7 +250,7 @@ public final class FloorTemplate {
         for (char[][] layer : grid) {
             for (char[] row : layer) {
                 for (char c : row) {
-                    boolean furnished = role == Role.SAFE_ROOM && Furniture.of(c).isPresent();
+                    boolean furnished = Furniture.marks(c, role);
                     if (c != 0 && RESERVED.indexOf(c) < 0 && !furnished && !palette.containsKey(c)) {
                         throw new FloorTemplateFormatException("Template " + name + " uses '" + c + "' with no palette entry");
                     }
@@ -257,21 +267,21 @@ public final class FloorTemplate {
             throw new FloorTemplateFormatException("Only stairwell rooms may have a seal: " + name);
         }
         Map<Furniture, List<Marker>> furniture = new EnumMap<>(Furniture.class);
-        if (role == Role.SAFE_ROOM) {
-            for (char reserved : palette.keySet()) {
-                if (Furniture.of(reserved).isPresent()) {
-                    throw new FloorTemplateFormatException("Marker character '" + reserved + "' cannot be a palette entry in " + name);
-                }
+        for (char reserved : palette.keySet()) {
+            if (Furniture.marks(reserved, role)) {
+                throw new FloorTemplateFormatException("Marker character '" + reserved + "' cannot be a palette entry in " + name);
             }
-            for (int k = 0; k < kinds.size(); k++) {
+        }
+        for (int k = 0; k < kinds.size(); k++) {
+            if (kinds.get(k).requiredIn(role) > 0) {
                 furniture.computeIfAbsent(kinds.get(k), f -> new ArrayList<>()).add(cells.get(k));
             }
-            for (Furniture kind : Furniture.values()) {
-                int found = furniture.getOrDefault(kind, List.of()).size();
-                if (found != kind.required) {
-                    throw new FloorTemplateFormatException("Safe room " + name + " needs " + kind.required + " " + kind
-                            + " marker(s), found " + found);
-                }
+        }
+        for (Furniture kind : Furniture.values()) {
+            int required = kind.requiredIn(role);
+            int found = furniture.getOrDefault(kind, List.of()).size();
+            if (found != required) {
+                throw new FloorTemplateFormatException(name + " needs " + required + " " + kind + " marker(s), found " + found);
             }
         }
         return new FloorTemplate(name, role, height, Map.copyOf(palette), grid, marker, List.copyOf(seals), Map.copyOf(furniture));

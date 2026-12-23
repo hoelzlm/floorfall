@@ -16,6 +16,7 @@ import dev.crawlmode.network.MapTerrainPayload;
 import dev.crawlmode.network.PaintMapAreaPayload;
 import dev.crawlmode.network.RevealMapPayload;
 import dev.crawlmode.network.ShowFloorMapPayload;
+import dev.crawlmode.npc.CrawlNpc;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -80,6 +81,8 @@ final class FloorMapAdapter {
                 if (!other.isSpectator()) {
                     sightings.add(new Sighting(DotKind.CRAWLER, other.getBlockX(), other.getBlockZ()));
                 }
+            } else if (entity instanceof CrawlNpc) {
+                sightings.add(new Sighting(DotKind.NPC, entity.getBlockX(), entity.getBlockZ()));
             } else if (isMonster(entity)) {
                 sightings.add(new Sighting(DotKind.MONSTER, entity.getBlockX(), entity.getBlockZ()));
             }
