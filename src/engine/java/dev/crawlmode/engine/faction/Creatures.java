@@ -1,9 +1,8 @@
 package dev.crawlmode.engine.faction;
 
-import java.io.BufferedReader;
-import java.io.IOException;
+import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.content.DataFormatException;
 import java.io.Reader;
-import java.io.UncheckedIOException;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -18,27 +17,12 @@ public final class Creatures {
 
     public static Creatures load(Reader reader) {
         Map<String, Creature> byId = new LinkedHashMap<>();
-        try (BufferedReader in = new BufferedReader(reader)) {
-            String raw;
-            int number = 0;
-            while ((raw = in.readLine()) != null) {
-                number++;
-                String line = raw.strip();
-                if (line.isEmpty() || line.startsWith("#")) {
-                    continue;
-                }
-                try {
-                    Creature creature = Creature.parse(OptionLine.parse(line));
-                    if (byId.putIfAbsent(creature.id(), creature) != null) {
-                        throw new FactionFormatException("duplicate creature '" + creature.id() + "'");
-                    }
-                } catch (FactionFormatException e) {
-                    throw new FactionFormatException("line " + number + ": " + e.getMessage());
-                }
+        DataFile.of("creatures", reader).forEachLine(line -> {
+            Creature creature = Creature.parse(OptionLine.parse(line));
+            if (byId.putIfAbsent(creature.id(), creature) != null) {
+                throw new DataFormatException("duplicate creature '" + creature.id() + "'");
             }
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        });
         return new Creatures(byId);
     }
 

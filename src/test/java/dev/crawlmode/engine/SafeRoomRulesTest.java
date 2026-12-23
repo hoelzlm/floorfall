@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.StringReader;
@@ -61,21 +62,21 @@ class SafeRoomRulesTest {
 
     @Test
     void badRulesNameTheLine() {
-        var e = assertThrows(SafeRoomRulesFormatException.class,
+        var e = assertThrows(DataFormatException.class,
                 () -> SafeRoomRules.load(new StringReader("regeneration | 0\nbuffet-cooldown-ticks | soon\n")));
 
-        assertTrue(e.getMessage().startsWith("line 2"), e.getMessage());
+        assertTrue(e.getMessage().startsWith("rules.txt line 2"), e.getMessage());
     }
 
     @Test
     void missingFoodIsRejected() {
-        assertThrows(SafeRoomRulesFormatException.class,
+        assertThrows(DataFormatException.class,
                 () -> SafeRoomRules.load(new StringReader("regeneration | 0\nbuffet-cooldown-ticks | 10\n")));
     }
 
     @Test
     void unknownKeyIsRejected() {
-        assertThrows(SafeRoomRulesFormatException.class,
+        assertThrows(DataFormatException.class,
                 () -> SafeRoomRules.load(new StringReader(RULES + "bogus | 1\n")));
     }
 
@@ -231,17 +232,17 @@ class SafeRoomRulesTest {
     void malformedPantryLineFailsWithItsLineNumber() {
         String bad = RULES + "pantry | minecraft:apple\n";
 
-        SafeRoomRulesFormatException e = assertThrows(SafeRoomRulesFormatException.class,
+        DataFormatException e = assertThrows(DataFormatException.class,
                 () -> SafeRoomRules.load(new StringReader(bad)));
 
-        assertTrue(e.getMessage().startsWith("line 6:"), e.getMessage());
+        assertTrue(e.getMessage().startsWith("rules.txt line 6:"), e.getMessage());
     }
 
     @Test
     void pantryLineWithZeroCountFails() {
         String bad = RULES + "pantry | minecraft:apple | 0\n";
 
-        assertThrows(SafeRoomRulesFormatException.class, () -> SafeRoomRules.load(new StringReader(bad)));
+        assertThrows(DataFormatException.class, () -> SafeRoomRules.load(new StringReader(bad)));
     }
 
     @Test

@@ -20,7 +20,6 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class Audience {
-    private static final int TICKS_PER_SECOND = 20;
     private static final double SECONDS_PER_MINUTE = 60;
     private static final String BORED = "bored";
     private static final String MILESTONE = "milestone";
@@ -31,6 +30,8 @@ public final class Audience {
         private double viewers;
         private double idleSeconds;
         private long lastGain;
+        private long lastAudienceLine;
+        private long lastOtherLine;
         private int milestonesReached;
         private String talkingPoint = "";
         private int talkingPointWeight = -1;
@@ -45,21 +46,10 @@ public final class Audience {
         private final Map<UUID, SponsorGift> crates = new HashMap<>();
     }
 
-    private static final class HostSilence {
-        private long lastAudienceLine;
-        private long lastOtherLine;
-
-        private HostSilence(long longAgo) {
-            lastAudienceLine = longAgo;
-            lastOtherLine = longAgo;
-        }
-    }
-
     private final AudienceRules rules;
     private final Clock clock;
     private final Stage stage;
     private final Map<UUID, Following> byCrawler = new LinkedHashMap<>();
-    private final Map<UUID, HostSilence> silences = new HashMap<>();
     private final Set<UUID> cleared = new LinkedHashSet<>();
     private long ticksToSecond;
     private long lastTick;
@@ -77,6 +67,8 @@ public final class Audience {
             Following following = new Following();
             following.viewers = rules.start();
             following.lastGain = longAgo();
+            following.lastAudienceLine = longAgo();
+            following.lastOtherLine = longAgo();
             return following;
         });
     }
@@ -114,7 +106,7 @@ public final class Audience {
             win(crawler, Moment.CLOSE_KILL);
         }
         long now = clock.nowTicks();
-        following.recentKills.removeIf(at -> now - at > ticks(rules.multiKillSeconds()));
+        following.recentKills.removeIf(at -> now - at > Clock.ticks(rules.multiKillSeconds()));
         following.recentKills.add(now);
         if (following.recentKills.size() >= rules.multiKillSize()) {
             following.recentKills.clear();
@@ -168,10 +160,10 @@ public final class Audience {
         long now = clock.nowTicks();
         ticksToSecond += now - lastTick;
         lastTick = now;
-        if (ticksToSecond < TICKS_PER_SECOND) {
+        if (ticksToSecond < Clock.TICKS_PER_SECOND) {
             return List.of();
         }
-        double seconds = (double) ticksToSecond / TICKS_PER_SECOND;
+        double seconds = (double) ticksToSecond / Clock.TICKS_PER_SECOND;
         ticksToSecond = 0;
         List<Effect> effects = new ArrayList<>();
         byCrawler.forEach((crawler, following) -> {
@@ -206,15 +198,15 @@ public final class Audience {
     public List<Effect> updates(HostLineSource host, List<Effect> others) {
         long now = clock.nowTicks();
         for (Effect other : others) {
-            if (other instanceof Effect.HostSays says && !says.line().aside()) {
-                silenceOf(says.crawler()).lastOtherLine = now;
+            if (other instanceof Effect.HostSays says && !says.line().aside() && byCrawler.containsKey(says.crawler())) {
+                byCrawler.get(says.crawler()).lastOtherLine = now;
             }
         }
         List<Effect> effects = new ArrayList<>();
         cleared.forEach(crawler -> effects.add(new Effect.ClearAudience(crawler)));
         cleared.clear();
         byCrawler.forEach((crawler, following) -> {
-            speak(host, crawler, following).forEach(line -> effects.add(new Effect.HostSays(crawler, line)));
+            speak(host, following).forEach(line -> effects.add(new Effect.HostSays(crawler, line)));
             AudienceView view = viewOf(following);
             if (!view.equals(following.shown)) {
                 following.shown = view;
@@ -224,9 +216,8 @@ public final class Audience {
         return effects;
     }
 
-    private List<HostLine> speak(HostLineSource host, UUID crawler, Following following) {
+    private List<HostLine> speak(HostLineSource host, Following following) {
         long now = clock.nowTicks();
-        HostSilence silence = silenceOf(crawler);
         List<HostLine> lines = new ArrayList<>();
         while (!following.announced.isEmpty()) {
             SponsorGift gift = following.announced.remove();
@@ -234,15 +225,15 @@ public final class Audience {
                     .replace("{viewers}", AudienceView.count((long) following.viewers))
                     .replace("{sponsor}", gift.sponsor().brand()))));
         }
-        boolean mayChat = lines.isEmpty() && now - silence.lastAudienceLine >= ticks(rules.chatterGapSeconds())
-                && now - silence.lastOtherLine >= ticks(rules.silenceAfterOthersSeconds());
+        boolean mayChat = lines.isEmpty() && now - following.lastAudienceLine >= Clock.ticks(rules.chatterGapSeconds())
+                && now - following.lastOtherLine >= Clock.ticks(rules.silenceAfterOthersSeconds());
         if (mayChat && !following.talkingPoint.isEmpty()) {
             line(host, following.talkingPoint).ifPresent(lines::add);
         }
         following.talkingPoint = "";
         following.talkingPointWeight = -1;
         if (!lines.isEmpty()) {
-            silence.lastAudienceLine = now;
+            following.lastAudienceLine = now;
         }
         return lines;
     }
@@ -251,16 +242,8 @@ public final class Audience {
         return host.lineFor(HostLine.ASIDE_TOPICS + topic);
     }
 
-    private HostSilence silenceOf(UUID crawler) {
-        return silences.computeIfAbsent(crawler, id -> new HostSilence(longAgo()));
-    }
-
     private long longAgo() {
-        return clock.nowTicks() - ticks(rules.chatterGapSeconds() + rules.silenceAfterOthersSeconds() + rules.risingSeconds());
-    }
-
-    private static long ticks(double seconds) {
-        return Math.round(seconds * TICKS_PER_SECOND);
+        return clock.nowTicks() - Clock.ticks(rules.chatterGapSeconds() + rules.silenceAfterOthersSeconds() + rules.risingSeconds());
     }
 
     private void win(UUID crawler, Moment moment) {
@@ -290,7 +273,7 @@ public final class Audience {
     private double freshness(Following following, Moment moment) {
         long now = clock.nowTicks();
         Repeats before = following.repeats.getOrDefault(moment, new Repeats(0, now));
-        double remembered = Math.max(0, before.count() - (double) (now - before.at()) / ticks(rules.repeatForgottenSeconds()));
+        double remembered = Math.max(0, before.count() - (double) (now - before.at()) / Clock.ticks(rules.repeatForgottenSeconds()));
         following.repeats.put(moment, new Repeats(remembered + 1, now));
         return Math.pow(rules.repeatShare(), remembered);
     }
@@ -317,7 +300,7 @@ public final class Audience {
     }
 
     private AudienceView viewOf(Following following) {
-        boolean rising = clock.nowTicks() - following.lastGain < ticks(rules.risingSeconds());
+        boolean rising = clock.nowTicks() - following.lastGain < Clock.ticks(rules.risingSeconds());
         boolean falling = isBored(following) && following.viewers > rules.start();
         List<Milestone> milestones = rules.milestones();
         long next = following.milestonesReached < milestones.size()

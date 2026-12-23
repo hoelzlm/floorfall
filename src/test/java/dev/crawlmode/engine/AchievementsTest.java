@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.faction.Rank;
 import java.io.InputStreamReader;
 import java.io.StringReader;
@@ -37,6 +38,7 @@ class AchievementsTest {
                 TABLES, bound -> 0).withAchievements(Achievements.load(new StringReader(data)));
         engine.handle(new Event.CrawlerJoined(CARL));
         engine.handle(new Event.CrawlerJoined(DONUT));
+        engine.handle(new Event.ApocalypseCommanded());
         return engine;
     }
 
@@ -155,13 +157,28 @@ class AchievementsTest {
     }
 
     @Test
+    void aFeatBeforeTheApocalypseUnlocksNothingAndCanBeEarnedInTheCrawl() {
+        CrawlEngine engine = new CrawlEngine(new FakeClock(), new CrawlConfig(72_000), HostLineSource.SILENT, TABLES, bound -> 0)
+                .withAchievements(Achievements.load(new StringReader(DATA + "ten | kill.grunt.10 | silver | Ten!")));
+        engine.handle(new Event.CrawlerJoined(CARL));
+        assertTrue(engine.handle(new Event.Triggered(CARL, "death.fall")).isEmpty());
+        assertTrue(count(engine, 10).isEmpty());
+
+        engine.handle(new Event.ApocalypseCommanded());
+
+        assertTrue(unlocked(engine.handle(new Event.Triggered(CARL, "death.fall")), "fell"));
+        assertTrue(count(engine, 9).isEmpty());
+        assertTrue(unlocked(count(engine, 1), "ten"));
+    }
+
+    @Test
     void malformedEntriesFailLoadingWithTheLineNumber() {
-        var e = assertThrows(AchievementFormatException.class,
+        var e = assertThrows(DataFormatException.class,
                 () -> Achievements.load(new StringReader("ok | kill.grunt | copper | hi\nbad | only | three")));
         assertTrue(e.getMessage().contains("line 2"));
-        assertThrows(AchievementFormatException.class,
+        assertThrows(DataFormatException.class,
                 () -> Achievements.load(new StringReader("a | t | platinum | hi")));
-        assertThrows(AchievementFormatException.class,
+        assertThrows(DataFormatException.class,
                 () -> Achievements.load(new StringReader("a | t | copper | hi\na | t2 | copper | hi")));
     }
 

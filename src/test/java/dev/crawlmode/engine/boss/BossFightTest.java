@@ -20,16 +20,29 @@ class BossFightTest {
     private static final Ability SWEEP = ability("sweep slam cooldown=40 windup=20 range=0-9 damage=5 radius=4");
     private static final Ability BOLT = ability("bolt shoot cooldown=40 windup=20 range=0-20 damage=5 speed=1 look=ember");
     private static final Ability WIND = ability("wind overload cooldown=40 windup=80 damage=20 radius=9 breaks=30 stun=50");
+    private static final Ability SHELLS = ability("shells decoys cooldown=40 windup=26 active=60 damage=5 speed=1 count=3 look=ember breaks=1 stun=80");
     private static final double MAX_HEALTH = 200;
 
     private static final class Scene implements BossScene {
         private boolean crawler = true;
         private double health = MAX_HEALTH;
         private int helpers;
+        private boolean hidden;
+        private long now;
 
         @Override
         public boolean crawlerInLair() {
             return crawler;
+        }
+
+        @Override
+        public boolean seesACrawler() {
+            return crawler && !hidden;
+        }
+
+        @Override
+        public long now() {
+            return now;
         }
 
         @Override
@@ -78,17 +91,22 @@ class BossFightTest {
                 phases[0].attacks().getFirst(), List.of(phases), Map.of()), bound -> 0);
     }
 
+    private BossStep tick(BossFight fight) {
+        scene.now++;
+        return fight.tick(scene);
+    }
+
     private List<BossStep> run(BossFight fight, int ticks) {
         List<BossStep> steps = new ArrayList<>();
         for (int i = 0; i < ticks; i++) {
-            steps.add(fight.tick(scene));
+            steps.add(tick(fight));
         }
         return steps;
     }
 
     private void runUntil(BossFight fight, Predicate<BossStep> wanted) {
         for (int i = 0; i < 1000; i++) {
-            if (wanted.test(fight.tick(scene))) {
+            if (wanted.test(tick(fight))) {
                 return;
             }
         }
@@ -115,7 +133,7 @@ class BossFightTest {
         BossFight fight = fight(phase(1, SWEEP), phase(0.5, BOLT));
         scene.crawler = false;
         assertTrue(run(fight, 300).stream().allMatch(new BossStep.Wait()::equals));
-        assertFalse(fight.isAwake());
+        assertFalse(fight.isOnStage(scene.now()));
 
         scene.crawler = true;
         List<BossStep> steps = run(fight, BossFight.ENTRANCE_TICKS + 1);
@@ -140,7 +158,7 @@ class BossFightTest {
         assertEquals(List.of("sweep"), strikes(run(fight, 300)).stream().distinct().toList());
 
         hit(fight, 100);
-        assertEquals(new BossStep.Change(1, true), fight.tick(scene));
+        assertEquals(new BossStep.Change(1, true), tick(fight));
         List<BossStep> after = run(fight, 300);
         assertEquals(0, after.stream().filter(new BossStep.Change(1, true)::equals).count());
         assertEquals(List.of("bolt"), strikes(after).stream().distinct().toList());
@@ -151,13 +169,13 @@ class BossFightTest {
         BossFight fight = begun(phase(1, SWEEP), phase(0.6, BOLT), phase(0.3, WIND));
         hit(fight, 5000);
         assertEquals(120, scene.health, 1.0e-6);
-        assertEquals(new BossStep.Change(1, true), fight.tick(scene));
+        assertEquals(new BossStep.Change(1, true), tick(fight));
         hit(fight, 5000);
         assertEquals(120, scene.health, 1.0e-6, "while it changes phase");
         run(fight, BossFight.CHANGE_TICKS);
         hit(fight, 5000);
         assertEquals(60, scene.health, 1.0e-6);
-        assertEquals(new BossStep.Change(2, true), fight.tick(scene));
+        assertEquals(new BossStep.Change(2, true), tick(fight));
         run(fight, BossFight.CHANGE_TICKS);
         hit(fight, 5000);
         assertTrue(scene.health <= 0);
@@ -167,27 +185,111 @@ class BossFightTest {
     void leftAloneItStartsOver() {
         BossFight fight = begun(phase(1, SWEEP), phase(0.5, BOLT));
         hit(fight, 100);
-        fight.tick(scene);
+        tick(fight);
         scene.crawler = false;
 
         assertFalse(run(fight, BossFight.PATIENCE_TICKS - 1).contains(new BossStep.Reset()));
-        assertEquals(new BossStep.Reset(), fight.tick(scene));
+        assertEquals(new BossStep.Reset(), tick(fight));
         scene.health = MAX_HEALTH;
         assertTrue(run(fight, 300).stream().allMatch(new BossStep.Wait()::equals));
         scene.crawler = true;
-        assertEquals(new BossStep.Enter(true), fight.tick(scene));
+        assertEquals(new BossStep.Enter(true), tick(fight));
         assertEquals(1, fight.phase().from());
     }
 
     @Test
     void aShortStepOutOfTheRoomDoesNotEndTheFight() {
         BossFight fight = begun(phase(1, SWEEP), phase(0.5, BOLT));
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 3; i++) {
             scene.crawler = false;
             assertFalse(run(fight, BossFight.PATIENCE_TICKS - 1).contains(new BossStep.Reset()));
             scene.crawler = true;
-            fight.tick(scene);
+            assertFalse(run(fight, BossFight.PATIENCE_TICKS).contains(new BossStep.Reset()));
         }
+    }
+
+    @Test
+    void aLookInsideDoesNotMakeItForgetThatItIsAlone() {
+        BossFight fight = begun(phase(1, SWEEP), phase(0.5, BOLT));
+        List<BossStep> steps = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            scene.crawler = false;
+            steps.addAll(run(fight, 84));
+            scene.crawler = true;
+            steps.addAll(run(fight, 6));
+        }
+        assertTrue(steps.contains(new BossStep.Reset()));
+    }
+
+    @Test
+    void onlyWhoStandsInTheLairHurtsIt() {
+        BossFight fight = begun(phase(1, SWEEP), phase(0.5, BOLT));
+
+        assertTrue(fight.isHurtBy(true));
+        assertFalse(fight.isHurtBy(false));
+        scene.crawler = false;
+        run(fight, BossFight.PATIENCE_TICKS);
+        assertFalse(fight.isHurtBy(true));
+    }
+
+    @Test
+    void aLongPauseCountsAsBeingAlone() {
+        BossFight fight = begun(phase(1, SWEEP), phase(0.5, BOLT));
+        hit(fight, 50);
+        scene.now += BossFight.PATIENCE_TICKS - 1;
+        assertInstanceOf(BossStep.Act.class, tick(fight));
+        scene.now += BossFight.PATIENCE_TICKS;
+        assertEquals(new BossStep.Reset(), tick(fight));
+    }
+
+    @Test
+    void aWoundedBossThatComesBackIntoTheWorldHealsFirst() {
+        BossFight fight = fight(phase(1, SWEEP), phase(0.5, BOLT));
+        scene.health = 90;
+
+        assertEquals(new BossStep.Reset(), tick(fight));
+        scene.health = MAX_HEALTH;
+        assertEquals(new BossStep.Enter(true), tick(fight));
+    }
+
+    @Test
+    void aBossThatSeesNobodySmashesAndThenStartsOver() {
+        BossFight fight = begun(phase(1, SWEEP), phase(0.5, BOLT));
+        scene.hidden = true;
+        run(fight, BossFight.BLIND_TICKS - 1);
+        assertFalse(fight.smashes());
+        tick(fight);
+        assertTrue(fight.smashes());
+        tick(fight);
+        assertFalse(fight.smashes(), "not every tick");
+        run(fight, BossFight.SMASHES_EVERY - 1);
+        assertTrue(fight.smashes());
+
+        List<BossStep> steps = run(fight, BossFight.GIVES_UP_TICKS - BossFight.BLIND_TICKS - BossFight.SMASHES_EVERY);
+        assertEquals(new BossStep.Reset(), steps.getLast());
+        assertEquals(1, steps.stream().filter(new BossStep.Reset()::equals).count());
+    }
+
+    @Test
+    void aBossThatSeesACrawlerAgainStopsSmashing() {
+        BossFight fight = begun(phase(1, SWEEP), phase(0.5, BOLT));
+        scene.hidden = true;
+        run(fight, BossFight.BLIND_TICKS);
+        scene.hidden = false;
+        for (int i = 0; i < 300; i++) {
+            assertFalse(tick(fight) instanceof BossStep.Reset || fight.smashes());
+        }
+    }
+
+    @Test
+    void theShellGameIsBrokenOnlyOnceTheDecoysStand() {
+        BossFight fight = begun(phase(1, SHELLS), phase(0.2, BOLT));
+        runUntil(fight, new BossStep.Act(new AbilityStep.WindUp(SHELLS, true))::equals);
+        hit(fight, 5);
+        List<BossStep> steps = run(fight, SHELLS.windup());
+        assertEquals(List.of("shells"), strikes(steps));
+        hit(fight, 1);
+        assertEquals(new BossStep.Stagger(true), tick(fight));
     }
 
     @Test
@@ -215,7 +317,7 @@ class BossFightTest {
         BossFight fight = begun(phase(1, WIND), phase(0.2, BOLT));
         runUntil(fight, new BossStep.Act(new AbilityStep.WindUp(WIND, true))::equals);
         hit(fight, 20);
-        assertInstanceOf(BossStep.Act.class, fight.tick(scene));
+        assertInstanceOf(BossStep.Act.class, tick(fight));
         hit(fight, 20);
 
         List<BossStep> steps = run(fight, 51);
@@ -234,7 +336,7 @@ class BossFightTest {
         runUntil(fight, new BossStep.Act(new AbilityStep.WindUp(WIND, true))::equals);
         hit(fight, 29);
 
-        assertInstanceOf(BossStep.Act.class, fight.tick(scene));
+        assertInstanceOf(BossStep.Act.class, tick(fight));
     }
 
     @Test

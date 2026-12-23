@@ -1,7 +1,7 @@
 package dev.crawlmode.engine.arms;
 
 import dev.crawlmode.engine.content.DataFile;
-import java.io.BufferedReader;
+import dev.crawlmode.engine.content.DataFormatException;
 import java.io.Reader;
 import java.io.StringReader;
 import java.util.ArrayList;
@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Set;
 
 public final class Arsenal {
-    public static final int TICKS_PER_SECOND = 20;
     private static final String RESOURCE = "/data/crawlmode/arms/arms.txt";
 
     private final List<SignatureWeapon> weapons = new ArrayList<>();
@@ -28,23 +27,12 @@ public final class Arsenal {
 
     public static Arsenal load(Reader reader) {
         Arsenal arsenal = new Arsenal();
-        List<String> lines = new BufferedReader(reader).lines().map(String::strip).toList();
-        for (int i = 0; i < lines.size(); i++) {
-            String line = lines.get(i);
-            if (line.isEmpty() || line.startsWith("#")) {
-                continue;
-            }
-            try {
-                arsenal.read(line.split("\\s+"));
-            } catch (ArsenalFormatException e) {
-                throw new ArsenalFormatException("line " + (i + 1) + ": " + e.getMessage());
-            }
-        }
+        DataFile.of("arms.txt", reader).forEachLine(line -> arsenal.read(line.split("\\s+")));
         if (arsenal.armour == null) {
-            throw new ArsenalFormatException("missing 'armour'");
+            throw new DataFormatException("missing 'armour'");
         }
         if (arsenal.draughtCooldownSeconds == 0) {
-            throw new ArsenalFormatException("missing 'potions'");
+            throw new DataFormatException("missing 'potions'");
         }
         return arsenal;
     }
@@ -57,7 +45,7 @@ public final class Arsenal {
             return;
         }
         if (parts.length < 2) {
-            throw new ArsenalFormatException("expected '<entry> <id> ...'");
+            throw new DataFormatException("expected '<entry> <id> ...'");
         }
         String id = parts[1];
         LineOptions options = new LineOptions(parts, 2);
@@ -76,11 +64,11 @@ public final class Arsenal {
             case "armour" -> armour = new ArmourSet(id, options.whole("helmet"), options.whole("chestplate"),
                     options.whole("leggings"), options.whole("boots"), options.whole("durability"),
                     options.number("self_blast"), options.whole("rescue_cooldown"));
-            default -> throw new ArsenalFormatException("unknown entry '" + parts[0] + "'");
+            default -> throw new DataFormatException("unknown entry '" + parts[0] + "'");
         }
         options.expectNoMore();
         if (!ids.add(id)) {
-            throw new ArsenalFormatException("'" + id + "' is defined twice");
+            throw new DataFormatException("'" + id + "' is defined twice");
         }
     }
 
@@ -99,7 +87,7 @@ public final class Arsenal {
             case "boomerang" -> new WeaponAbility.Boomerang(options.number("power"), options.number("reach"));
             case "scatter" -> new WeaponAbility.Scatter(options.number("power"), options.number("reach"),
                     options.whole("pieces"));
-            default -> throw new ArsenalFormatException("unknown ability '" + name + "'");
+            default -> throw new DataFormatException("unknown ability '" + name + "'");
         };
     }
 
@@ -111,7 +99,7 @@ public final class Arsenal {
             case "smoke" -> new Payload.Smoke(options.number("seconds"));
             case "mine" -> new Payload.Mine(options.number("trigger"), options.number("arm"), options.number("seconds"));
             case "implode" -> new Payload.Implode(options.number("fuse"));
-            default -> throw new ArsenalFormatException("unknown effect '" + name + "'");
+            default -> throw new DataFormatException("unknown effect '" + name + "'");
         };
     }
 
@@ -120,7 +108,7 @@ public final class Arsenal {
         return switch (name) {
             case "health" -> Draught.Restores.HEALTH;
             case "mana" -> Draught.Restores.MANA;
-            default -> throw new ArsenalFormatException("nothing restores '" + name + "'");
+            default -> throw new DataFormatException("nothing restores '" + name + "'");
         };
     }
 

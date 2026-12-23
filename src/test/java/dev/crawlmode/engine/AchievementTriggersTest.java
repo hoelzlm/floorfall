@@ -214,13 +214,13 @@ class AchievementTriggersTest {
     void buyingAndSpendingAreAchievements() {
         String trader = Npcs.shipped().safeRoomTrader().id();
         engine.handle(new Event.NpcTalkedTo(ANA, trader, Belongings.NONE));
-        assertFalse(won(engine.handle(new Event.OfferChosen(ANA, 0, 0)), "paying-customer"));
-        assertTrue(won(engine.handle(new Event.OfferChosen(ANA, 0, 5000)), "paying-customer"));
+        assertFalse(won(engine.handle(new Event.OfferChosen(ANA, 0, 0, Set.of(trader))), "paying-customer"));
+        assertTrue(won(engine.handle(new Event.OfferChosen(ANA, 0, 5000, Set.of(trader))), "paying-customer"));
 
         List<Effect> effects = new ArrayList<>();
         while (!won(effects, "big-spender")) {
             List<Effect> floor = Stream.iterate(0, offer -> offer < 7, offer -> offer + 1)
-                    .flatMap(offer -> repeat(4, new Event.OfferChosen(ANA, offer, 5000)).stream()).toList();
+                    .flatMap(offer -> repeat(4, new Event.OfferChosen(ANA, offer, 5000, Set.of(trader))).stream()).toList();
             assertTrue(floor.stream().anyMatch(Effect.TakeCoins.class::isInstance), "nothing left to buy");
             effects.addAll(floor);
             descend();

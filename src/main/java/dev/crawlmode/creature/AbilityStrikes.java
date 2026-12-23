@@ -23,8 +23,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 final class AbilityStrikes {
-    private static final double DEEPEST_GROUND = 8;
-
     private AbilityStrikes() {}
 
     static boolean hurt(ServerLevel level, LivingEntity attacker, LivingEntity victim, DamageSource source, Ability ability, double damage) {
@@ -45,16 +43,15 @@ final class AbilityStrikes {
     }
 
     static void push(ServerLevel level, Mob mob, Ability ability, LivingEntity victim, double damage, double strength) {
-        hurt(level, mob, victim, level.damageSources().mobAttack(mob), ability, damage);
-        if (damage > 0) {
+        if (hurt(level, mob, victim, level.damageSources().mobAttack(mob), ability, damage)) {
             victim.knockback(strength, mob.getX() - victim.getX(), mob.getZ() - victim.getZ(),
                     level.damageSources().mobAttack(mob), (float) damage);
         }
     }
 
-    static Vec3 groundBelow(ServerLevel level, LivingEntity owner, Vec3 at) {
+    static Vec3 groundBelow(ServerLevel level, LivingEntity owner, Vec3 at, double deepest) {
         Vec3 from = at.add(0, 0.2, 0);
-        return level.clip(new ClipContext(from, from.add(0, -DEEPEST_GROUND, 0), ClipContext.Block.COLLIDER,
+        return level.clip(new ClipContext(from, from.add(0, -deepest, 0), ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE, owner)).getLocation();
     }
 

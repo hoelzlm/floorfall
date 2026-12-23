@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.content.DataFormatException;
 import java.io.StringReader;
 import java.util.Arrays;
 import java.util.List;
@@ -22,7 +23,7 @@ class AudienceRulesTest {
     }
 
     private static String failure(String text) {
-        return assertThrows(AudienceFormatException.class, () -> AudienceRules.load(new StringReader(text))).getMessage();
+        return assertThrows(DataFormatException.class, () -> AudienceRules.load(new StringReader(text))).getMessage();
     }
 
     @Test
@@ -48,14 +49,14 @@ class AudienceRulesTest {
                 "on-floor | 9 | 2", "repeat | 1.5 | 20", "boredom | 60", "crate | 9 | 3 | 3 | 12", "milestone | 500 | wooden",
                 "sponsor | a | A | red | kill | minecraft:cake | 1", "sponsor | a | A | FF0000 | juggling | minecraft:cake | 1",
                 "sponsor | a | A | FF0000 | kill | minecraft:cake | 1.5")) {
-            assertTrue(failure("# ok\n" + bad).startsWith("line 2: "), bad);
+            assertTrue(failure("# ok\n" + bad).startsWith("audience.txt line 2: "), bad);
         }
     }
 
     @Test
     void nothingMayBeSetTwice() {
-        assertTrue(failure("start | 5\nstart | 6").startsWith("line 2: "));
-        assertTrue(failure("milestone | 500 | copper\nmilestone | 500 | silver").startsWith("line 2: "));
+        assertTrue(failure("start | 5\nstart | 6").startsWith("audience.txt line 2: "));
+        assertTrue(failure("milestone | 500 | copper\nmilestone | 500 | silver").startsWith("audience.txt line 2: "));
     }
 
     @Test

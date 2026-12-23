@@ -60,7 +60,7 @@ Change them under *Options > Controls > Key Binds*. Everything else (opening, th
 
 | Command | What it does | Who may use it |
 | --- | --- | --- |
-| `/crawl apocalypse` | Starts the Crawl now | Operators (level 2), or a world with cheats |
+| `/crawl apocalypse` | Starts the Crawl now; after one is over, begins a new one from a clean world | Operators (level 2), or a world with cheats |
 | `/crawl spawn <faction> <rank>` | Spawns one monster, for example `/crawl spawn marble_goblins grunt` (ranks: `grunt`, `elite`, `shaman`) | Operators |
 | `/crawl calling <id>` | Gives you a Calling, for example `/crawl calling party_popper` (ids: `data/crawlmode/calling/callings.txt`) | Operators, for themselves |
 | `/crawlgame skip [minutes]` | Sets the time left on the Floor Timer. Without a number: 10 minutes, when the Stairwells open | Operators |

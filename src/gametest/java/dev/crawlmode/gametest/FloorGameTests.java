@@ -89,4 +89,55 @@ final class FloorGameTests {
             }
         });
     }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void theCommandAfterTheEndBeginsANewCrawlForEveryoneOnline(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerPlayer fallen = MockCrawlers.join(helper);
+        Crawls.apocalypse(server);
+        ServerLevel oldFloor = fallen.level();
+        Crawls.die(fallen);
+        ServerPlayer late = MockCrawlers.join(helper);
+        helper.assertValueEqual(late.level().dimension(), Level.OVERWORLD, "dimension of someone who joins after the end");
+        Crawls.apocalypse(server);
+        helper.succeedWhen(() -> {
+            for (ServerPlayer crawler : List.of(fallen, late)) {
+                helper.assertTrue(crawler.level() == server.getLevel(FLOOR_1) && crawler.level() != oldFloor,
+                        "a Crawler is on " + crawler.level().dimension().identifier());
+                helper.assertFalse(crawler.isSpectator(), "a Crawler still spectates");
+            }
+        });
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void anEliminatedSpectatorWhoWasAwayPlaysTheNextCrawl(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerPlayer fallen = MockCrawlers.join(helper);
+        ServerPlayer other = MockCrawlers.join(helper);
+        Crawls.apocalypse(server);
+        ServerLevel oldFloor = fallen.level();
+        Crawls.die(fallen);
+        MockCrawlers.leave(fallen);
+        Crawls.die(other);
+        Crawls.apocalypse(server);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(server.getLevel(FLOOR_1) != oldFloor, "Floor 1 was not replaced"))
+                .thenExecute(() -> {
+                    ServerPlayer back = MockCrawlers.comeBackWhereTheyLeft(helper, fallen);
+                    helper.assertTrue(back.level() == server.getLevel(FLOOR_1), "on " + back.level().dimension().identifier());
+                    helper.assertFalse(back.isSpectator(), "still a spectator");
+                })
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void theTimerBarDisappearsWhenTheCrawlEnds(GameTestHelper helper) {
+        ServerPlayer crawler = MockCrawlers.join(helper);
+        Crawls.apocalypse(helper.getLevel().getServer());
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertValueEqual(MockCrawlers.bars(crawler, bar -> true), 1, "timer bars"))
+                .thenExecute(() -> Crawls.die(crawler))
+                .thenWaitUntil(() -> helper.assertValueEqual(MockCrawlers.bars(crawler, bar -> true), 0, "timer bars after the end"))
+                .thenSucceed();
+    }
 }

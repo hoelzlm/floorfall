@@ -2,6 +2,8 @@ package dev.crawlmode.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.client.FloorMapSettings.Corner;
+import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.magic.KnownSpell;
 import dev.crawlmode.engine.magic.SpellDef;
 import dev.crawlmode.engine.magic.Spellbook;
@@ -42,7 +44,6 @@ public final class SpellClient {
     private static final int REPEATS_WHILE_HELD_UP_TO = 20;
     private static final int REPEAT_GAP = 3;
     private static final int ROW_SHOWN_FOR = 50;
-    private static final int TICKS_PER_SECOND = 20;
 
     private static final int HOTBAR_HALF_WIDTH = 91;
     private static final int GAP = 8;
@@ -63,7 +64,7 @@ public final class SpellClient {
     private static final int TOO_DEAR = 0xFFFF5555;
     private static final int PIP_EMPTY = 0xFF4A4A56;
 
-    private static Optional<Spellbook> book = Optional.empty();
+    private static Spellbook book;
     private static int ticks;
     private static int receivedAt;
     private static int rowUntil;
@@ -81,27 +82,31 @@ public final class SpellClient {
 
     @SubscribeEvent
     static void onRegisterPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
-        event.register(SpellbookPayload.TYPE, (payload, context) -> context.enqueueWork(() -> receive(payload.book())));
+        event.register(SpellbookPayload.TYPE, (payload, context) -> context.enqueueWork(() -> receive(payload)));
     }
 
-    private static void receive(Optional<Spellbook> received) {
-        boolean otherChoice = received.isPresent() && !received.flatMap(Spellbook::selected).map(KnownSpell::id)
-                .equals(book.flatMap(Spellbook::selected).map(KnownSpell::id));
-        boolean newSpell = known(received) > known(book);
-        if ((otherChoice || newSpell) && known(received) > 1) {
+    private static void receive(SpellbookPayload payload) {
+        Optional<String> selectedBefore = selected().map(KnownSpell::id);
+        int knownBefore = known();
+        book = payload.book().orElse(null);
+        boolean otherChoice = book != null && !selected().map(KnownSpell::id).equals(selectedBefore);
+        if ((otherChoice || known() > knownBefore) && known() > 1) {
             rowUntil = ticks + ROW_SHOWN_FOR;
         }
-        book = received;
         receivedAt = ticks;
     }
 
-    private static int known(Optional<Spellbook> in) {
-        return in.map(shown -> shown.spells().size()).orElse(0);
+    private static Optional<KnownSpell> selected() {
+        return Optional.ofNullable(book).flatMap(Spellbook::selected);
+    }
+
+    private static int known() {
+        return book == null ? 0 : book.spells().size();
     }
 
     @SubscribeEvent
     static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        book = Optional.empty();
+        book = null;
         rowUntil = 0;
     }
 
@@ -127,7 +132,7 @@ public final class SpellClient {
     }
 
     private static boolean canAct(Minecraft minecraft) {
-        return book.isPresent() && minecraft.player != null && !minecraft.player.isSpectator()
+        return book != null && minecraft.player != null && !minecraft.player.isSpectator()
                 && minecraft.gui.screen() == null;
     }
 
@@ -138,7 +143,7 @@ public final class SpellClient {
     }
 
     private static boolean repeats() {
-        return ticks - lastAsked >= REPEAT_GAP && book.flatMap(Spellbook::selected)
+        return ticks - lastAsked >= REPEAT_GAP && selected()
                 .filter(spell -> spell.cooldown() <= REPEATS_WHILE_HELD_UP_TO && cooldownLeft(spell) == 0 && affordable(spell))
                 .isPresent();
     }
@@ -162,9 +167,10 @@ public final class SpellClient {
         if (!canAct(minecraft)) {
             return;
         }
-        Spellbook shown = book.orElseThrow();
-        FloorMapSettings.Corner map = FloorMapSettings.CORNER.get();
-        int aboveMap = map == FloorMapSettings.Corner.BOTTOM_RIGHT ? FloorMapSettings.SIZE.getAsInt() + MARGIN : 0;
+        Spellbook shown = book;
+        int aboveMap = FloorMapClient.mapIn(Corner.BOTTOM_RIGHT, graphics.guiWidth(), graphics.guiHeight())
+                .map(map -> graphics.guiHeight() - map.top()).orElse(0);
+        boolean sheetOnTheRight = FloorMapClient.mapIn(Corner.BOTTOM_LEFT, graphics.guiWidth(), graphics.guiHeight()).isPresent();
         shown.selected().ifPresent(spell -> {
             int indicator = minecraft.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR ? ATTACK_INDICATOR : 0;
             int besideHotbar = graphics.guiWidth() / 2 + HOTBAR_HALF_WIDTH + GAP + indicator;
@@ -172,8 +178,8 @@ public final class SpellClient {
             int bottom = graphics.guiHeight() - (aboveMap > 0 ? aboveMap + MARGIN : 0);
             drawSelected(graphics, minecraft.font, spell, left, bottom - SLOT);
             if (aboveMap == 0) {
-                int right = map == FloorMapSettings.Corner.BOTTOM_LEFT ? graphics.guiWidth() - CharacterSheetClient.TAKEN_WIDTH
-                        : AudienceClient.leftEdgeAtTheBottom(minecraft.font, graphics.guiWidth()) - MARGIN;
+                int right = sheetOnTheRight ? graphics.guiWidth() - CharacterSheetClient.TAKEN_WIDTH
+                        : AudienceClient.leftEdgeAtTheBottom(minecraft.font, graphics.guiWidth(), graphics.guiHeight()) - MARGIN;
                 drawLabel(graphics, minecraft.font, spell, left + SLOT + 3, right, bottom - SLOT);
             }
         });
@@ -210,8 +216,8 @@ public final class SpellClient {
         graphics.fill(left + 2, top + 2, left + SLOT - 2, top + SLOT - 2, BACKGROUND);
         drawIcon(graphics, spell, left + 3, top + 3);
         int waiting = cooldownLeft(spell);
-        if (waiting >= TICKS_PER_SECOND) {
-            graphics.centeredText(font, String.valueOf(waiting / TICKS_PER_SECOND + 1), left + SLOT / 2, top + 7, TEXT);
+        if (waiting >= Clock.TICKS_PER_SECOND) {
+            graphics.centeredText(font, String.valueOf(waiting / Clock.TICKS_PER_SECOND + 1), left + SLOT / 2, top + 7, TEXT);
         } else {
             String cost = String.valueOf(spell.cost());
             graphics.text(font, cost, left + SLOT - 1 - font.width(cost), top + SLOT - 9, affordable(spell) ? COST : TOO_DEAR);

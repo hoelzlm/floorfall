@@ -67,4 +67,15 @@ class ConstantsTest {
         }
         assertTrue(found.size() == 1 && found.get(0).endsWith("x1"), literal + " must be defined once, found: " + found);
     }
+
+    @Test
+    void noProductionLiteralSpellsOutTheModIdOfAnId() throws IOException {
+        List<String> found = new ArrayList<>();
+        for (Path file : javaFiles(false)) {
+            if (Files.readString(file).contains("\"crawlmode:")) {
+                found.add(file.getFileName().toString());
+            }
+        }
+        assertTrue(found.isEmpty(), "Ids of the mod are built with ModId.of or CrawlMode.MOD_ID, found: " + found);
+    }
 }

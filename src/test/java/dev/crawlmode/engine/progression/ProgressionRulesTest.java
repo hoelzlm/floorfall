@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
@@ -21,7 +22,7 @@ class ProgressionRulesTest {
     }
 
     private static String problemWith(String text) {
-        return assertThrows(ProgressionFormatException.class, () -> ProgressionRules.load(new StringReader(text)))
+        return assertThrows(DataFormatException.class, () -> ProgressionRules.load(new StringReader(text)))
                 .getMessage();
     }
 
@@ -33,7 +34,7 @@ class ProgressionRulesTest {
         String shipped = shippedText();
         assertTrue(shipped.contains(line), line);
         String problem = problemWith(shipped.replace(line, replacement));
-        assertTrue(problem.startsWith("line " + lineOf(shipped, line) + ": "), problem);
+        assertTrue(problem.startsWith("progression.txt line " + lineOf(shipped, line) + ": "), problem);
         assertTrue(problem.contains(reason), problem);
     }
 

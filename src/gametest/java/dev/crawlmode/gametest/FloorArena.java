@@ -13,6 +13,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
@@ -83,10 +84,27 @@ record FloorArena(GameTestHelper helper, ServerPlayer crawler, ServerLevel level
     }
 
     Mob monster(double x, double z) {
-        Mob monster = EntityTypes.HUSK.create(level, EntitySpawnReason.COMMAND);
-        monster.setPos(Vec3.atLowerCornerOf(origin).add(x, 1, z));
-        level.addFreshEntity(monster);
+        return spawn(EntityTypes.HUSK, x, z);
+    }
+
+    Mob broadDummy(double x, double z) {
+        Mob monster = spawn(EntityTypes.RAVAGER, x, z);
+        monster.setNoAi(true);
         return monster;
+    }
+
+    Wolf pet(double x, double z) {
+        Wolf wolf = spawn(EntityTypes.WOLF, x, z);
+        wolf.setNoAi(true);
+        wolf.tame(crawler);
+        return wolf;
+    }
+
+    private <T extends Mob> T spawn(EntityType<T> type, double x, double z) {
+        T mob = type.create(level, EntitySpawnReason.COMMAND);
+        mob.setPos(Vec3.atLowerCornerOf(origin).add(x, 1, z));
+        level.addFreshEntity(mob);
+        return mob;
     }
 
     Mob dummy(double x, double z) {

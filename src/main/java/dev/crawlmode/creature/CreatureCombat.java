@@ -108,6 +108,10 @@ public final class CreatureCombat {
         });
     }
 
+    public static void showBar(ServerLevel level, Entity entity) {
+        entity.getExistingData(BOSS).ifPresent(boss -> boss.showBar(level));
+    }
+
     public static Optional<String> factionLedBy(Mob mob) {
         return mob.entityTags().stream().filter(tag -> tag.startsWith(Bosses.MOB_TAG))
                 .map(tag -> tag.substring(Bosses.MOB_TAG.length())).findFirst();

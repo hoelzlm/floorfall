@@ -16,6 +16,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class AbilityPuddle extends Entity {
+    private static final double DEEPEST_GROUND = 8;
     private static final int BITES_EVERY = 10;
     private static final double DEPTH = 0.5;
     private static final EntityDataAccessor<String> LOOK =
@@ -37,7 +38,7 @@ public final class AbilityPuddle extends Entity {
         AbilityPuddle puddle = new AbilityPuddle(CreatureTypes.PUDDLE.get(), level);
         puddle.ability = ability;
         puddle.owner = owner;
-        puddle.setPos(AbilityStrikes.groundBelow(level, owner, at));
+        puddle.setPos(AbilityStrikes.groundBelow(level, owner, at, DEEPEST_GROUND));
         puddle.getEntityData().set(LOOK, ability.look());
         puddle.getEntityData().set(RADIUS, (float) ability.radius());
         puddle.getEntityData().set(LASTS, ability.specials().lasts());

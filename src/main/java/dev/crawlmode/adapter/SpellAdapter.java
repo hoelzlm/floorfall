@@ -5,7 +5,6 @@ import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.magic.SpellDef;
 import dev.crawlmode.engine.magic.SpellRules;
-import dev.crawlmode.engine.magic.Spellbook;
 import dev.crawlmode.engine.magic.TomeOutcome;
 import dev.crawlmode.magic.Magic;
 import dev.crawlmode.magic.Spells;
@@ -94,17 +93,17 @@ final class SpellAdapter {
     }
 
     static void show(MinecraftServer server, Effect.ShowSpellbook show) {
-        send(server, show.crawler(), Optional.of(show.book()));
+        send(server, show.crawler(), new SpellbookPayload(Optional.of(show.book())));
     }
 
     static void clear(MinecraftServer server, Effect.ClearSpellbook clear) {
-        send(server, clear.crawler(), Optional.empty());
+        send(server, clear.crawler(), new SpellbookPayload(Optional.empty()));
     }
 
-    private static void send(MinecraftServer server, UUID crawler, Optional<Spellbook> book) {
+    private static void send(MinecraftServer server, UUID crawler, SpellbookPayload payload) {
         ServerPlayer player = server.getPlayerList().getPlayer(crawler);
         if (player != null && player.connection.hasChannel(SpellbookPayload.TYPE)) {
-            PacketDistributor.sendToPlayer(player, new SpellbookPayload(book));
+            PacketDistributor.sendToPlayer(player, payload);
         }
     }
 }

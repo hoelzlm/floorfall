@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.progression;
 
+import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
@@ -16,7 +17,6 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class Progression {
-    private static final double TICKS_PER_SECOND = 20;
     private static final String LEVEL_UP_TOPIC = "level-up";
     private static final String LEVEL_PLACEHOLDER = "{level}";
 
@@ -131,7 +131,7 @@ public final class Progression {
     }
 
     public void tick(long nowTicks, Set<UUID> present) {
-        double seconds = (nowTicks - lastTick) / TICKS_PER_SECOND;
+        double seconds = (double) (nowTicks - lastTick) / Clock.TICKS_PER_SECOND;
         lastTick = nowTicks;
         byCrawler.forEach((crawler, progress) -> {
             if (present.contains(crawler)) {

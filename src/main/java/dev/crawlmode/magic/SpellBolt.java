@@ -1,6 +1,8 @@
 package dev.crawlmode.magic;
 
 import dev.crawlmode.combat.Monsters;
+import dev.crawlmode.combat.Show;
+import dev.crawlmode.combat.Targets;
 import dev.crawlmode.enchanting.Enchanting;
 import dev.crawlmode.engine.homing.Homing;
 import dev.crawlmode.engine.magic.SpellStrength;
@@ -73,7 +75,7 @@ public final class SpellBolt extends ThrowableProjectile {
             if (tickCount > flight) {
                 fizzleOut(level, position());
             } else {
-                SpellShow.cloud(level, SpellShow.mote(colour), position().subtract(getDeltaMovement().scale(0.5)), 3, 0.06, 0.01);
+                Show.puff(level, SpellShow.mote(colour), position().subtract(getDeltaMovement().scale(0.5)), 3, 0.06, 0.01);
             }
         }
     }
@@ -83,8 +85,8 @@ public final class SpellBolt extends ThrowableProjectile {
         super.onHitEntity(hit);
         if (level() instanceof ServerLevel level && hit.getEntity() instanceof LivingEntity victim
                 && getOwner() instanceof LivingEntity caster) {
-            SpellTargets.hurt(level, this, caster, victim, damage);
-            SpellTargets.push(victim, getDeltaMovement().normalize().scale(PUSH), 1);
+            SpellDamage.hurt(level, this, caster, victim, damage);
+            Targets.push(victim, getDeltaMovement().normalize().scale(PUSH), 1);
         }
     }
 
@@ -100,9 +102,9 @@ public final class SpellBolt extends ThrowableProjectile {
     }
 
     private void fizzleOut(ServerLevel level, Vec3 at) {
-        SpellShow.cloud(level, SpellShow.mote(colour), at, 14, 0.1, 0.12);
-        SpellShow.cloud(level, SpellShow.rune(colour), at, 3, 0.2, 0.05);
-        SpellShow.sound(level, at, SoundEvents.SHULKER_BULLET_HIT, 0.5F, 1.5F);
+        Show.puff(level, SpellShow.mote(colour), at, 14, 0.1, 0.12);
+        Show.puff(level, SpellShow.rune(colour), at, 3, 0.2, 0.05);
+        Show.sound(level, at, SoundEvents.SHULKER_BULLET_HIT, 0.5F, 1.5F);
         discard();
     }
 }

@@ -2,6 +2,7 @@ package dev.crawlmode.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.client.FloorMapSettings.Corner;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.network.CharacterSheetPayload;
 import java.util.Optional;
@@ -43,12 +44,12 @@ public final class CharacterSheetClient {
     private static final int MANA_LIGHT = 0xFF4F8DF5;
     private static final int MANA_DARK = 0xFF2A53B8;
 
-    private static Optional<CharacterSheet> sheet = Optional.empty();
+    private static CharacterSheet sheet;
 
     private CharacterSheetClient() {}
 
     static Optional<CharacterSheet> sheet() {
-        return sheet;
+        return Optional.ofNullable(sheet);
     }
 
     @SubscribeEvent
@@ -59,12 +60,12 @@ public final class CharacterSheetClient {
     @SubscribeEvent
     static void onRegisterPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
         event.register(CharacterSheetPayload.TYPE,
-                (payload, context) -> context.enqueueWork(() -> sheet = payload.sheet()));
+                (payload, context) -> context.enqueueWork(() -> sheet = payload.sheet().orElse(null)));
     }
 
     @SubscribeEvent
     static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        sheet = Optional.empty();
+        sheet = null;
     }
 
     @SubscribeEvent
@@ -74,7 +75,7 @@ public final class CharacterSheetClient {
             if (minecraft.player == null || minecraft.gui.screen() != null) {
                 continue;
             }
-            if (sheet.isPresent()) {
+            if (sheet != null) {
                 minecraft.gui.setScreen(new CharacterSheetScreen());
             } else {
                 minecraft.player.sendOverlayMessage(Component.translatable("screen.crawlmode.character_sheet.closed"));
@@ -90,11 +91,11 @@ public final class CharacterSheetClient {
 
     private static void drawHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (sheet.isEmpty() || minecraft.player == null || minecraft.gui.screen() != null) {
+        if (sheet == null || minecraft.player == null || minecraft.gui.screen() != null) {
             return;
         }
-        CharacterSheet shown = sheet.get();
-        boolean mapInTheWay = FloorMapSettings.CORNER.get() == FloorMapSettings.Corner.BOTTOM_LEFT;
+        CharacterSheet shown = sheet;
+        boolean mapInTheWay = FloorMapClient.mapIn(Corner.BOTTOM_LEFT, graphics.guiWidth(), graphics.guiHeight()).isPresent();
         int left = mapInTheWay ? graphics.guiWidth() - WIDTH - MARGIN : MARGIN;
         int top = graphics.guiHeight() - HEIGHT;
         Component level = Component.translatable("hud.crawlmode.level", shown.level());

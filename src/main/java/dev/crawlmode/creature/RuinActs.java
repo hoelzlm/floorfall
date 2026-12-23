@@ -12,7 +12,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -67,7 +66,8 @@ final class RuinActs {
             }
             case TOSS -> toss(level, ability);
             case ERUPT -> {
-                place = groundUnder(level, target == null ? mob : target);
+                LivingEntity under = target == null ? mob : target;
+                place = AbilityStrikes.groundBelow(level, under, under.position(), GROUND_BELOW);
                 ring(level, ability, place, ability.radius());
             }
             case WHIRL -> whirl(level, ability);
@@ -113,7 +113,7 @@ final class RuinActs {
         mob.resetFallDistance();
         for (LivingEntity victim : AbilityStrikes.foesIn(level, mob, mob.getBoundingBox().inflate(POUNCE_REACH))) {
             if (struck.add(victim.getUUID())) {
-                push(level, ability, victim, ability.damage(), 0.6);
+                AbilityStrikes.push(level, mob, ability, victim, ability.damage(), 0.6);
                 mob.setDeltaMovement(heading.scale(-0.15));
             }
         }
@@ -161,7 +161,7 @@ final class RuinActs {
     private void whirl(ServerLevel level, Ability ability) {
         for (LivingEntity victim : AbilityStrikes.foesIn(level, mob, mob.getBoundingBox().inflate(ability.radius(), 0, ability.radius()))) {
             if (mob.distanceTo(victim) <= ability.radius() && mob.getSensing().hasLineOfSight(victim)) {
-                push(level, ability, victim, ability.damage(), WHIRL_PUSH);
+                AbilityStrikes.push(level, mob, ability, victim, ability.damage(), WHIRL_PUSH);
             }
         }
         for (int lamp = 0; lamp < 3; lamp++) {
@@ -178,17 +178,10 @@ final class RuinActs {
             Vec3 way = victim.position().subtract(place);
             if (ripple.hits(elapsed, way.horizontalDistance(), way.y) && mob.getSensing().hasLineOfSight(victim)
                     && struck.add(victim.getUUID())) {
-                push(level, ability, victim, ability.damage(), WHIRL_PUSH);
+                AbilityStrikes.push(level, mob, ability, victim, ability.damage(), WHIRL_PUSH);
             }
         }
         ring(level, ability, place, ripple.radiusAt(elapsed));
-    }
-
-    private void push(ServerLevel level, Ability ability, LivingEntity victim, double damage, double strength) {
-        if (AbilityStrikes.hurt(level, mob, victim, level.damageSources().mobAttack(mob), ability, damage)) {
-            victim.knockback(strength, mob.getX() - victim.getX(), mob.getZ() - victim.getZ(),
-                    level.damageSources().mobAttack(mob), (float) damage);
-        }
     }
 
     private static void ring(ServerLevel level, Ability ability, Vec3 centre, double radius) {
@@ -197,11 +190,5 @@ final class RuinActs {
             double turn = 2 * Math.PI * i / points;
             AbilityStrikes.particles(level, ability, centre.add(Math.cos(turn) * radius, 0.15, Math.sin(turn) * radius), 1, 0.02, 0);
         }
-    }
-
-    private static Vec3 groundUnder(ServerLevel level, LivingEntity entity) {
-        Vec3 from = entity.position().add(0, 0.1, 0);
-        return level.clip(new ClipContext(from, from.subtract(0, GROUND_BELOW, 0), ClipContext.Block.COLLIDER,
-                ClipContext.Fluid.NONE, entity)).getLocation();
     }
 }

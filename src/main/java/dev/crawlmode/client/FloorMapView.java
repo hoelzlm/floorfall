@@ -43,7 +43,7 @@ final class FloorMapView {
     private final Set<MapCell> doors = new HashSet<>();
     private final Set<Terrain> kinds = new HashSet<>();
     private List<MapDot> dots = List.of();
-    private Optional<Changes> changes = Optional.empty();
+    private Changes changes;
     private int floor = NO_FLOOR;
 
     boolean isEmpty() {
@@ -66,7 +66,7 @@ final class FloorMapView {
             doors.clear();
             kinds.clear();
             dots = List.of();
-            changes = Optional.empty();
+            changes = null;
             this.floor = floor;
         }
     }
@@ -93,12 +93,12 @@ final class FloorMapView {
     }
 
     private void changed(Changes more) {
-        changes = Optional.of(changes.map(more::with).orElse(more));
+        changes = changes == null ? more : more.with(changes);
     }
 
     Optional<Changes> takeChanges() {
-        Optional<Changes> taken = changes;
-        changes = Optional.empty();
+        Optional<Changes> taken = Optional.ofNullable(changes);
+        changes = null;
         return taken;
     }
 

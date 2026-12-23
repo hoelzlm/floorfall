@@ -5,7 +5,6 @@ import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.progression.Bonus;
-import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.ProgressionRules;
 import dev.crawlmode.network.CharacterSheetPayload;
 import dev.crawlmode.network.SpendStatPointsPayload;
@@ -74,23 +73,23 @@ final class ProgressionAdapter {
     }
 
     static void show(MinecraftServer server, Effect.ShowCharacterSheet show) {
-        update(server, show.crawler(), Optional.of(show.sheet()));
+        update(server, show.crawler(), new CharacterSheetPayload(Optional.of(show.sheet())));
     }
 
     static void clear(MinecraftServer server, Effect.ClearCharacterSheet clear) {
-        update(server, clear.crawler(), Optional.empty());
+        update(server, clear.crawler(), new CharacterSheetPayload(Optional.empty()));
     }
 
-    private static void update(MinecraftServer server, UUID crawler, Optional<CharacterSheet> sheet) {
+    private static void update(MinecraftServer server, UUID crawler, CharacterSheetPayload payload) {
         ServerPlayer player = server.getPlayerList().getPlayer(crawler);
         if (player == null) {
             return;
         }
         for (AttributeBonus applied : attributeBonuses()) {
-            applied.set(player, sheet.map(s -> s.bonus(applied.bonus())).orElse(0.0));
+            applied.set(player, payload.sheet().map(s -> s.bonus(applied.bonus())).orElse(0.0));
         }
         if (player.connection.hasChannel(CharacterSheetPayload.TYPE)) {
-            PacketDistributor.sendToPlayer(player, new CharacterSheetPayload(sheet));
+            PacketDistributor.sendToPlayer(player, payload);
         }
     }
 }

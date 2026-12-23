@@ -31,6 +31,9 @@ elimination: Splat! Thank you for your service as a cautionary tale. Spectator s
 game-over: Oh dear, you died alone, with nobody to laugh at you except me and several million viewers! Another Crawl, or do you flee?
 game-over: Game over, contestant! A dazzling failure. Shall we begin again, or will you slink away?
 
+crawl-over: You are late, contestant! The Crawl is over and they are sweeping up the confetti. The world is yours again, until somebody starts the next one!
+crawl-over: Ooh, awkward! The show has already ended. Stay up here in the fresh air, the next season will find you soon enough!
+
 win: Congratulations, survivor! You passed the last stairwell. The audience weeps. So do I, a little. Take your loot and go.
 win: Incredible! Against all odds and several of my best traps, you have won the Crawl. Off you go, with your spoils!
 lootbox.poof: You opened a Loot Box in the open? Nothing happens. The box simply... pops. Safe Rooms exist for a reason, contestant!
@@ -48,6 +51,7 @@ pet.rests: Your Boxling has shut its lid and is not taking visitors! One minute 
 pet.rests: Down goes the Boxling! Not dead, contestant, only deeply offended. It will be back!
 pet.awake: The lid is open! Your Boxling is back, and it is holding a grudge!
 pet.awake: Naptime is over! Your Boxling is hungry again, so point it at something!
+pet.not-yet: That egg only hatches in a running Crawl, contestant! Keep it warm, keep it safe, and stop shaking it!
 pet.enough: One Boxling per contestant! The insurance people were very clear about that. Keep the egg!
 
 # {spell} becomes the name of the Spell, {rank} the rank reached.
@@ -64,7 +68,7 @@ calling.offer: Career day! We went through your footage: {reason}! So how about 
 calling.offer: Every star needs a Calling! {calling} has your name on it, because {reason}! Choose within a minute, or I choose!
 calling.chosen: {calling}! It is on your badge, it is on your tombstone, it is official!
 calling.chosen: Ladies, gentlemen and others: the {calling}! Please keep hands and tentacles inside the vehicle!
-calling.chosen: A {calling}! Your family will tell the neighbours you work in an office!
+calling.chosen: Say hello to the {calling}! Your family will tell the neighbours you work in an office!
 calling.host-picked: Time is up, and I love deciding things for people! You are the {calling} now, since {reason}!
 calling.host-picked: Too slow! The audience voted, I ignored them, and you are the {calling}!
 

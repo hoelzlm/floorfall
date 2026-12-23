@@ -217,6 +217,11 @@ public class CrawlCreature extends Monster {
     }
 
     @Override
+    protected boolean canRide(Entity vehicle) {
+        return false;
+    }
+
+    @Override
     public boolean removeWhenFarAway(double distanceSquared) {
         return false;
     }

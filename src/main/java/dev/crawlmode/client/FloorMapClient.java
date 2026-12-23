@@ -2,12 +2,14 @@ package dev.crawlmode.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.client.FloorMapSettings.Corner;
 import dev.crawlmode.network.MapDoorsPayload;
 import dev.crawlmode.network.MapDotsPayload;
 import dev.crawlmode.network.MapTerrainPayload;
 import dev.crawlmode.network.PaintMapAreaPayload;
 import dev.crawlmode.network.RevealMapPayload;
 import dev.crawlmode.network.ShowFloorMapPayload;
+import java.util.Optional;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -148,26 +150,23 @@ public final class FloorMapClient {
     }
 
     private static int spaceAboveEffectIcons(GuiGraphicsExtractor graphics) {
-        boolean inTheWay = mapVisible(Minecraft.getInstance()) && FloorMapSettings.CORNER.get() == FloorMapSettings.Corner.TOP_RIGHT;
-        return inTheWay ? placement(graphics.guiWidth(), graphics.guiHeight()).bottom() : 0;
+        return mapIn(Corner.TOP_RIGHT, graphics.guiWidth(), graphics.guiHeight()).map(FloorMapPlacement::bottom).orElse(0);
     }
 
     private static FloorMapPlacement placement(int guiWidth, int guiHeight) {
         return FloorMapPlacement.of(guiWidth, guiHeight, FloorMapSettings.SIZE.getAsInt(), FloorMapSettings.CORNER.get());
     }
 
+    static Optional<FloorMapPlacement> mapIn(Corner corner, int guiWidth, int guiHeight) {
+        return FloorMapSettings.CORNER.get() == corner && mapVisible(Minecraft.getInstance())
+                ? Optional.of(placement(guiWidth, guiHeight)) : Optional.empty();
+    }
+
     record TopSpace(int left, int right) {}
 
     static TopSpace freeTopSpace(int guiWidth, int guiHeight) {
-        if (!mapVisible(Minecraft.getInstance())) {
-            return new TopSpace(0, guiWidth);
-        }
-        FloorMapPlacement map = placement(guiWidth, guiHeight);
-        return switch (FloorMapSettings.CORNER.get()) {
-            case TOP_LEFT -> new TopSpace(map.right(), guiWidth);
-            case TOP_RIGHT -> new TopSpace(0, map.left());
-            case BOTTOM_LEFT, BOTTOM_RIGHT -> new TopSpace(0, guiWidth);
-        };
+        return new TopSpace(mapIn(Corner.TOP_LEFT, guiWidth, guiHeight).map(FloorMapPlacement::right).orElse(0),
+                mapIn(Corner.TOP_RIGHT, guiWidth, guiHeight).map(FloorMapPlacement::left).orElse(guiWidth));
     }
 
     private static boolean mapVisible(Minecraft minecraft) {

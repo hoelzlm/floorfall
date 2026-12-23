@@ -1,8 +1,10 @@
 package dev.crawlmode.gametest;
 
 import dev.crawlmode.audience.SponsorCrate;
+import dev.crawlmode.creature.CrawlCreature;
 import dev.crawlmode.engine.audience.AudienceView;
 import dev.crawlmode.engine.audience.Trend;
+import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.network.AudiencePayload;
 import dev.crawlmode.network.HostLinePayload;
 import java.util.List;
@@ -14,6 +16,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -117,5 +121,47 @@ final class AudienceGameTests {
         Crawls.die(crawler);
         helper.assertTrue(MockCrawlers.received(crawler, AudiencePayload.class).getLast().view().isEmpty(), "viewers still shown");
         helper.succeed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void aMonsterLeftBehindByAnotherWinsNoViewers(GameTestHelper helper) {
+        ServerPlayer crawler = MockCrawlers.join(helper);
+        Crawls.apocalypse(helper.getLevel().getServer());
+        CrawlCreature rider = CreatureGameTests.spawn(helper, "dune_dingoes", Rank.GRUNT, 4, 4);
+        rider.hurtServer(helper.getLevel(), helper.getLevel().damageSources().genericKill(), Float.MAX_VALUE);
+        CrawlCreature loose = helper.getLevel().getEntitiesOfClass(CrawlCreature.class, rider.getBoundingBox().inflate(4), LivingEntity::isAlive)
+                .getFirst();
+        loose.hurtServer(helper.getLevel(), crawler.damageSources().playerAttack(crawler), Float.MAX_VALUE);
+        helper.assertTrue(loose.isDeadOrDying(), "it survived");
+        helper.assertValueEqual(view(crawler).viewers(), (long) START, "viewers");
+        helper.succeed();
+    }
+
+    private static void aKillWithAThrownExplosiveIsAKillWithANewWeapon(GameTestHelper helper, String explosive) {
+        FloorArena arena = FloorArena.enter(helper);
+        ServerPlayer crawler = arena.crawler();
+        crawler.setXRot(45);
+        crawler.setPermanentlyInvulnerable(true);
+        crawler.setItemInHand(InteractionHand.MAIN_HAND, ArmsBench.stack(explosive));
+        Mob monster = arena.dummy(5, 6.5);
+        monster.setHealth(1);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(arena.isAwake(), "the Floor does not tick yet"))
+                .thenExecute(() -> ArmsBench.use(crawler))
+                .thenWaitUntil(() -> helper.assertTrue(monster.isDeadOrDying(), "the monster is alive"))
+                .thenWaitUntil(() -> helper.assertTrue(MockCrawlers.received(crawler, AudiencePayload.class).stream()
+                        .flatMap(payload -> payload.view().stream()).map(AudienceView::viewers).toList()
+                        .contains((long) START + KILL + EXPLOSION + NEW_WEAPON), "viewers after the kill: " + view(crawler).viewers()))
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void aJugOfFirewaterIsANewWeapon(GameTestHelper helper) {
+        aKillWithAThrownExplosiveIsAKillWithANewWeapon(helper, "firewater_jug");
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void aChimneyBombIsANewWeapon(GameTestHelper helper) {
+        aKillWithAThrownExplosiveIsAKillWithANewWeapon(helper, "chimney_bomb");
     }
 }

@@ -10,10 +10,15 @@ public final class BossFight {
     public static final int ENTRANCE_TICKS = 60;
     public static final int CHANGE_TICKS = 40;
     public static final int PATIENCE_TICKS = 100;
+    public static final int BLIND_TICKS = 60;
+    public static final int SMASHES_EVERY = 10;
+    public static final int GIVES_UP_TICKS = 200;
     public static final double GUARDED_SHARE = 0.2;
     public static final double STAGGERED_SHARE = 1.5;
 
     private enum Mood { WAITING, ENTERING, FIGHTING, CHANGING, STAGGERED }
+
+    private static final long NEVER = -1;
 
     private final List<BossPhase> phases;
     private final IntUnaryOperator random;
@@ -22,6 +27,9 @@ public final class BossFight {
     private int phase;
     private int left;
     private int lonely;
+    private int blind;
+    private boolean smashes;
+    private long lastTick = NEVER;
     private double pressure;
     private boolean staggerShown;
 
@@ -32,12 +40,17 @@ public final class BossFight {
     }
 
     public BossStep tick(BossScene scene) {
-        lonely = scene.crawlerInLair() ? 0 : lonely + 1;
-        if (lonely >= PATIENCE_TICKS && (mood != Mood.WAITING || scene.healthShare() < 1)) {
+        boolean wasAway = lastTick == NEVER ? scene.healthShare() < 1 : scene.now() - lastTick > PATIENCE_TICKS;
+        lastTick = scene.now();
+        lonely = wasAway ? PATIENCE_TICKS : count(lonely, !scene.crawlerInLair(), PATIENCE_TICKS);
+        boolean seesNobody = mood == Mood.FIGHTING && scene.crawlerInLair() && !scene.seesACrawler();
+        blind = count(blind, seesNobody, GIVES_UP_TICKS);
+        smashes = seesNobody && blind >= BLIND_TICKS && (blind - BLIND_TICKS) % SMASHES_EVERY == 0;
+        if (lonely >= PATIENCE_TICKS && (isAwake() || scene.healthShare() < 1) || blind >= GIVES_UP_TICKS) {
             return reset();
         }
         return switch (mood) {
-            case WAITING -> lonely == 0 ? enter() : new BossStep.Wait();
+            case WAITING -> scene.seesACrawler() ? enter() : new BossStep.Wait();
             case ENTERING -> --left > 0 ? new BossStep.Enter(false) : fight(scene);
             case CHANGING -> --left > 0 ? new BossStep.Change(phase, false) : fight(scene);
             case STAGGERED -> stagger(scene);
@@ -45,7 +58,12 @@ public final class BossFight {
         };
     }
 
+    private static int count(int ticks, boolean goesOn, int most) {
+        return Math.clamp(ticks + (goesOn ? 1 : -1), 0, most);
+    }
+
     private BossStep enter() {
+        lonely = 0;
         mood = Mood.ENTERING;
         left = ENTRANCE_TICKS;
         return new BossStep.Enter(true);
@@ -88,6 +106,8 @@ public final class BossFight {
     private BossStep reset() {
         phase = 0;
         lonely = 0;
+        blind = 0;
+        smashes = false;
         mood = Mood.WAITING;
         routine = AbilityRoutine.varied(phases.getFirst().attacks(), random);
         return new BossStep.Reset();
@@ -119,6 +139,9 @@ public final class BossFight {
     }
 
     private void press(double admitted) {
+        if (routine.isWindingUp() && !routine.current().orElseThrow().kind().breaksInItsWindup()) {
+            return;
+        }
         pressure += admitted;
         routine.current().map(Ability::specials).filter(specials -> specials.breaks() > 0 && pressure >= specials.breaks())
                 .ifPresent(specials -> stagger(specials.stun()));
@@ -128,11 +151,23 @@ public final class BossFight {
         return mood == Mood.FIGHTING || mood == Mood.STAGGERED;
     }
 
+    public boolean isHurtBy(boolean strikerInLair) {
+        return strikerInLair && isOpenToHarm();
+    }
+
+    public boolean smashes() {
+        return smashes;
+    }
+
     public boolean isGuarded(int helpers) {
         return helpers > 0 && mood != Mood.STAGGERED && phases.get(phase).guarded();
     }
 
-    public boolean isAwake() {
+    public boolean isOnStage(long now) {
+        return isAwake() && now - lastTick <= PATIENCE_TICKS;
+    }
+
+    private boolean isAwake() {
         return mood != Mood.WAITING;
     }
 

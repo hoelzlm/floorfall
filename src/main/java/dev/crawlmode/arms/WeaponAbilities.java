@@ -1,6 +1,10 @@
 package dev.crawlmode.arms;
 
+import dev.crawlmode.combat.Show;
+import dev.crawlmode.combat.Targets;
+import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.arms.Aim;
+import dev.crawlmode.engine.arms.Sight;
 import dev.crawlmode.engine.arms.WeaponAbility;
 import java.util.List;
 import java.util.Optional;
@@ -20,12 +24,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 final class WeaponAbilities {
-    private static final double SLAM_PUSH = 0.9;
-    private static final double SLAM_LIFT = 0.45;
     private static final double LUNGE_SPEED_PER_BLOCK = 0.28;
     private static final double LUNGE_LIFT = 0.15;
-    private static final double LUNGE_MARGIN = 0.7;
-    private static final int CHILL_AMPLIFIER = 3;
     private static final double MUZZLE_BELOW_THE_EYE = 0.3;
     private static final double MUZZLE_AHEAD = 1.2;
     private static final int FROST_FLAKES = 90;
@@ -67,6 +67,10 @@ final class WeaponAbilities {
         };
     }
 
+    private static Optional<LivingEntity> aimedAt(ServerPlayer crawler, ServerLevel level, double reach) {
+        return Targets.aimedAt(crawler, Targets.monstersSeen(crawler, level, reach), reach, Sight.WEAPON);
+    }
+
     private static Vec3 muzzle(ServerPlayer crawler) {
         return crawler.getEyePosition().add(0, -MUZZLE_BELOW_THE_EYE, 0).add(crawler.getLookAngle().scale(MUZZLE_AHEAD));
     }
@@ -78,8 +82,7 @@ final class WeaponAbilities {
     private static boolean slam(WeaponAbility.Slam slam, ServerLevel level, ServerPlayer crawler) {
         for (LivingEntity monster : Targets.monstersSeen(crawler, level, slam.reach())) {
             strike(level, monster, crawler, crawler, slam.power());
-            Vec3 away = monster.position().subtract(crawler.position()).horizontal().normalize();
-            Targets.push(monster, away.scale(SLAM_PUSH).add(0, SLAM_LIFT, 0));
+            Targets.push(monster, monster.position().subtract(crawler.position()), WeaponAbility.Slam.SHOVE);
         }
         Vec3 ground = crawler.position().add(0, 0.15, 0);
         for (double radius = 1.5; radius <= slam.reach(); radius += 1.5) {
@@ -95,7 +98,7 @@ final class WeaponAbilities {
     private static boolean lunge(WeaponAbility.Lunge lunge, ServerLevel level, ServerPlayer crawler) {
         Vec3 ahead = Vec3.directionFromRotation(0, crawler.getYRot());
         Vec3 path = ahead.scale(lunge.reach());
-        for (LivingEntity monster : Targets.monstersAlong(level, crawler, path, LUNGE_MARGIN)) {
+        for (LivingEntity monster : Targets.monstersAlong(level, crawler, path, WeaponAbility.Lunge.MARGIN)) {
             strike(level, monster, crawler, crawler, lunge.power());
             Show.puff(level, ParticleTypes.CRIT, monster.getBoundingBox().getCenter(), 12, 0.3, 0.2);
         }
@@ -129,7 +132,7 @@ final class WeaponAbilities {
 
     private static boolean vent(WeaponAbility.Vent vent, ServerLevel level, ServerPlayer crawler, ItemStack stack) {
         int grudges = stack.getOrDefault(Arms.GRUDGES.get(), 0);
-        Optional<LivingEntity> target = Targets.aimedAt(crawler, level, vent.reach());
+        Optional<LivingEntity> target = aimedAt(crawler, level, vent.reach());
         if (grudges == 0 || target.isEmpty()) {
             return false;
         }
@@ -144,7 +147,7 @@ final class WeaponAbilities {
     }
 
     private static boolean chain(WeaponAbility.Chain chain, ServerLevel level, ServerPlayer crawler) {
-        Optional<LivingEntity> aimed = Targets.aimedAt(crawler, level, chain.reach());
+        Optional<LivingEntity> aimed = aimedAt(crawler, level, chain.reach());
         if (aimed.isEmpty()) {
             return false;
         }
@@ -152,7 +155,7 @@ final class WeaponAbilities {
         List<LivingEntity> monsters = Stream.concat(Stream.of(first),
                 Targets.monstersSeen(first, level, chain.jump() * chain.most()).stream().filter(m -> m != first)).toList();
         Vec3 from = muzzle(crawler);
-        for (int index : Aim.chain(monsters.stream().map(Targets::middle).toList(), 0, chain.jump(), chain.most())) {
+        for (int index : Aim.chain(monsters.stream().map(Targets::centre).toList(), 0, chain.jump(), chain.most())) {
             LivingEntity monster = monsters.get(index);
             Vec3 to = monster.getBoundingBox().getCenter();
             Show.line(level, ParticleTypes.ELECTRIC_SPARK, from, to);
@@ -164,10 +167,10 @@ final class WeaponAbilities {
     }
 
     private static boolean frost(WeaponAbility.Frost frost, ServerLevel level, ServerPlayer crawler) {
-        int ticks = (int) (frost.seconds() * 20);
+        int ticks = Clock.ticks(frost.seconds());
         for (LivingEntity monster : Targets.monstersAhead(crawler, level, frost.reach())) {
             strike(level, monster, crawler, crawler, frost.power());
-            monster.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, CHILL_AMPLIFIER), crawler);
+            monster.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, WeaponAbility.Frost.SLOWNESS_LEVEL - 1), crawler);
             Show.puff(level, ParticleTypes.SNOWFLAKE, monster.getBoundingBox().getCenter(), 15, 0.4, 0.05);
         }
         Vec3 mouth = muzzle(crawler);

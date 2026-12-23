@@ -18,6 +18,7 @@ import java.io.StringReader;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -76,7 +77,7 @@ class NpcsInTheCrawlTest {
     }
 
     private static List<Effect> buy(CrawlEngine engine, UUID crawler, int offer, int coins) {
-        return engine.handle(new Event.OfferChosen(crawler, offer, coins));
+        return engine.handle(new Event.OfferChosen(crawler, offer, coins, Set.of("shop")));
     }
 
     private static boolean sold(List<Effect> effects) {
@@ -107,6 +108,31 @@ class NpcsInTheCrawlTest {
         CrawlEngine engine = crawl(ANA);
         talk(engine, ANA, "shop");
         assertEquals(List.of(new Effect.ShowShop(ANA, new Shop("shop", List.of(new Offer(BREAD, 20, 2))))), buy(engine, ANA, 0, 19));
+    }
+
+    @Test
+    void aTradeEndsWhenItsTraderIsNotBesideTheCrawler() {
+        CrawlEngine engine = crawl(ANA);
+        talk(engine, ANA, "shop");
+        assertEquals(List.of(new Effect.CloseShop(ANA)), engine.handle(new Event.OfferChosen(ANA, 0, 100, Set.of("host"))));
+        assertEquals(List.of(), buy(engine, ANA, 0, 100));
+    }
+
+    @Test
+    void aTradeEndsWithTheStayInTheSafeRoom() {
+        CrawlEngine engine = crawl(ANA);
+        engine.handle(new Event.SafeRoomDoorUsed(ANA, new DoorPos(1, 0, 64, 0, DoorFacing.NORTH)));
+        talk(engine, ANA, "shop");
+        assertTrue(engine.handle(new Event.SafeRoomExited(ANA)).contains(new Effect.CloseShop(ANA)));
+        assertEquals(List.of(), buy(engine, ANA, 0, 100));
+    }
+
+    @Test
+    void aTradeEndsWithTheDescent() {
+        CrawlEngine engine = crawl(ANA);
+        talk(engine, ANA, "shop");
+        descend(engine, ANA);
+        assertEquals(List.of(), buy(engine, ANA, 0, 100));
     }
 
     @Test
@@ -191,6 +217,23 @@ class NpcsInTheCrawlTest {
         descend(engine, BEN);
         engine.handle(new Event.StatPointsSpent(BEN, "presence", 3));
         assertEquals(List.of(new Effect.NpcSays(BEN, "host", "Deeper.")), talk(engine, BEN, "host"));
+    }
+
+    @Test
+    void theGuideTellsAnEarlyArrivalAboutTheirOwnFloor() {
+        CrawlEngine engine = new CrawlEngine(clock, new CrawlConfig(72_000), HostLineSource.SILENT)
+                .withNpcs(new NpcService(NPCS, Tips.load(new DataFile("tips.txt",
+                        "window-open | {minutes-left}, go.\nalways | {minutes-left}, opens in {minutes-until-window}.")),
+                        ShopRules.load(new DataFile("shops.txt", SHOPS), NPCS)));
+        engine.handle(new Event.CrawlerJoined(ANA));
+        engine.handle(new Event.CrawlerJoined(BEN));
+        engine.handle(new Event.ApocalypseCommanded());
+        engine.handle(new Event.FloorSkipped(OptionalInt.of(7)));
+        engine.tick();
+        engine.handle(new Event.StairwellUsed(ANA));
+
+        assertEquals(List.of(new Effect.NpcSays(ANA, "host", "97 minutes, opens in 87 minutes.")), talk(engine, ANA, "host"));
+        assertEquals(List.of(new Effect.NpcSays(BEN, "host", "7 minutes, go.")), talk(engine, BEN, "host"));
     }
 
     @Test

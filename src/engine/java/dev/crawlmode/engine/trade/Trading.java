@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public final class Trading {
@@ -27,10 +28,13 @@ public final class Trading {
         return List.of(show(crawler, trader, floor, discount));
     }
 
-    public List<Effect> buy(UUID crawler, int place, int coins, int floor, double discount) {
+    public List<Effect> buy(UUID crawler, int place, int coins, Set<String> nearby, int floor, double discount) {
         String trader = tradingWith.get(crawler);
         if (trader == null) {
             return List.of();
+        }
+        if (!nearby.contains(trader)) {
+            return leave(crawler);
         }
         List<Stock> stock = rules.stock(trader, floor);
         if (place < 0 || place >= stock.size()) {

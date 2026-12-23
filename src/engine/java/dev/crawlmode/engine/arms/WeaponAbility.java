@@ -10,6 +10,8 @@ public sealed interface WeaponAbility {
     List<Double> figures();
 
     record Slam(double power, double reach) implements WeaponAbility {
+        public static final Shove SHOVE = new Shove(0.9, 0.45);
+
         @Override
         public List<Double> figures() {
             return List.of(power, reach);
@@ -17,6 +19,8 @@ public sealed interface WeaponAbility {
     }
 
     record Lunge(double power, double reach) implements WeaponAbility {
+        public static final double MARGIN = 0.7;
+
         @Override
         public List<Double> figures() {
             return List.of(power, reach);
@@ -57,6 +61,8 @@ public sealed interface WeaponAbility {
     }
 
     record Frost(double power, double reach, double seconds) implements WeaponAbility {
+        public static final int SLOWNESS_LEVEL = 4;
+
         @Override
         public List<Double> figures() {
             return List.of(power, reach, seconds);

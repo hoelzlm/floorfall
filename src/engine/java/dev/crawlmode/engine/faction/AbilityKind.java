@@ -63,6 +63,10 @@ public enum AbilityKind {
         };
     }
 
+    public boolean breaksInItsWindup() {
+        return this != DECOYS;
+    }
+
     Set<String> required() {
         return required;
     }

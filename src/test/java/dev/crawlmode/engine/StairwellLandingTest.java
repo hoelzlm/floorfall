@@ -45,6 +45,7 @@ class StairwellLandingTest {
     void theNextFloorsStairwellsAreSealedAfterACollapse() {
         startCrawl(CARL);
         tickTo(TIMER - 5 * MIN);
+        engine.handle(new Event.StairwellUsed(CARL));
 
         assertTrue(tickTo(TIMER).contains(new Effect.SealStairwells(2)));
     }

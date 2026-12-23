@@ -44,6 +44,10 @@ public final class AbilityRoutine {
         return Optional.ofNullable(current);
     }
 
+    public boolean isWindingUp() {
+        return current != null && elapsed < current.windup();
+    }
+
     public void interrupt() {
         finish();
     }

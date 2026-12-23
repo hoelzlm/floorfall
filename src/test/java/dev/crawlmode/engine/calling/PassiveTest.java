@@ -34,4 +34,11 @@ class PassiveTest {
         assertEquals(5, unseen.noticedWithin(false));
         assertEquals(2, unseen.noticedWithin(true));
     }
+
+    @Test
+    void anEaterIsNeverTooFullForAnotherBite() {
+        Passive.Belch belch = new Passive.Belch(9, 5, 3);
+        assertEquals(19, belch.appetite(20));
+        assertEquals(7, belch.appetite(7));
+    }
 }

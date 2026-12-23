@@ -9,6 +9,7 @@ import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.GearSlot;
 import dev.crawlmode.engine.faction.MobDef;
 import dev.crawlmode.engine.faction.PlannedSpawn;
+import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.space.Body;
 import java.io.StringReader;
@@ -60,7 +61,7 @@ final class FactionMobs {
             Muster.outfit(mob, def.name(), def.health(), def.damage());
             def.gear().forEach((slot, itemId) -> equip(mob, slot, itemId));
             Allegiance.enlist(mob, def);
-            mob.addTag(AchievementAdapter.TAG_RANK + def.rank().key());
+            mob.addTag(def.rank().tag());
         }).orElse(null);
     }
 
@@ -69,7 +70,7 @@ final class FactionMobs {
             Muster.outfit(mob, def.name(), def.health(), def.damage());
             def.gear().forEach((slot, itemId) -> equip(mob, slot, itemId));
             Allegiance.join(mob, def.factionId());
-            mob.addTag(AchievementAdapter.TAG_RANK + Bosses.RANK_KEY);
+            mob.addTag(Rank.MOB_TAG + Bosses.RANK_KEY);
             mob.addTag(Bosses.MOB_TAG + def.factionId());
         });
     }

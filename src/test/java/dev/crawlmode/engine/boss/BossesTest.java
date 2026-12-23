@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.crawlmode.engine.DataFileHostLineSource;
 import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.Creature;
 import dev.crawlmode.engine.faction.Creatures;
@@ -46,7 +47,7 @@ class BossesTest {
             """;
 
     private static void rejects(String text, String fragment) {
-        BossFormatException e = assertThrows(BossFormatException.class, () -> Bosses.load(new StringReader(text), factions()));
+        DataFormatException e = assertThrows(DataFormatException.class, () -> Bosses.load(new StringReader(text), factions()));
         assertTrue(e.getMessage().contains(fragment), e.getMessage());
     }
 
@@ -149,26 +150,26 @@ class BossesTest {
     @Test
     void rejectsAFactionWithoutABoss() {
         String text = VALID.lines().skip(3).reduce("", (a, b) -> a + b + "\n");
-        assertThrows(BossFormatException.class, () -> Bosses.load(new StringReader(text), factions()));
+        assertThrows(DataFormatException.class, () -> Bosses.load(new StringReader(text), factions()));
     }
 
     @Test
     void rejectsAFloorWhereNoBossRevealsAStairwell() {
         String text = VALID.replace(" reveals=true", "");
-        assertThrows(BossFormatException.class, () -> Bosses.load(new StringReader(text), factions()));
+        assertThrows(DataFormatException.class, () -> Bosses.load(new StringReader(text), factions()));
     }
 
     @Test
     void rejectsAFloorWhereMostBossesRevealAStairwell() {
         String text = VALID.replace("tier=radiant", "tier=radiant reveals=true");
-        assertThrows(BossFormatException.class, () -> Bosses.load(new StringReader(text), factions()));
+        assertThrows(DataFormatException.class, () -> Bosses.load(new StringReader(text), factions()));
     }
 
     @Test
     void rejectsLowTiersAndUnknownFactions() {
-        assertThrows(BossFormatException.class,
+        assertThrows(DataFormatException.class,
                 () -> Bosses.load(new StringReader(VALID.replace("tier=radiant", "tier=copper")), factions()));
-        assertThrows(BossFormatException.class,
+        assertThrows(DataFormatException.class,
                 () -> Bosses.load(new StringReader(VALID + "boss nobody entity=minecraft:ravager name=X health=1 damage=1 tier=gold\n"),
                         factions()));
     }

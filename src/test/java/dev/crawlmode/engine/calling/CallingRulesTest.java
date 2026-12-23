@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.magic.SpellRules;
 import dev.crawlmode.engine.progression.Stat;
 import java.io.StringReader;
@@ -34,7 +36,7 @@ class CallingRulesTest {
     }
 
     private static String complaint(String text) {
-        return assertThrows(CallingFormatException.class, () -> load(text)).getMessage();
+        return assertThrows(DataFormatException.class, () -> load(text)).getMessage();
     }
 
     @Test
@@ -50,9 +52,9 @@ class CallingRulesTest {
 
     @Test
     void aBadLineIsNamedByItsNumber() {
-        assertTrue(complaint(HEAD + BOOM.replace("vigor+5", "luck+5")).startsWith("line 7: "));
-        assertTrue(complaint(HEAD + BOOM.replace("own-blast", "yawning")).startsWith("line 7: "));
-        assertTrue(complaint(HEAD + BOOM.replace("cannonball", "teapot")).startsWith("line 7: "));
+        assertTrue(complaint(HEAD + BOOM.replace("vigor+5", "luck+5")).startsWith("callings.txt line 7: "));
+        assertTrue(complaint(HEAD + BOOM.replace("own-blast", "yawning")).startsWith("callings.txt line 7: "));
+        assertTrue(complaint(HEAD + BOOM.replace("cannonball", "teapot")).startsWith("callings.txt line 7: "));
         assertTrue(complaint(HEAD + BOOM.replace(" most=18", "")).contains("missing 'most'"));
         assertTrue(complaint(HEAD + BOOM.replace("most=18", "most=18 tea=1")).contains("unknown option 'tea'"));
         assertTrue(complaint(HEAD + BOOM + BOOM).contains("duplicate"));
@@ -79,7 +81,14 @@ class CallingRulesTest {
     void aStartingSpellMustExist() {
         CallingRules.shipped().requireSpells(SpellRules.shipped());
         CallingRules rules = load(HEAD + BOOM + ZAP + HIT + STARTERS);
-        assertTrue(assertThrows(CallingFormatException.class, () -> rules.requireSpells(SpellRules.shipped())).getMessage()
+        assertTrue(assertThrows(DataFormatException.class, () -> rules.requireSpells(SpellRules.shipped())).getMessage()
                 .contains("zap"));
+    }
+
+    @Test
+    void noLinePutsAnArticleBeforeANameThatMayStartWithAVowel() {
+        List<String> wrong = DataFile.read("/data/crawlmode/host/lines.txt").text().lines()
+                .filter(line -> line.matches("(?i).*\\ban? \\{calling}.*")).toList();
+        assertEquals(List.of(), wrong);
     }
 }

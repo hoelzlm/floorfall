@@ -1,9 +1,8 @@
 package dev.crawlmode.engine;
 
-import java.io.BufferedReader;
-import java.io.IOException;
+import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.content.DataFormatException;
 import java.io.Reader;
-import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -25,39 +24,31 @@ public final class Achievements {
 
     public static Achievements load(Reader reader) {
         Map<String, Achievement> byId = new LinkedHashMap<>();
-        try (BufferedReader in = new BufferedReader(reader)) {
-            String raw;
-            int number = 0;
-            while ((raw = in.readLine()) != null) {
-                number++;
-                String line = raw.strip();
-                if (line.isEmpty() || line.startsWith("#")) {
-                    continue;
-                }
-                String[] parts = line.split("\\|", 4);
-                if (parts.length != 4) {
-                    throw new AchievementFormatException("line " + number + ": expected 'id | trigger | tier | text'");
-                }
-                String id = parts[0].strip();
-                String trigger = parts[1].strip();
-                String text = parts[3].strip();
-                if (id.isEmpty() || trigger.isEmpty() || text.isEmpty()) {
-                    throw new AchievementFormatException("line " + number + ": empty field");
-                }
-                LootTier tier;
-                try {
-                    tier = LootTier.valueOf(parts[2].strip().toUpperCase(Locale.ROOT));
-                } catch (IllegalArgumentException e) {
-                    throw new AchievementFormatException("line " + number + ": unknown tier '" + parts[2].strip() + "'");
-                }
-                if (byId.putIfAbsent(id, new Achievement(id, trigger, tier, text)) != null) {
-                    throw new AchievementFormatException("line " + number + ": duplicate id '" + id + "'");
-                }
+        DataFile.of("achievements.txt", reader).forEachLine(line -> {
+            Achievement achievement = parse(line);
+            if (byId.putIfAbsent(achievement.id(), achievement) != null) {
+                throw new DataFormatException("duplicate id '" + achievement.id() + "'");
             }
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        });
         return new Achievements(byId);
+    }
+
+    private static Achievement parse(String line) {
+        String[] parts = line.split("\\|", 4);
+        if (parts.length != 4) {
+            throw new DataFormatException("expected 'id | trigger | tier | text'");
+        }
+        String id = parts[0].strip();
+        String trigger = parts[1].strip();
+        String text = parts[3].strip();
+        if (id.isEmpty() || trigger.isEmpty() || text.isEmpty()) {
+            throw new DataFormatException("empty field");
+        }
+        try {
+            return new Achievement(id, trigger, LootTier.valueOf(parts[2].strip().toUpperCase(Locale.ROOT)), text);
+        } catch (IllegalArgumentException e) {
+            throw new DataFormatException("unknown tier '" + parts[2].strip() + "'");
+        }
     }
 
     public List<Achievement> all() {

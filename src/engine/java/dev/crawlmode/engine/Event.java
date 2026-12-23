@@ -107,7 +107,7 @@ public sealed interface Event {
 
     record NpcTalkedTo(UUID crawler, String npc, Belongings belongings) implements Event {}
 
-    record OfferChosen(UUID crawler, int offer, int coins) implements Event {}
+    record OfferChosen(UUID crawler, int offer, int coins, Set<String> nearby) implements Event {}
 
     record ShopLeft(UUID crawler) implements Event {}
 
