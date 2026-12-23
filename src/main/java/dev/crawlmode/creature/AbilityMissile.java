@@ -68,6 +68,9 @@ public final class AbilityMissile extends ThrowableProjectile {
 
     @Override
     public void tick() {
+        if (level() instanceof ServerLevel && ability != null && ability.kind() == AbilityKind.GRASP) {
+            GraspingHand.steer(this);
+        }
         super.tick();
         if (level() instanceof ServerLevel level) {
             if (ability == null || tickCount > LONGEST_FLIGHT) {
@@ -81,9 +84,15 @@ public final class AbilityMissile extends ThrowableProjectile {
     @Override
     protected void onHitEntity(EntityHitResult hit) {
         super.onHitEntity(hit);
-        if (level() instanceof ServerLevel level && ability != null && ability.kind() == AbilityKind.SHOOT
+        if (level() instanceof ServerLevel level && ability != null && ability.kind() != AbilityKind.LOB
                 && hit.getEntity() instanceof LivingEntity victim && getOwner() instanceof LivingEntity owner) {
-            AbilityStrikes.hurt(level, owner, victim, damageSources().mobProjectile(this, owner), ability, ability.damage());
+            if (ability.kind() == AbilityKind.SCATTER) {
+                victim.damageCooldownTime = 0;
+            }
+            boolean hurt = AbilityStrikes.hurt(level, owner, victim, damageSources().mobProjectile(this, owner), ability, ability.damage());
+            if (hurt && ability.kind() == AbilityKind.GRASP) {
+                GraspingHand.pull(owner, victim);
+            }
         }
     }
 

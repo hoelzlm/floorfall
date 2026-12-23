@@ -79,7 +79,7 @@ public final class AbilityRoutine {
             return false;
         }
         return switch (ability.kind()) {
-            case SHOOT, LOB, CHARGE, SLAM, JET, DETONATE -> around.hasTarget()
+            case SHOOT, LOB, CHARGE, SLAM, JET, DETONATE, FADE, SCATTER, GRASP, POUNCE, TOSS, ERUPT, WHIRL, RIPPLE -> around.hasTarget()
                     && around.targetDistance() >= ability.minRange()
                     && around.targetDistance() <= ability.maxRange()
                     && around.seesTarget();

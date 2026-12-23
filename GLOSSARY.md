@@ -68,6 +68,10 @@ _Avoid_: Skill, power, **Spell** (those belong to **Crawlers**)
 The visible moment between a monster starting an **Ability** and the **Ability** striking, long enough for a **Crawler** to react.
 _Avoid_: Cast time, telegraph
 
+**Fade**:
+The **Ability** of a ghost to become a faint outline for a moment: it cannot be hit and cannot hit, and once back it is open to attack before it strikes.
+_Avoid_: Invisibility, teleport, phase
+
 **Stairwell Aid**:
 An item that helps find a hidden **Stairwell** without giving its exact position on the map: Seeker's Draught, Echo Chime, Revealing Lantern or Fragment Map. Using one paints a rough area containing a **Stairwell** on the user's **Floor Map**, never an exact spot; the Revealing Lantern also outlines the nearest **Stairwell** within about 40 blocks for 30 seconds. An aid that finds nothing is not spent.
 _Avoid_: Compass, hint item
