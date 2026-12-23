@@ -61,7 +61,7 @@ final class SponsorCrateRenderer extends EntityRenderer<SponsorCrate, SponsorCra
     @Override
     public void extractRenderState(SponsorCrate crate, State state, float partialTicks) {
         super.extractRenderState(crate, state, partialTicks);
-        state.falling = !crate.onGround();
+        state.falling = !crate.hasLanded();
         state.colour = OPAQUE | crate.colour();
     }
 

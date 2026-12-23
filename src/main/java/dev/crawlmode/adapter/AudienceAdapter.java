@@ -137,7 +137,9 @@ final class AudienceAdapter {
             Consumer<Event> sink) {
         ServerLevel level = crawler.level();
         BlockPos at = crawler.blockPosition();
-        drop.landing().choose(layout, bossCells, new World(level), at.getX(), at.getY(), at.getZ(), level.getRandom()::nextInt)
+        Vec3 look = Vec3.directionFromRotation(0, crawler.getYRot());
+        CrateLanding.Stance stance = new CrateLanding.Stance(at.getX(), at.getY(), at.getZ(), look.x, look.z);
+        drop.landing().choose(layout, bossCells, new World(level), stance, level.getRandom()::nextInt)
                 .ifPresent(spot -> {
                     Vec3 from = new Vec3(spot.x() + 0.5, spot.y() + spot.fall(), spot.z() + 0.5);
                     SponsorCrate crate = SponsorCrate.drop(level, drop.gift().sponsor(), from);

@@ -14,6 +14,7 @@ import java.util.function.IntUnaryOperator;
 public record CrateLanding(int fewestSteps, int mostSteps, int leastHeight, int mostHeight) {
     private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
     private static final int BELOW_A_JUMP = 4;
+    private static final double VIEW_COSINE = Math.cos(Math.toRadians(35));
 
     public interface Ground {
         boolean isSolid(int x, int y, int z);
@@ -21,22 +22,32 @@ public record CrateLanding(int fewestSteps, int mostSteps, int leastHeight, int 
         boolean isFree(int x, int y, int z);
     }
 
+    public record Stance(int x, int y, int z, double lookX, double lookZ) {}
+
     public record Spot(int x, int y, int z, int fall) {}
 
     private record Step(int x, int y, int z, int count) {}
 
     private record Place(int x, int y, int z) {}
 
-    public Optional<Spot> choose(FloorLayout layout, Set<CellPos> bossCells, Ground ground, int x, int y, int z,
+    public Optional<Spot> choose(FloorLayout layout, Set<CellPos> bossCells, Ground ground, Stance crawler,
             IntUnaryOperator pick) {
         List<Spot> spots = new ArrayList<>();
-        for (Step step : walkFrom(ground, x, y, z)) {
+        for (Step step : walkFrom(ground, crawler.x(), crawler.y(), crawler.z())) {
             int height = height(ground, step);
             if (step.count() >= fewestSteps && height >= leastHeight && welcomes(layout, bossCells, step)) {
                 spots.add(new Spot(step.x(), step.y(), step.z(), height - 1));
             }
         }
-        return spots.isEmpty() ? Optional.empty() : Optional.of(spots.get(pick.applyAsInt(spots.size())));
+        List<Spot> inView = spots.stream().filter(spot -> isInView(crawler, spot)).toList();
+        List<Spot> best = inView.isEmpty() ? spots : inView;
+        return best.isEmpty() ? Optional.empty() : Optional.of(best.get(pick.applyAsInt(best.size())));
+    }
+
+    private static boolean isInView(Stance crawler, Spot spot) {
+        int x = spot.x() - crawler.x();
+        int z = spot.z() - crawler.z();
+        return x * crawler.lookX() + z * crawler.lookZ() >= VIEW_COSINE * Math.hypot(x, z);
     }
 
     private static boolean welcomes(FloorLayout layout, Set<CellPos> bossCells, Step step) {

@@ -42,7 +42,11 @@ class CrateLandingTest {
         }
 
         Optional<CrateLanding.Spot> choose(int x, int y, int z, Random random) {
-            return LANDING.choose(layout, bossCells, this, x, y, z, random::nextInt);
+            return choose(new CrateLanding.Stance(x, y, z, 0, 0), random);
+        }
+
+        Optional<CrateLanding.Spot> choose(CrateLanding.Stance crawler, Random random) {
+            return LANDING.choose(layout, bossCells, this, crawler, random::nextInt);
         }
     }
 
@@ -131,7 +135,8 @@ class CrateLandingTest {
                 return !isSolid(x, y, z);
             }
         };
-        assertEquals(Optional.empty(), LANDING.choose(open.layout(), Set.of(), cage, 8, FEET, 8, bound -> 0));
+        assertEquals(Optional.empty(), LANDING.choose(open.layout(), Set.of(), cage,
+                new CrateLanding.Stance(8, FEET, 8, 0, 0), bound -> 0));
     }
 
     @Test
@@ -143,6 +148,34 @@ class CrateLandingTest {
             int steps = Math.abs(spot.x() - 8) + Math.abs(spot.z() - 8);
             assertTrue(steps >= 3 && steps <= 9, "steps " + steps);
         }
+    }
+
+    @Test
+    void crateLandsWhereTheCrawlerIsLooking() {
+        World world = world(FloorSpec.ALL.getFirst(), 1);
+        Random random = new Random(1);
+        for (int i = 0; i < 50; i++) {
+            CrateLanding.Spot spot = world.choose(new CrateLanding.Stance(8, FEET, 8, 0, -1), random).orElseThrow();
+            assertTrue(spot.z() < 8 && Math.abs(spot.x() - 8) <= 8 - spot.z(), "out of view at " + spot);
+        }
+    }
+
+    @Test
+    void crateLandsOutOfViewWhenTheCrawlerFacesAWall() {
+        World world = world(FloorSpec.ALL.getFirst(), 1);
+        CrateLanding.Ground wallAhead = new CrateLanding.Ground() {
+            @Override
+            public boolean isSolid(int x, int y, int z) {
+                return z < 8 || world.isSolid(x, y, z);
+            }
+
+            @Override
+            public boolean isFree(int x, int y, int z) {
+                return !isSolid(x, y, z);
+            }
+        };
+        assertNotEquals(Optional.empty(), LANDING.choose(world.layout(), Set.of(), wallAhead,
+                new CrateLanding.Stance(8, FEET, 8, 0, -1), bound -> 0));
     }
 
     @Test

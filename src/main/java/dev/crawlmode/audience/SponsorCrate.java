@@ -16,6 +16,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -26,6 +28,8 @@ import net.minecraft.world.phys.Vec3;
 public final class SponsorCrate extends Entity {
     private static final EntityDataAccessor<Integer> COLOUR =
             SynchedEntityData.defineId(SponsorCrate.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> LANDED =
+            SynchedEntityData.defineId(SponsorCrate.class, EntityDataSerializers.BOOLEAN);
     private static final String COLOUR_KEY = "Colour";
     private static final String LANDED_KEY = "Landed";
     private static final double FALL_SPEED = 0.12;
@@ -33,8 +37,6 @@ public final class SponsorCrate extends Entity {
     private static final int GLITTER_EVERY = 12;
     private static final int HUM_EVERY = 80;
     private static final float DUST_SIZE = 1.4F;
-
-    private boolean landed;
 
     SponsorCrate(EntityType<SponsorCrate> type, Level level) {
         super(type, level);
@@ -59,15 +61,25 @@ public final class SponsorCrate extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(COLOUR, 0xFFFFFF);
+        builder.define(LANDED, false);
+    }
+
+    public boolean hasLanded() {
+        return getEntityData().get(LANDED);
+    }
+
+    @Override
+    protected InterpolationHandler createInterpolationHandler() {
+        return LinearInterpolationHandler.create(this);
     }
 
     @Override
     public void tick() {
         super.tick();
-        setDeltaMovement(0, -FALL_SPEED, 0);
-        move(MoverType.SELF, getDeltaMovement());
         if (level() instanceof ServerLevel level) {
-            if (onGround() && !landed) {
+            setDeltaMovement(0, -FALL_SPEED, 0);
+            move(MoverType.SELF, getDeltaMovement());
+            if (onGround() && !hasLanded()) {
                 land(level);
             }
             shine(level);
@@ -75,7 +87,7 @@ public final class SponsorCrate extends Entity {
     }
 
     private void land(ServerLevel level) {
-        landed = true;
+        getEntityData().set(LANDED, true);
         sound(SoundEvents.WOOD_FALL, 1, 0.6F);
         sound(SoundEvents.FIREWORK_ROCKET_TWINKLE, 1, 1);
         level.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.1, getZ(), 20, 0.5, 0.05, 0.5, 0.05);
@@ -83,10 +95,10 @@ public final class SponsorCrate extends Entity {
     }
 
     private void shine(ServerLevel level) {
-        if (!landed && tickCount % TRAIL_EVERY == 0 || tickCount % GLITTER_EVERY == 0) {
+        if (!hasLanded() && tickCount % TRAIL_EVERY == 0 || tickCount % GLITTER_EVERY == 0) {
             level.sendParticles(new DustParticleOptions(colour(), DUST_SIZE), getX(), getY() + 1.1, getZ(), 3, 0.35, 0.3, 0.35, 0);
         }
-        if (landed && tickCount % HUM_EVERY == 0) {
+        if (hasLanded() && tickCount % HUM_EVERY == 0) {
             sound(SoundEvents.BEACON_AMBIENT, 0.6F, 1.4F);
         }
     }
@@ -121,12 +133,12 @@ public final class SponsorCrate extends Entity {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         getEntityData().set(COLOUR, input.getIntOr(COLOUR_KEY, 0xFFFFFF));
-        landed = input.getBooleanOr(LANDED_KEY, false);
+        getEntityData().set(LANDED, input.getBooleanOr(LANDED_KEY, false));
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         output.putInt(COLOUR_KEY, colour());
-        output.putBoolean(LANDED_KEY, landed);
+        output.putBoolean(LANDED_KEY, hasLanded());
     }
 }
