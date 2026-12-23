@@ -35,3 +35,9 @@ win: Congratulations, survivor! You passed the last stairwell. The audience weep
 win: Incredible! Against all odds and several of my best traps, you have won the Crawl. Off you go, with your spoils!
 lootbox.poof: You opened a Loot Box in the open? Nothing happens. The box simply... pops. Safe Rooms exist for a reason, contestant!
 saferoom.buffet-cooldown: The snack bar is still refilling, contestant! Patience is a virtue, and also the only thing on the menu right now!
+
+# {level} becomes the Level reached.
+level-up: Level {level}! You are growing, contestant! The monsters have been told, and they are thrilled for you!
+level-up: Welcome to Level {level}! Fresh Stat points are waiting on your character sheet. Spend them before something spends you!
+level-up: Level {level}, live on air! Stronger, faster, and still wearing that outfit. Go pick your Stats!
+level-up: Ding! Level {level}! Somebody out there just lost a bet on you. Your character sheet has points to spend!

@@ -11,11 +11,14 @@ import dev.crawlmode.engine.map.MapDot;
 import dev.crawlmode.engine.map.MapRect;
 import dev.crawlmode.engine.map.MapSpan;
 import dev.crawlmode.engine.map.Sighting;
+import dev.crawlmode.engine.progression.Progression;
+import dev.crawlmode.engine.progression.ProgressionRules;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.IntUnaryOperator;
@@ -48,6 +51,7 @@ public final class CrawlEngine {
     private final Map<Integer, List<MapCell>> safeRoomDoorCells = new HashMap<>();
     private Rescues rescues;
     private FloorMapConfig floorMapConfig = FloorMapConfig.DEFAULT;
+    private Optional<Progression> progression = Optional.empty();
 
     public CrawlEngine(Clock clock, CrawlConfig config) {
         this(clock, config, HostLineSource.SILENT);
@@ -91,6 +95,16 @@ public final class CrawlEngine {
     }
 
     public List<Effect> handle(Event event) {
+        return withProgressionUpdates(respond(event));
+    }
+
+    private List<Effect> withProgressionUpdates(List<Effect> effects) {
+        List<Effect> all = new ArrayList<>(effects);
+        progression.ifPresent(p -> all.addAll(p.updates(host)));
+        return all;
+    }
+
+    private List<Effect> respond(Event event) {
         return switch (event) {
             case Event.CrawlerLeft left -> {
                 floorTimer.advance(clock.nowTicks(), !crawlers.isEmpty());
@@ -101,6 +115,7 @@ public final class CrawlEngine {
             case Event.CrawlerJoined joined -> {
                 floorTimer.advance(clock.nowTicks(), !crawlers.isEmpty());
                 crawlers.add(joined.crawler());
+                progression.ifPresent(p -> p.showAgain(joined.crawler()));
                 if (winners.contains(joined.crawler())) {
                     yield List.of();
                 }
@@ -110,6 +125,7 @@ public final class CrawlEngine {
                 if (apocalypseHappened) {
                     int floor = Math.max(timerFloor, floorOf.getOrDefault(joined.crawler(), timerFloor));
                     floorOf.put(joined.crawler(), floor);
+                    progression.ifPresent(p -> p.begin(joined.crawler()));
                     List<Effect> effects = new ArrayList<>();
                     effects.add(new Effect.PullToFloor(joined.crawler(), floor));
                     effects.addAll(resendMap(joined.crawler()));
@@ -135,15 +151,34 @@ public final class CrawlEngine {
             case Event.CrawlerMoved moved -> reveal(moved);
             case Event.EntitiesScanned scanned -> showDots(scanned);
             case Event.StairwellAidUsed used -> paintAid(used);
-            case Event.BossKilled killed -> revealBossArea(killed);
+            case Event.BossKilled killed -> {
+                progression.ifPresent(p -> p.bossKilled(killed.crawler(), killed.tier(), currentFloor(killed.crawler())));
+                yield revealBossArea(killed);
+            }
             case Event.LootBoxGranted granted -> giveLootBox(granted);
             case Event.LootBoxOpened opened -> openLootBox(opened);
             case Event.StairwellUsed used -> descend(used.crawler());
             case Event.LandingsScanned scanned -> scanLandings(scanned.standing());
             case Event.FloorSkipped skipped -> skipFloor(skipped);
-            case Event.MobKilled killed -> unlock(killed.crawler(), "kill." + killed.rank().key());
+            case Event.MobKilled killed -> {
+                progression.ifPresent(p -> p.mobKilled(killed.crawler(), killed.rank(), currentFloor(killed.crawler())));
+                yield unlock(killed.crawler(), "kill." + killed.rank().key());
+            }
+            case Event.StatPointsSpent spent -> {
+                progression.ifPresent(p -> p.spendPoints(spent.crawler(), spent.stat(), spent.points()));
+                yield List.of();
+            }
             case Event.Triggered triggered -> unlock(triggered.crawler(), triggered.trigger());
         };
+    }
+
+    public CrawlEngine withProgression(ProgressionRules rules) {
+        this.progression = Optional.of(new Progression(rules));
+        return this;
+    }
+
+    private int currentFloor(UUID crawler) {
+        return floorOf.getOrDefault(crawler, timerFloor);
     }
 
     public CrawlEngine withFloorMap(FloorMapConfig floorMapConfig) {
@@ -288,6 +323,7 @@ public final class CrawlEngine {
         List<Effect> effects = new ArrayList<>();
         for (Achievement a : achievements.unlock(crawler, trigger)) {
             effects.add(new Effect.HostSays(crawler, a.line()));
+            progression.ifPresent(p -> p.achieved(crawler, a.reward()));
             effects.addAll(giveLootBox(new Event.LootBoxGranted(crawler, a.reward(), LootSource.ACHIEVEMENT)));
         }
         return effects;
@@ -307,7 +343,8 @@ public final class CrawlEngine {
             return List.of();
         }
         if (elimination.mode() == EliminationConfig.Mode.RESPAWN) {
-            return List.of(new Effect.PullToFloor(crawler, floorOf.getOrDefault(crawler, timerFloor)));
+            progression.ifPresent(p -> p.showAgain(crawler));
+            return List.of(new Effect.PullToFloor(crawler, currentFloor(crawler)));
         }
         return eliminate(crawler);
     }
@@ -325,6 +362,7 @@ public final class CrawlEngine {
 
     private List<Effect> eliminate(UUID crawler) {
         eliminated.add(crawler);
+        progression.ifPresent(p -> p.end(crawler));
         onLanding.remove(crawler);
         floorOf.remove(crawler);
         List<Effect> effects = new ArrayList<>(deleteMap(crawler));
@@ -409,6 +447,7 @@ public final class CrawlEngine {
         for (int floor = 1; floor <= FINAL_FLOOR; floor++) {
             effects.add(new Effect.DiscardFloor(floor));
         }
+        progression.ifPresent(Progression::endAll);
         eliminated.clear();
         winners.clear();
         apocalypseHappened = false;
@@ -470,9 +509,10 @@ public final class CrawlEngine {
     }
 
     public List<Effect> tick() {
+        progression.ifPresent(p -> p.tick(clock.nowTicks(), crawlers));
         List<Effect> effects = new ArrayList<>(apocalypseTick());
         effects.addAll(floorTick());
-        return effects;
+        return withProgressionUpdates(effects);
     }
 
     private List<Effect> floorTick() {
@@ -568,6 +608,7 @@ public final class CrawlEngine {
         onLanding.remove(crawler);
         if (floor == FINAL_FLOOR) {
             winners.add(crawler);
+            progression.ifPresent(p -> p.end(crawler));
             floorOf.remove(crawler);
             List<Effect> effects = new ArrayList<>(deleteMap(crawler));
             effects.addAll(leaveSafeRoom(crawler));
@@ -581,6 +622,7 @@ public final class CrawlEngine {
             return effects;
         }
         floorOf.put(crawler, floor + 1);
+        progression.ifPresent(p -> p.descended(crawler, floor));
         List<Effect> effects = new ArrayList<>(deleteMap(crawler));
         effects.add(new Effect.PullToFloor(crawler, floor + 1));
         return effects;
@@ -618,6 +660,7 @@ public final class CrawlEngine {
         for (UUID crawler : crawlers) {
             effects.add(new Effect.PullToFloor(crawler, 1));
             floorOf.put(crawler, 1);
+            progression.ifPresent(p -> p.begin(crawler));
             host.lineFor("apocalypse").ifPresent(line -> effects.add(new Effect.HostSays(crawler, line)));
         }
         return effects;
