@@ -14,7 +14,7 @@ public record Ability(String id, AbilityKind kind, int cooldown, int windup, int
     private static final Set<String> OPTIONS = Set.of("cooldown", "windup", "active", "range", "damage", "radius", "speed",
             "below", "effect", "look", "particle", "sound");
 
-    static Ability parse(OptionLine line) {
+    public static Ability parse(OptionLine line) {
         if (line.tokens().size() < 3) {
             throw new FactionFormatException("expected 'ability <id> <kind> ...'");
         }

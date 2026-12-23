@@ -32,6 +32,10 @@ public final class CreatureTypes {
             ENTITIES.registerEntityType("ability_puddle", AbilityPuddle::new, MobCategory.MISC,
                     builder -> builder.sized(1, 0.1F).clientTrackingRange(6).updateInterval(20).noSave().noLootTable());
 
+    public static final DeferredHolder<EntityType<?>, EntityType<GroundMark>> GROUND_MARK =
+            ENTITIES.registerEntityType("ground_mark", GroundMark::new, MobCategory.MISC,
+                    builder -> builder.sized(1, 0.1F).clientTrackingRange(6).updateInterval(1).noSave().noLootTable());
+
     private CreatureTypes() {}
 
     public static void register(IEventBus modBus) {
@@ -61,10 +65,11 @@ public final class CreatureTypes {
 
     private static EntityType.EntityFactory<CrawlCreature> behaviour(String id) {
         return switch (id) {
-            case "clockwork_skitter", "gearwork_sentinel", "sparkcaller" -> MachineCreature::new;
+            case "clockwork_skitter", "gearwork_sentinel", "sparkcaller", "clockwork_colossus" -> MachineCreature::new;
             case "dingo_rider", "dingo_packleader" -> RiderCreature::new;
-            case "rust_wasp", "hornet_matron", "venom_caller" -> FlyingCreature::new;
-            case "ghost_cutthroat", "ghost_highwayman", "ghost_fence" -> GhostCreature::new;
+            case "rust_wasp", "hornet_matron", "venom_caller", "hive_queen" -> FlyingCreature::new;
+            case "ghost_cutthroat", "ghost_highwayman", "ghost_fence", "hollow_king" -> GhostCreature::new;
+            case "brood_egg" -> StillCreature::new;
             default -> CrawlCreature::new;
         };
     }

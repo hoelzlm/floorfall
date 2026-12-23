@@ -56,6 +56,30 @@ _Avoid_: Captain, mage
 The top rank of a **Faction**, optional and not guarding a **Stairwell**. Defeating it opens a larger area of the **Floor** and may reveal a **Stairwell**.
 _Avoid_: Guardian, miniboss
 
+**Lair**:
+The room a **Boss** stands in. It never leaves it, takes harm only from **Crawlers** inside it, and heals and starts over when they stay away for five seconds.
+_Avoid_: Arena, boss room (in rules)
+
+**Phase**:
+A stretch of a **Boss** fight, bounded by the **Boss**'s health, with its own attacks, pace and **Helpers**. Every **Boss** has at least two and no hit can skip one.
+_Avoid_: Stage, form
+
+**Signature Attack**:
+The attack only one **Boss** has. It shows itself for at least a second and asks for an answer of its own: step aside, hide, break something, find the real one.
+_Avoid_: Ultimate, special
+
+**Helper**:
+A monster a **Boss** calls or hatches during its fight. It counts for no kill, drops nothing and vanishes when the fight ends. A guarded **Boss** takes little harm while one lives.
+_Avoid_: Add, minion
+
+**Stagger**:
+The short time a **Boss** stands dazed after its **Signature Attack** was answered well. It does nothing and takes more harm.
+_Avoid_: Stun (in rules)
+
+**Send-off**:
+The slow collapse of a beaten **Boss** with a last word from the **Host**, before the body vanishes.
+_Avoid_: Death animation
+
 **Creature**:
 One of the mod's own monsters, with its own shape, texture, size and voice, which a **Faction** puts at one of its ranks.
 _Avoid_: Custom mob, model

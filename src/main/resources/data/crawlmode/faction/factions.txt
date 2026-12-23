@@ -33,3 +33,19 @@ faction sour_llamas floor=1 name="Sour Llama Gang"
 mob sour_llamas grunt entity=crawlmode:llama_rustler name="Llama Rustler" health=15 damage=3 weight=60 ability=sour_spit
 mob sour_llamas elite entity=crawlmode:llama_enforcer name="Llama Enforcer" health=34 damage=7 weight=28 ability=headbutt
 mob sour_llamas shaman entity=crawlmode:llama_alchemist name="Llama Alchemist" health=26 damage=2 weight=12 ability=rally ability=bad_batch
+
+# What the Bosses of Floor 1 do (bosses.txt says in which phase). Offshoots below are the helpers a Boss calls.
+ability column_drop topple cooldown=120 windup=30 active=4 range=0-12 radius=1.4 damage=13 particle=minecraft:poof sound=minecraft:entity.ravager.roar
+ability warlord_sweep slam cooldown=80 windup=22 range=0-4.5 damage=8 radius=4 particle=minecraft:sweep_attack sound=minecraft:entity.player.attack.sweep
+ability keg_toss lob cooldown=80 windup=20 range=4-16 damage=8 radius=3 speed=0.6 look=bomb particle=minecraft:smoke sound=minecraft:entity.tnt.primed
+offshoot warlord_runt entity=crawlmode:hall_goblin name="Warlord's Runt" health=12 damage=3 ability=firecracker
+
+ability overload overload cooldown=220 windup=90 damage=18 radius=12 breaks=30 stun=90 particle=minecraft:electric_spark sound=minecraft:block.beacon.activate
+ability colossus_stomp ripple cooldown=90 windup=24 active=30 range=0-9 damage=8 radius=10 particle=minecraft:poof sound=minecraft:entity.iron_golem.damage
+ability colossus_steam jet cooldown=100 windup=22 active=30 range=0-6 damage=4 particle=minecraft:cloud sound=minecraft:block.fire.extinguish
+ability colossus_rivets volley cooldown=70 windup=20 range=4-16 damage=6 speed=0.9 count=5 look=spark particle=minecraft:electric_spark sound=minecraft:block.piston.extend
+
+ability rampage rampage cooldown=130 windup=30 active=40 range=0-16 damage=13 speed=0.85 stun=70 particle=minecraft:cloud sound=minecraft:entity.llama.angry
+ability overlord_spit volley cooldown=60 windup=18 range=0-16 damage=5 speed=0.8 count=3 effect=minecraft:slowness:2:50 look=acid particle=minecraft:item_slime sound=minecraft:entity.llama.spit
+ability overlord_batch lob cooldown=90 windup=20 range=3-14 damage=4 radius=3.5 speed=0.6 effect=minecraft:poison:1:80 look=flask particle=minecraft:item_slime sound=minecraft:entity.witch.throw
+offshoot overlord_lackey entity=crawlmode:llama_rustler name="Overlord's Lackey" health=12 damage=3 ability=sour_spit

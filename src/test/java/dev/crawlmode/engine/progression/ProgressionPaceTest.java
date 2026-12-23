@@ -3,10 +3,10 @@ package dev.crawlmode.engine.progression;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.faction.Bodies;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.PlannedSpawn;
-import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.faction.SpawnPlanner;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorSpec;
@@ -31,7 +31,7 @@ class ProgressionPaceTest {
                     TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8)), spec);
             Factions factions = Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
             FactionAreas areas = FactionAreas.assign(factions.forFloor(spec.floor()), layout.areaCount());
-            return layout.cells().stream().flatMap(cell -> SpawnPlanner.forCell(cell, areas, seed).stream()).toList();
+            return layout.cells().stream().flatMap(cell -> SpawnPlanner.forCell(cell, areas, Bodies::of, seed).stream()).toList();
         } catch (IOException e) {
             throw new AssertionError(e);
         }
@@ -42,7 +42,6 @@ class ProgressionPaceTest {
         monsters.stream().limit(Math.round(monsters.size() * SHARE_OF_MONSTERS_KILLED))
                 .forEach(spawn -> progression.mobKilled(CRAWLER, spawn.mob().rank(), spec.floor()));
         for (int boss = 0; boss < 2; boss++) {
-            progression.mobKilled(CRAWLER, Rank.ELITE, spec.floor());
             progression.bossKilled(CRAWLER, LootTier.GOLD, spec.floor());
         }
     }

@@ -5,6 +5,7 @@ import dev.crawlmode.CrawlMode;
 import dev.crawlmode.arms.Arms;
 import dev.crawlmode.arms.CrawlHooks;
 import dev.crawlmode.calling.CallingHooks;
+import dev.crawlmode.creature.BossStaging;
 import dev.crawlmode.creature.CreatureCombat;
 import dev.crawlmode.creature.CreatureTypes;
 import dev.crawlmode.engine.Clock;
@@ -18,6 +19,7 @@ import dev.crawlmode.engine.LootTables;
 import dev.crawlmode.engine.SafeRoomRules;
 import dev.crawlmode.engine.arms.Arsenal;
 import dev.crawlmode.engine.audience.AudienceRules;
+import dev.crawlmode.engine.boss.BossMoment;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.calling.CallingRules;
 import dev.crawlmode.engine.calling.Passive;
@@ -43,11 +45,13 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Random;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -55,6 +59,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -91,7 +96,22 @@ public final class CrawlAdapter {
             }
         });
         CreatureTypes.register(modBus);
-        CreatureCombat.register(modBus, FactionMobs::factions);
+        CreatureCombat.register(modBus, FactionMobs::factions, BossAdapter::loadBosses,
+                (level, x, z) -> TemplateFloorAdapter.layoutFor(level).filter(layout -> layout.isVillage(x, z)).isPresent(),
+                new BossStaging() {
+                    @Override
+                    public Collection<ServerPlayer> audience(ServerLevel level, Mob boss, String factionId) {
+                        return BossAdapter.audience(level, boss, factionId);
+                    }
+
+                    @Override
+                    public void staged(String factionId, BossMoment moment, Collection<ServerPlayer> audience) {
+                        if (engine != null) {
+                            apply(engine.handle(new Event.BossStaged(factionId, moment,
+                                    audience.stream().map(ServerPlayer::getUUID).collect(Collectors.toSet()))));
+                        }
+                    }
+                });
         HostChat.register(modBus);
         CreativeTab.register(modBus);
         AidAdapter.register(modBus, e -> {
@@ -204,12 +224,8 @@ public final class CrawlAdapter {
         SafeRoomAdapter.registerRules(crawler -> engine != null && engine.isInSafeRoom(crawler));
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent e) -> {
             if (engine != null) {
-                AchievementAdapter.eventFor(e).ifPresent(ev -> {
-                    if (ev instanceof Event.MobKilled killed) {
-                        apply(engine.handle(NpcAdapter.looted(e, killed)));
-                    }
-                    apply(engine.handle(ev));
-                });
+                NpcAdapter.looted(e).ifPresent(ev -> apply(engine.handle(ev)));
+                AchievementAdapter.eventFor(e).ifPresent(ev -> apply(engine.handle(ev)));
                 AchievementAdapter.sillyEventsFor(e).forEach(ev -> apply(engine.handle(ev)));
             }
             if (elimination != null) {
@@ -279,6 +295,12 @@ public final class CrawlAdapter {
 
     private static void spawn(CommandSourceStack source, String factionId, String rankKey) {
         BlockPos at = BlockPos.containing(source.getPosition());
+        if (rankKey.equals(Bosses.RANK_KEY) && FactionMobs.factions().faction(factionId) != null) {
+            if (FactionMobs.spawnBoss(source.getLevel(), BossAdapter.loadBosses().of(factionId), at.getX(), at.getY(), at.getZ()).isEmpty()) {
+                source.sendFailure(Component.literal("No room here for a Boss"));
+            }
+            return;
+        }
         boolean spawned = FactionMobs.factions().mob(factionId, rankKey)
                 .map(mob -> FactionMobs.spawn(source.getLevel(), new PlannedSpawn(mob, at.getX(), at.getY(), at.getZ())))
                 .isPresent();

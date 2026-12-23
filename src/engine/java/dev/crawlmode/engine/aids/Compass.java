@@ -1,7 +1,13 @@
 package dev.crawlmode.engine.aids;
 
+import java.util.Locale;
+
 public enum Compass {
     NORTH, NORTH_EAST, EAST, SOUTH_EAST, SOUTH, SOUTH_WEST, WEST, NORTH_WEST;
+
+    public String spoken() {
+        return name().toLowerCase(Locale.ROOT).replace('_', '-');
+    }
 
     public static Compass of(int dx, int dz) {
         double degrees = Math.toDegrees(Math.atan2(dx, -dz));

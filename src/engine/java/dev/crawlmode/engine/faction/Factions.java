@@ -102,7 +102,7 @@ public final class Factions {
                 }
             }
             case "offshoot" -> {
-                if (offshoots.putIfAbsent(id, Offshoot.parse(line, abilities)) != null) {
+                if (offshoots.putIfAbsent(id, Offshoot.parse(line, abilities, offshoots.keySet())) != null) {
                     throw new FactionFormatException("duplicate offshoot '" + id + "'");
                 }
             }
@@ -144,6 +144,9 @@ public final class Factions {
         for (String key : options.all("ability")) {
             if (!known.containsKey(key)) {
                 throw new FactionFormatException("unknown ability '" + key + "', declare it on an 'ability' line above");
+            }
+            if (known.get(key).kind().isSignature()) {
+                throw new FactionFormatException("only a boss may use '" + key + "'");
             }
             abilities.add(known.get(key));
         }

@@ -9,12 +9,12 @@ max-stat | 40
 # curve | experience from Level 1 to 2 | extra experience for each Level after that
 curve | 90 | 25
 
-# award | source | experience on Floor 1. A Boss also counts as the Elite it stands in for.
+# award | source | experience on Floor 1. A Boss counts as a Boss only, not as an Elite too.
 award | kill.grunt | 8
 award | kill.elite | 18
 award | kill.shaman | 24
-award | boss.gold | 150
-award | boss.radiant | 220
+award | boss.gold | 170
+award | boss.radiant | 240
 award | descent | 150
 # Achievement awards are the same on every Floor.
 award | achievement.copper | 15

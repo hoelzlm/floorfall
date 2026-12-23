@@ -1,0 +1,105 @@
+package dev.crawlmode.client.creature;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import dev.crawlmode.CrawlMode;
+import dev.crawlmode.creature.GroundMark;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
+
+public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundMarkRenderer.State> {
+    private static final int BRIGHT = 15;
+    private static final float ABOVE_GROUND = 0.04F;
+    private static final float ABOVE_MARK = 0.055F;
+    private static final Identifier LANE = texture("lane");
+    private static final Identifier CIRCLE = texture("circle");
+    private static final Identifier CIRCLE_FILL = texture("circle_fill");
+    private static final Identifier REFUGE = texture("refuge");
+    private static final Identifier REFUGE_FILL = texture("refuge_fill");
+
+    public static final class State extends EntityRenderState {
+        private GroundMark.Form form = GroundMark.Form.CIRCLE;
+        private float halfWidth;
+        private float length;
+        private float turn;
+        private float progress;
+    }
+
+    public GroundMarkRenderer(EntityRendererProvider.Context context) {
+        super(context);
+    }
+
+    private static Identifier texture(String name) {
+        return Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "textures/entity/mark/" + name + ".png");
+    }
+
+    @Override
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(GroundMark mark, State state, float partialTicks) {
+        super.extractRenderState(mark, state, partialTicks);
+        state.form = mark.form();
+        state.halfWidth = mark.halfWidth();
+        state.length = mark.length();
+        state.turn = mark.turn();
+        state.progress = mark.progress(partialTicks);
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(GroundMark mark, float partialTicks) {
+        return mark.getBoundingBox().inflate(mark.length(), 0, mark.length());
+    }
+
+    @Override
+    protected int getBlockLightLevel(GroundMark mark, BlockPos pos) {
+        return BRIGHT;
+    }
+
+    @Override
+    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (state.form == GroundMark.Form.LANE) {
+            poseStack.pushPose();
+            poseStack.rotateDegrees(Axis.YP, -state.turn);
+            float repeats = state.length / (2 * state.halfWidth);
+            flat(state, poseStack, collector, LANE, new Sheet(state.halfWidth, 0, state.length, repeats, ABOVE_GROUND));
+            flat(state, poseStack, collector, LANE,
+                    new Sheet(state.halfWidth, 0, state.length * state.progress, repeats * state.progress, ABOVE_MARK));
+            poseStack.popPose();
+        } else {
+            boolean refuge = state.form == GroundMark.Form.REFUGE;
+            float reach = state.halfWidth;
+            float filled = reach * (refuge ? 1 - state.progress : state.progress);
+            flat(state, poseStack, collector, refuge ? REFUGE : CIRCLE, new Sheet(reach, -reach, reach, 1, ABOVE_GROUND));
+            flat(state, poseStack, collector, refuge ? REFUGE_FILL : CIRCLE_FILL, new Sheet(filled, -filled, filled, 1, ABOVE_MARK));
+        }
+        super.submit(state, poseStack, collector, camera);
+    }
+
+    private record Sheet(float halfWidth, float from, float to, float repeats, float height) {}
+
+    private static void flat(State state, PoseStack poseStack, SubmitNodeCollector collector, Identifier texture, Sheet sheet) {
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, buffer) -> {
+            corner(buffer, pose, state, sheet, 0, 0);
+            corner(buffer, pose, state, sheet, 0, 1);
+            corner(buffer, pose, state, sheet, 1, 1);
+            corner(buffer, pose, state, sheet, 1, 0);
+        });
+    }
+
+    private static void corner(VertexConsumer buffer, PoseStack.Pose pose, State state, Sheet sheet, int x, int z) {
+        buffer.addVertex(pose, (x * 2 - 1) * sheet.halfWidth(), sheet.height(), z == 0 ? sheet.from() : sheet.to()).setColor(-1)
+                .setUv(x, (1 - z) * sheet.repeats()).setOverlay(OverlayTexture.NO_OVERLAY).setLight(state.lightCoords).setNormal(0, 1, 0);
+    }
+}

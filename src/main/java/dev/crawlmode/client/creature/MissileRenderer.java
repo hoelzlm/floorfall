@@ -25,6 +25,9 @@ public final class MissileRenderer extends EntityRenderer<AbilityMissile, Missil
     private static final float ROPE_WIDTH = 0.04F;
     private static final Identifier ROPE = Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "textures/entity/missile/rope.png");
 
+    private static final String BOULDER = "boulder";
+    private static final float BOULDER_SIZE = 2.2F;
+
     public static final class State extends EntityRenderState {
         private String look = "";
         private Vec3 rope = Vec3.ZERO;
@@ -64,7 +67,8 @@ public final class MissileRenderer extends EntityRenderer<AbilityMissile, Missil
         if (!state.look.isEmpty()) {
             poseStack.pushPose();
             poseStack.translate(0, state.boundingBoxHeight / 2, 0);
-            poseStack.scale(SIZE, SIZE, SIZE);
+            float size = state.look.equals(BOULDER) ? BOULDER_SIZE : SIZE;
+            poseStack.scale(size, size, size);
             poseStack.rotate(camera.orientation);
             poseStack.rotateDegrees(Axis.ZP, state.ageInTicks * SPIN);
             Identifier texture = Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "textures/entity/missile/" + state.look + ".png");

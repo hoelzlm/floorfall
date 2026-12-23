@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw
 from creatures import shapes
 
 SCALE = 7
+ROOM = 240
 HIDDEN = "cocoon"
 VIEWS = (25, 90, 205)
 TILE = (330, 330)
@@ -46,6 +47,8 @@ def corners(box, side):
 
 def draw(shape, yaw):
     texture, _ = shape.paint()
+    ends = [to_world(part, corner) for part in shape.walk() for box in part.boxes for corner in corners(box, "front") + corners(box, "back")]
+    scale = min(SCALE, ROOM / max(max(-y for _, y, _ in ends), 1.7 * max(math.hypot(x, z) for x, _, z in ends)))
     tile = Image.new("RGB", TILE, (128, 134, 140))
     depth = {}
     lean = math.radians(18)
@@ -55,7 +58,7 @@ def draw(shape, yaw):
         x, y, z = point
         x, z = x * math.cos(turn) - z * math.sin(turn), x * math.sin(turn) + z * math.cos(turn)
         y, z = y * math.cos(lean) + z * math.sin(lean) * -1, y * math.sin(lean) + z * math.cos(lean)
-        return TILE[0] / 2 + x * SCALE, TILE[1] - 30 + y * SCALE, z
+        return TILE[0] / 2 + x * scale, TILE[1] - 30 + y * scale, z
 
     for part in shape.walk():
         if part.name == HIDDEN:

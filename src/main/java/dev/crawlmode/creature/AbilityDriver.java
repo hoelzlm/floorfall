@@ -40,7 +40,11 @@ final class AbilityDriver implements Surroundings {
     }
 
     void tick(ServerLevel level) {
-        switch (routine.tick(this)) {
+        carryOut(level, routine.tick(this));
+    }
+
+    void carryOut(ServerLevel level, AbilityStep step) {
+        switch (step) {
             case AbilityStep.Rest() -> {
                 if (mob instanceof CrawlCreature creature) {
                     creature.showRest();
@@ -72,7 +76,7 @@ final class AbilityDriver implements Surroundings {
     private static boolean soundsBeforeStrike(Ability ability) {
         return switch (ability.kind()) {
             case CHARGE, DETONATE, LOB, FADE, POUNCE, ERUPT, WHIRL, HEAL, RALLY, HATCH, BROOD, LEAP, DIVE, PUDDLE -> true;
-            case SHOOT, SLAM, JET, SCATTER, GRASP, TOSS, RIPPLE, VOLLEY, SWARM, LASSO -> false;
+            case SHOOT, SLAM, JET, SCATTER, GRASP, TOSS, RIPPLE, VOLLEY, SWARM, LASSO, TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT -> false;
         };
     }
 
@@ -119,6 +123,8 @@ final class AbilityDriver implements Surroundings {
                 mob.discard();
             }
             case FADE, SCATTER, GRASP, POUNCE, TOSS, ERUPT, WHIRL, RIPPLE -> ruinActs.strike(level, ability);
+            case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT ->
+                    throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case HEAL -> allies(ability.radius(), true).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
             case RALLY -> allies(ability.radius(), false).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
         }
@@ -130,7 +136,8 @@ final class AbilityDriver implements Surroundings {
             case JET -> spray(level, ability);
             case LEAP, DIVE -> maneuvers.sustain(level, ability);
             case FADE, SCATTER, GRASP, POUNCE, TOSS, ERUPT, WHIRL, RIPPLE -> ruinActs.sustain(level, ability);
-            case SHOOT, LOB, SLAM, DETONATE, HEAL, RALLY, HATCH, BROOD, VOLLEY, SWARM, PUDDLE, LASSO -> {}
+            case SHOOT, LOB, SLAM, DETONATE, HEAL, RALLY, HATCH, BROOD, VOLLEY, SWARM, PUDDLE, LASSO,
+                    TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT -> {}
         }
     }
 
@@ -210,7 +217,7 @@ final class AbilityDriver implements Surroundings {
         }
     }
 
-    private void playSound(Ability ability) {
+    void playSound(Ability ability) {
         BuiltInRegistries.SOUND_EVENT.getOptional(Identifier.parse(ability.sound()))
                 .ifPresent(sound -> mob.playSound(sound, 1.0F, mob.getVoicePitch()));
     }

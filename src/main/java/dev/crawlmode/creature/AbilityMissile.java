@@ -75,7 +75,7 @@ public final class AbilityMissile extends ThrowableProjectile {
     @Override
     protected boolean canHitEntity(Entity entity) {
         Entity owner = getOwner();
-        return super.canHitEntity(entity) && entity != owner && (owner == null || !Allegiance.sameFaction(owner, entity));
+        return (ability == null || ability.kind() != AbilityKind.ROCKFALL) && super.canHitEntity(entity) && entity != owner && (owner == null || !Allegiance.sameFaction(owner, entity));
     }
 
     @Override

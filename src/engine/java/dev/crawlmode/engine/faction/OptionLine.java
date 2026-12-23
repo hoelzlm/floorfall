@@ -87,6 +87,14 @@ public record OptionLine(List<String> tokens) {
             throw new FactionFormatException(key + " must be a number above 0");
         }
 
+        public boolean flag(String key) {
+            return switch (text(key)) {
+                case "true" -> true;
+                case "false" -> false;
+                default -> throw new FactionFormatException(key + " must be true or false");
+            };
+        }
+
         public void allowOnly(Set<String> known) {
             for (String key : values.keySet()) {
                 if (!known.contains(key)) {

@@ -11,3 +11,8 @@ creature beastcaller width=0.9 height=2.2 eye=1.8 speed=0.27 keep=9 voice=minecr
 creature ashen_acolyte width=0.8 height=1.7 eye=1.3 speed=0.25 keep=6 voice=minecraft:entity.husk pitch=115
 creature lamp_zealot width=1.1 height=2.6 eye=2.1 speed=0.25 steady=60 voice=minecraft:entity.blaze pitch=65
 creature lamp_oracle width=0.8 height=2.6 eye=2.1 speed=0.25 keep=8 voice=minecraft:entity.evoker pitch=85
+
+# The Bosses.
+creature hollow_king width=1.6 height=3.9 eye=3.3 speed=0.27 steady=100 lair=true voice=minecraft:entity.illusioner pitch=50
+creature mother_of_tusks width=2.9 height=3.8 eye=2.4 speed=0.23 steady=100 lair=true voice=minecraft:entity.ravager pitch=75
+creature pale_prophet width=1.6 height=4.5 eye=3.9 speed=0.24 keep=6 steady=100 lair=true voice=minecraft:entity.evoker pitch=60

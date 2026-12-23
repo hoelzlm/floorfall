@@ -23,7 +23,7 @@ class SpecialsTest {
 
     @Test
     void readsWhatABroodBringsAndHowOften() {
-        assertEquals(new Specials("grubling", 2, 3, 0, 0, 0), parse(BROOD).specials());
+        assertEquals(new Specials("grubling", 2, 3, 0, 0, 0, 0, 0), parse(BROOD).specials());
     }
 
     @Test

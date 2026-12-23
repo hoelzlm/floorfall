@@ -24,6 +24,7 @@ public final class CreatureClient {
     static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(CreatureTypes.MISSILE.get(), MissileRenderer::new);
         event.registerEntityRenderer(CreatureTypes.PUDDLE.get(), PuddleRenderer::new);
+        event.registerEntityRenderer(CreatureTypes.GROUND_MARK.get(), GroundMarkRenderer::new);
         CreatureTypes.all().forEach((id, type) -> {
             CreatureShape shape = CreatureShape.read(id);
             event.registerEntityRenderer(type.get(), context -> new CreatureRenderer<>(context, id, shape,

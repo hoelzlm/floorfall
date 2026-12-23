@@ -9,6 +9,7 @@ import dev.crawlmode.engine.boss.BossPlacement;
 import dev.crawlmode.engine.boss.BossPlan;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.faction.Bodies;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.floorgen.Cell;
@@ -57,7 +58,7 @@ class CrateLandingTest {
         Factions factions = Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
         Bosses bosses = Bosses.load(new StringReader(FloorSpec.readFactionData("bosses")), factions);
         FactionAreas areas = FactionAreas.assign(factions.forFloor(spec.floor()), layout.areaCount());
-        List<BossPlacement> placements = BossPlan.generate(layout, areas, factions.forFloor(spec.floor()), bosses, seed)
+        List<BossPlacement> placements = BossPlan.generate(layout, areas, factions.forFloor(spec.floor()), bosses, Bodies::of, seed)
                 .placements();
         return new World(layout, placements.stream().map(p -> CellPos.containing(p.x(), p.z())).collect(Collectors.toSet()));
     }

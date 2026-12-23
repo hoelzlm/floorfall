@@ -8,7 +8,7 @@ import java.util.Set;
 public record Offshoot(String id, String entity, String name, int health, int damage, List<Ability> abilities) {
     private static final Set<String> OPTIONS = Set.of("entity", "name", "health", "damage", "ability");
 
-    static Offshoot parse(OptionLine line, Map<String, Ability> known) {
+    static Offshoot parse(OptionLine line, Map<String, Ability> known, Set<String> declared) {
         String id = line.tokens().get(1);
         OptionLine.Options options = line.optionsFrom(2);
         options.allowOnly(OPTIONS);
@@ -18,8 +18,12 @@ public record Offshoot(String id, String entity, String name, int health, int da
             if (ability == null) {
                 throw new FactionFormatException("unknown ability '" + key + "', declare it on an 'ability' line above");
             }
-            if (ability.specials().bringsOffshoots()) {
-                throw new FactionFormatException("offshoot " + id + " must not bring offshoots of its own (" + key + ")");
+            boolean takesItsPlace = ability.kind() == AbilityKind.HATCH && declared.contains(ability.specials().into());
+            if (ability.specials().bringsOffshoots() && !takesItsPlace) {
+                throw new FactionFormatException("offshoot " + id + " must not bring offshoots of its own (" + key + "), it may only hatch into one declared above");
+            }
+            if (ability.kind().isSignature()) {
+                throw new FactionFormatException("only a boss may use '" + key + "'");
             }
             abilities.add(ability);
         }

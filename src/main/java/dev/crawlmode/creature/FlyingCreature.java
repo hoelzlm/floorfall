@@ -91,6 +91,11 @@ public class FlyingCreature extends CrawlCreature {
         return hurt;
     }
 
+    void ground(int ticks) {
+        groundedFor = ticks;
+        setNoGravity(false);
+    }
+
     @Override
     public boolean isHelpless() {
         return groundedFor > 0;

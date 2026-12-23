@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.LootSource;
+import dev.crawlmode.engine.faction.Bodies;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.floorgen.Cell;
@@ -60,7 +61,7 @@ class BossEncounterTest {
     private static Setup setup(long seed) {
         FloorLayout layout = FloorLayout.generate(seed, LIBRARY);
         FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(1), layout.areaCount());
-        return new Setup(layout, areas, BossPlan.generate(layout, areas, FACTIONS.forFloor(1), BOSSES, seed));
+        return new Setup(layout, areas, BossPlan.generate(layout, areas, FACTIONS.forFloor(1), BOSSES, Bodies::of, seed));
     }
 
     @Test
@@ -146,8 +147,18 @@ class BossEncounterTest {
                 assertEquals(behindThisFaction, kill.get().openedGates().contains(g));
                 assertEquals(!behindThisFaction, e.isGateClosed(g));
             }
-            assertEquals(new Event.LootBoxGranted(CRAWLER, p.def().tier(), LootSource.BOSS_KILL), kill.get().loot());
+            assertEquals(new Event.LootBoxGranted(CRAWLER, p.def().tier(), LootSource.BOSS_KILL), kill.get().loot().orElseThrow());
         }
+    }
+
+    @Test
+    void aBossThatDiesOfSomethingElseStillOpensItsGatesButGivesNoLoot() {
+        Setup s = setup(3);
+        BossEncounter e = new BossEncounter(s.layout(), s.areas(), s.plan());
+        String id = s.plan().placements().get(0).def().factionId();
+        BossKill kill = e.onBossKilled(id, Optional.empty()).orElseThrow();
+        assertFalse(kill.openedGates().isEmpty());
+        assertTrue(kill.loot().isEmpty());
     }
 
     @Test

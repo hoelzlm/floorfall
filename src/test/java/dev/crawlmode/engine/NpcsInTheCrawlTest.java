@@ -3,6 +3,7 @@ package dev.crawlmode.engine;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.npc.Belongings;
@@ -196,17 +197,17 @@ class NpcsInTheCrawlTest {
     void monstersDropCoinsByRankAndFloor() {
         CrawlEngine engine = crawl(ANA);
         assertEquals(List.of(new Effect.DropCoins(ANA, MONSTER, 1)),
-                engine.handle(new Event.MonsterLooted(ANA, MONSTER, Rank.GRUNT, false)));
+                engine.handle(new Event.MonsterLooted(ANA, MONSTER, Rank.GRUNT.key())));
         assertEquals(List.of(new Effect.DropCoins(ANA, MONSTER, 20)),
-                engine.handle(new Event.MonsterLooted(ANA, MONSTER, Rank.ELITE, true)));
+                engine.handle(new Event.MonsterLooted(ANA, MONSTER, Bosses.RANK_KEY)));
         descend(engine, ANA);
         assertEquals(List.of(new Effect.DropCoins(ANA, MONSTER, 8)),
-                engine.handle(new Event.MonsterLooted(ANA, MONSTER, Rank.SHAMAN, false)));
+                engine.handle(new Event.MonsterLooted(ANA, MONSTER, Rank.SHAMAN.key())));
     }
 
     @Test
     void outsideTheCrawlMonstersDropNoCoins() {
         assertEquals(List.of(), waiting(EliminationConfig.DEFAULT, ANA)
-                .handle(new Event.MonsterLooted(ANA, MONSTER, Rank.GRUNT, false)));
+                .handle(new Event.MonsterLooted(ANA, MONSTER, Rank.GRUNT.key())));
     }
 }
