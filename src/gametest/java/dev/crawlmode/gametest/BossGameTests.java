@@ -8,11 +8,13 @@ import dev.crawlmode.creature.GroundMark;
 import dev.crawlmode.creature.Territory;
 import dev.crawlmode.engine.boss.Lair;
 import dev.crawlmode.engine.faction.AbilityKind;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,6 +28,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.vehicle.minecart.Minecart;
 import net.minecraft.world.item.ItemStack;
@@ -351,13 +354,12 @@ final class BossGameTests {
     }
 
     private static Vec3 darkSpot(Fight fight) {
-        for (int x = 1; x < 14; x++) {
-            Vec3 spot = fight.origin.add(x + 0.5, 1, 1.5);
-            if (fight.marks(GroundMark.Form.REFUGE).stream().noneMatch(mark -> mark.position().distanceTo(spot) < 4)) {
-                return spot;
-            }
-        }
-        throw new IllegalStateException("lamps everywhere");
+        List<Vec3> lamps = fight.marks(GroundMark.Form.REFUGE).stream().map(Entity::position).toList();
+        return IntStream.range(0, 14 * 14)
+                .mapToObj(i -> fight.origin.add(i % 14 + 1.5, 1, i / 14 + 1.5))
+                .filter(spot -> fight.arena.level().noCollision(fight.crawler.getDimensions(Pose.STANDING).makeBoundingBox(spot)))
+                .max(Comparator.comparingDouble(spot -> lamps.stream().mapToDouble(spot::distanceTo).min().orElse(0)))
+                .orElseThrow();
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)

@@ -64,6 +64,12 @@ final class CreatureGameTests {
     }
 
     static void succeedWhenHurt(GameTestHelper helper, LivingEntity victim, Mob attacker) {
+        helper.onEachTick(() -> {
+            if (victim.getLastDamageSource() != null && victim.getLastDamageSource().getEntity() != attacker) {
+                victim.setHealth(victim.getMaxHealth());
+                victim.damageCooldownTime = 0;
+            }
+        });
         helper.succeedWhen(() -> {
             helper.assertTrue(victim.getHealth() < victim.getMaxHealth(), attacker.getName().getString() + " did no damage");
             helper.assertTrue(victim.getLastDamageSource() != null && victim.getLastDamageSource().getEntity() == attacker,
