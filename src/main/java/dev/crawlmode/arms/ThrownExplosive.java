@@ -1,7 +1,9 @@
 package dev.crawlmode.arms;
 
 import dev.crawlmode.combat.Monsters;
-import dev.crawlmode.engine.arms.Arsenal;
+import dev.crawlmode.combat.Show;
+import dev.crawlmode.combat.Targets;
+import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.arms.Casualty;
 import dev.crawlmode.engine.arms.Explosive;
 import dev.crawlmode.engine.arms.Payload;
@@ -34,12 +36,6 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
     private static final double BLAST_HEIGHT = 0.3;
     private static final int LINGER_EVERY = 20;
     private static final int SMOKE_EVERY = 5;
-    private static final int SMOKE_BLIND_TICKS = 30;
-    private static final int PULL_TICKS = 15;
-    private static final double PULL_SPEED = 0.28;
-    private static final double BLAST_PUSH = 0.7;
-    private static final double BLAST_LIFT = 0.35;
-    private static final float BURN_SECONDS = 3;
 
     private @Nullable Explosive bomb;
     private ItemStack thrown = ItemStack.EMPTY;
@@ -110,21 +106,17 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
             return;
         }
         switch (bomb.payload()) {
-            case Payload.Blast blast -> burnFuse(level, ticks(blast.fuseSeconds()));
+            case Payload.Blast blast -> burnFuse(level, Clock.ticks(blast.fuseSeconds()));
             case Payload.Implode implode -> {
-                if (tickCount >= ticks(implode.fuseSeconds()) - PULL_TICKS) {
+                if (implode.pullsAt(tickCount)) {
                     pull(level);
                 }
-                burnFuse(level, ticks(implode.fuseSeconds()));
+                burnFuse(level, Clock.ticks(implode.fuseSeconds()));
             }
             case Payload.Mine mine -> watch(level, mine);
             case Payload.Burn ignored -> Show.puff(level, ParticleTypes.FLAME, position(), 1, 0.05, 0);
             case Payload.Smoke ignored -> Show.puff(level, ParticleTypes.SMOKE, position(), 2, 0.05, 0);
         }
-    }
-
-    private static int ticks(double seconds) {
-        return (int) Math.round(seconds * Arsenal.TICKS_PER_SECOND);
     }
 
     @Override
@@ -184,7 +176,7 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
             if (!ablaze) {
                 hurtAround(server);
             }
-            lingeringTicks = ticks(seconds);
+            lingeringTicks = Clock.ticks(seconds);
         }
         return true;
     }
@@ -206,7 +198,7 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
         for (LivingEntity monster : Targets.monstersAround(level, position(), bomb.radius())) {
             Vec3 inwards = position().subtract(monster.position());
             if (inwards.length() > 1) {
-                Targets.push(monster, inwards.normalize().scale(PULL_SPEED));
+                Targets.push(monster, inwards.normalize().scale(Payload.Implode.PULL_SPEED));
             }
         }
         if (tickCount % 5 == 0) {
@@ -218,10 +210,10 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
         if (settledTicks == 1) {
             Show.sound(this, SoundEvents.TRIPWIRE_ATTACH, 1.0F, 0.8F);
         }
-        if (settledTicks < ticks(mine.armSeconds())) {
+        if (settledTicks < Clock.ticks(mine.armSeconds())) {
             return;
         }
-        if (settledTicks == ticks(mine.armSeconds())) {
+        if (settledTicks == Clock.ticks(mine.armSeconds())) {
             Show.sound(this, SoundEvents.TRIPWIRE_CLICK_ON, 1.0F, 1.4F);
         }
         if (settledTicks % LINGER_EVERY == 0) {
@@ -229,7 +221,7 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
         }
         if (!Targets.monstersAround(level, position(), mine.trigger()).isEmpty()) {
             explode(level);
-        } else if (settledTicks >= ticks(mine.seconds())) {
+        } else if (settledTicks >= Clock.ticks(mine.seconds())) {
             Show.puff(level, ParticleTypes.SMOKE, position(), 8, 0.1, 0.02);
             Show.sound(this, SoundEvents.FIRE_EXTINGUISH, 0.6F, 1.2F);
             discard();
@@ -265,17 +257,16 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
     }
 
     public boolean throwsBack() {
-        return bomb != null && !(bomb.payload() instanceof Payload.Burn) && !(bomb.payload() instanceof Payload.Smoke);
+        return bomb != null && bomb.payload().throwsBack();
     }
 
     private void shake(LivingEntity victim, Vec3 centre) {
         if (bomb.payload() instanceof Payload.Burn) {
             if (Monsters.isMonster(victim)) {
-                victim.igniteForSeconds(BURN_SECONDS);
+                victim.igniteForSeconds(Payload.Burn.ABLAZE_SECONDS);
             }
         } else if (throwsBack()) {
-            Vec3 away = victim.position().subtract(centre).horizontal().normalize();
-            Targets.push(victim, away.scale(BLAST_PUSH).add(0, BLAST_LIFT, 0));
+            Targets.push(victim, victim.position().subtract(centre), Explosive.SHOVE);
             victim.syncVelocity = true;
         }
     }
@@ -305,7 +296,7 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
 
     private void blind(ServerLevel level) {
         for (LivingEntity monster : Targets.monstersAround(level, position(), bomb.radius())) {
-            monster.addEffect(new MobEffectInstance(Arms.SMOKE_BLIND, SMOKE_BLIND_TICKS), getOwner());
+            monster.addEffect(new MobEffectInstance(Arms.SMOKE_BLIND, Clock.ticks(Payload.Smoke.BLIND_SECONDS)), getOwner());
             if (monster instanceof Mob mob) {
                 mob.setTarget(null);
                 mob.getNavigation().stop();

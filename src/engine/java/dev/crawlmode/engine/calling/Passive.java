@@ -1,12 +1,8 @@
 package dev.crawlmode.engine.calling;
 
+import dev.crawlmode.engine.Clock;
+
 public sealed interface Passive {
-    int TICKS_PER_SECOND = 20;
-
-    static int ticks(double seconds) {
-        return (int) Math.round(seconds * TICKS_PER_SECOND);
-    }
-
     record Cannonball(double throwSpeed, double power, double radius, double most) implements Passive {
         private static final double SHORTEST_FALL = 1.5;
 
@@ -33,7 +29,7 @@ public sealed interface Passive {
 
     record Pack(double power, double seconds, int most) implements Passive {
         public int ticks() {
-            return Passive.ticks(seconds);
+            return Clock.ticks(seconds);
         }
     }
 
@@ -48,7 +44,7 @@ public sealed interface Passive {
     record Showtime(int kills, double within, double radius, double seconds, double bosses)
             implements Passive {
         public int ticks() {
-            return Passive.ticks(seconds);
+            return Clock.ticks(seconds);
         }
     }
 

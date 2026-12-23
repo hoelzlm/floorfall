@@ -2,6 +2,7 @@ package dev.crawlmode.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.magic.KnownSpell;
 import dev.crawlmode.engine.magic.SpellDef;
 import dev.crawlmode.engine.magic.Spellbook;
@@ -42,7 +43,6 @@ public final class SpellClient {
     private static final int REPEATS_WHILE_HELD_UP_TO = 20;
     private static final int REPEAT_GAP = 3;
     private static final int ROW_SHOWN_FOR = 50;
-    private static final int TICKS_PER_SECOND = 20;
 
     private static final int HOTBAR_HALF_WIDTH = 91;
     private static final int GAP = 8;
@@ -210,8 +210,8 @@ public final class SpellClient {
         graphics.fill(left + 2, top + 2, left + SLOT - 2, top + SLOT - 2, BACKGROUND);
         drawIcon(graphics, spell, left + 3, top + 3);
         int waiting = cooldownLeft(spell);
-        if (waiting >= TICKS_PER_SECOND) {
-            graphics.centeredText(font, String.valueOf(waiting / TICKS_PER_SECOND + 1), left + SLOT / 2, top + 7, TEXT);
+        if (waiting >= Clock.TICKS_PER_SECOND) {
+            graphics.centeredText(font, String.valueOf(waiting / Clock.TICKS_PER_SECOND + 1), left + SLOT / 2, top + 7, TEXT);
         } else {
             String cost = String.valueOf(spell.cost());
             graphics.text(font, cost, left + SLOT - 1 - font.width(cost), top + SLOT - 9, affordable(spell) ? COST : TOO_DEAR);

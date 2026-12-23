@@ -6,7 +6,6 @@ import dev.crawlmode.client.FloorMapSettings;
 import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
-import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.map.DotKind;
 import dev.crawlmode.engine.map.FloorMapConfig;
 import dev.crawlmode.engine.map.Sighting;
@@ -91,7 +90,7 @@ final class FloorMapAdapter {
     }
 
     private static boolean isMonster(LivingEntity entity) {
-        boolean boss = entity.entityTags().stream().anyMatch(tag -> tag.startsWith(Bosses.MOB_TAG));
+        boolean boss = Monsters.isBoss(entity);
         return !boss && Monsters.isMonster(entity);
     }
 

@@ -3,6 +3,7 @@ package dev.crawlmode.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.calling.Passives;
+import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.calling.Calling;
 import dev.crawlmode.engine.calling.CallingView;
 import dev.crawlmode.network.CallingPayload;
@@ -26,7 +27,6 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
 @EventBusSubscriber(modid = CrawlMode.MOD_ID, value = Dist.CLIENT)
 public final class CallingClient {
     static final KeyMapping KEY = new KeyMapping("key.crawlmode.calling", InputConstants.KEY_H, FloorMapClient.CATEGORY);
-    private static final int TICKS_PER_SECOND = 20;
     private static final int BELOW_TIMER = 25;
     private static final int PADDING = 4;
     private static final int LINE = 9;
@@ -49,7 +49,7 @@ public final class CallingClient {
     }
 
     static int secondsLeft() {
-        return choosing().map(open -> Math.max(0, Math.ceilDiv(open.ticksLeft() - ticksSinceShown, TICKS_PER_SECOND))).orElse(0);
+        return choosing().map(open -> Math.max(0, Math.ceilDiv(open.ticksLeft() - ticksSinceShown, Clock.TICKS_PER_SECOND))).orElse(0);
     }
 
     static Identifier icon(Calling calling) {

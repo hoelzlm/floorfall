@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Set;
 
 public final class Arsenal {
-    public static final int TICKS_PER_SECOND = 20;
     private static final String RESOURCE = "/data/crawlmode/arms/arms.txt";
 
     private final List<SignatureWeapon> weapons = new ArrayList<>();

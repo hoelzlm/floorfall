@@ -152,6 +152,21 @@ final class CreatureGameTests {
     }
 
     @CrawlGameTest(maxTicks = PATIENCE)
+    static void aGroundSlamPushesNobodyItDoesNotHurt(GameTestHelper helper) {
+        ServerPlayer crawler = crawler(helper);
+        Mob unhurt = helper.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(2, 1, 2));
+        unhurt.setNoAi(true);
+        unhurt.setPermanentlyInvulnerable(true);
+        onlyAbilities(spawn(helper, CONSTRUCTS, Rank.ELITE, 4, 4));
+        Vec3 spot = unhurt.position();
+        helper.succeedWhen(() -> {
+            helper.assertTrue(crawler.hasEffect(MobEffects.SLOWNESS), "no slam yet");
+            helper.assertValueEqual(unhurt.getDeltaMovement().horizontalDistance(), 0.0, "push of the cow");
+            helper.assertValueEqual(unhurt.position(), spot, "place of the cow");
+        });
+    }
+
+    @CrawlGameTest(maxTicks = PATIENCE)
     static void aSteamJetBurnsWhatStandsBeyondTheSlam(GameTestHelper helper) {
         strikesFrom(helper, CONSTRUCTS, Rank.ELITE, 6);
     }

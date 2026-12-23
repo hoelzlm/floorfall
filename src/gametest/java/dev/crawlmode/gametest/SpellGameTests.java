@@ -1,6 +1,9 @@
 package dev.crawlmode.gametest;
 
+import dev.crawlmode.combat.Targets;
+import dev.crawlmode.engine.arms.Sight;
 import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.magic.KnownSpell;
 import dev.crawlmode.engine.magic.Spellbook;
 import dev.crawlmode.engine.progression.CharacterSheet;
@@ -10,7 +13,9 @@ import dev.crawlmode.network.CastSpellPayload;
 import dev.crawlmode.network.CharacterSheetPayload;
 import dev.crawlmode.network.CycleSpellsPayload;
 import dev.crawlmode.network.SpellbookPayload;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -23,6 +28,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -118,6 +124,17 @@ final class SpellGameTests {
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void aSpellTakesTheFirstBodyOnItsLine(GameTestHelper helper) {
+        FloorArena arena = arena(helper, "chain_gossip");
+        Mob broad = arena.broadDummy(8.5, 6.5);
+        Mob slender = arena.dummy(8.2, 6.5);
+        helper.assertTrue(arena.crawler().distanceTo(slender) < arena.crawler().distanceTo(broad), "the slender one stands nearer");
+        Optional<LivingEntity> aimed = Targets.aimedAt(arena.crawler(), List.of(slender, broad), 16, Sight.SPELL);
+        helper.assertTrue(aimed.orElseThrow() == broad, "the bigger body is in front of the slender one");
+        helper.succeed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
     static void aBoltBendsTowardsAMonsterAndPassesACrawler(GameTestHelper helper) {
         FloorArena arena = arena(helper, "spite_bolt");
         ServerPlayer crawler = arena.crawler();
@@ -135,11 +152,13 @@ final class SpellGameTests {
         FloorArena arena = arena(helper, "chain_gossip");
         ServerPlayer crawler = arena.crawler();
         ServerPlayer companion = arena.companion(5.5, 5.5);
+        Wolf pet = arena.pet(5.5, 7.5);
         Mob first = arena.dummy(6.5, 6.5);
         Mob second = arena.dummy(6.5, 8.5);
         cast(helper, arena)
                 .thenWaitUntil(() -> assertHurt(helper, second))
                 .thenExecute(() -> {
+                    assertUnhurt(helper, pet);
                     assertHurt(helper, first);
                     assertUnhurt(helper, companion);
                     assertUnhurt(helper, crawler);
@@ -339,7 +358,7 @@ final class SpellGameTests {
         ServerPlayer crawler = arena.crawler();
         crawler.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
         Mob monster = arena.dummy(6.5, 6.5);
-        monster.addTag("crawlmode_rank:shaman");
+        monster.addTag(Rank.SHAMAN.tag());
         monster.setHealth(1);
         long before = viewers(crawler);
         cast(helper, arena)

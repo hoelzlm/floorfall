@@ -1,5 +1,6 @@
 package dev.crawlmode.magic;
 
+import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.magic.SpellDef;
 import dev.crawlmode.engine.magic.SpellStrength;
 import java.util.UUID;
@@ -58,7 +59,7 @@ final class SpellTomeItem extends Item {
         lines.accept(Component.translatable("spell.crawlmode.power." + spell.shape().unit().key(), number(strength.power()))
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
         lines.accept(Component.translatable("spell.crawlmode.price", spell.cost(1),
-                number(spell.cooldownTicks(1) / 20.0)).withStyle(ChatFormatting.BLUE));
+                number(spell.cooldownTicks(1) / (double) Clock.TICKS_PER_SECOND)).withStyle(ChatFormatting.BLUE));
     }
 
     private static String number(double value) {

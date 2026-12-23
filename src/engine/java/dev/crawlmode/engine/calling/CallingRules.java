@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.calling;
 
+import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.LootItem;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
@@ -188,7 +189,7 @@ public final class CallingRules {
     }
 
     int ticksToChoose() {
-        return Passive.ticks(atLeastOne(general.get("seconds")[1]));
+        return Clock.ticks(atLeastOne(general.get("seconds")[1]));
     }
 
     double closeCallShare() {
@@ -196,7 +197,7 @@ public final class CallingRules {
     }
 
     int closeCallTicks() {
-        return Passive.ticks(atLeastOne(general.get("close-call")[2]));
+        return Clock.ticks(atLeastOne(general.get("close-call")[2]));
     }
 
     boolean isRanged(String weapon) {

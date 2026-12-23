@@ -1,5 +1,6 @@
 package dev.crawlmode.arms;
 
+import dev.crawlmode.combat.Show;
 import dev.crawlmode.engine.arms.Explosive;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;

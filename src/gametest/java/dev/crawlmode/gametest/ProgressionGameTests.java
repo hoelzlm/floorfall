@@ -1,5 +1,6 @@
 package dev.crawlmode.gametest;
 
+import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.Stat;
 import dev.crawlmode.network.CharacterSheetPayload;
@@ -17,7 +18,6 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 final class ProgressionGameTests {
-    private static final String SHAMAN_TAG = "crawlmode_rank:shaman";
     private static final int KILLS_FOR_A_LEVEL = 4;
     private static final BlockPos MONSTER = new BlockPos(6, 1, 4);
 
@@ -25,7 +25,7 @@ final class ProgressionGameTests {
 
     private static LivingEntity shaman(GameTestHelper helper) {
         LivingEntity shaman = helper.spawn(EntityTypes.ZOMBIE, MONSTER);
-        shaman.addTag(SHAMAN_TAG);
+        shaman.addTag(Rank.SHAMAN.tag());
         return shaman;
     }
 

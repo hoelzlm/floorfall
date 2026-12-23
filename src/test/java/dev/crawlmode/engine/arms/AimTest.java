@@ -34,8 +34,16 @@ class AimTest {
     void theSightedTargetIsTheOneClosestToTheCrosshairInsideANarrowCone() {
         Vector ahead = new Vector(0, 0, 1);
 
-        assertEquals(OptionalInt.of(1), Aim.sighted(ORIGIN, ahead, List.of(new Vector(1, 0, 8), new Vector(0.5, 0, 12)), 16));
-        assertEquals(OptionalInt.empty(), Aim.sighted(ORIGIN, ahead, List.of(new Vector(4, 0, 8), new Vector(0, 0, 17)), 16));
+        assertEquals(OptionalInt.of(1), Aim.sighted(ORIGIN, ahead, List.of(new Vector(1, 0, 8), new Vector(0.5, 0, 12)), 16, 12));
+        assertEquals(OptionalInt.empty(), Aim.sighted(ORIGIN, ahead, List.of(new Vector(4, 0, 8), new Vector(0, 0, 17)), 16, 12));
+    }
+
+    @Test
+    void aWiderSightTakesWhatANarrowOneMisses() {
+        List<Vector> aside = List.of(new Vector(3, 0, 10));
+
+        assertEquals(OptionalInt.empty(), Aim.sighted(ORIGIN, new Vector(0, 0, 1), aside, 16, 12));
+        assertEquals(OptionalInt.of(0), Aim.sighted(ORIGIN, new Vector(0, 0, 1), aside, 16, 20));
     }
 
     @Test

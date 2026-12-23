@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.aids;
 
+import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.floorgen.Stairwell;
 import java.util.Comparator;
 import java.util.List;
@@ -16,7 +17,7 @@ public final class StairwellAids {
     public static final boolean CONSUMED_ON_USE = true;
     public static final int MAP_SIZE = 64;
     public static final int LANTERN_RANGE = 40;
-    public static final int LANTERN_REVEAL_TICKS = 20 * 30;
+    public static final int LANTERN_REVEAL_TICKS = 30 * Clock.TICKS_PER_SECOND;
     public static final int DRAUGHT_AREA_SIZE = 128;
     public static final int CHIME_AREA_SIZE = 96;
     public static final int LANTERN_AREA_SIZE = 40;

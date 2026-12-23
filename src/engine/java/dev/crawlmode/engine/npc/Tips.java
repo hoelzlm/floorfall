@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.npc;
 
+import dev.crawlmode.engine.CrawlConfig;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.floorgen.FloorSpec;
@@ -20,8 +21,7 @@ public final class Tips {
     public static final String RESOURCE = "/data/crawlmode/npc/tips.txt";
     private static final String ALWAYS = "always";
     private static final String FIRST_TALK = "first-talk";
-    private static final long TICKS_PER_MINUTE = 20 * 60;
-    private static final long SOON = 15 * TICKS_PER_MINUTE;
+    private static final long SOON = 15 * CrawlConfig.TICKS_PER_MINUTE;
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{([^}]*)}");
     private static final Map<String, Predicate<Situation>> CONDITIONS = conditions();
     private static final Map<String, Function<Situation, Object>> NUMBERS = Map.of(
@@ -66,7 +66,7 @@ public final class Tips {
     }
 
     private static String minutes(long ticks) {
-        long minutes = Math.ceilDiv(Math.max(0, ticks), TICKS_PER_MINUTE);
+        long minutes = Math.ceilDiv(Math.max(0, ticks), CrawlConfig.TICKS_PER_MINUTE);
         return minutes == 1 ? "1 minute" : minutes + " minutes";
     }
 

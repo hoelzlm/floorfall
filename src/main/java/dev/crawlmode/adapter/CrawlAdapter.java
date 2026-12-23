@@ -318,7 +318,7 @@ public final class CrawlAdapter {
         for (Effect effect : effects) {
             switch (effect) {
                 case Effect.TimerSkipped skipped -> source.sendSuccess(
-                        () -> Component.literal("Floor Timer set to " + (skipped.remainingTicks() / 20) + " seconds remaining"),
+                        () -> Component.literal("Floor Timer set to " + (skipped.remainingTicks() / Clock.TICKS_PER_SECOND) + " seconds remaining"),
                         true);
                 case Effect.SkipRefused ignored -> source.sendFailure(
                         Component.literal("No Crawl or Floor is running, nothing to skip"));

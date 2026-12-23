@@ -1,5 +1,6 @@
 package dev.crawlmode.gametest;
 
+import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.network.CharacterSheetPayload;
 import dev.crawlmode.network.SpendStatPointsPayload;
@@ -78,7 +79,7 @@ final class ArmourAndPotionGameTests {
         Crawls.apocalypse(helper.getLevel().getServer());
         for (int i = 0; i < SHAMANS_FOR_A_LEVEL; i++) {
             LivingEntity shaman = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(6, 1, 4));
-            shaman.addTag("crawlmode_rank:shaman");
+            shaman.addTag(Rank.SHAMAN.tag());
             shaman.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(crawler), Float.MAX_VALUE);
         }
         crawler.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new SpendStatPointsPayload("wits", 3)));

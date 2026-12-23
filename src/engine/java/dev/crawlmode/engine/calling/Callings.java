@@ -257,7 +257,7 @@ public final class Callings {
 
     private boolean isShow(Career career, Passive.Showtime show) {
         long now = clock.nowTicks();
-        career.kills.removeIf(at -> now - at > Passive.ticks(show.within()));
+        career.kills.removeIf(at -> now - at > Clock.ticks(show.within()));
         career.kills.add(now);
         if (career.kills.size() < show.kills()) {
             return false;
@@ -272,7 +272,7 @@ public final class Callings {
             return Optional.empty();
         }
         long now = clock.nowTicks();
-        boolean inARow = now - career.lastPunch <= Passive.ticks(combo.seconds());
+        boolean inARow = now - career.lastPunch <= Clock.ticks(combo.seconds());
         career.punches = inARow ? career.punches % combo.every() + 1 : 1;
         career.lastPunch = now;
         return Optional.of(new Punch(career.punches, combo.power(), career.punches == combo.every() ? combo.finish() : 1));

@@ -1,5 +1,6 @@
 package dev.crawlmode.gametest;
 
+import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.map.DotKind;
 import dev.crawlmode.network.ChooseOfferPayload;
@@ -83,7 +84,7 @@ final class NpcGameTests {
         kill(helper, crawler, hatched);
         helper.assertValueEqual(coinsOnTheGround(helper), 0, "coins of a monster without a Rank");
         LivingEntity shaman = helper.spawn(EntityTypes.ZOMBIE, SPOT);
-        shaman.addTag("crawlmode_rank:shaman");
+        shaman.addTag(Rank.SHAMAN.tag());
         kill(helper, crawler, shaman);
         helper.assertTrue(coinsOnTheGround(helper) >= 4, "a Shaman dropped " + coinsOnTheGround(helper) + " coins");
         helper.succeed();

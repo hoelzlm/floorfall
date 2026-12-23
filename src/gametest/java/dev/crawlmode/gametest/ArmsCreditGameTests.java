@@ -1,5 +1,6 @@
 package dev.crawlmode.gametest;
 
+import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.network.CharacterSheetPayload;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -29,7 +30,7 @@ final class ArmsCreditGameTests {
         Mob shaman = EntityTypes.HUSK.spawn(crawler.level(), crawler.blockPosition().relative(open), EntitySpawnReason.EVENT);
         shaman.setNoAi(true);
         shaman.setHealth(health);
-        shaman.addTag("crawlmode_rank:shaman");
+        shaman.addTag(Rank.SHAMAN.tag());
         ArmsBench.use(crawler);
         helper.succeedWhen(() -> {
             helper.assertTrue(shaman.isDeadOrDying(), "the monster is alive");

@@ -1,5 +1,7 @@
 package dev.crawlmode.magic;
 
+import dev.crawlmode.combat.Show;
+import dev.crawlmode.combat.Targets;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -65,7 +67,7 @@ public final class LanternMoth extends Entity {
         Vec3 wish = owner.getEyePosition().add(ahead.scale(2)).add(aside.scale(0.8 + 0.25 * Math.sin(flutter)))
                 .add(0, 0.2 + 0.15 * Math.sin(flutter * 2.3), 0);
         Vec3 eye = owner.getEyePosition();
-        return eye.add(SpellTargets.untilBlocked(owner, eye, wish).subtract(eye).scale(0.85));
+        return eye.add(Targets.untilBlocked(owner, eye, wish).subtract(eye).scale(0.85));
     }
 
     @Override
@@ -78,7 +80,7 @@ public final class LanternMoth extends Entity {
             return;
         }
         if (tickCount > life || owner.isRemoved() || owner.level() != level || !owner.isAlive() || owner.isSpectator()) {
-            SpellShow.cloud(level, SpellShow.mote(colour), position(), 12, 0.1, 0.05);
+            Show.puff(level, SpellShow.mote(colour), position(), 12, 0.1, 0.05);
             discard();
             return;
         }
@@ -86,12 +88,12 @@ public final class LanternMoth extends Entity {
         setPos(way.length() > AS_GOOD_AS_LOST ? perch() : position().add(way.scale(0.25)));
         shine(level);
         if (tickCount % 4 == 0) {
-            SpellShow.cloud(level, SpellShow.mote(colour), position(), 1, 0.08, 0.005);
+            Show.puff(level, SpellShow.mote(colour), position(), 1, 0.08, 0.005);
         }
         if (tickCount % DUST_EVERY == 1) {
-            for (LivingEntity monster : SpellTargets.monstersInTheOpen(level, position(), radius)) {
+            for (LivingEntity monster : Targets.monstersInTheOpen(level, position(), radius)) {
                 monster.addEffect(new MobEffectInstance(MobEffects.GLOWING, DUST_LASTS, 0, false, false), owner);
-                SpellShow.cloud(level, SpellShow.mote(colour), SpellTargets.middle(monster), 4, 0.3, 0.01);
+                Show.puff(level, SpellShow.mote(colour), Targets.middle(monster), 4, 0.3, 0.01);
             }
         }
     }

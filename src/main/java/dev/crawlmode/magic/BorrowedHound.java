@@ -1,6 +1,8 @@
 package dev.crawlmode.magic;
 
 import dev.crawlmode.combat.Monsters;
+import dev.crawlmode.combat.Show;
+import dev.crawlmode.combat.Targets;
 import dev.crawlmode.engine.magic.SpellStrength;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -32,19 +34,19 @@ public final class BorrowedHound extends Wolf {
     static void lend(ServerLevel level, ServerPlayer owner, int colour, SpellStrength strength) {
         level.getEntities(Magic.HOUND.get(), hound -> hound.isOwnedBy(owner)).forEach(BorrowedHound::vanish);
         for (int i = 0; i < strength.count(); i++) {
-            call(level, owner, colour, strength.power(), strength.ticks(), SpellShow.onCircle(i, strength.count()));
+            call(level, owner, colour, strength.power(), strength.ticks(), Show.onCircle(i, strength.count()));
         }
     }
 
     public static void join(ServerLevel level, ServerPlayer owner, int colour, double power, int ticks, int most) {
         List<BorrowedHound> pack = new ArrayList<>(level.getEntities(Magic.HOUND.get(), hound -> hound.isOwnedBy(owner)));
         if (pack.size() < most) {
-            call(level, owner, colour, power, ticks, SpellShow.onCircle(pack.size(), most));
+            call(level, owner, colour, power, ticks, Show.onCircle(pack.size(), most));
             return;
         }
         pack.stream().min(Comparator.comparingInt(hound -> hound.life - hound.tickCount)).ifPresent(hound -> {
             hound.life = Math.max(hound.life, hound.tickCount + ticks);
-            SpellShow.cloud(level, SpellShow.mote(colour), SpellTargets.middle(hound), 16, 0.3, 0.03);
+            Show.puff(level, SpellShow.mote(colour), Targets.middle(hound), 16, 0.3, 0.03);
         });
     }
 
@@ -62,7 +64,7 @@ public final class BorrowedHound extends Wolf {
         }
         level.addFreshEntity(hound);
         SpellZone.show(level, ZoneKind.SEAL, hound.position(), colour, 1.1, 24);
-        SpellShow.cloud(level, SpellShow.mote(colour), SpellTargets.middle(hound), 16, 0.3, 0.03);
+        Show.puff(level, SpellShow.mote(colour), Targets.middle(hound), 16, 0.3, 0.03);
     }
 
     @Override
@@ -85,14 +87,14 @@ public final class BorrowedHound extends Wolf {
             if (tickCount > life || owner == null || owner.isSpectator()) {
                 vanish();
             } else if (tickCount % 5 == 0) {
-                SpellShow.cloud(level, SpellShow.mote(colour), SpellTargets.middle(this), 1, 0.25, 0.01);
+                Show.puff(level, SpellShow.mote(colour), Targets.middle(this), 1, 0.25, 0.01);
             }
         }
     }
 
     private void vanish() {
         if (level() instanceof ServerLevel level) {
-            SpellShow.cloud(level, SpellShow.mote(colour), SpellTargets.middle(this), 24, 0.3, 0.05);
+            Show.puff(level, SpellShow.mote(colour), Targets.middle(this), 24, 0.3, 0.05);
         }
         discard();
     }
