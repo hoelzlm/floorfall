@@ -143,7 +143,7 @@ final class LootBoxAdapter {
         }
     }
 
-    private static ItemStack stackFor(MinecraftServer server, LootItem item) {
+    static ItemStack stackFor(MinecraftServer server, LootItem item) {
         if (item.kind() == LootItem.Kind.AID) {
             return AidAdapter.stack(item.id(), item.count());
         }

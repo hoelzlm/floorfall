@@ -1,4 +1,4 @@
-// Safe Room farmhouse, Floor template format. Markers: c chest (3), f food pot, d exit door (lower half, in the wall), a arrival spot, y pantry barrel (2).
+// Safe Room farmhouse, Floor template format. Markers: c chest (3), f food pot, d exit door (lower half, in the wall), a arrival spot, y pantry barrel (2), g guide, t trader.
 // Template cell (0,0) is placed at world x=-8, z=-8; layer 0 is y=64. Interior is x 1..14, z 2..12; rows 0 and 14 are the black backdrop behind the windows.
 name safe_room
 role safe_room
@@ -62,9 +62,9 @@ PKrrrrr........P
 P....bbbbbbbrRRP
 T....brrrrrbrImT
 P....bbbbbbbrRRP
-PD.............P
+PD.t...........P
 PM......a......P
-P.............AP
+P.........g...AP
 PJcpcpc...q..AAP
 TPPPPTPPdPTPPPPT
 OOOOOOOOOOOOOOOO

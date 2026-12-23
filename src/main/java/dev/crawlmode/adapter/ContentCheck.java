@@ -31,12 +31,21 @@ final class ContentCheck {
 
     static void requireFittingEnchantments(RegistryAccess registries, LootTables tables) {
         Registry<Enchantment> enchantments = registries.lookupOrThrow(Registries.ENCHANTMENT);
-        List<String> misfits = Stream.of(LootTier.values())
+        requireNone("the loot tables", Stream.of(LootTier.values())
                 .flatMap(tier -> tables.entries(tier).stream().filter(item -> !item.enchants().isEmpty())
                         .flatMap(item -> misfits(enchantments, item).map(misfit -> tier.key() + " " + item.id() + " " + misfit)))
-                .toList();
+                .toList());
+    }
+
+    static void requireFittingEnchantments(RegistryAccess registries, String place, List<LootItem> goods) {
+        Registry<Enchantment> enchantments = registries.lookupOrThrow(Registries.ENCHANTMENT);
+        requireNone(place, goods.stream().filter(item -> !item.enchants().isEmpty())
+                .flatMap(item -> misfits(enchantments, item).map(misfit -> item.id() + " " + misfit)).toList());
+    }
+
+    private static void requireNone(String place, List<String> misfits) {
         if (!misfits.isEmpty()) {
-            throw new IllegalStateException("Enchantments that do not fit in the loot tables:\n" + String.join("\n", misfits));
+            throw new IllegalStateException("Enchantments that do not fit in " + place + ":\n" + String.join("\n", misfits));
         }
     }
 
