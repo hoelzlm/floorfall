@@ -4,11 +4,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.boss.BossMoment;
+import dev.crawlmode.engine.floorgen.CellPos;
+import dev.crawlmode.engine.floorgen.Stairwell;
+import dev.crawlmode.engine.map.MapCell;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -247,5 +254,22 @@ class CrawlEndTest {
 
         assertTrue(engine.handle(new Event.CrawlerDied(ANA)).contains(new Effect.PullToFloor(ANA, 1)));
         assertFalse(engine.isInSafeRoom(ANA));
+    }
+
+    @Test
+    void aBossDoesNothingMoreForWhoIsOut() {
+        CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA, BEN);
+        engine.handle(new Event.CrawlerDied(ANA));
+        assertEquals(List.of(), bossFight(engine));
+        engine.handle(new Event.CrawlerDied(BEN));
+        assertEquals(List.of(), bossFight(engine));
+    }
+
+    private static List<Effect> bossFight(CrawlEngine engine) {
+        return Stream.of(new Event.BossStaged("goblins", BossMoment.values()[0], Set.of(ANA)),
+                        new Event.BossKilled(ANA, LootTier.GOLD, 0, 0, List.of()),
+                        new Event.LootBoxGranted(ANA, LootTier.GOLD, LootSource.BOSS_KILL),
+                        new Event.StairwellRevealed(new Stairwell(new CellPos(0, 0), 10, 64, 10), Map.of(ANA, new MapCell(0, 0)), 1))
+                .flatMap(event -> engine.handle(event).stream()).toList();
     }
 }

@@ -67,7 +67,8 @@ final class BossAdapter {
                 return;
             }
             Floors.lookup(level, FLOORS).ifPresent(floor -> CreatureCombat.factionLedBy(mob).ifPresent(factionId -> {
-                Optional<ServerPlayer> killer = KillCredit.of(event).or(() -> nearestCrawler(level, mob));
+                Optional<ServerPlayer> killer = KillCredit.of(event).filter(player -> !player.isSpectator())
+                        .or(() -> nearestCrawler(level, mob));
                 floor.encounter().onBossKilled(factionId, killer.map(ServerPlayer::getUUID)).ifPresent(kill -> {
                     applyKill(level, floor, killer, kill, lootGranted);
                     killer.ifPresent(crawler -> revealArea(floor, factionId, mob, crawler, lootGranted));

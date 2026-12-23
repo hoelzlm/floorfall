@@ -237,11 +237,11 @@ public final class CrawlEngine {
                 audience.ifPresent(a -> a.bossKilled(killed.crawler()));
                 yield revealBossArea(killed);
             }
-            case Event.BossStaged staged -> staged.crawlers().stream()
+            case Event.BossStaged staged -> staged.crawlers().stream().filter(this::plays)
                     .flatMap(crawler -> said(staged.moment().topic(staged.factionId()), crawler).stream()).toList();
-            case Event.StairwellRevealed revealed -> revealed.crawlers().entrySet().stream()
+            case Event.StairwellRevealed revealed -> revealed.crawlers().entrySet().stream().filter(entry -> plays(entry.getKey()))
                     .flatMap(entry -> pointToStairwell(entry.getKey(), entry.getValue(), revealed).stream()).toList();
-            case Event.LootBoxGranted granted -> giveLootBox(granted);
+            case Event.LootBoxGranted granted -> eliminated.contains(granted.crawler()) ? List.of() : giveLootBox(granted);
             case Event.LootBoxOpened opened -> openLootBox(opened);
             case Event.StairwellUsed used -> descend(used.crawler());
             case Event.LandingsScanned scanned -> scanLandings(scanned.standing());
