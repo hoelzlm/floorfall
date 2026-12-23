@@ -72,7 +72,8 @@ final class RuinActs {
             }
             case WHIRL -> whirl(level, ability);
             case RIPPLE -> place = mob.position();
-            case SHOOT, LOB, CHARGE, SLAM, JET, DETONATE, HEAL, RALLY -> {}
+            case SHOOT, LOB, CHARGE, SLAM, JET, DETONATE, HEAL, RALLY,
+                    HATCH, BROOD, LEAP, DIVE, VOLLEY, SWARM, PUDDLE, LASSO -> {}
         }
     }
 
@@ -83,7 +84,8 @@ final class RuinActs {
             case ERUPT -> smoulder(level, ability);
             case WHIRL -> whirl(level, ability);
             case RIPPLE -> spread(level, ability);
-            case FADE, SCATTER, GRASP, TOSS, SHOOT, LOB, CHARGE, SLAM, JET, DETONATE, HEAL, RALLY -> {}
+            case FADE, SCATTER, GRASP, TOSS, SHOOT, LOB, CHARGE, SLAM, JET, DETONATE, HEAL, RALLY,
+                    HATCH, BROOD, LEAP, DIVE, VOLLEY, SWARM, PUDDLE, LASSO -> {}
         }
     }
 
@@ -147,8 +149,10 @@ final class RuinActs {
         AABB column = new AABB(place, place).inflate(ability.radius(), 0, ability.radius()).expandTowards(0, ERUPTION_HEIGHT, 0);
         for (LivingEntity victim : AbilityStrikes.foesIn(level, mob, column)) {
             double distance = victim.position().subtract(place).horizontalDistance();
-            if (ServerExplosion.getSeenPercent(place.add(0, 0.2, 0), victim) > 0) {
-                AbilityStrikes.hurt(level, mob, victim, level.damageSources().mobAttack(mob), ability, ability.damageAt(distance));
+            if (ServerExplosion.getSeenPercent(place.add(0, 0.2, 0), victim) > 0
+                    && AbilityStrikes.hurt(level, mob, victim, level.damageSources().mobAttack(mob), ability, ability.damageAt(distance))
+                    && ability.speed() > 0) {
+                fling(victim, victim.getDeltaMovement().multiply(1, 0, 1).add(0, ability.speed(), 0));
             }
         }
         for (double height = 0.2; height < ERUPTION_HEIGHT; height += 0.4) {

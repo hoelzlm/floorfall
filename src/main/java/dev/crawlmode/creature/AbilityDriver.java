@@ -27,12 +27,16 @@ final class AbilityDriver implements Surroundings {
     private final AbilityRoutine routine;
     private final RuinActs ruinActs;
     private final Set<UUID> rammed = new HashSet<>();
+    private final Maneuvers maneuvers;
+    private final Hatchery hatchery;
     private Vec3 heading = Vec3.ZERO;
 
-    AbilityDriver(Mob mob, List<Ability> abilities) {
+    AbilityDriver(Mob mob, List<Ability> abilities, Hatchery hatchery) {
         this.mob = mob;
         this.ruinActs = new RuinActs(mob);
-        this.routine = new AbilityRoutine(abilities, mob.getRandom()::nextInt);
+        this.maneuvers = new Maneuvers(mob);
+        this.hatchery = hatchery;
+        this.routine = new AbilityRoutine(abilities, mob.getRandom()::nextInt, ability -> Allegiance.timesUsed(mob, ability));
     }
 
     void tick(ServerLevel level) {
@@ -52,6 +56,7 @@ final class AbilityDriver implements Surroundings {
         mob.getNavigation().stop();
         faceTarget();
         if (first) {
+            Allegiance.countUse(mob, ability);
             if (mob instanceof CrawlCreature creature) {
                 creature.showWindup(ability.kind(), ability.windup());
             }
@@ -66,8 +71,8 @@ final class AbilityDriver implements Surroundings {
 
     private static boolean soundsBeforeStrike(Ability ability) {
         return switch (ability.kind()) {
-            case CHARGE, DETONATE, LOB, FADE, POUNCE, ERUPT, WHIRL, HEAL, RALLY -> true;
-            case SHOOT, SLAM, JET, SCATTER, GRASP, TOSS, RIPPLE -> false;
+            case CHARGE, DETONATE, LOB, FADE, POUNCE, ERUPT, WHIRL, HEAL, RALLY, HATCH, BROOD, LEAP, DIVE, PUDDLE -> true;
+            case SHOOT, SLAM, JET, SCATTER, GRASP, TOSS, RIPPLE, VOLLEY, SWARM, LASSO -> false;
         };
     }
 
@@ -80,18 +85,26 @@ final class AbilityDriver implements Surroundings {
         }
         LivingEntity target = mob.getTarget();
         switch (ability.kind()) {
-            case SHOOT -> {
+            case SHOOT, SWARM, LASSO -> {
                 if (target != null) {
                     Vec3 from = muzzle();
                     Vec3 aim = target.getBoundingBox().getCenter().subtract(from).normalize();
                     AbilityMissile.launch(level, mob, ability, from, aim.scale(ability.speed()));
                 }
             }
-            case LOB -> {
+            case LOB, PUDDLE -> {
                 if (target != null) {
                     lob(level, ability, target);
                 }
             }
+            case VOLLEY -> {
+                if (target != null) {
+                    volley(level, ability, target);
+                }
+            }
+            case LEAP, DIVE -> maneuvers.strike(level, ability);
+            case HATCH -> hatchery.hatch(level, mob, ability);
+            case BROOD -> hatchery.brood(level, mob, ability);
             case CHARGE -> {
                 rammed.clear();
                 heading = target == null ? mob.getLookAngle() : target.position().subtract(mob.position());
@@ -115,8 +128,9 @@ final class AbilityDriver implements Surroundings {
         switch (ability.kind()) {
             case CHARGE -> ram(level, ability);
             case JET -> spray(level, ability);
+            case LEAP, DIVE -> maneuvers.sustain(level, ability);
             case FADE, SCATTER, GRASP, POUNCE, TOSS, ERUPT, WHIRL, RIPPLE -> ruinActs.sustain(level, ability);
-            case SHOOT, LOB, SLAM, DETONATE, HEAL, RALLY -> {}
+            case SHOOT, LOB, SLAM, DETONATE, HEAL, RALLY, HATCH, BROOD, VOLLEY, SWARM, PUDDLE, LASSO -> {}
         }
     }
 
@@ -126,6 +140,14 @@ final class AbilityDriver implements Surroundings {
         Vec3 flat = path.multiply(1, 0, 1);
         Throw thrown = Throw.arc(flat.length(), path.y, ability.speed());
         AbilityMissile.launch(level, mob, ability, from, flat.normalize().scale(thrown.forward()).add(0, thrown.up(), 0));
+    }
+
+    private void volley(ServerLevel level, Ability ability, LivingEntity target) {
+        Vec3 from = muzzle();
+        Vec3 aim = target.getBoundingBox().getCenter().subtract(from).normalize().scale(ability.speed());
+        for (double degrees : ability.specials().fan()) {
+            AbilityMissile.launch(level, mob, ability, from, aim.yRot((float) Math.toRadians(degrees)));
+        }
     }
 
     private void ram(ServerLevel level, Ability ability) {
@@ -149,11 +171,7 @@ final class AbilityDriver implements Surroundings {
     }
 
     private void push(ServerLevel level, Ability ability, LivingEntity victim, double damage, double strength) {
-        AbilityStrikes.hurt(level, mob, victim, level.damageSources().mobAttack(mob), ability, damage);
-        if (damage > 0) {
-            victim.knockback(strength, mob.getX() - victim.getX(), mob.getZ() - victim.getZ(),
-                    level.damageSources().mobAttack(mob), (float) damage);
-        }
+        AbilityStrikes.push(level, mob, ability, victim, damage, strength);
     }
 
     private void spray(ServerLevel level, Ability ability) {

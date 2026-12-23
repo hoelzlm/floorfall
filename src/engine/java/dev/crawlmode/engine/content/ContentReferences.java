@@ -15,6 +15,7 @@ import dev.crawlmode.engine.faction.Creature;
 import dev.crawlmode.engine.faction.Creatures;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.MobDef;
+import dev.crawlmode.engine.faction.Offshoot;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
@@ -57,6 +58,7 @@ public final class ContentReferences {
     public ContentReferences factions(Factions factions, List<DataFile> files) {
         List<MobDef> mobs = factions.all().stream().flatMap(faction -> faction.mobs().values().stream()).toList();
         return add(Kind.ENTITY, mobs.stream().map(MobDef::entity), files)
+                .add(Kind.ENTITY, factions.offshoots().stream().map(Offshoot::entity), files)
                 .add(Kind.ITEM, mobs.stream().flatMap(mob -> mob.gear().values().stream()), files)
                 .add(Kind.EFFECT, factions.abilities().stream().flatMap(a -> a.effects().stream()).map(AppliedEffect::effect), files)
                 .add(Kind.PARTICLE, factions.abilities().stream().map(Ability::particle), files)

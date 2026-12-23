@@ -1,6 +1,7 @@
 package dev.crawlmode.adapter;
 
 import dev.crawlmode.engine.Event;
+import dev.crawlmode.engine.Triggers;
 import dev.crawlmode.engine.boss.BossDef;
 import dev.crawlmode.engine.boss.BossEncounter;
 import dev.crawlmode.engine.boss.BossKill;
@@ -198,6 +199,6 @@ final class BossAdapter {
         kill.revealedStairwell().ifPresent(w -> level.players().forEach(p -> p.sendSystemMessage(
                 HostChat.say("A Stairwell is revealed at " + w.x() + " " + w.y() + " " + w.z() + "."))));
         lootGranted.accept(kill.loot());
-        lootGranted.accept(new Event.Triggered(killer.getUUID(), "kill.boss"));
+        lootGranted.accept(new Event.Triggered(killer.getUUID(), Triggers.BOSS_KILL));
     }
 }

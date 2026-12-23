@@ -172,7 +172,7 @@ public final class AudienceRules {
         return List.copyOf(sponsors);
     }
 
-    List<Milestone> milestones() {
+    public List<Milestone> milestones() {
         return List.copyOf(milestones);
     }
 

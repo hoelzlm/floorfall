@@ -149,11 +149,11 @@ public final class ProgressionRules {
         return entries.get(entry)[index];
     }
 
-    int maxLevel() {
+    public int maxLevel() {
         return (int) value("max-level", 0);
     }
 
-    int pointsPerLevel() {
+    public int pointsPerLevel() {
         return (int) value("points-per-level", 0);
     }
 

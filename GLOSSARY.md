@@ -25,7 +25,7 @@ One level of the **Crawl**, generated once as its own dimension of room and corr
 _Avoid_: Level, stage, map
 
 **Floor Timer**:
-The single countdown shared by every **Crawler** on a **Floor**, at whose end the **Floor** collapses and kills everyone still on it. A late arrival simply gets less time.
+The single countdown shared by every **Crawler** on a **Floor**, at whose end the **Floor** collapses and kills everyone still on it. A late arrival simply gets less time; an early one also has what is left on the **Floor** above, and sees the sum.
 _Avoid_: Time limit, clock
 
 **Descent Window**:
@@ -60,6 +60,10 @@ _Avoid_: Guardian, miniboss
 One of the mod's own monsters, with its own shape, texture, size and voice, which a **Faction** puts at one of its ranks.
 _Avoid_: Custom mob, model
 
+**Offshoot**:
+A **Creature** that comes out of another monster: hatched from it, laid by it, or left behind when it dies. It never brings another one, and only a hatched one counts as a kill.
+_Avoid_: Summon, spawn, minion
+
 **Ability**:
 A special attack or support act of a monster, listed in the data and shown by a **Windup** before it takes effect.
 _Avoid_: Skill, power, **Spell** (those belong to **Crawlers**)
@@ -88,6 +92,15 @@ _Avoid_: Subtitle, toast, popup
 **Achievement**:
 A named feat the **System** recognises and rewards.
 _Avoid_: Advancement, quest
+
+**Handbook**:
+The written book every **Crawler** gets on arriving in the **Crawl**: how to win, every key, item and rule. Opened, it shows the keys the reader has bound and the settings of this **Crawl**.
+_In-fiction name_: **Contestant's Handbook**.
+_Avoid_: Guide (that is an **NPC**), manual, tutorial
+
+**Difficulty**:
+The setting that makes the monsters of the **Crawl**, **Bosses** included, weaker or tougher: how much health they have and how hard they hit. Easy, normal, hard or brutal. Minecraft's own difficulty counts on top.
+_Avoid_: Game mode, world difficulty (that is Minecraft's)
 
 **Level**:
 How far a **Crawler** has grown in this **Crawl**, from 1 to 30. Experience from kills, **Bosses**, descents and **Achievements** raises it, and every Level gives **Stat** points. It ends with the **Crawl** and is separate from vanilla experience levels.
