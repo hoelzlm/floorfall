@@ -11,27 +11,38 @@ final class HostBanner {
     record Shown(String text, float opacity) {}
 
     private final Deque<String> waiting = new ArrayDeque<>();
+    private String waitingAside = "";
     private String current = "";
+    private boolean currentIsAside;
     private int age;
     private int lifetime;
 
-    void say(String line) {
-        if (!waiting.contains(line)) {
+    void say(String line, boolean aside) {
+        if (aside) {
+            waitingAside = line;
+        } else if (!waiting.contains(line)) {
             waiting.add(line);
         }
     }
 
     boolean tick() {
         age++;
-        if (age < lifetime) {
+        boolean interrupted = currentIsAside && !waiting.isEmpty();
+        if (age < lifetime && !interrupted) {
             return false;
         }
         age = 0;
         lifetime = 0;
-        if (waiting.isEmpty()) {
+        currentIsAside = waiting.isEmpty();
+        if (currentIsAside && waitingAside.isEmpty()) {
             return false;
         }
-        current = waiting.remove();
+        if (currentIsAside) {
+            current = waitingAside;
+            waitingAside = "";
+        } else {
+            current = waiting.remove();
+        }
         lifetime = BASE_TICKS + current.length();
         return true;
     }
@@ -46,6 +57,7 @@ final class HostBanner {
 
     void clear() {
         waiting.clear();
+        waitingAside = "";
         age = 0;
         lifetime = 0;
     }

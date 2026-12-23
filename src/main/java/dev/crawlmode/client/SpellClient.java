@@ -173,7 +173,7 @@ public final class SpellClient {
             drawSelected(graphics, minecraft.font, spell, left, bottom - SLOT);
             if (aboveMap == 0) {
                 int right = map == FloorMapSettings.Corner.BOTTOM_LEFT ? graphics.guiWidth() - CharacterSheetClient.TAKEN_WIDTH
-                        : graphics.guiWidth() - MARGIN;
+                        : AudienceClient.leftEdgeAtTheBottom(minecraft.font, graphics.guiWidth()) - MARGIN;
                 drawLabel(graphics, minecraft.font, spell, left + SLOT + 3, right, bottom - SLOT);
             }
         });

@@ -63,6 +63,10 @@ public final class Achievements {
         return List.copyOf(byId.values());
     }
 
+    void reset() {
+        unlocked.clear();
+    }
+
     List<Achievement> unlock(UUID crawler, String trigger) {
         List<Achievement> fresh = new ArrayList<>();
         Set<String> have = unlocked.computeIfAbsent(crawler, c -> new HashSet<>());

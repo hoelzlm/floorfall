@@ -11,6 +11,8 @@ import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import org.jspecify.annotations.Nullable;
 
 public class CreatureRenderer extends MobRenderer<CrawlCreature, CreatureRenderState, CreatureModel> {
     private static final float SHADOW_SHARE = 0.55F;
@@ -42,11 +44,24 @@ public class CreatureRenderer extends MobRenderer<CrawlCreature, CreatureRenderS
         state.act = creature.act().orElse(null);
         state.windingUp = creature.isWindingUp();
         state.actProgress = creature.actProgress(partialTicks);
+        state.opacity = creature.opacity(partialTicks);
     }
 
     @Override
     public Identifier getTextureLocation(CreatureRenderState state) {
         return texture;
+    }
+
+    @Override
+    protected @Nullable RenderType getRenderType(CreatureRenderState state, boolean isBodyVisible, boolean forceTransparent,
+            boolean appearGlowing) {
+        return isBodyVisible && state.opacity < 1 ? RenderTypes.entityTranslucentCull(texture)
+                : super.getRenderType(state, isBodyVisible, forceTransparent, appearGlowing);
+    }
+
+    @Override
+    protected int getModelTint(CreatureRenderState state) {
+        return ARGB.white(state.opacity);
     }
 
     @Override

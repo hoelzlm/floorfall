@@ -1,6 +1,9 @@
 package dev.crawlmode.engine;
 
 import dev.crawlmode.engine.aids.Area;
+import dev.crawlmode.engine.audience.AudienceView;
+import dev.crawlmode.engine.audience.CrateLanding;
+import dev.crawlmode.engine.audience.SponsorGift;
 import dev.crawlmode.engine.magic.Refusal;
 import dev.crawlmode.engine.magic.SpellStrength;
 import dev.crawlmode.engine.magic.Spellbook;
@@ -95,4 +98,14 @@ public sealed interface Effect {
     record ShowSpellbook(UUID crawler, Spellbook book) implements Effect {}
 
     record ClearSpellbook(UUID crawler) implements Effect {}
+
+    record ShowAudience(UUID crawler, AudienceView view) implements Effect {}
+
+    record ClearAudience(UUID crawler) implements Effect {}
+
+    record DropSponsorCrate(UUID crawler, SponsorGift gift, CrateLanding landing) implements Effect {}
+
+    record OpenSponsorCrate(UUID crawler, UUID crate) implements Effect {}
+
+    record RefuseSponsorCrate(UUID crawler) implements Effect {}
 }

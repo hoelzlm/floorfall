@@ -32,6 +32,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
     private final ModelPart wheel;
     private final ModelPart orbit;
     private final boolean hasArms;
+    private final RuinPoses ruinPoses;
 
     public CreatureModel(ModelPart root, CreatureShape shape) {
         super(root);
@@ -52,6 +53,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         key = parts.apply("key");
         wheel = parts.apply("wheel");
         orbit = parts.apply("orbit");
+        ruinPoses = new RuinPoses(parts);
     }
 
     private static Function<String, ModelPart> partsOrNothing(Function<String, ModelPart> lookup) {
@@ -75,6 +77,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         idle(state);
         strike(state);
         act(state);
+        ruinPoses.pose(state);
     }
 
     protected void look(CreatureRenderState state) {

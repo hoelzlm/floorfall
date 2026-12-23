@@ -4,6 +4,7 @@ import dev.crawlmode.engine.LootItem;
 import dev.crawlmode.engine.LootTables;
 import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.SafeRoomRules;
+import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.boss.BossDef;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.content.ContentReference.Kind;
@@ -39,6 +40,10 @@ public final class ContentReferences {
 
     public ContentReferences safeRoom(SafeRoomRules rules, DataFile file) {
         return add(Kind.ITEM, Stream.concat(rules.food().stream(), rules.pantry().stream()).map(LootItem::id), List.of(file));
+    }
+
+    public ContentReferences audience(AudienceRules rules, DataFile file) {
+        return add(Kind.ITEM, rules.sponsors().stream().map(sponsor -> sponsor.extra().id()), List.of(file));
     }
 
     public ContentReferences factions(Factions factions, List<DataFile> files) {

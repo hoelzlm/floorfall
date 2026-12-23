@@ -104,6 +104,56 @@ class AchievementsTest {
         assertTrue(unlocked(engine.tick(), "w"));
     }
 
+    private static CrawlEngine singlePlayer(String data) {
+        CrawlEngine engine = new CrawlEngine(new FakeClock(), new CrawlConfig(72_000), HostLineSource.SILENT, TABLES,
+                bound -> 0, new EliminationConfig(EliminationConfig.Mode.PERMANENT, true))
+                .withAchievements(Achievements.load(new StringReader(data)));
+        engine.handle(new Event.CrawlerJoined(CARL));
+        engine.handle(new Event.ApocalypseCommanded());
+        return engine;
+    }
+
+    private static void startAFreshCrawl(CrawlEngine engine) {
+        engine.handle(new Event.CrawlerDied(CARL));
+        engine.handle(new Event.FreshCrawlChosen(CARL));
+        engine.handle(new Event.ApocalypseCommanded());
+    }
+
+    private static List<Effect> count(CrawlEngine engine, int times) {
+        List<Effect> effects = List.of();
+        for (int i = 0; i < times; i++) {
+            effects = engine.handle(new Event.Counted(CARL, "kill.grunt"));
+        }
+        return effects;
+    }
+
+    @Test
+    void aFreshCrawlCanUnlockEveryAchievementAgain() {
+        var engine = singlePlayer(DATA);
+        engine.handle(new Event.MobKilled(CARL, Rank.GRUNT));
+        startAFreshCrawl(engine);
+
+        assertTrue(unlocked(engine.handle(new Event.MobKilled(CARL, Rank.GRUNT)), "first-grunt"));
+    }
+
+    @Test
+    void doingAThingOftenEnoughUnlocksItsMilestone() {
+        var engine = singlePlayer("ten | kill.grunt.10 | silver | Ten!");
+
+        assertTrue(count(engine, 9).isEmpty());
+        assertTrue(unlocked(count(engine, 1), "ten"));
+    }
+
+    @Test
+    void aFreshCrawlCountsFromZero() {
+        var engine = singlePlayer("ten | kill.grunt.10 | silver | Ten!");
+        count(engine, 6);
+        startAFreshCrawl(engine);
+
+        assertTrue(count(engine, 9).isEmpty());
+        assertTrue(unlocked(count(engine, 1), "ten"));
+    }
+
     @Test
     void malformedEntriesFailLoadingWithTheLineNumber() {
         var e = assertThrows(AchievementFormatException.class,

@@ -5,6 +5,7 @@ import dev.crawlmode.engine.magic.KnownSpell;
 import dev.crawlmode.engine.magic.Spellbook;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.magic.Magic;
+import dev.crawlmode.network.AudiencePayload;
 import dev.crawlmode.network.CastSpellPayload;
 import dev.crawlmode.network.CharacterSheetPayload;
 import dev.crawlmode.network.CycleSpellsPayload;
@@ -29,9 +30,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 final class SpellGameTests {
+    private static final long VIEWERS_FOR_A_SPELL_KILL = 3500;
     private static final String ANY_BOSS = Bosses.MOB_TAG + "test";
 
     private SpellGameTests() {}
+
+    private static long viewers(ServerPlayer crawler) {
+        return MockCrawlers.received(crawler, AudiencePayload.class).getLast().view().orElseThrow().viewers();
+    }
 
     private static FloorArena arena(GameTestHelper helper, String... spells) {
         FloorArena arena = FloorArena.enter(helper);
@@ -322,6 +328,24 @@ final class SpellGameTests {
                     helper.assertTrue(arena.blocks().values().stream().anyMatch(state -> state.is(Blocks.LIGHT)), "it is dark");
                     arena.all(Magic.MOTH.get()).forEach(Entity::discard);
                     helper.assertValueEqual(arena.blocks(), before, "blocks");
+                })
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void aKillWithASpellCountsForTheAudienceAndTheCaster(GameTestHelper helper) {
+        FloorArena arena = arena(helper, "chain_gossip");
+        ServerPlayer crawler = arena.crawler();
+        crawler.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+        Mob monster = arena.dummy(6.5, 6.5);
+        monster.addTag("crawlmode_rank:shaman");
+        monster.setHealth(1);
+        long before = viewers(crawler);
+        cast(helper, arena)
+                .thenWaitUntil(() -> helper.assertTrue(monster.isDeadOrDying(), "the monster survived"))
+                .thenExecute(() -> {
+                    helper.assertValueEqual(viewers(crawler) - before, VIEWERS_FOR_A_SPELL_KILL, "viewers won by the kill");
+                    helper.assertTrue(sheet(crawler).experience() > 0, "the caster got no experience");
                 })
                 .thenSucceed();
     }

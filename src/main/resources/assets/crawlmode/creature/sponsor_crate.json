@@ -1,0 +1,7 @@
+{"sheet": [128, 64], "glow": false, "parts": [
+  {"name": "crate", "parent": null, "pivot": [0, 24, 0], "turn": [0, 0, 0], "boxes": [{"uv": [0, 0], "from": [-7, -10, -7], "size": [14, 10, 14], "inflate": 0.0}, {"uv": [0, 24], "from": [-7.5, -13, -7.5], "size": [15, 3, 15], "inflate": 0.0}, {"uv": [60, 24], "from": [-7.5, -10, -7.5], "size": [2, 10, 2], "inflate": 0.0}, {"uv": [68, 24], "from": [-7.5, -10, 5.5], "size": [2, 10, 2], "inflate": 0.0}, {"uv": [76, 24], "from": [5.5, -10, -7.5], "size": [2, 10, 2], "inflate": 0.0}, {"uv": [84, 24], "from": [5.5, -10, 5.5], "size": [2, 10, 2], "inflate": 0.0}]}, 
+  {"name": "canopy", "parent": null, "pivot": [0, 24, 0], "turn": [0, 0, 0], "boxes": []}, 
+  {"name": "cord_-7_-7", "parent": "canopy", "pivot": [-7, -12, -7], "turn": [-9, 0, -9], "boxes": [{"uv": [56, 0], "from": [-0.5, -21, -0.5], "size": [1, 21, 1], "inflate": 0.0}]}, 
+  {"name": "cord_-7_7", "parent": "canopy", "pivot": [-7, -12, 7], "turn": [9, 0, -9], "boxes": [{"uv": [60, 0], "from": [-0.5, -21, -0.5], "size": [1, 21, 1], "inflate": 0.0}]}, 
+  {"name": "cord_7_-7", "parent": "canopy", "pivot": [7, -12, -7], "turn": [-9, 0, 9], "boxes": [{"uv": [64, 0], "from": [-0.5, -21, -0.5], "size": [1, 21, 1], "inflate": 0.0}]}, 
+  {"name": "cord_7_7", "parent": "canopy", "pivot": [7, -12, 7], "turn": [9, 0, 9], "boxes": [{"uv": [68, 0], "from": [-0.5, -21, -0.5], "size": [1, 21, 1], "inflate": 0.0}]}]}
