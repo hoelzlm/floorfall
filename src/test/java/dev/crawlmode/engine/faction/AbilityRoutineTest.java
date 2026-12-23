@@ -15,6 +15,9 @@ class AbilityRoutineTest {
     private static final Ability HEAL = ability("mend heal cooldown=60 windup=10 radius=12 effect=minecraft:regeneration:1:60");
     private static final Ability RALLY = ability("cry rally cooldown=60 windup=10 radius=12 effect=minecraft:strength:1:60");
 
+    private static final Ability HATCH = ability("cocoon hatch cooldown=1 windup=40 into=reaver after=200");
+    private static final Ability BROOD = ability("lay brood cooldown=20 windup=10 into=grubling count=2 uses=3");
+
     private static final class Scene implements Surroundings {
         private boolean target = true;
         private boolean sight = true;
@@ -183,5 +186,30 @@ class AbilityRoutineTest {
         List<AbilityStep> late = run(new AbilityRoutine(List.of(SPIT), bound -> bound - 1), 80);
 
         assertTrue(strikes(late).get(0) >= SPIT.cooldown() - 1, late.toString());
+    }
+
+    @Test
+    void aCreatureHatchesOnceItHasLivedLongEnoughAfterMeetingACrawler() {
+        scene.target = false;
+        AbilityRoutine routine = routine(HATCH);
+        assertEquals(List.of(), strikes(run(routine, 400)));
+
+        scene.target = true;
+        run(routine, 1);
+        scene.target = false;
+        assertEquals(List.of(), strikes(run(routine, 200)));
+        assertEquals(1, strikes(run(routine, 60)).size());
+    }
+
+    @Test
+    void aBroodComesOnlyAsOftenAsTheDataAllows() {
+        assertEquals(3, strikes(run(routine(BROOD), 1000)).size());
+    }
+
+    @Test
+    void usesBeforeAReloadStillCount() {
+        AbilityRoutine reloaded = new AbilityRoutine(List.of(BROOD), bound -> 0, ability -> 2);
+
+        assertEquals(1, strikes(run(reloaded, 1000)).size());
     }
 }

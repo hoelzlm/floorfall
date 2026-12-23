@@ -41,6 +41,7 @@ public class CreatureRenderer extends MobRenderer<CrawlCreature, CreatureRenderS
         state.swing = creature.getSwingAnimation(partialTicks);
         state.act = creature.act().orElse(null);
         state.windingUp = creature.isWindingUp();
+        state.airborne = creature.isNoGravity();
         state.actProgress = creature.actProgress(partialTicks);
     }
 

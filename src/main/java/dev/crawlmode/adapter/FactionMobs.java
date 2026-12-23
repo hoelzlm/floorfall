@@ -1,6 +1,7 @@
 package dev.crawlmode.adapter;
 
 import dev.crawlmode.creature.Allegiance;
+import dev.crawlmode.creature.Muster;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.GearSlot;
 import dev.crawlmode.engine.faction.MobDef;
@@ -8,16 +9,12 @@ import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.StringReader;
 import java.util.List;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 
 final class FactionMobs {
@@ -63,25 +60,12 @@ final class FactionMobs {
         if (!level.noCollision(mob)) {
             return null;
         }
-        mob.setCustomName(Component.literal(def.name()));
-        mob.setCustomNameVisible(true);
-        mob.setPersistenceRequired();
-        stat(mob, Attributes.MAX_HEALTH, def.health());
-        mob.setHealth(def.health());
-        stat(mob, Attributes.ATTACK_DAMAGE, def.damage());
+        Muster.outfit(mob, def.name(), def.health(), def.damage());
         def.gear().forEach((slot, itemId) -> equip(mob, slot, itemId));
         Allegiance.enlist(mob, def);
-        mob.addTag(Factions.MOB_TAG);
         mob.addTag(AchievementAdapter.TAG_RANK + def.rank().key());
         level.addFreshEntity(mob);
         return mob;
-    }
-
-    private static void stat(Mob mob, Holder<Attribute> attribute, double value) {
-        var instance = mob.getAttribute(attribute);
-        if (instance != null) {
-            instance.setBaseValue(value);
-        }
     }
 
     private static void equip(Mob mob, GearSlot slot, String itemId) {

@@ -19,10 +19,12 @@ public final class Factions {
 
     private final Map<String, Faction> byId;
     private final Map<String, Ability> abilities;
+    private final Map<String, Offshoot> offshoots;
 
-    private Factions(Map<String, Faction> byId, Map<String, Ability> abilities) {
+    private Factions(Map<String, Faction> byId, Map<String, Ability> abilities, Map<String, Offshoot> offshoots) {
         this.byId = byId;
         this.abilities = abilities;
+        this.offshoots = offshoots;
     }
 
     private record Draft(String id, String name, int floor, Map<Rank, MobDef> mobs) {}
@@ -30,6 +32,7 @@ public final class Factions {
     public static Factions load(Reader reader) {
         Map<String, Draft> drafts = new LinkedHashMap<>();
         Map<String, Ability> abilities = new LinkedHashMap<>();
+        Map<String, Offshoot> offshoots = new LinkedHashMap<>();
         try (BufferedReader in = new BufferedReader(reader)) {
             String raw;
             int number = 0;
@@ -40,7 +43,7 @@ public final class Factions {
                     continue;
                 }
                 try {
-                    parseLine(OptionLine.parse(line), abilities, drafts);
+                    parseLine(OptionLine.parse(line), abilities, offshoots, drafts);
                 } catch (FactionFormatException e) {
                     throw new FactionFormatException("line " + number + ": " + e.getMessage());
                 }
@@ -70,18 +73,37 @@ public final class Factions {
                 throw new FactionFormatException("floor " + floor + " needs at least " + MIN_FACTIONS_PER_FLOOR + " factions");
             }
         });
-        return new Factions(result, abilities);
+        requireOffshoots(result.values(), abilities.values(), offshoots);
+        return new Factions(result, abilities, offshoots);
     }
 
-    private static void parseLine(OptionLine line, Map<String, Ability> abilities, Map<String, Draft> drafts) {
+    private static void requireOffshoots(Collection<Faction> factions, Collection<Ability> abilities, Map<String, Offshoot> known) {
+        for (Ability ability : abilities) {
+            if (ability.specials().bringsOffshoots() && !known.containsKey(ability.specials().into())) {
+                throw new FactionFormatException(ability.id() + ": unknown offshoot '" + ability.specials().into() + "'");
+            }
+        }
+        factions.stream().flatMap(faction -> faction.mobs().values().stream()).flatMap(mob -> mob.leaves().stream())
+                .filter(left -> !known.containsKey(left)).findFirst().ifPresent(left -> {
+                    throw new FactionFormatException("unknown offshoot '" + left + "'");
+                });
+    }
+
+    private static void parseLine(OptionLine line, Map<String, Ability> abilities, Map<String, Offshoot> offshoots,
+            Map<String, Draft> drafts) {
         if (line.tokens().size() < 2) {
-            throw new FactionFormatException("expected 'ability <id> ...', 'faction <id> ...' or 'mob <faction> <rank> ...'");
+            throw new FactionFormatException("expected 'ability <id> ...', 'offshoot <id> ...', 'faction <id> ...' or 'mob <faction> <rank> ...'");
         }
         String id = line.tokens().get(1);
         switch (line.tokens().get(0)) {
             case "ability" -> {
                 if (abilities.putIfAbsent(id, Ability.parse(line)) != null) {
                     throw new FactionFormatException("duplicate ability '" + id + "'");
+                }
+            }
+            case "offshoot" -> {
+                if (offshoots.putIfAbsent(id, Offshoot.parse(line, abilities)) != null) {
+                    throw new FactionFormatException("duplicate offshoot '" + id + "'");
                 }
             }
             case "faction" -> {
@@ -130,7 +152,7 @@ public final class Factions {
         }
         draft.mobs().put(rank, new MobDef(draft.id(), rank, options.id("entity"), options.text("name"),
                 options.count("health"), options.count("damage"), options.count("weight"), Map.copyOf(gear),
-                List.copyOf(abilities)));
+                List.copyOf(abilities), options.all("leaves")));
     }
 
     public Optional<Ability> ability(String id) {
@@ -139,6 +161,14 @@ public final class Factions {
 
     public Collection<Ability> abilities() {
         return abilities.values();
+    }
+
+    public Optional<Offshoot> offshoot(String id) {
+        return Optional.ofNullable(offshoots.get(id));
+    }
+
+    public Collection<Offshoot> offshoots() {
+        return offshoots.values();
     }
 
     public Optional<MobDef> mob(String factionId, String rankKey) {

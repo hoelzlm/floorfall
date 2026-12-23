@@ -13,18 +13,49 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 final class AbilityStrikes {
+    private static final double DEEPEST_GROUND = 8;
+
     private AbilityStrikes() {}
 
-    static void hurt(ServerLevel level, LivingEntity attacker, LivingEntity victim, DamageSource source, Ability ability, double damage) {
+    static boolean hurt(ServerLevel level, LivingEntity attacker, LivingEntity victim, DamageSource source, Ability ability, double damage) {
         if (damage > 0 && victim.hurtServer(level, source, (float) damage)) {
             applyEffects(attacker, victim, ability);
+            rust(victim, ability.specials().rust());
+            return true;
         }
+        return false;
+    }
+
+    private static void rust(LivingEntity victim, int wear) {
+        if (wear > 0) {
+            for (EquipmentSlot slot : EquipmentSlotGroup.ARMOR) {
+                victim.getItemBySlot(slot).hurtAndBreak(wear, victim, slot);
+            }
+        }
+    }
+
+    static void push(ServerLevel level, Mob mob, Ability ability, LivingEntity victim, double damage, double strength) {
+        hurt(level, mob, victim, level.damageSources().mobAttack(mob), ability, damage);
+        if (damage > 0) {
+            victim.knockback(strength, mob.getX() - victim.getX(), mob.getZ() - victim.getZ(),
+                    level.damageSources().mobAttack(mob), (float) damage);
+        }
+    }
+
+    static Vec3 groundBelow(ServerLevel level, LivingEntity owner, Vec3 at) {
+        Vec3 from = at.add(0, 0.2, 0);
+        return level.clip(new ClipContext(from, from.add(0, -DEEPEST_GROUND, 0), ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, owner)).getLocation();
     }
 
     static void applyEffects(LivingEntity from, LivingEntity to, Ability ability) {

@@ -25,7 +25,7 @@ class AbilityTest {
     void readsEveryNumberOfAnAbilityFromItsLine() {
         assertEquals(new Ability("bomb_toss", AbilityKind.LOB, 120, 12, 0, 4, 14, 6, 2.5, 0.6, 1.0,
                 List.of(new AppliedEffect("minecraft:slowness", 2, 60)), "bomb", "minecraft:smoke",
-                "minecraft:entity.tnt.primed"), parse(BOMB));
+                "minecraft:entity.tnt.primed", Specials.NONE), parse(BOMB));
     }
 
     @Test

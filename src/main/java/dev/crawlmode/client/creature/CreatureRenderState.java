@@ -9,6 +9,7 @@ public class CreatureRenderState extends LivingEntityRenderState {
     public @Nullable AbilityKind act;
     public boolean windingUp;
     public float actProgress;
+    public boolean airborne;
 
     public float windup(AbilityKind... kinds) {
         if (windingUp) {

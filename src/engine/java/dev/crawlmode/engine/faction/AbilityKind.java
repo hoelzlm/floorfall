@@ -11,7 +11,16 @@ public enum AbilityKind {
     JET("jet", true, Set.of("range", "damage", "active")),
     DETONATE("detonate", true, Set.of("range", "damage", "radius")),
     HEAL("heal", false, Set.of("radius", "effect")),
-    RALLY("rally", false, Set.of("radius", "effect"));
+    RALLY("rally", false, Set.of("radius", "effect")),
+    HATCH("hatch", false, Set.of("into", "after")),
+    BROOD("brood", false, Set.of("into", "count", "uses")),
+    LEAP("leap", true, Set.of("range", "damage", "radius", "active")),
+    DIVE("dive", true, Set.of("range", "damage", "speed", "active")),
+    VOLLEY("volley", true, Set.of("range", "damage", "speed", "look", "count")),
+    SWARM("swarm", true, Set.of("range", "damage", "speed", "look")),
+    PUDDLE("puddle", true, Set.of("range", "damage", "radius", "speed", "look", "lasts")),
+    LASSO("lasso", true, Set.of("range", "damage", "speed", "look")),
+    ERUPT("erupt", true, Set.of("range", "damage", "radius"));
 
     private final String key;
     private final boolean attack;
