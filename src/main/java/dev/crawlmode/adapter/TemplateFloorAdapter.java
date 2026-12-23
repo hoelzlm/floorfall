@@ -112,6 +112,14 @@ final class TemplateFloorAdapter {
         return FLOORS.containsKey(floor);
     }
 
+    static void whenRebuilt(MinecraftServer server, int floor, Runnable arrival) {
+        if (generates(floor)) {
+            arrival.run();
+        } else {
+            server.schedule(new TickTask(server.getTickCount(), arrival));
+        }
+    }
+
     static void register(Consumer<Event> events) {
         NeoForge.EVENT_BUS.addListener((BreakBlockEvent event) -> {
             BlockPos p = event.getPos();

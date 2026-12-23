@@ -82,7 +82,7 @@ _In-fiction name_: **The Host** (code and data files say Host).
 _Avoid_: AI, narrator, announcer
 
 **Host Banner**:
-The box near the top of a **Crawler**'s screen that shows a Host line, wrapped to fit. Lines wait their turn there and stay long enough to be read; each also stands in the chat.
+The box near the top of a **Crawler**'s screen that shows a Host line, wrapped to fit. Lines wait their turn there and stay long enough to be read, lines about the **Audience** behind all others; each also stands in the chat.
 _Avoid_: Subtitle, toast, popup
 
 **Achievement**:
@@ -102,8 +102,32 @@ What a **Crawler** spends on magic. The pool refills by itself over time, and **
 _Avoid_: Energy, magic points
 
 **Character Sheet**:
-The screen where a **Crawler** sees their **Level**, **Mana** and **Stats** and spends **Stat** points.
+The screen where a **Crawler** sees their **Level**, **Mana**, **Stats**, **Viewers** and **Sponsors** and spends **Stat** points.
 _Avoid_: Skill tree, profile
+
+**Audience**:
+Everyone in the fiction who watches one **Crawler**. It grows with **Moments** and shrinks when nothing happens; **Presence** makes it grow faster. It starts anew with every **Crawl**.
+_Avoid_: Fans, followers, popularity
+
+**Viewers**:
+The size of a **Crawler**'s **Audience**, shown on the screen with an arrow for its trend.
+_Avoid_: Score, points
+
+**Moment**:
+Something a **Crawler** does that wins **Viewers**, such as a kill at low health, several kills at once, a **Boss** kill or a silly **Achievement**. The same Moment again and again is worth less each time.
+_Avoid_: Highlight, combo
+
+**Milestone**:
+A number of **Viewers** that, reached for the first time in a **Crawl**, makes a **Sponsor** send a **Sponsor Crate**.
+_Avoid_: Goal, checkpoint
+
+**Sponsor**:
+An invented brand with a taste for certain **Moments**. The one whose Moments won the most **Viewers** since its last gift pays at the next **Milestone**.
+_Avoid_: Patron, donor, advertiser
+
+**Sponsor Crate**:
+The gift of a **Sponsor**, falling on a parachute near the **Crawler** it is for. Only that **Crawler** can open it, on the spot, and finds a **Loot Box** and an extra from the brand.
+_Avoid_: Airdrop, supply drop, **Loot Box** (that is inside)
 
 **Loot Box**:
 A tiered container of rewards handed out by the **System**, kept unopened in a **Crawler**'s inventory and opened only inside the **Safe Room**.

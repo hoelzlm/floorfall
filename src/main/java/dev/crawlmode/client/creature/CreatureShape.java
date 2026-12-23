@@ -23,7 +23,7 @@ public record CreatureShape(List<Integer> sheet, boolean glow, List<Part> parts)
 
     private record Part(String name, String parent, List<Float> pivot, List<Float> turn, List<Box> boxes) {}
 
-    static CreatureShape read(String id) {
+    public static CreatureShape read(String id) {
         String path = "/assets/crawlmode/creature/" + id + ".json";
         try (InputStream in = CreatureShape.class.getResourceAsStream(path)) {
             if (in == null) {
@@ -35,7 +35,7 @@ public record CreatureShape(List<Integer> sheet, boolean glow, List<Part> parts)
         }
     }
 
-    LayerDefinition layer() {
+    public LayerDefinition layer() {
         MeshDefinition mesh = new MeshDefinition();
         Map<String, PartDefinition> built = new HashMap<>();
         for (Part part : parts) {

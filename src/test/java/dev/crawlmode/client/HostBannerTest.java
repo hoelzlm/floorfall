@@ -22,7 +22,7 @@ class HostBannerTest {
 
     private static int ticksOnScreen(String line) {
         HostBanner banner = new HostBanner();
-        banner.say(line);
+        banner.say(line, false);
         return (int) IntStream.range(0, 2000).filter(i -> {
             banner.tick();
             return banner.shown().isPresent();
@@ -32,9 +32,9 @@ class HostBannerTest {
     @Test
     void linesInARowAreShownOneAfterTheOther() {
         HostBanner banner = new HostBanner();
-        banner.say("one");
-        banner.say("two");
-        banner.say("three");
+        banner.say("one", false);
+        banner.say("two", false);
+        banner.say("three", false);
 
         assertEquals(List.of("one", "two", "three"), linesShownWithin(banner, 1000));
     }
@@ -42,9 +42,9 @@ class HostBannerTest {
     @Test
     void aNewLineDoesNotReplaceTheOneOnScreen() {
         HostBanner banner = new HostBanner();
-        banner.say("one");
+        banner.say("one", false);
         banner.tick();
-        banner.say("two");
+        banner.say("two", false);
         banner.tick();
 
         assertEquals("one", banner.shown().orElseThrow().text());
@@ -63,7 +63,7 @@ class HostBannerTest {
     @Test
     void theBannerIsEmptyAfterItsLastLine() {
         HostBanner banner = new HostBanner();
-        banner.say("one");
+        banner.say("one", false);
         linesShownWithin(banner, 1000);
 
         assertFalse(banner.shown().isPresent());
@@ -72,9 +72,9 @@ class HostBannerTest {
     @Test
     void aLineAlreadyWaitingIsNotQueuedAgain() {
         HostBanner banner = new HostBanner();
-        banner.say("one");
-        banner.say("two");
-        banner.say("two");
+        banner.say("one", false);
+        banner.say("two", false);
+        banner.say("two", false);
 
         assertEquals(List.of("one", "two"), linesShownWithin(banner, 1000));
     }
@@ -82,11 +82,42 @@ class HostBannerTest {
     @Test
     void clearingForgetsWaitingLines() {
         HostBanner banner = new HostBanner();
-        banner.say("one");
-        banner.say("two");
+        banner.say("one", false);
+        banner.say("two", false);
         banner.tick();
         banner.clear();
 
         assertEquals(List.of(), linesShownWithin(banner, 1000));
+    }
+
+    @Test
+    void anAsideWaitsBehindEveryOtherLine() {
+        HostBanner banner = new HostBanner();
+        banner.say("one", false);
+        banner.say("aside", true);
+        banner.say("warning", false);
+
+        assertEquals(List.of("one", "warning", "aside"), linesShownWithin(banner, 1000));
+    }
+
+    @Test
+    void aWarningCutsAnAsideShort() {
+        HostBanner banner = new HostBanner();
+        banner.say("aside", true);
+        banner.tick();
+        banner.say("warning", false);
+        banner.tick();
+
+        assertEquals("warning", banner.shown().orElseThrow().text());
+    }
+
+    @Test
+    void onlyTheNewestAsideWaits() {
+        HostBanner banner = new HostBanner();
+        banner.say("one", false);
+        banner.say("old aside", true);
+        banner.say("new aside", true);
+
+        assertEquals(List.of("one", "new aside"), linesShownWithin(banner, 1000));
     }
 }

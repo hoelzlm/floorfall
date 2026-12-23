@@ -41,3 +41,37 @@ level-up: Level {level}! You are growing, contestant! The monsters have been tol
 level-up: Welcome to Level {level}! Fresh Stat points are waiting on your character sheet. Spend them before something spends you!
 level-up: Level {level}, live on air! Stronger, faster, and still wearing that outfit. Go pick your Stats!
 level-up: Ding! Level {level}! Somebody out there just lost a bet on you. Your character sheet has points to spend!
+
+# The Audience. These wait behind every other line and keep their distance (chatter in audience/audience.txt).
+# audience.<moment> is said of a big moment; plain kills get none. {viewers} and {sponsor} work in audience.milestone.
+audience.new-weapon: New toy, new trick! Variety, contestant, is why they have not changed the channel!
+audience.new-weapon: Ooh, they have never seen you do it with that before! Somebody in row nine is taking notes!
+audience.explosion-kill: Boom! The viewers do love anything that ends in smoke!
+audience.explosion-kill: That one rattled the cameras! More of it, please!
+audience.spell-kill: Magic on live television! The special effects department has just resigned!
+audience.spell-kill: Did you see the sparkles? They saw the sparkles!
+audience.close-call: Look at that health bar! The viewers are watching through their fingers!
+audience.close-call: Barely alive and excellent for the ratings! Do not get well too soon!
+audience.own-blast: You blew yourself up a little! The slow-motion replay is already running!
+audience.own-blast: Hoisted, toasted and still standing! They are laughing with you, contestant. Mostly!
+audience.close-kill: On your last legs, and you still won! The whole couch jumped!
+audience.close-kill: Half dead, fully entertaining! That is how you win a crowd!
+audience.multi-kill: Down they go, in bulk! The viewers have run out of popcorn!
+audience.multi-kill: A whole pile of them at once! Tidy, violent, wonderful!
+audience.silly: Nobody knows why you did that, and nobody can look away!
+audience.silly: That clip will be going round for weeks, contestant!
+audience.boss-kill: A Boss on the floor and the ratings through the roof!
+audience.boss-kill: Everybody at home stood up for that one. Some of them cannot even stand!
+audience.bored: The viewers are drifting off, contestant! Do something. Anything. Fall over, perhaps?
+audience.bored: I can hear channels changing out there. Be interesting, quickly!
+audience.milestone: {viewers} viewers! {sponsor} would like a word, and that word is in a crate!
+audience.milestone: You have just passed {viewers} viewers! Look up, {sponsor} is sending you something!
+audience.milestone: {viewers} pairs of eyes, give or take a few cyclopes! {sponsor} has opened the purse!
+# One for each sponsor in audience/audience.txt, said when its crate is opened.
+audience.sponsor.fusewell: Fusewell & Daughters: if you can still hear this advertisement, buy a bigger one!
+audience.sponsor.wandwagon: Wandwagon! Everybody is hopping on, and only some of them are now frogs!
+audience.sponsor.near_miss: Near Miss Mutual, the insurer who bet against you, and could not be happier to be wrong!
+audience.sponsor.crowd_cutlery: Crowd Control Cutlery! Because dinner for one should never mean fighting one!
+audience.sponsor.big_casserole: Colossal Casserole Co.! You bring the Boss, we bring the very large pot!
+audience.sponsor.oopsie: Oopsie Fizz! The only drink that is shaken, spilled and sat on before you open it!
+audience.sponsor.try_it_on: Try-It-On Tools! No returns, no refunds, no idea what half of these do!
