@@ -77,7 +77,7 @@ final class FloorTimer {
         return topics;
     }
 
-    static final long DESCENT_WINDOW_TICKS = 10 * 60 * TICKS_PER_SECOND;
+    static final long DESCENT_WINDOW_TICKS = CrawlConfig.DESCENT_WINDOW_MINUTES * CrawlConfig.TICKS_PER_MINUTE;
 
     long overshoot() {
         return Math.max(0, elapsed - totalTicks);

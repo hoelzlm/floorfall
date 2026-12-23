@@ -101,6 +101,8 @@ public sealed interface Event {
 
     record ShopLeft(UUID crawler) implements Event {}
 
+    record HandbookOpened(UUID crawler) implements Event {}
+
     record PetEggUsed(UUID crawler) implements Event {}
 
     record PetDowned(UUID crawler) implements Event {}

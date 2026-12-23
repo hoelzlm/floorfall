@@ -4,6 +4,7 @@ import dev.crawlmode.engine.aids.Area;
 import dev.crawlmode.engine.audience.AudienceView;
 import dev.crawlmode.engine.audience.CrateLanding;
 import dev.crawlmode.engine.audience.SponsorGift;
+import dev.crawlmode.engine.handbook.HandbookPage;
 import dev.crawlmode.engine.magic.Refusal;
 import dev.crawlmode.engine.magic.SpellStrength;
 import dev.crawlmode.engine.magic.Spellbook;
@@ -100,6 +101,10 @@ public sealed interface Effect {
     record TakeCoins(UUID crawler, int coins) implements Effect {}
 
     record HandGoods(UUID crawler, LootItem goods) implements Effect {}
+
+    record GiveHandbook(UUID crawler) implements Effect {}
+
+    record ShowHandbook(UUID crawler, List<HandbookPage> pages) implements Effect {}
 
     record ConsumePetEgg(UUID crawler) implements Effect {}
 

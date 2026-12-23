@@ -3,6 +3,7 @@ package dev.crawlmode.engine;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.feat.Feat;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class SillyTriggersTest {
@@ -68,7 +70,9 @@ class SillyTriggersTest {
                 SillyTriggersTest.class.getResourceAsStream("/data/crawlmode/achievement/achievements.txt")));
         Set<String> triggers = new HashSet<>();
         a.all().forEach(x -> triggers.add(x.trigger()));
-        assertTrue(a.all().size() >= 28 && a.all().size() <= 34, "size " + a.all().size());
+        long counted = a.all().stream().filter(x -> Stream.of(Feat.values()).anyMatch(f -> f.reaches(x.trigger(), Integer.MAX_VALUE))).count();
+        long others = a.all().size() - counted;
+        assertTrue(others >= 28 && others <= 34, "size " + others);
         assertTrue(triggers.containsAll(SillyTriggers.allTriggers()), "missing: "
                 + SillyTriggers.allTriggers().stream().filter(t -> !triggers.contains(t)).toList());
     }

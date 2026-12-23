@@ -2,7 +2,11 @@
 # Add an entry here to add an Achievement; no code needed for existing triggers.
 # Triggers: kill.grunt, kill.elite, kill.shaman, kill.boss, reach.stairwell,
 #           Silly triggers (death.*, kill.*, eat.*, jump.N, kill.any.N) come from SillyTriggers.
-#           reach.descent-window, death.fall. The adapter may report any other trigger string.
+#           reach.descent-window, death.fall, lootbox.poof.
+# Counted triggers end in the number they need, any number from 1: level.N, spells.known.N, spells.rank.N,
+#           kill.signature.N (different Signature Weapons killed with), kill.explosion.N, hurt.own-blast.N (survived),
+#           viewers.N, crates.opened.N, goods.bought.N, coins.spent.N, pet.hatched.N, pet.rests.N.
+# AchievementTriggersTest fails for a trigger the game cannot fire, or a number nobody can reach.
 
 first-grunt | kill.grunt | copper | Your first Grunt! It had a family. Probably. Here is a box!
 first-elite | kill.elite | silver | An Elite, felled! The audience is mildly impressed. Silver for you!
@@ -42,3 +46,42 @@ bacon-bits | kill.pig | copper | You slew a PIG! Bacon! Delicious! Tragic! A box
 # --- Loot Box opened outside a Safe Room ---
 
 wasted-box | lootbox.poof | copper | You right-clicked a Loot Box in the open! It went poof, and so did your reward. A sympathy box, because I am generous!
+
+# --- Levels ---
+
+growing-pains | level.5 | copper | Level 5! You have outgrown your first obituary, so we are writing a longer one! Box!
+double-digits | level.10 | silver | Level 10! Two whole digits! The monsters have started to whisper your name, mostly wrong!
+main-attraction | level.20 | gold | Level 20! You are no longer the warm-up act, contestant! Gold for the main attraction!
+
+# --- Spells ---
+
+first-page | spells.known.1 | copper | You read a book and now you can break physics! School never mentioned that part! Box!
+small-library | spells.known.3 | silver | Three Spells! That is nearly a library, and nobody has asked you to be quiet!
+encore | spells.rank.5 | gold | A Spell at its highest rank! You did one thing over and over until it was art! Gold!
+
+# --- Signature Weapons ---
+
+brand-loyalty | kill.signature.1 | copper | A kill with a Signature Weapon! It has a name, it has a temper, and now it has a victim!
+arms-collector | kill.signature.3 | silver | Kills with three different Signature Weapons! Commitment issues have never looked this good!
+
+# --- Explosives ---
+
+loud-hello | kill.explosion.1 | copper | You blew somebody up! It was rude, it was loud, and row three wants to see it again!
+demolition-hour | kill.explosion.25 | silver | Twenty-five blown up! The cleaning crew has asked me to read you a statement. I will not!
+self-delivery | hurt.own-blast.1 | copper | You threw it, you forgot it, you met it again! Still alive, though! Here is a slightly singed box!
+
+# --- Audience ---
+
+household-name | viewers.100000 | silver | One hundred thousand viewers! There is a sandwich named after you, and it is terrible!
+prime-time | viewers.1000000 | gold | A MILLION viewers! Somebody moved the news for you, contestant! The news!
+free-sample | crates.opened.1 | copper | Your first Sponsor Crate! You have sold out, and it took no time at all! I am so proud!
+
+# --- Trading ---
+
+paying-customer | goods.bought.1 | copper | You paid for something! In a dungeon! With money! The traders have framed your coin!
+big-spender | coins.spent.500 | silver | Five hundred Crawl Coins gone! You cannot take it with you, so this is excellent planning!
+
+# --- The pet ---
+
+proud-parent | pet.hatched.1 | silver | It hatched! It has your eyes! No, really, it was chewing on something, do check! Box!
+nap-time | pet.rests.1 | copper | Your Boxling took a beating for you! Loyal, brave, and never speaking to you again for a minute!
