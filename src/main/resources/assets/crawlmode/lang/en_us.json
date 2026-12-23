@@ -33,5 +33,9 @@
   "stat.crawlmode.wits.tooltip": "A deeper Mana pool that refills faster, and stronger Spells.\nShift-click spends 5 points.",
   "stat.crawlmode.presence.name": "Presence",
   "stat.crawlmode.presence.effect": "+%s%% Audience, -%s%% prices",
-  "stat.crawlmode.presence.tooltip": "The Audience grows faster and traders ask for less.\nShift-click spends 5 points."
+  "stat.crawlmode.presence.tooltip": "The Audience grows faster and traders ask for less.\nShift-click spends 5 points.",
+  "enchantment.crawlmode.blazing": "Blazing",
+  "enchantment.crawlmode.seeking": "Seeking",
+  "crawlmode.host.name": "The Host",
+  "itemGroup.crawlmode": "Dungeon Crawl"
 }

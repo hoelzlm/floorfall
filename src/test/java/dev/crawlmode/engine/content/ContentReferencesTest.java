@@ -1,0 +1,112 @@
+package dev.crawlmode.engine.content;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.crawlmode.engine.LootTables;
+import dev.crawlmode.engine.SafeRoomRules;
+import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.faction.Factions;
+import java.io.StringReader;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class ContentReferencesTest {
+    private static final String FACTIONS = """
+            faction a floor=1 name="A"
+            mob a grunt entity=minecraft:zombie name="G" health=1 damage=1 weight=3 mainhand=minecraft:stone_sword
+            mob a elite entity=minecraft:husk name="E" health=1 damage=1 weight=2
+            mob a shaman entity=minecraft:witch name="S" health=1 damage=1 weight=1 ability=rally
+            faction b floor=1 name="B"
+            mob b grunt entity=minecraft:zombie name="G" health=1 damage=1 weight=3
+            mob b elite entity=minecraft:husk name="E" health=1 damage=1 weight=2
+            mob b shaman entity=minecraft:witch name="S" health=1 damage=1 weight=1 ability=rally
+            """;
+    private static final String MORE_FACTIONS = """
+            # minecraft:wtich in a comment is not a use
+            faction c floor=1 name="C"
+            mob c grunt entity=minecraft:zombie name="G" health=1 damage=1 weight=3
+            mob c elite entity=minecraft:husk name="E" health=1 damage=1 weight=2
+            mob c shaman entity=minecraft:wtich name="S" health=1 damage=1 weight=1 ability=rally
+            """;
+
+    @Test
+    void anEntityIsTracedToItsFileAndLine() {
+        ContentReferences references = new ContentReferences().factions(
+                Factions.load(new StringReader(FACTIONS + MORE_FACTIONS)),
+                List.of(new DataFile("factions.txt", FACTIONS), new DataFile("more.txt", MORE_FACTIONS)));
+
+        assertTrue(references.all().contains(
+                new ContentReference(ContentReference.Kind.ENTITY, "minecraft:wtich", "more.txt line 5")));
+    }
+
+    @Test
+    void factionGearIsAnItemReference() {
+        ContentReferences references = new ContentReferences().factions(
+                Factions.load(new StringReader(FACTIONS + MORE_FACTIONS)), List.of(new DataFile("factions.txt", FACTIONS)));
+
+        assertTrue(references.all().contains(
+                new ContentReference(ContentReference.Kind.ITEM, "minecraft:stone_sword", "factions.txt line 2")));
+    }
+
+    @Test
+    void bossEntityAndGearAreReferenced() {
+        String bosses = """
+                boss a entity=minecraft:ravager name="X" health=9 damage=1 tier=gold reveals=true head=minecraft:iron_helmet
+                boss b entity=minecraft:zombie name="Y" health=9 damage=1 tier=gold
+                boss c entity=minecraft:zombie name="Z" health=9 damage=1 tier=gold
+                """;
+        Factions factions = Factions.load(new StringReader(FACTIONS + MORE_FACTIONS));
+        ContentReferences references = new ContentReferences().bosses(
+                Bosses.load(new StringReader(bosses), factions), List.of(new DataFile("bosses.txt", bosses)));
+
+        assertEquals(List.of(
+                new ContentReference(ContentReference.Kind.ENTITY, "minecraft:ravager", "bosses.txt line 1"),
+                new ContentReference(ContentReference.Kind.ENTITY, "minecraft:zombie", "bosses.txt line 2"),
+                new ContentReference(ContentReference.Kind.ITEM, "minecraft:iron_helmet", "bosses.txt line 1")), references.all());
+    }
+
+    @Test
+    void lootItemsAndEnchantmentsAreReferencedButAidsAreNot() {
+        String loot = """
+                copper rolls 1
+                copper aid echo_chime weight=1
+                silver rolls 1
+                silver gear minecraft:bow weight=1
+                gold rolls 1
+                gold gear minecraft:bow weight=1 enchant=crawlmode:seeking:2
+                radiant rolls 1
+                radiant food minecraft:bread weight=1
+                """;
+        ContentReferences references = new ContentReferences().loot(
+                LootTables.load(new StringReader(loot)), new DataFile("loot.txt", loot));
+
+        assertEquals(List.of(
+                new ContentReference(ContentReference.Kind.ITEM, "minecraft:bow", "loot.txt line 4"),
+                new ContentReference(ContentReference.Kind.ITEM, "minecraft:bread", "loot.txt line 8"),
+                new ContentReference(ContentReference.Kind.ENCHANTMENT, "crawlmode:seeking", "loot.txt line 6")), references.all());
+    }
+
+    @Test
+    void safeRoomFoodAndPantryAreReferenced() {
+        String rules = """
+                regeneration | 0
+                buffet-cooldown-ticks | 1
+                food | minecraft:bread | 1
+                pantry | minecraft:apple | 1
+                """;
+        ContentReferences references = new ContentReferences().safeRoom(
+                SafeRoomRules.load(new StringReader(rules)), new DataFile("rules.txt", rules));
+
+        assertEquals(List.of(
+                new ContentReference(ContentReference.Kind.ITEM, "minecraft:bread", "rules.txt line 3"),
+                new ContentReference(ContentReference.Kind.ITEM, "minecraft:apple", "rules.txt line 4")), references.all());
+    }
+
+    @Test
+    void anIdIsNotFoundInsideALongerId() {
+        DataFile file = new DataFile("f.txt", "x minecraft:bow_stand\ny minecraft:bow weight=1");
+
+        assertEquals(2, file.lineOf("minecraft:bow").orElseThrow());
+    }
+}

@@ -7,7 +7,6 @@ import dev.crawlmode.engine.progression.Bonus;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.ProgressionRules;
 import dev.crawlmode.network.CharacterSheetPayload;
-import dev.crawlmode.network.CrawlPayloads;
 import dev.crawlmode.network.SpendStatPointsPayload;
 import java.io.IOException;
 import java.io.InputStream;
@@ -66,7 +65,7 @@ final class ProgressionAdapter {
     }
 
     static void register(IEventBus modBus, Consumer<Event> sink) {
-        modBus.addListener((RegisterPayloadHandlersEvent event) -> CrawlPayloads.registrar(event)
+        modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(CrawlMode.PROTOCOL_VERSION)
                 .playToClient(CharacterSheetPayload.TYPE, CharacterSheetPayload.CODEC)
                 .playToServer(SpendStatPointsPayload.TYPE, SpendStatPointsPayload.CODEC,
                         (payload, context) -> context.enqueueWork(() -> sink.accept(new Event.StatPointsSpent(

@@ -66,7 +66,7 @@ final class SafeRoomAdapter {
     private static final int TEMPLATE_FLOOR = 1;
     private static final int PANTRY_SLOTS = 27;
 
-    private static final String RULES_RESOURCE = "/data/crawlmode/saferoom/rules.txt";
+    static final String RULES_RESOURCE = "/data/crawlmode/saferoom/rules.txt";
     private static final String ROOM_RESOURCE = "/data/crawlmode/saferoom/room.txt";
     private static final FloorTemplate ROOM = loadRoom();
     private static final BlockPos ROOM_EXIT = at(ROOM.markers(FloorTemplate.Furniture.EXIT_DOOR).getFirst());
@@ -139,7 +139,6 @@ final class SafeRoomAdapter {
                 throw new IllegalStateException("Missing " + RULES_RESOURCE);
             }
             SafeRoomRules rules = SafeRoomRules.load(new InputStreamReader(in, StandardCharsets.UTF_8));
-            rules.pantry().forEach(item -> ItemStacks.of(item.id(), item.count()).orElseThrow(() -> unknownPantryItem(item)));
             if (rules.pantry().size() > PANTRY_SLOTS) {
                 throw new IllegalStateException("More than " + PANTRY_SLOTS + " pantry lines in " + RULES_RESOURCE);
             }

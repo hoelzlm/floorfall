@@ -8,8 +8,14 @@ import dev.crawlmode.engine.CrawlEngine;
 import dev.crawlmode.engine.DataFileHostLineSource;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
-import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
+import dev.crawlmode.engine.LootTables;
+import dev.crawlmode.engine.SafeRoomRules;
+import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.content.ContentReferences;
+import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.faction.Factions;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -22,15 +28,9 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
-import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -59,6 +59,8 @@ public final class CrawlAdapter {
 
     public static void register(IEventBus modBus, ModContainer container) {
         FloorMapAdapter.register(modBus, container);
+        HostChat.register(modBus);
+        CreativeTab.register(modBus);
         AidAdapter.register(modBus, e -> {
             if (engine != null) {
                 apply(engine.handle(e));
@@ -196,11 +198,14 @@ public final class CrawlAdapter {
         server = event.getServer();
         TemplateFloorAdapter.init(server);
         SafeRoomAdapter.deleteLeftovers(server);
+        LootTables lootTables = LootBoxAdapter.loadTables();
+        SafeRoomRules safeRoomRules = SafeRoomAdapter.loadRules();
+        requireKnownContent(lootTables, safeRoomRules);
         Clock clock = () -> server.getTickCount();
         CrawlConfig config = configFromSystemProperties();
         engine = new CrawlEngine(clock, config, loadHostLines(),
-                LootBoxAdapter.loadTables(), new Random()::nextInt, EliminationBridge.configFor(server),
-                SafeRoomAdapter.loadRules())
+                lootTables, new Random()::nextInt, EliminationBridge.configFor(server),
+                safeRoomRules)
                 .withAchievements(AchievementAdapter.load())
                 .withFloorMap(FloorMapAdapter.config())
                 .withProgression(ProgressionAdapter.loadRules());
@@ -211,6 +216,17 @@ public final class CrawlAdapter {
         timerHud = new TimerHud(config.floorTimerTicks());
         elimination = new EliminationBridge(() -> server, e -> engine.handle(e), CrawlAdapter::apply);
         LOGGER.info("Crawl engine ready");
+    }
+
+    private static void requireKnownContent(LootTables lootTables, SafeRoomRules safeRoomRules) {
+        Factions factions = FactionMobs.factions();
+        Bosses bosses = BossAdapter.loadBosses();
+        ContentCheck.requireKnown(server.registryAccess(), new ContentReferences()
+                .loot(lootTables, DataFile.read(LootBoxAdapter.TABLES_RESOURCE))
+                .safeRoom(safeRoomRules, DataFile.read(SafeRoomAdapter.RULES_RESOURCE))
+                .factions(factions, FloorSpec.factionFiles(FactionMobs.DATA_KIND))
+                .bosses(bosses, FloorSpec.factionFiles(BossAdapter.DATA_KIND))
+                .all());
     }
 
     private static CrawlConfig configFromSystemProperties() {
@@ -274,15 +290,6 @@ public final class CrawlAdapter {
         }
     }
 
-    private static void speak(ServerPlayer player, HostLine line) {
-        Component text = Component.literal(line.text());
-        player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 100, 20));
-        player.connection.send(new ClientboundSetTitleTextPacket(Component.literal("The Host")));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(text));
-        player.connection.send(new ClientboundSoundPacket(SoundEvents.NOTE_BLOCK_BELL, SoundSource.MASTER, player.getX(), player.getY(), player.getZ(), 1.0f, 1.0f, player.getRandom().nextLong()));
-        player.sendSystemMessage(HostChat.say(text));
-    }
-
     private static void apply(List<Effect> effects) {
         for (Effect effect : effects) {
             if (elimination != null && elimination.applyEffect(effect)) {
@@ -292,7 +299,7 @@ public final class CrawlAdapter {
                 case Effect.HostSays says -> {
                     ServerPlayer player = server.getPlayerList().getPlayer(says.crawler());
                     if (player != null) {
-                        speak(player, says.line());
+                        HostChat.announce(player, says.line().text());
                     }
                 }
                 case Effect.ShowTimer timer -> {
