@@ -10,6 +10,14 @@ public enum AbilityKind {
     SLAM("slam", true, Set.of("range", "damage", "radius")),
     JET("jet", true, Set.of("range", "damage", "active")),
     DETONATE("detonate", true, Set.of("range", "damage", "radius")),
+    FADE("fade", true, Set.of("range", "active")),
+    SCATTER("scatter", true, Set.of("range", "damage", "speed", "look")),
+    GRASP("grasp", true, Set.of("range", "damage", "speed", "look")),
+    POUNCE("pounce", true, Set.of("range", "damage", "speed", "active")),
+    TOSS("toss", true, Set.of("range", "damage", "speed")),
+    ERUPT("erupt", true, Set.of("range", "damage", "radius", "active")),
+    WHIRL("whirl", true, Set.of("range", "damage", "radius", "active")),
+    RIPPLE("ripple", true, Set.of("range", "damage", "radius", "active")),
     HEAL("heal", false, Set.of("radius", "effect")),
     RALLY("rally", false, Set.of("radius", "effect"));
 
