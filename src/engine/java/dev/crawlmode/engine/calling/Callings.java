@@ -211,8 +211,20 @@ public final class Callings {
         if (hurt.byOwnBlast()) {
             career.footage.add(Deed.OWN_BLAST);
         }
-        if (hurt.healthShare() <= rules.closeCallShare()
-                && career.footage.isNewCloseCall(clock.nowTicks(), rules.closeCallTicks())) {
+        if (hurt.healthShare() <= rules.closeCallShare()) {
+            closeCall(career);
+        }
+    }
+
+    public void filmRescue(UUID crawler) {
+        Career career = byCrawler.get(crawler);
+        if (career != null) {
+            closeCall(career);
+        }
+    }
+
+    private void closeCall(Career career) {
+        if (career.footage.isNewCloseCall(clock.nowTicks(), rules.closeCallTicks())) {
             career.footage.add(Deed.CLOSE_CALL);
         }
     }

@@ -421,7 +421,11 @@ public final class CrawlEngine {
     }
 
     public boolean rescue(UUID crawler, int piecesWorn) {
-        return rescues != null && rescues.rescue(crawler, piecesWorn, clock.nowTicks());
+        boolean rescued = rescues != null && rescues.rescue(crawler, piecesWorn, clock.nowTicks());
+        if (rescued) {
+            callings.ifPresent(c -> c.filmRescue(crawler));
+        }
+        return rescued;
     }
 
     public Set<MapCell> revealedCells(UUID crawler) {

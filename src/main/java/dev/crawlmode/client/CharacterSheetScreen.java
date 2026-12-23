@@ -159,7 +159,7 @@ final class CharacterSheetScreen extends Screen {
     }
 
     private void drawCalling(GuiGraphicsExtractor graphics, Calling calling, int left, int top) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CallingClient.icon(calling), left - 2, top + TITLE_TOP - 4, ICON_SIZE, ICON_SIZE);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CallingClient.icon(calling), left - 2, top + TITLE_TOP - 5, ICON_SIZE, ICON_SIZE);
         graphics.text(font, calling.name(), left + ICON_SIZE, top + TITLE_TOP, Mesh.mix(calling.colour(), TEXT, 0.4F));
     }
 

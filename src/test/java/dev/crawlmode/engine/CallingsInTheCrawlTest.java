@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.arms.Arsenal;
 import dev.crawlmode.engine.audience.KillStyle;
 import dev.crawlmode.engine.calling.CallingOffer;
 import dev.crawlmode.engine.calling.CallingRules;
@@ -200,6 +201,16 @@ class CallingsInTheCrawlTest {
         clock.advance(10 * SECOND);
         engine.handle(new Event.CrawlerHurt(ANA, 0.2, false));
         engine.handle(new Event.CrawlerHurt(ANA, 0.6, false));
+        assertEquals(new CallingOffer("patient", "you nearly died two times"), best(choosing(walkToFloorThree(engine))));
+    }
+
+    @Test
+    void aRescueIsACloseCallToo() {
+        CrawlEngine engine = crawl().withArmourSet(Arsenal.shipped().armour());
+        assertTrue(engine.rescue(ANA, 4));
+        assertFalse(engine.rescue(ANA, 4));
+        clock.advance(10 * SECOND);
+        engine.handle(new Event.CrawlerHurt(ANA, 0.2, false));
         assertEquals(new CallingOffer("patient", "you nearly died two times"), best(choosing(walkToFloorThree(engine))));
     }
 

@@ -36,6 +36,7 @@ final class CallingScreen extends Screen {
     private static final int GIFT_ICON = 16;
     private static final int BUTTON_HEIGHT = 18;
     private static final int TICKS_BEFORE_A_CLICK_COUNTS = 12;
+    private static final int HEADER_BACKGROUND = 0xF0181622;
     private static final int TEXT = 0xFFFFFFFF;
     private static final int QUIET_TEXT = 0xFFB4B4C0;
     private static final int REASON_TEXT = 0xFFFFD04A;
@@ -96,6 +97,8 @@ final class CallingScreen extends Screen {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        int all = offers().size() * (cardWidth() + GAP) - GAP;
+        graphics.fill(cardLeft(0), cardTop() - HEADER, cardLeft(0) + all, cardTop() - 2, HEADER_BACKGROUND);
         graphics.centeredText(font, title, width / 2, cardTop() - HEADER + 3, TEXT);
         graphics.centeredText(font, Component.translatable("screen.crawlmode.calling.time", CallingClient.secondsLeft()), width / 2,
                 cardTop() - HEADER + 14, REASON_TEXT);

@@ -27,7 +27,7 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
 public final class CallingClient {
     static final KeyMapping KEY = new KeyMapping("key.crawlmode.calling", InputConstants.KEY_H, FloorMapClient.CATEGORY);
     private static final int TICKS_PER_SECOND = 20;
-    private static final int ABOVE_HOTBAR = 84;
+    private static final int BELOW_TIMER = 25;
     private static final int PADDING = 4;
     private static final int LINE = 9;
     private static final int BACKGROUND = 0xD0101018;
@@ -100,7 +100,7 @@ public final class CallingClient {
         if (choosing().isPresent() && (asked || !putAside)) {
             minecraft.gui.setScreen(new CallingScreen());
         } else if (asked) {
-            minecraft.player.sendOverlayMessage(calling().<Component>map(calling -> Component.translatable(
+            minecraft.player.sendSystemMessage(calling().<Component>map(calling -> Component.translatable(
                             "message.crawlmode.calling.shown", calling.name(), calling.text()).withColor(calling.colour()))
                     .orElseGet(() -> Component.translatable("message.crawlmode.calling.none")));
         }
@@ -120,7 +120,7 @@ public final class CallingClient {
         Component reminder = Component.translatable("hud.crawlmode.calling.choose", KEY.getTranslatedKeyMessage(), secondsLeft());
         int half = minecraft.font.width(reminder) / 2 + PADDING;
         int centre = graphics.guiWidth() / 2;
-        int top = graphics.guiHeight() - ABOVE_HOTBAR;
+        int top = BELOW_TIMER;
         graphics.fill(centre - half, top - PADDING, centre + half, top + LINE + PADDING - 1, BACKGROUND);
         graphics.fill(centre - half, top - PADDING, centre + half, top - PADDING + 1, ACCENT);
         graphics.centeredText(minecraft.font, reminder, centre, top, TEXT);
