@@ -58,6 +58,7 @@ final class SignatureWeaponItem extends Item {
             return InteractionResult.FAIL;
         }
         crawler.getCooldowns().addCooldown(stack, weapon.cooldownTicks());
+        LastingCooldowns.remember(crawler, stack, weapon.cooldownTicks());
         stack.hurtAndBreak(1, crawler, hand);
         return InteractionResult.SUCCESS;
     }

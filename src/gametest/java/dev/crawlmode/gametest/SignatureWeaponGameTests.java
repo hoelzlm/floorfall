@@ -29,6 +29,17 @@ final class SignatureWeaponGameTests {
     }
 
     @CrawlGameTest
+    static void leavingAndComingBackDoesNotCutACooldownShort(GameTestHelper helper) {
+        ServerPlayer crawler = ArmsBench.crawlerHolding(helper, "bellringer");
+        ArmsBench.monster(helper, 4, 4);
+        ArmsBench.use(crawler);
+        ServerPlayer back = MockCrawlers.rejoin(helper, crawler);
+        helper.assertTrue(back.getCooldowns().isOnCooldown(ArmsBench.stack("bellringer")), "the cooldown is gone");
+        helper.assertFalse(back.getCooldowns().isOnCooldown(ArmsBench.stack("second_opinion")), "another weapon cools down");
+        helper.succeed();
+    }
+
+    @CrawlGameTest
     static void secondOpinionLungesThroughMonsters(GameTestHelper helper) {
         ServerPlayer crawler = ArmsBench.crawlerHolding(helper, "second_opinion");
         List<Mob> onTheWay = List.of(ArmsBench.monster(helper, 4, 4), ArmsBench.monster(helper, 6, 4));

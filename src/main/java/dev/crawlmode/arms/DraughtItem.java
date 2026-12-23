@@ -1,6 +1,7 @@
 package dev.crawlmode.arms;
 
 import dev.crawlmode.combat.Show;
+import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.arms.Draught;
 import java.util.List;
 import java.util.Optional;
@@ -82,6 +83,7 @@ final class DraughtItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (entity instanceof ServerPlayer crawler) {
             pool.add(crawler, amount(crawler));
+            LastingCooldowns.remember(crawler, stack, Clock.ticks(cooldownSeconds));
             Show.puff(crawler.level(), draught.restores() == Draught.Restores.HEALTH ? ParticleTypes.HEART : ParticleTypes.ENCHANT,
                     crawler.getBoundingBox().getCenter(), 14, 0.5, 0.1);
             Show.sound(crawler, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.2F);
