@@ -1,6 +1,7 @@
 package dev.crawlmode.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.content.DataFile;
@@ -33,6 +34,7 @@ class SpellsInTheCrawlTest {
     private static final String SPELLS = """
             ranks | 3 | 5
             tome | 2
+            bosses | 0.25
             spell | zap | Zap | bolt | ff8800 | cost=10+2 cooldown=2 power=5+1 range=30 count=1 | Goes zap.
             spell | hum | Hum | mend | 00ff88 | cost=4 cooldown=1 power=3 radius=5 | Goes hum.
             spell | ice | Ice | nova | 0088ff | cost=4 cooldown=1 power=3 radius=5 seconds=2 | Goes cold.
@@ -98,6 +100,11 @@ class SpellsInTheCrawlTest {
         assertEquals(TomeOutcome.LEARNED, last(effects, Effect.TomeStudied.class).orElseThrow().outcome());
         assertEquals(Optional.of(ZAP), book(effects).selected().map(KnownSpell::id));
         assertEquals(1, book(effects).selected().orElseThrow().rank());
+    }
+
+    @Test
+    void theCastIsPerformedAfterEverythingItAlreadyChangedIsShown() {
+        assertInstanceOf(Effect.CastSpell.class, anaKnows(ZAP).handle(new Event.SpellCastAsked(ANA)).getLast());
     }
 
     @Test

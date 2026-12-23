@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -21,6 +22,7 @@ public final class SpellRules {
     private final Map<String, SpellDef> spells = new LinkedHashMap<>();
     private List<Integer> castsPerRank = List.of();
     private int tomeWorth;
+    private OptionalDouble bossShare = OptionalDouble.empty();
 
     private SpellRules() {}
 
@@ -43,6 +45,9 @@ public final class SpellRules {
         }
         if (rules.castsPerRank.isEmpty()) {
             throw new SpellFormatException("missing 'ranks'");
+        }
+        if (rules.bossShare.isEmpty()) {
+            throw new SpellFormatException("missing 'bosses'");
         }
         if (rules.tomeWorth == 0) {
             throw new SpellFormatException("missing 'tome'");
@@ -67,6 +72,13 @@ public final class SpellRules {
                 requireFields(fields, 2);
                 tomeWorth = atLeastOne(fields[1]);
             }
+            case "bosses" -> {
+                requireFields(fields, 2);
+                if (!fields[1].matches("0(\\.\\d+)?|1")) {
+                    throw new SpellFormatException("bosses must be a share from 0 to 1");
+                }
+                bossShare = OptionalDouble.of(Double.parseDouble(fields[1]));
+            }
             case "spell" -> {
                 requireFields(fields, SPELL_FIELDS);
                 SpellDef spell = spell(fields);
@@ -78,19 +90,21 @@ public final class SpellRules {
         }
     }
 
-    private static SpellDef spell(String[] fields) {
+    private SpellDef spell(String[] fields) {
         if (!fields[1].matches("[a-z0-9_]+")) {
             throw new SpellFormatException("bad spell id '" + fields[1] + "'");
         }
         if (fields[2].isEmpty() || fields[6].isEmpty()) {
             throw new SpellFormatException("a spell needs a name and a text");
         }
+        double share = bossShare.orElseThrow(() -> new SpellFormatException("needs a 'bosses' line above the first spell"));
         SpellShape shape = SpellShape.fromKey(fields[3])
                 .orElseThrow(() -> new SpellFormatException("unknown shape '" + fields[3] + "'"));
         if (!fields[4].matches("[0-9a-f]{6}")) {
             throw new SpellFormatException("colour must be six hex digits, not '" + fields[4] + "'");
         }
-        return new SpellDef(fields[1], fields[2], shape, Integer.parseInt(fields[4], 16), measures(shape, fields[5]), fields[6]);
+        return new SpellDef(fields[1], fields[2], shape, Integer.parseInt(fields[4], 16), measures(shape, fields[5]),
+                share, fields[6]);
     }
 
     private static Map<Measure, SpellDef.Growth> measures(SpellShape shape, String text) {

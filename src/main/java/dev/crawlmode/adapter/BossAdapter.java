@@ -37,7 +37,6 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 final class BossAdapter {
     static final String DATA_KIND = "bosses";
-    private static final String TAG_BOSS = "crawlmode_boss:";
     private static final BlockState GATE_STATE = Blocks.IRON_BARS.defaultBlockState();
 
     private record FloorBosses(FloorLayout layout, BossPlan plan, BossEncounter encounter,
@@ -58,8 +57,8 @@ final class BossAdapter {
                 return;
             }
             for (String tag : mob.entityTags()) {
-                if (tag.startsWith(TAG_BOSS)) {
-                    String factionId = tag.substring(TAG_BOSS.length());
+                if (tag.startsWith(Bosses.TAG_PREFIX)) {
+                    String factionId = tag.substring(Bosses.TAG_PREFIX.length());
                     floor.encounter().onBossKilled(factionId, killer.getUUID())
                             .ifPresent(kill -> {
                                 applyKill(level, floor, killer, kill, lootGranted);
@@ -131,7 +130,7 @@ final class BossAdapter {
                 def.gear(), List.of());
         Mob spawned = FactionMobs.spawn(level, new PlannedSpawn(mob, placement.x(), placement.y(), placement.z()));
         if (spawned != null) {
-            spawned.addTag(TAG_BOSS + def.factionId());
+            spawned.addTag(Bosses.TAG_PREFIX + def.factionId());
         }
     }
 

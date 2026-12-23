@@ -1,0 +1,104 @@
+package dev.crawlmode.magic;
+
+import dev.crawlmode.engine.magic.SpellStrength;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+public final class BorrowedHound extends Wolf {
+    private int colour;
+    private int life;
+
+    public BorrowedHound(EntityType<? extends BorrowedHound> type, Level level) {
+        super(type, level);
+    }
+
+    static void lend(ServerLevel level, ServerPlayer owner, int colour, SpellStrength strength) {
+        level.getEntities(Magic.HOUND.get(), hound -> hound.isOwnedBy(owner)).forEach(BorrowedHound::vanish);
+        for (int i = 0; i < strength.count(); i++) {
+            BorrowedHound hound = new BorrowedHound(Magic.HOUND.get(), level);
+            hound.colour = colour;
+            hound.life = strength.ticks();
+            hound.tame(owner);
+            hound.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(strength.power());
+            Vec3 beside = owner.position().add(SpellShow.onCircle(i, strength.count()).yRot(-owner.getYRot() * 0.0174533F).scale(1.6));
+            hound.snapTo(owner.position(), owner.getYRot(), 0);
+            if (level.noCollision(hound, hound.getBoundingBox().move(beside.subtract(owner.position())))) {
+                hound.setPos(beside);
+            }
+            level.addFreshEntity(hound);
+            SpellZone.show(level, ZoneKind.SEAL, hound.position(), colour, 1.1, 24);
+            SpellShow.cloud(level, SpellShow.mote(colour), SpellTargets.middle(hound), 16, 0.3, 0.03);
+        }
+    }
+
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, true));
+    }
+
+    @Override
+    public boolean canAttack(LivingEntity target) {
+        return SpellTargets.isMonster(target) && super.canAttack(target);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level() instanceof ServerLevel level) {
+            LivingEntity owner = getOwner();
+            if (tickCount > life || owner == null || owner.isSpectator()) {
+                vanish();
+            } else if (tickCount % 5 == 0) {
+                SpellShow.cloud(level, SpellShow.mote(colour), SpellTargets.middle(this), 1, 0.25, 0.01);
+            }
+        }
+    }
+
+    private void vanish() {
+        if (level() instanceof ServerLevel level) {
+            SpellShow.cloud(level, SpellShow.mote(colour), SpellTargets.middle(this), 24, 0.3, 0.05);
+        }
+        discard();
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        return InteractionResult.PASS;
+    }
+
+    @Override
+    public boolean canBeLeashed() {
+        return false;
+    }
+
+    @Override
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return false;
+    }
+
+    @Override
+    public boolean shouldDropExperience() {
+        return false;
+    }
+
+    @Override
+    public void setOrderedToSit(boolean orderedToSit) {
+        super.setOrderedToSit(false);
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {}
+}

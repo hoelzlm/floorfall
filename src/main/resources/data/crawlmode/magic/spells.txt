@@ -5,6 +5,8 @@
 ranks | 10 | 25 | 45 | 70
 # tome | casts a Spell Tome is worth to a Crawler who knows the Spell already
 tome | 12
+# bosses | share of the frost, push, pull and fear of a Spell a Boss feels, 0 to 1
+bosses | 0.25
 
 # spell | id | name | shape | colour | measures | text
 # cost is Mana, cooldown is seconds. What power counts depends on the shape:

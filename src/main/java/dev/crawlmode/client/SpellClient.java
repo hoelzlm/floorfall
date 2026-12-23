@@ -1,0 +1,253 @@
+package dev.crawlmode.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.crawlmode.CrawlMode;
+import dev.crawlmode.engine.magic.KnownSpell;
+import dev.crawlmode.engine.magic.SpellDef;
+import dev.crawlmode.engine.magic.Spellbook;
+import dev.crawlmode.magic.Magic;
+import dev.crawlmode.network.CastSpellPayload;
+import dev.crawlmode.network.CycleSpellsPayload;
+import dev.crawlmode.network.SpellbookPayload;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.client.AttackIndicatorStatus;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+
+@EventBusSubscriber(modid = CrawlMode.MOD_ID, value = Dist.CLIENT)
+public final class SpellClient {
+    private static final KeyMapping CAST_KEY = new KeyMapping("key.crawlmode.cast_spell", InputConstants.KEY_R, FloorMapClient.CATEGORY);
+    private static final KeyMapping NEXT_KEY = new KeyMapping("key.crawlmode.next_spell", InputConstants.KEY_V, FloorMapClient.CATEGORY);
+    private static final KeyMapping PREVIOUS_KEY =
+            new KeyMapping("key.crawlmode.previous_spell", InputConstants.KEY_B, FloorMapClient.CATEGORY);
+
+    private static final int REPEATS_WHILE_HELD_UP_TO = 20;
+    private static final int REPEAT_GAP = 3;
+    private static final int ROW_SHOWN_FOR = 50;
+    private static final int TICKS_PER_SECOND = 20;
+
+    private static final int HOTBAR_HALF_WIDTH = 91;
+    private static final int GAP = 8;
+    private static final int ATTACK_INDICATOR = 20;
+    private static final int MARGIN = 4;
+    private static final int SLOT = 22;
+    private static final int ICON = 16;
+    private static final int CELL = 20;
+    private static final int COLUMNS = 6;
+    private static final int GRID_BOTTOM = 56;
+    private static final int LINE = 11;
+    private static final int FRAME = 0xFF101014;
+    private static final int BACKGROUND = 0xE0262630;
+    private static final int SHADE = 0xC0101018;
+    private static final int TEXT = 0xFFFFFFFF;
+    private static final int HINT = 0xFFB8B8C4;
+    private static final int COST = 0xFF8FC4FF;
+    private static final int TOO_DEAR = 0xFFFF5555;
+    private static final int PIP_EMPTY = 0xFF4A4A56;
+
+    private static Optional<Spellbook> book = Optional.empty();
+    private static int ticks;
+    private static int receivedAt;
+    private static int rowUntil;
+    private static int lastAsked;
+
+    private SpellClient() {}
+
+    @SubscribeEvent
+    static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
+        event.register(CAST_KEY);
+        event.register(NEXT_KEY);
+        event.register(PREVIOUS_KEY);
+    }
+
+    @SubscribeEvent
+    static void onRegisterPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
+        event.register(SpellbookPayload.TYPE, (payload, context) -> context.enqueueWork(() -> receive(payload.book())));
+    }
+
+    private static void receive(Optional<Spellbook> received) {
+        boolean otherChoice = received.isPresent() && !received.flatMap(Spellbook::selected).map(KnownSpell::id)
+                .equals(book.flatMap(Spellbook::selected).map(KnownSpell::id));
+        boolean newSpell = known(received) > known(book);
+        if ((otherChoice || newSpell) && known(received) > 1) {
+            rowUntil = ticks + ROW_SHOWN_FOR;
+        }
+        book = received;
+        receivedAt = ticks;
+    }
+
+    private static int known(Optional<Spellbook> in) {
+        return in.map(shown -> shown.spells().size()).orElse(0);
+    }
+
+    @SubscribeEvent
+    static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        book = Optional.empty();
+        rowUntil = 0;
+    }
+
+    @SubscribeEvent
+    static void onClientTick(ClientTickEvent.Post event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        ticks++;
+        while (NEXT_KEY.consumeClick()) {
+            cycle(minecraft, true);
+        }
+        while (PREVIOUS_KEY.consumeClick()) {
+            cycle(minecraft, false);
+        }
+        boolean clicked = false;
+        while (CAST_KEY.consumeClick()) {
+            clicked = true;
+        }
+        if (canAct(minecraft) && (clicked || CAST_KEY.isDown() && repeats())) {
+            lastAsked = ticks;
+            ClientPacketDistributor.sendToServer(new CastSpellPayload());
+        }
+    }
+
+    private static boolean canAct(Minecraft minecraft) {
+        return book.isPresent() && minecraft.player != null && !minecraft.player.isSpectator()
+                && minecraft.gui.screen() == null;
+    }
+
+    private static void cycle(Minecraft minecraft, boolean forwards) {
+        if (canAct(minecraft)) {
+            ClientPacketDistributor.sendToServer(new CycleSpellsPayload(forwards));
+        }
+    }
+
+    private static boolean repeats() {
+        return ticks - lastAsked >= REPEAT_GAP && book.flatMap(Spellbook::selected)
+                .filter(spell -> spell.cooldown() <= REPEATS_WHILE_HELD_UP_TO && cooldownLeft(spell) == 0 && affordable(spell))
+                .isPresent();
+    }
+
+    private static int cooldownLeft(KnownSpell spell) {
+        return Math.max(0, spell.cooldownLeft() - (ticks - receivedAt));
+    }
+
+    private static boolean affordable(KnownSpell spell) {
+        return CharacterSheetClient.sheet().map(sheet -> sheet.mana() >= spell.cost()).orElse(false);
+    }
+
+    @SubscribeEvent
+    static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAbove(VanillaGuiLayers.HOTBAR, Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "spells"),
+                SpellClient::draw);
+    }
+
+    private static void draw(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!canAct(minecraft)) {
+            return;
+        }
+        Spellbook shown = book.orElseThrow();
+        FloorMapSettings.Corner map = FloorMapSettings.CORNER.get();
+        int aboveMap = map == FloorMapSettings.Corner.BOTTOM_RIGHT ? FloorMapSettings.SIZE.getAsInt() + MARGIN : 0;
+        shown.selected().ifPresent(spell -> {
+            int indicator = minecraft.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR ? ATTACK_INDICATOR : 0;
+            int besideHotbar = graphics.guiWidth() / 2 + HOTBAR_HALF_WIDTH + GAP + indicator;
+            int left = aboveMap > 0 ? graphics.guiWidth() - MARGIN - SLOT : besideHotbar;
+            int bottom = graphics.guiHeight() - (aboveMap > 0 ? aboveMap + MARGIN : 0);
+            drawSelected(graphics, minecraft.font, spell, left, bottom - SLOT);
+            if (aboveMap == 0) {
+                int right = map == FloorMapSettings.Corner.BOTTOM_LEFT ? graphics.guiWidth() - CharacterSheetClient.TAKEN_WIDTH
+                        : graphics.guiWidth() - MARGIN;
+                drawLabel(graphics, minecraft.font, spell, left + SLOT + 3, right, bottom - SLOT);
+            }
+        });
+        if (ticks < rowUntil) {
+            drawAll(graphics, minecraft.font, shown, graphics.guiHeight() - Math.max(GRID_BOTTOM, aboveMap + SLOT + 4 * MARGIN));
+        }
+    }
+
+    private static SpellDef definition(KnownSpell spell) {
+        return Magic.rules().find(spell.id()).orElseThrow();
+    }
+
+    private static int colourOf(KnownSpell spell) {
+        return ARGB.opaque(definition(spell).colour());
+    }
+
+    private static void drawIcon(GuiGraphicsExtractor graphics, KnownSpell spell, int left, int top) {
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
+                Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "spell/" + spell.id()), left, top, ICON, ICON);
+        int waiting = cooldownLeft(spell);
+        if (waiting > 0) {
+            int shaded = Math.clamp((int) Math.ceil((double) ICON * waiting / Math.max(1, spell.cooldown())), 1, ICON);
+            graphics.fill(left, top + ICON - shaded, left + ICON, top + ICON, SHADE);
+        }
+    }
+
+    private static void drawSelected(GuiGraphicsExtractor graphics, Font font, KnownSpell spell, int left, int top) {
+        graphics.fill(left, top, left + SLOT, top + SLOT, FRAME);
+        graphics.fill(left + 1, top + 1, left + SLOT - 1, top + SLOT - 1, colourOf(spell));
+        graphics.fill(left + 2, top + 2, left + SLOT - 2, top + SLOT - 2, BACKGROUND);
+        drawIcon(graphics, spell, left + 3, top + 3);
+        int waiting = cooldownLeft(spell);
+        if (waiting >= TICKS_PER_SECOND) {
+            graphics.centeredText(font, String.valueOf(waiting / TICKS_PER_SECOND + 1), left + SLOT / 2, top + 7, TEXT);
+        } else {
+            String cost = String.valueOf(spell.cost());
+            graphics.text(font, cost, left + SLOT - 1 - font.width(cost), top + SLOT - 9, affordable(spell) ? COST : TOO_DEAR);
+        }
+        int maxRank = Magic.rules().maxRank();
+        int pip = SLOT / maxRank;
+        int pipsLeft = left + (SLOT - pip * maxRank + 1) / 2;
+        for (int rank = 1; rank <= maxRank; rank++) {
+            int pipLeft = pipsLeft + (rank - 1) * pip;
+            graphics.fill(pipLeft, top - 5, pipLeft + pip, top - 1, FRAME);
+            graphics.fill(pipLeft + 1, top - 4, pipLeft + pip - 1, top - 2, rank <= spell.rank() ? colourOf(spell) : PIP_EMPTY);
+        }
+    }
+
+    private static void drawLabel(GuiGraphicsExtractor graphics, Font font, KnownSpell spell, int left, int right, int top) {
+        List<Component> lines = List.of(Component.literal(definition(spell).name()).withColor(definition(spell).colour()),
+                Component.translatable("hud.crawlmode.cast", CAST_KEY.getTranslatedKeyMessage()));
+        int y = top + 1;
+        for (Component line : lines) {
+            if (left + font.width(line) <= right) {
+                graphics.text(font, line, left, y, HINT);
+            }
+            y += LINE;
+        }
+    }
+
+    private static void drawAll(GuiGraphicsExtractor graphics, Font font, Spellbook shown, int bottom) {
+        int known = shown.spells().size();
+        int columns = Math.min(COLUMNS, known);
+        int rows = (known + COLUMNS - 1) / COLUMNS;
+        int left = graphics.guiWidth() - MARGIN - columns * CELL;
+        int top = bottom - rows * CELL;
+        for (int i = 0; i < known; i++) {
+            KnownSpell spell = shown.spells().get(i);
+            int x = left + i % COLUMNS * CELL;
+            int y = top + i / COLUMNS * CELL;
+            graphics.fill(x, y, x + CELL - 1, y + CELL - 1, i == shown.selectedIndex() ? colourOf(spell) : FRAME);
+            graphics.fill(x + 1, y + 1, x + CELL - 2, y + CELL - 2, BACKGROUND);
+            drawIcon(graphics, spell, x + 1, y + 1);
+        }
+        KnownSpell selected = shown.spells().get(shown.selectedIndex());
+        Component name = Component.literal(definition(selected).name());
+        graphics.text(font, name, graphics.guiWidth() - MARGIN - font.width(name), top - LINE, colourOf(selected));
+    }
+}

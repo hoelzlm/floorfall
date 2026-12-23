@@ -102,6 +102,9 @@ public final class CrawlEngine {
         List<Effect> all = new ArrayList<>(effects);
         spellcasting.ifPresent(s -> all.addAll(s.updates(host, clock.nowTicks())));
         progression.ifPresent(p -> all.addAll(p.updates(host)));
+        List<Effect> casts = all.stream().filter(Effect.CastSpell.class::isInstance).toList();
+        all.removeAll(casts);
+        all.addAll(casts);
         return all;
     }
 

@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 class SpellRulesTest {
-    private static final String RANKS = "ranks | 10 | 20\ntome | 5\n";
+    private static final String RANKS = "ranks | 10 | 20\ntome | 5\nbosses | 0.25\n";
     private static final String BOLT =
             "spell | zap | Zap | bolt | ff8800 | cost=4+0.5 cooldown=2-0.5 power=5+1.5 range=30 count=1+0.5 | Goes zap.\n";
 
@@ -55,12 +55,19 @@ class SpellRulesTest {
     }
 
     @Test
+    void aBossFeelsOnlyAShareOfTheControl() {
+        SpellStrength strength = load(RANKS + BOLT).find("zap").orElseThrow().strength(1, 0);
+        assertEquals(0.25, strength.holdOn(true), 1e-9);
+        assertEquals(1, strength.holdOn(false), 1e-9);
+    }
+
+    @Test
     void aBadLineIsRefusedWithItsNumber() {
-        assertTrue(refusal(RANKS + BOLT.replace("bolt", "bolts")).startsWith("line 3: "));
+        assertTrue(refusal(RANKS + BOLT.replace("bolt", "bolts")).startsWith("line 4: "));
         assertTrue(refusal(RANKS + BOLT.replace("power=5+1.5", "power=lots")).contains("power"));
         assertTrue(refusal(RANKS + BOLT.replace("ff8800", "orange")).contains("orange"));
         assertTrue(refusal(RANKS + BOLT.replace("zap |", "Zap! |")).contains("Zap!"));
-        assertTrue(refusal(RANKS + BOLT + BOLT).startsWith("line 4: "));
+        assertTrue(refusal(RANKS + BOLT + BOLT).startsWith("line 5: "));
     }
 
     @Test
@@ -75,9 +82,11 @@ class SpellRulesTest {
     }
 
     @Test
-    void theRanksAndTheWorthOfATomeAreRequired() {
-        assertTrue(refusal(BOLT).contains("ranks"));
-        assertTrue(refusal("ranks | 10 | 20\n" + BOLT).contains("tome"));
+    void theRulesForAllSpellsAreRequired() {
+        assertTrue(refusal("bosses | 0\n" + BOLT).contains("ranks"));
+        assertTrue(refusal("ranks | 10 | 20\nbosses | 0\n" + BOLT).contains("tome"));
+        assertTrue(refusal("ranks | 10 | 20\ntome | 5\n" + BOLT).contains("bosses"));
+        assertTrue(refusal("ranks | 10 | 20\ntome | 5\nbosses | 1.5\n" + BOLT).contains("bosses"));
         assertTrue(refusal(RANKS).contains("spell"));
     }
 
