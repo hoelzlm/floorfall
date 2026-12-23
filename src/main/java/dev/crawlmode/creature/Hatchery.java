@@ -63,7 +63,9 @@ final class Hatchery {
         double turn = from.getRandom().nextDouble() * Math.PI * 2;
         for (double away : SPREAD) {
             Vec3 at = from.position().add(Math.cos(turn) * away, 0, Math.sin(turn) * away);
-            mob.snapTo(at.x, at.y, at.z, from.getYRot(), 0);
+            mob.snapTo(at.x, at.y, at.z, from.getYHeadRot(), 0);
+            mob.setYHeadRot(from.getYHeadRot());
+            mob.setYBodyRot(from.getYHeadRot());
             if (level.noCollision(mob)) {
                 Muster.outfit(mob, offshoot.name(), offshoot.health(), offshoot.damage());
                 offshoot.abilities().forEach(ability -> Allegiance.teach(mob, ability));

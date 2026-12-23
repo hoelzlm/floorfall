@@ -13,5 +13,5 @@ creature dingo_mystic width=0.8 height=2.2 eye=1.7 speed=0.26 keep=9 voice=minec
 creature dune_dingo width=0.9 height=1.4 eye=1.1 speed=0.35 voice=minecraft:entity.fox pitch=60
 
 creature rust_wasp width=0.9 height=0.9 eye=0.6 speed=0.34 keep=4.5 hover=1.8 grounded=80 voice=minecraft:entity.bee pitch=85
-creature hornet_matron width=1.4 height=1.9 eye=1.6 speed=0.28 keep=6 hover=1.2 grounded=50 steady=40 voice=minecraft:entity.bee pitch=50
+creature hornet_matron width=1.4 height=2.2 eye=1.7 speed=0.28 keep=6 hover=1.2 grounded=50 steady=40 voice=minecraft:entity.bee pitch=50
 creature venom_caller width=0.9 height=2.1 eye=1.7 speed=0.26 keep=8 hover=0.8 grounded=60 voice=minecraft:entity.phantom pitch=140

@@ -35,7 +35,7 @@ def wing(body, name, sign, at, wide, long, turn):
 def eyes(head, x, y, z, high, deep):
     for side, sign in (("right", -1), ("left", 1)):
         head.box((-x - 1 if sign < 0 else x - 1, y, z), (2, high, deep), Skin("#ff5a24", "plain"),
-                 art={"sides": ["rRrRrR"[:max(deep, 2)], "RrrrRr"[:max(deep, 2)]] + ["rrRrrr"[:max(deep, 2)]] * (high - 2)})
+                 art={"sides": ["rRrRrR"[:max(deep, 2)], "RrrrRr"[:max(deep, 2)]] + ["rrRrrr"[:max(deep, 2)]] * (high - 2)}, inflate=0.2)
 
 
 def abdomen(body, at, turn, rings, sting):
@@ -78,7 +78,7 @@ for side, sign in (("right", -1), ("left", 1)):
 abdomen(body, (0, 0, 4), (-34, 0, 0), ((4, 1), (7, 3), (6, 2), (6, 2), (4, 2)), 5)
 
 hornet_matron = Shape("hornet_matron", PALETTE, glow="rR")
-body = hornet_matron.part("body", at=(0, 29, -2), turn=(-14, 0, 0))
+body = hornet_matron.part("body", at=(0, 24, -2), turn=(-14, 0, 0))
 body.box((-6, -5, -5), (12, 10, 11), OLD, art={"sides": ["s....s.....s", "", "...nnnn.....", "", "..o......o..", "", "s....s.....s"], "top": ["s..........s", "", "....oooo....", "....oooo...."]})
 body.box((-7, 0, -6), (14, 6, 7), FUR, inflate=0.2)
 for x in (-7, 3):

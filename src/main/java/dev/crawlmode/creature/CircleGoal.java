@@ -11,6 +11,7 @@ import net.minecraft.world.phys.Vec3;
 final class CircleGoal extends Goal {
     private static final double FAR_SHARE = 1.8;
     private static final double TURN = Math.toRadians(50);
+    private static final double[] ROOM_SHARES = {1, 0.7, 0.45};
     private static final int NEW_POINT_EVERY = 12;
 
     private final CrawlCreature creature;
@@ -59,22 +60,25 @@ final class CircleGoal extends Goal {
             return;
         }
         nextPointIn = NEW_POINT_EVERY;
-        if (creature.distanceTo(target) > radius * FAR_SHARE || !creature.getSensing().hasLineOfSight(target)
-                || !circleOn(target)) {
+        if (creature.distanceTo(target) > radius * FAR_SHARE || !creature.getSensing().hasLineOfSight(target)) {
             go(aboveGround(target.position()));
+        } else {
+            circle(target);
         }
     }
 
-    private boolean circleOn(LivingEntity target) {
-        for (int tries = 0; tries < 2; tries++) {
-            double angle = Math.atan2(creature.getZ() - target.getZ(), creature.getX() - target.getX()) + side * TURN;
-            Vec3 next = aboveGround(target.position().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius));
-            if (isOpen(target, next) && go(next)) {
-                return true;
+    private void circle(LivingEntity target) {
+        for (double share : ROOM_SHARES) {
+            for (int tries = 0; tries < 2; tries++) {
+                double angle = Math.atan2(creature.getZ() - target.getZ(), creature.getX() - target.getX()) + side * TURN;
+                double away = radius * share;
+                Vec3 next = aboveGround(target.position().add(Math.cos(angle) * away, 0, Math.sin(angle) * away));
+                if (isOpen(target, next) && go(next)) {
+                    return;
+                }
+                side = -side;
             }
-            side = -side;
         }
-        return false;
     }
 
     private boolean isOpen(LivingEntity target, Vec3 point) {
