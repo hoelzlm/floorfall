@@ -37,3 +37,23 @@ faction rust_wasps floor=2 name="Rust Wasps"
 mob rust_wasps grunt entity=crawlmode:rust_wasp name="Rust Wasp" health=12 damage=3 weight=60 ability=rusting_dive
 mob rust_wasps elite entity=crawlmode:hornet_matron name="Hornet Matron" health=34 damage=6 weight=28 ability=needle_fan ability=rusting_dive
 mob rust_wasps shaman entity=crawlmode:venom_caller name="Venom Caller" health=28 damage=3 weight=12 ability=rally ability=hungry_swarm
+
+# What the Bosses of Floor 2 do (floor2_bosses.txt says in which phase), and the helpers they call. An egg may hatch,
+# because the broodling takes its place.
+ability clutch clutch cooldown=150 windup=30 into=brood_egg count=3 radius=5 particle=minecraft:falling_honey sound=minecraft:entity.turtle.lay_egg
+ability belly_flop leap cooldown=80 windup=24 active=14 range=2.5-12 damage=12 radius=2.5 particle=minecraft:falling_honey sound=minecraft:entity.slime.jump
+ability brood_vomit puddle cooldown=70 windup=20 range=0-16 damage=4 radius=2.8 speed=0.6 lasts=160 effect=minecraft:slowness:2:30 look=mash particle=minecraft:falling_honey sound=minecraft:entity.slime.attack
+ability crack_open hatch cooldown=60 windup=60 after=80 into=broodling particle=minecraft:falling_honey sound=minecraft:entity.turtle.egg_crack
+offshoot broodling entity=crawlmode:vatborn name="Broodling" health=16 damage=5 ability=vat_leap
+offshoot brood_egg entity=crawlmode:brood_egg name="Brood Egg" health=8 damage=1 ability=crack_open
+
+ability war_howl howl cooldown=200 windup=36 into=royal_dingo count=3 particle=minecraft:dust_plume sound=minecraft:event.raid.horn
+ability royal_charge charge cooldown=80 windup=20 active=16 range=3-14 damage=11 speed=0.85 particle=minecraft:dust_plume sound=minecraft:entity.hoglin.angry
+ability royal_geyser erupt cooldown=70 windup=20 active=16 range=0-16 damage=9 radius=2.4 particle=minecraft:dust_plume sound=minecraft:entity.breeze.wind_burst
+ability royal_stamp slam cooldown=90 windup=22 range=0-4 damage=9 radius=4 particle=minecraft:dust_plume sound=minecraft:entity.ravager.step
+offshoot royal_dingo entity=crawlmode:dune_dingo name="Royal Dingo" health=14 damage=4 ability=snap
+
+ability impale impale cooldown=130 windup=50 active=16 damage=15 radius=1.8 speed=1 stun=70 particle=minecraft:crit sound=minecraft:entity.bee.loop_aggressive
+ability queen_fan volley cooldown=70 windup=20 range=0-16 damage=6 speed=0.9 count=7 rust=4 look=needle particle=minecraft:crit sound=minecraft:entity.bee.sting
+ability queen_swarm swarm cooldown=90 windup=20 range=0-20 damage=5 speed=0.4 effect=minecraft:poison:1:80 look=swarm particle=minecraft:item_slime sound=minecraft:entity.bee.loop_aggressive
+offshoot hive_drone entity=crawlmode:rust_wasp name="Hive Drone" health=10 damage=3 ability=rusting_dive

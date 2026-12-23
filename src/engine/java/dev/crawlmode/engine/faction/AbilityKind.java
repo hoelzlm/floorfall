@@ -27,7 +27,16 @@ public enum AbilityKind {
     VOLLEY("volley", true, Set.of("range", "damage", "speed", "look", "count")),
     SWARM("swarm", true, Set.of("range", "damage", "speed", "look")),
     PUDDLE("puddle", true, Set.of("range", "damage", "radius", "speed", "look", "lasts")),
-    LASSO("lasso", true, Set.of("range", "damage", "speed", "look"));
+    LASSO("lasso", true, Set.of("range", "damage", "speed", "look")),
+    TOPPLE("topple", true, Set.of("range", "damage", "radius", "active")),
+    OVERLOAD("overload", true, Set.of("damage", "radius", "breaks", "stun")),
+    RAMPAGE("rampage", true, Set.of("range", "damage", "speed", "active", "stun")),
+    CLUTCH("clutch", false, Set.of("into", "count", "radius")),
+    HOWL("howl", false, Set.of("into", "count")),
+    IMPALE("impale", true, Set.of("damage", "radius", "speed", "active", "stun")),
+    DECOYS("decoys", true, Set.of("damage", "speed", "count", "look", "active", "breaks", "stun")),
+    ROCKFALL("rockfall", true, Set.of("damage", "radius", "count", "look")),
+    LAST_LIGHT("last_light", true, Set.of("damage", "radius", "count"));
 
     private final String key;
     private final boolean attack;
@@ -45,6 +54,13 @@ public enum AbilityKind {
 
     public boolean isAttack() {
         return attack;
+    }
+
+    public boolean isSignature() {
+        return switch (this) {
+            case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT -> true;
+            default -> false;
+        };
     }
 
     Set<String> required() {

@@ -5,7 +5,6 @@ import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.LootItem;
 import dev.crawlmode.engine.LootTier;
-import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.npc.Belongings;
 import dev.crawlmode.engine.npc.NpcService;
@@ -97,9 +96,10 @@ final class NpcAdapter {
         level.addFreshEntity(npc);
     }
 
-    static Event looted(LivingDeathEvent death, Event.MobKilled killed) {
-        boolean boss = death.getEntity().entityTags().stream().anyMatch(tag -> tag.startsWith(Bosses.MOB_TAG));
-        return new Event.MonsterLooted(killed.crawler(), death.getEntity().getUUID(), killed.rank(), boss);
+    static Optional<Event> looted(LivingDeathEvent death) {
+        return KillCredit.of(death).flatMap(crawler -> death.getEntity().entityTags().stream()
+                .filter(tag -> tag.startsWith(AchievementAdapter.TAG_RANK)).map(tag -> tag.substring(AchievementAdapter.TAG_RANK.length()))
+                .findFirst().map(rank -> new Event.MonsterLooted(crawler.getUUID(), death.getEntity().getUUID(), rank)));
     }
 
     static void dropCoins(MinecraftServer server, Effect.DropCoins drop) {

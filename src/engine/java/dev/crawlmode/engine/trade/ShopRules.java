@@ -2,6 +2,7 @@ package dev.crawlmode.engine.trade;
 
 import dev.crawlmode.engine.LootItem;
 import dev.crawlmode.engine.LootTables;
+import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.faction.OptionLine;
@@ -21,7 +22,6 @@ import java.util.stream.Stream;
 public final class ShopRules {
     public static final String RESOURCE = "/data/crawlmode/trade/shops.txt";
     public static final int MOST_OFFERS = 7;
-    private static final String BOSS = "boss";
     private static final String[] STOCK_OPTIONS = {"item", "aid", "count", "price", "left", "floors", "enchant"};
 
     private record Pay(int least, int most) {}
@@ -116,7 +116,7 @@ public final class ShopRules {
         if (mostDiscount < 0) {
             throw new DataFormatException(path + ": missing 'discount'");
         }
-        for (String payer : Stream.concat(Stream.of(Rank.values()).map(Rank::key), Stream.of(BOSS)).toList()) {
+        for (String payer : Stream.concat(Stream.of(Rank.values()).map(Rank::key), Stream.of(Bosses.RANK_KEY)).toList()) {
             if (!pay.containsKey(payer)) {
                 throw new DataFormatException(path + ": missing 'coins " + payer + "'");
             }
@@ -154,8 +154,8 @@ public final class ShopRules {
         return Math.max(1, (int) Math.round(fullPrice * (1 - Math.clamp(discount, 0, mostDiscount))));
     }
 
-    public int coins(Rank rank, boolean boss, int floor, IntUnaryOperator pick) {
-        Pay range = pay.get(boss ? BOSS : rank.key());
+    public int coins(String rank, int floor, IntUnaryOperator pick) {
+        Pay range = pay.get(rank);
         return (range.least() + pick.applyAsInt(range.most() - range.least() + 1)) * factors.getOrDefault(floor, 1);
     }
 

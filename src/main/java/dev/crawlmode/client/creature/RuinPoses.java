@@ -107,7 +107,7 @@ final class RuinPoses {
         rightArm.zRot += calling * 0.4F;
         leftArm.zRot -= calling * 0.4F;
         head.xRot -= calling * 0.25F;
-        body.y -= state.windup(AbilityKind.RIPPLE) * 5;
+        body.y -= state.windup(AbilityKind.RIPPLE) * (floats ? 5 : 1);
         float spent = state.striking(AbilityKind.RIPPLE) ? 1 - state.actProgress : 0;
         rightArm.zRot += spent * 0.9F;
         leftArm.zRot -= spent * 0.9F;

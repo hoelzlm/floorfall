@@ -4,13 +4,15 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 public record Creature(String id, double width, double height, double eyeHeight, double speed, double keepDistance,
-        double steadiness, String voice, float pitch, Flight flight) {
+        double steadiness, String voice, float pitch, Flight flight, boolean keepsToItsLair) {
     public static final double WIDEST = 1.9;
     public static final double TALLEST = 2.9;
+    public static final double WIDEST_IN_A_LAIR = 2.95;
+    public static final double TALLEST_IN_A_LAIR = 4.8;
     public static final String HURT = "hurt";
     public static final String DEATH = "death";
     private static final Set<String> OPTIONS = Set.of("width", "height", "eye", "speed", "keep", "steady", "voice", "pitch",
-            "hover", "grounded");
+            "hover", "grounded", "lair");
 
     static Creature parse(OptionLine line) {
         if (line.tokens().size() < 2 || !line.tokens().get(0).equals("creature")) {
@@ -25,7 +27,11 @@ public record Creature(String id, double width, double height, double eyeHeight,
         double width = options.positive("width");
         double height = options.positive("height");
         double eye = options.positive("eye");
-        if (width > WIDEST || height > TALLEST) {
+        boolean lair = options.has("lair") && options.flag("lair");
+        if (lair && (width > WIDEST_IN_A_LAIR || height > TALLEST_IN_A_LAIR)) {
+            throw new FactionFormatException(id + " would not fit a room (at most " + WIDEST_IN_A_LAIR + " wide and " + TALLEST_IN_A_LAIR + " high)");
+        }
+        if (!lair && (width > WIDEST || height > TALLEST)) {
             throw new FactionFormatException(id + " would not fit through a door (at most " + WIDEST + " wide and " + TALLEST + " high)");
         }
         if (eye >= height) {
@@ -37,7 +43,7 @@ public record Creature(String id, double width, double height, double eyeHeight,
         }
         return new Creature(id, width, height, eye, options.positive("speed"),
                 options.has("keep") ? options.positive("keep") : 0, steadiness, options.id("voice"),
-                options.has("pitch") ? options.count("pitch") / 100f : 1f, Flight.parse(options));
+                options.has("pitch") ? options.count("pitch") / 100f : 1f, Flight.parse(options), lair);
     }
 
     public String sound(String mood) {

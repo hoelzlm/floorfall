@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -24,6 +25,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public class CrawlCreature extends Monster {
     private static final int NO_ACT = 0;
@@ -32,7 +34,14 @@ public class CrawlCreature extends Monster {
     private static final EntityDataAccessor<Integer> ACT_TICKS =
             SynchedEntityData.defineId(CrawlCreature.class, EntityDataSerializers.INT);
 
+    private static final EntityDataAccessor<Integer> LOOK =
+            SynchedEntityData.defineId(CrawlCreature.class, EntityDataSerializers.INT);
+
     private int actStarted;
+    private int moodStarted;
+    private BossLook look = BossLook.NONE;
+    private Grounds grounds = Grounds.OPEN;
+    private boolean held;
 
     public CrawlCreature(EntityType<? extends CrawlCreature> type, Level level) {
         super(type, level);
@@ -47,6 +56,7 @@ public class CrawlCreature extends Monster {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(2, fightingGoal());
+        goalSelector.addGoal(6, new GoHomeGoal(this));
         goalSelector.addGoal(7, wanderingGoal());
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -83,6 +93,75 @@ public class CrawlCreature extends Monster {
         super.defineSynchedData(builder);
         builder.define(ACT_TICKS, 0);
         builder.define(ACT, NO_ACT);
+        builder.define(LOOK, BossLook.NONE.packed());
+    }
+
+    void standOn(Grounds grounds) {
+        this.grounds = grounds;
+    }
+
+    boolean mayChase(Vec3 at) {
+        return Territory.mayChase(this, grounds, at);
+    }
+
+    @Override
+    public void move(MoverType mover, Vec3 step) {
+        super.move(mover, level().isClientSide() ? step : Territory.hold(this, grounds, step));
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (getTarget() != null && !mayChase(getTarget().position())) {
+            setTarget(null);
+            getNavigation().stop();
+        }
+    }
+
+    void hold(boolean held) {
+        this.held = held;
+        if (held) {
+            getNavigation().stop();
+        }
+        updateControlFlags();
+    }
+
+    @Override
+    protected void updateControlFlags() {
+        super.updateControlFlags();
+        if (held) {
+            goalSelector.setControlFlag(Goal.Flag.MOVE, false);
+            goalSelector.setControlFlag(Goal.Flag.LOOK, false);
+            goalSelector.setControlFlag(Goal.Flag.JUMP, false);
+        }
+    }
+
+    void show(BossLook shown) {
+        getEntityData().set(LOOK, shown.packed());
+    }
+
+    public BossLook bossLook() {
+        return look;
+    }
+
+    public float moodTicks(float partialTicks) {
+        return tickCount - moodStarted + partialTicks;
+    }
+
+    public boolean isBoss() {
+        return traits().keepsToItsLair();
+    }
+
+    @Override
+    protected void tickDeath() {
+        if (!isBoss()) {
+            super.tickDeath();
+            return;
+        }
+        deathTime++;
+        if (level() instanceof ServerLevel level) {
+            SendOff.tick(level, this);
+        }
     }
 
     void showWindup(AbilityKind kind, int ticks) {
@@ -122,6 +201,13 @@ public class CrawlCreature extends Monster {
         super.onSyncedDataUpdated(accessor);
         if (ACT.equals(accessor)) {
             actStarted = tickCount;
+        }
+        if (LOOK.equals(accessor)) {
+            BossLook before = look;
+            look = BossLook.unpack(getEntityData().get(LOOK));
+            if (look.mood() != before.mood()) {
+                moodStarted = tickCount;
+            }
         }
     }
 

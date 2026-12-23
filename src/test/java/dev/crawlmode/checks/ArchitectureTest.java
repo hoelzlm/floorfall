@@ -45,7 +45,7 @@ class ArchitectureTest {
 
     private static final Map<String, Set<String>> ALLOWED_SIBLING_CALLS = Map.ofEntries(
             Map.entry("AidAdapter->TemplateFloorAdapter", Set.of("layoutFor")),
-            Map.entry("BossAdapter->FactionMobs", Set.of("factions", "spawn")),
+            Map.entry("BossAdapter->FactionMobs", Set.of("factions", "spawnBoss")),
             Map.entry("CreativeTab->LootBoxAdapter", Set.of("stack")),
             Map.entry("LootBoxAdapter->AidAdapter", Set.of("stack")),
             Map.entry("StairwellAdapter->TimerHud", Set.of("format")),

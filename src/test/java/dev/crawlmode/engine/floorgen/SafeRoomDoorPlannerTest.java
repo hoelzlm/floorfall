@@ -10,6 +10,7 @@ import dev.crawlmode.engine.DoorPos;
 import dev.crawlmode.engine.boss.BossPlacement;
 import dev.crawlmode.engine.boss.BossPlan;
 import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.faction.Bodies;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
 import java.io.StringReader;
@@ -31,7 +32,7 @@ class SafeRoomDoorPlannerTest {
             TemplateLibrary library = TemplateLibrary.parse(new String(in.readAllBytes()));
             FloorLayout layout = FloorLayout.generate(seed, library, spec);
             FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(spec.floor()), layout.areaCount());
-            BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(spec.floor()), BOSSES, seed);
+            BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(spec.floor()), BOSSES, Bodies::of, seed);
             Set<CellPos> bossCells = plan.placements().stream()
                     .map((BossPlacement p) -> CellPos.containing(p.x(), p.z()))
                     .collect(Collectors.toSet());

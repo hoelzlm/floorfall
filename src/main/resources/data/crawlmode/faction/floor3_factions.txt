@@ -28,3 +28,21 @@ faction ash_cult floor=3 name="Cult of the Ashen Lamp"
 mob ash_cult grunt entity=crawlmode:ashen_acolyte name="Ashen Acolyte" health=15 damage=3 weight=60 ability=ash_burst
 mob ash_cult elite entity=crawlmode:lamp_zealot name="Lamp Zealot" health=34 damage=6 weight=28 ability=lantern_whirl
 mob ash_cult shaman entity=crawlmode:lamp_oracle name="Lamp Oracle" health=26 damage=2 weight=12 ability=heal_allies ability=lamp_ripple ability=fireball
+
+# What the Bosses of Floor 3 do (floor3_bosses.txt says in which phase), and the helpers they call.
+ability shell_game decoys cooldown=220 windup=26 active=110 damage=10 speed=0.9 count=3 look=knife breaks=1 stun=80 particle=minecraft:soul sound=minecraft:entity.illusioner.mirror_move
+ability kings_hand grasp cooldown=80 windup=22 range=4-18 damage=6 speed=0.36 look=hand particle=minecraft:soul_fire_flame sound=minecraft:entity.vex.charge
+ability kings_coins scatter cooldown=70 windup=22 active=6 range=0-12 damage=4 speed=1.1 look=coin particle=minecraft:wax_on sound=minecraft:entity.firework_rocket.large_blast
+ability kings_flourish whirl cooldown=110 windup=20 active=24 range=0-4 damage=8 radius=3.4 particle=minecraft:soul sound=minecraft:entity.player.attack.sweep
+
+ability rockfall rockfall cooldown=150 windup=40 damage=15 radius=2 count=9 look=boulder particle=minecraft:dust_plume sound=minecraft:entity.ravager.roar
+ability tusk_upheaval toss cooldown=80 windup=22 active=8 range=0-4.5 damage=12 speed=0.85 particle=minecraft:poof sound=minecraft:entity.ravager.attack
+ability trample_down charge cooldown=100 windup=22 active=16 range=4-15 damage=12 speed=0.75 particle=minecraft:dust_plume sound=minecraft:entity.hoglin.angry
+ability boulder_fling lob cooldown=90 windup=22 range=5-18 damage=10 radius=3 speed=0.65 look=boulder particle=minecraft:dust_plume sound=minecraft:entity.hoglin.angry
+offshoot tusk_cub entity=crawlmode:rubble_prowler name="Fierce Foundling" health=14 damage=4 ability=pounce
+
+ability last_light last_light cooldown=260 windup=90 damage=22 radius=2 count=3 particle=minecraft:soul_fire_flame sound=minecraft:block.bell.resonate
+ability prophets_ash erupt cooldown=60 windup=20 active=22 range=0-16 damage=9 radius=2.4 particle=minecraft:flame sound=minecraft:entity.blaze.burn
+ability prophets_toll ripple cooldown=110 windup=24 active=34 range=0-10 damage=9 radius=11 particle=minecraft:small_flame sound=minecraft:block.bell.use
+ability prophets_embers volley cooldown=70 windup=20 range=0-18 damage=6 speed=0.8 count=5 look=ember particle=minecraft:flame sound=minecraft:entity.blaze.shoot
+offshoot prophets_wick entity=crawlmode:ashen_acolyte name="Prophet's Wick" health=14 damage=3 ability=ash_burst

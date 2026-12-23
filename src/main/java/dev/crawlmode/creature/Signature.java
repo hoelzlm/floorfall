@@ -1,0 +1,84 @@
+package dev.crawlmode.creature;
+
+import dev.crawlmode.engine.faction.Ability;
+import dev.crawlmode.engine.floorgen.StandingRoom;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.Vec3;
+
+abstract class Signature {
+    protected final BossDriver boss;
+    protected final Mob mob;
+    protected final Ability ability;
+    private final List<GroundMark> marks = new ArrayList<>();
+
+    Signature(BossDriver boss, Ability ability) {
+        this.boss = boss;
+        this.mob = boss.mob();
+        this.ability = ability;
+    }
+
+    static Signature of(BossDriver boss, Ability ability) {
+        return switch (ability.kind()) {
+            case TOPPLE -> new Topple(boss, ability);
+            case OVERLOAD -> new Overload(boss, ability);
+            case RAMPAGE -> new Rampage(boss, ability);
+            case CLUTCH -> new CallOut(boss, ability, ability.radius());
+            case HOWL -> new CallOut(boss, ability, Double.MAX_VALUE);
+            case IMPALE -> new Impale(boss, ability);
+            case DECOYS -> new ShellGame(boss, ability);
+            case ROCKFALL -> new Rockfall(boss, ability);
+            case LAST_LIGHT -> new LastLight(boss, ability);
+            default -> throw new IllegalArgumentException(ability.kind() + " is no signature attack");
+        };
+    }
+
+    void windUp(ServerLevel level, int tick) {}
+
+    abstract void strike(ServerLevel level);
+
+    void sustain(ServerLevel level, int tick) {}
+
+    void end(ServerLevel level) {
+        marks.forEach(GroundMark::discard);
+        marks.clear();
+    }
+
+    boolean turnsWithItsTarget() {
+        return false;
+    }
+
+    protected final GroundMark mark(GroundMark mark) {
+        marks.add(mark);
+        return mark;
+    }
+
+    protected final Vec3 on(StandingRoom.Spot spot) {
+        return new Vec3(spot.x() + 0.5, boss.floorHeight(), spot.z() + 0.5);
+    }
+
+    protected final Vec3 aim() {
+        LivingEntity target = mob.getTarget();
+        return target == null ? mob.position().add(mob.getLookAngle()) : target.position();
+    }
+
+    protected final Collection<LivingEntity> foes(ServerLevel level) {
+        return AbilityStrikes.foesIn(level, mob, boss.lairBox());
+    }
+
+    protected final void burst(ServerLevel level, Vec3 at, int count, double spread) {
+        AbilityStrikes.particles(level, ability, at, count, spread, 0.06);
+    }
+
+    protected final boolean hurt(ServerLevel level, LivingEntity victim) {
+        return AbilityStrikes.hurt(level, mob, victim, level.damageSources().mobAttack(mob), ability, ability.damage());
+    }
+
+    protected static boolean isWithin(LivingEntity victim, Vec3 centre, double radius) {
+        return victim.position().subtract(centre).horizontalDistance() <= radius + victim.getBbWidth() / 3;
+    }
+}

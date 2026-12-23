@@ -1,6 +1,7 @@
 package dev.crawlmode.engine;
 
 import dev.crawlmode.engine.aids.Area;
+import dev.crawlmode.engine.aids.Compass;
 import dev.crawlmode.engine.aids.StairwellAids;
 import dev.crawlmode.engine.arms.ArmourSet;
 import dev.crawlmode.engine.arms.Rescues;
@@ -236,6 +237,10 @@ public final class CrawlEngine {
                 audience.ifPresent(a -> a.bossKilled(killed.crawler()));
                 yield revealBossArea(killed);
             }
+            case Event.BossStaged staged -> staged.crawlers().stream()
+                    .flatMap(crawler -> said(staged.moment().topic(staged.factionId()), crawler).stream()).toList();
+            case Event.StairwellRevealed revealed -> revealed.crawlers().entrySet().stream()
+                    .flatMap(entry -> pointToStairwell(entry.getKey(), entry.getValue(), revealed).stream()).toList();
             case Event.LootBoxGranted granted -> giveLootBox(granted);
             case Event.LootBoxOpened opened -> openLootBox(opened);
             case Event.StairwellUsed used -> descend(used.crawler());
@@ -426,7 +431,7 @@ public final class CrawlEngine {
         if (!plays(looted.crawler())) {
             return List.of();
         }
-        return npcs.map(n -> n.trading().rules().coins(looted.rank(), looted.boss(), currentFloor(looted.crawler()), lootPick))
+        return npcs.map(n -> n.trading().rules().coins(looted.rank(), currentFloor(looted.crawler()), lootPick))
                 .map(coins -> List.<Effect>of(new Effect.DropCoins(looted.crawler(), looted.monster(), coins))).orElse(List.of());
     }
 
@@ -644,6 +649,15 @@ public final class CrawlEngine {
             floorMaps.put(crawler, map);
         }
         return map;
+    }
+
+    private List<Effect> pointToStairwell(UUID crawler, MapCell from, Event.StairwellRevealed revealed) {
+        List<Effect> effects = new ArrayList<>();
+        host.lineFor("boss.stairwell").ifPresent(line -> effects.add(new Effect.HostSays(crawler, new HostLine(line.topic(),
+                line.text().replace("{direction}", Compass.of(revealed.stairwell().x() - from.x(), revealed.stairwell().z() - from.z()).spoken())))));
+        effects.addAll(paintAid(new Event.StairwellAidUsed(crawler, StairwellAids.FRAGMENT_MAP, from.x(), from.z(),
+                List.of(revealed.stairwell()), revealed.salt())));
+        return effects;
     }
 
     private List<Effect> paintAid(Event.StairwellAidUsed used) {

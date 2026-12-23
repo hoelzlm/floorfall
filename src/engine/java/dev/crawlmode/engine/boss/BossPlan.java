@@ -7,15 +7,20 @@ import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.engine.floorgen.Stairwell;
+import dev.crawlmode.engine.floorgen.StandingRoom;
+import dev.crawlmode.engine.space.Body;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Function;
 
 public final class BossPlan {
     private static final int ATTEMPTS = 100;
+    private static final int ROOMY_SPOTS = 48;
 
     private final List<BossPlacement> placements;
 
@@ -24,7 +29,7 @@ public final class BossPlan {
     }
 
     public static BossPlan generate(FloorLayout layout, FactionAreas areas, List<Faction> factions, Bosses bosses,
-            long seed) {
+            Function<String, Body> bodies, long seed) {
         Random rnd = new Random(seed * 0x9E3779B97F4A7C15L + 0xB055);
         List<List<Cell>> roomsPerFaction = new ArrayList<>();
         List<List<Integer>> areasPerFaction = new ArrayList<>();
@@ -75,14 +80,25 @@ public final class BossPlan {
                     rooms.add(c);
                 }
             }
-            Cell room = rooms.get(rnd.nextInt(rooms.size()));
-            int x = room.pos().x() * 16 + 2 + rnd.nextInt(12);
-            int z = room.pos().z() * 16 + 2 + rnd.nextInt(12);
+            StandingRoom.Spot spot = spotFor(def, bodies.apply(def.entity()), rooms, rnd);
             Optional<Stairwell> reveals = def.revealsStairwell()
                     ? Optional.of(candidates.get(rnd.nextInt(candidates.size()))) : Optional.empty();
-            out.add(new BossPlacement(def, chosenArea[i], x, FloorLayout.FLOOR_Y + 1, z, reveals));
+            out.add(new BossPlacement(def, chosenArea[i], spot.x(), FloorLayout.FLOOR_Y + 1, spot.z(), reveals));
         }
         return new BossPlan(List.copyOf(out));
+    }
+
+    private static StandingRoom.Spot spotFor(BossDef def, Body body, List<Cell> rooms, Random rnd) {
+        List<List<StandingRoom.Spot>> lairs = rooms.stream().map(room -> StandingRoom.in(room, body))
+                .sorted(Comparator.comparingInt((List<StandingRoom.Spot> spots) -> spots.size()).reversed()).toList();
+        int roomiest = lairs.isEmpty() ? 0 : lairs.getFirst().size();
+        if (roomiest == 0) {
+            throw new IllegalStateException("no room of its area fits " + def.name());
+        }
+        List<List<StandingRoom.Spot>> roomy = lairs.stream()
+                .filter(spots -> spots.size() >= Math.min(roomiest, ROOMY_SPOTS)).toList();
+        List<StandingRoom.Spot> spots = roomy.get(rnd.nextInt(roomy.size()));
+        return spots.get(rnd.nextInt(spots.size()));
     }
 
     private static boolean solvable(FloorLayout layout, FactionAreas areas, List<Faction> factions, int[] bossArea) {

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.LootItem;
+import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.faction.Rank;
@@ -56,10 +57,10 @@ class ShopRulesTest {
     @Test
     void monstersPayByRankAndFloor() {
         ShopRules rules = load(PAY + STOCK);
-        assertEquals(1, rules.coins(Rank.GRUNT, false, 1, bound -> 0));
-        assertEquals(2, rules.coins(Rank.GRUNT, false, 1, bound -> bound - 1));
-        assertEquals(12, rules.coins(Rank.SHAMAN, false, 2, bound -> bound - 1));
-        assertEquals(60, rules.coins(Rank.ELITE, true, 3, bound -> 0));
+        assertEquals(1, rules.coins(Rank.GRUNT.key(), 1, bound -> 0));
+        assertEquals(2, rules.coins(Rank.GRUNT.key(), 1, bound -> bound - 1));
+        assertEquals(12, rules.coins(Rank.SHAMAN.key(), 2, bound -> bound - 1));
+        assertEquals(60, rules.coins(Bosses.RANK_KEY, 3, bound -> 0));
     }
 
     @Test
