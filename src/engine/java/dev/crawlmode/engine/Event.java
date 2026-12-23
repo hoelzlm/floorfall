@@ -40,6 +40,8 @@ public sealed interface Event {
 
     record Triggered(UUID crawler, String trigger) implements Event {}
 
+    record Counted(UUID crawler, String kind) implements Event {}
+
     record SafeRoomDoorUsed(UUID crawler, DoorPos door) implements Event {}
 
     record SafeRoomExited(UUID crawler) implements Event {}

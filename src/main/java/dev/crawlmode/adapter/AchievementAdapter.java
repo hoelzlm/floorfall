@@ -61,12 +61,10 @@ final class AchievementAdapter {
         return Optional.empty();
     }
 
-    private static final SillyTriggers.Tally TALLY = new SillyTriggers.Tally();
-
     static void registerSilly(Consumer<Event> sink) {
         NeoForge.EVENT_BUS.addListener((LivingEvent.LivingJumpEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer player) {
-                TALLY.count(player.getUUID(), "jump").forEach(t -> sink.accept(new Event.Triggered(player.getUUID(), t)));
+                sink.accept(new Event.Counted(player.getUUID(), "jump"));
             }
         });
         NeoForge.EVENT_BUS.addListener((LivingEntityUseItemEvent.Finish e) -> {
@@ -86,12 +84,9 @@ final class AchievementAdapter {
         } else if (KillCredit.of(event).orElse(null) instanceof ServerPlayer player) {
             String type = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
             SillyTriggers.kill(type).ifPresent(t -> out.add(new Event.Triggered(player.getUUID(), t)));
-            List<String> kinds = new ArrayList<>(List.of("kill.any"));
+            out.add(new Event.Counted(player.getUUID(), "kill.any"));
             if (victim.entityTags().contains(TAG_RANK + Rank.GRUNT.key())) {
-                kinds.add("kill.grunt");
-            }
-            for (String kind : kinds) {
-                TALLY.count(player.getUUID(), kind).forEach(t -> out.add(new Event.Triggered(player.getUUID(), t)));
+                out.add(new Event.Counted(player.getUUID(), "kill.grunt"));
             }
         }
         return out;

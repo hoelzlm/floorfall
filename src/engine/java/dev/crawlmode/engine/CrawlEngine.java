@@ -174,6 +174,8 @@ public final class CrawlEngine {
                 yield List.of();
             }
             case Event.Triggered triggered -> unlock(triggered.crawler(), triggered.trigger());
+            case Event.Counted counted -> tally.count(counted.crawler(), counted.kind()).stream()
+                    .flatMap(trigger -> unlock(counted.crawler(), trigger).stream()).toList();
         };
     }
 
@@ -319,6 +321,7 @@ public final class CrawlEngine {
     }
 
     private Achievements achievements;
+    private SillyTriggers.Tally tally = new SillyTriggers.Tally();
 
     public CrawlEngine withAchievements(Achievements achievements) {
         this.achievements = achievements;
@@ -457,6 +460,10 @@ public final class CrawlEngine {
             effects.add(new Effect.DiscardFloor(floor));
         }
         progression.ifPresent(Progression::endAll);
+        tally = new SillyTriggers.Tally();
+        if (achievements != null) {
+            achievements.reset();
+        }
         eliminated.clear();
         winners.clear();
         apocalypseHappened = false;

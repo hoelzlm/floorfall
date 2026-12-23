@@ -233,6 +233,13 @@ public final class CrawlAdapter {
         }
     }
 
+    private static void pullToFloor(UUID crawler, int floor) {
+        ServerPlayer player = server.getPlayerList().getPlayer(crawler);
+        if (player != null) {
+            pullToFloor(player, floor);
+        }
+    }
+
     private static void pullToFloor(ServerPlayer player, int floor) {
         ServerLevel level = server.getLevel(Floors.key(floor));
         if (level == null) {
@@ -389,12 +396,8 @@ public final class CrawlAdapter {
                 case Effect.ShowCharacterSheet show -> ProgressionAdapter.show(server, show);
                 case Effect.ClearCharacterSheet clear -> ProgressionAdapter.clear(server, clear);
                 case Effect.ServeBuffet buffet -> LootBoxAdapter.handItems(server, buffet.crawler(), buffet.items());
-                case Effect.PullToFloor pull -> {
-                    ServerPlayer player = server.getPlayerList().getPlayer(pull.crawler());
-                    if (player != null) {
-                        pullToFloor(player, pull.floor());
-                    }
-                }
+                case Effect.PullToFloor pull -> TemplateFloorAdapter.whenRebuilt(server, pull.floor(),
+                        () -> pullToFloor(pull.crawler(), pull.floor()));
                 default -> {}
             }
         }
