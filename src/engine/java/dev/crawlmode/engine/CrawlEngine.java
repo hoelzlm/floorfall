@@ -782,8 +782,11 @@ public final class CrawlEngine {
             }
         }
         if (floorTimer.displayChanged()) {
-            for (UUID crawler : onTimerFloor) {
-                effects.add(new Effect.ShowTimer(crawler, floorTimer.remaining()));
+            for (UUID crawler : crawlers) {
+                int floor = floorOf.getOrDefault(crawler, 0);
+                if (floor >= timerFloor) {
+                    effects.add(new Effect.ShowTimer(crawler, untilCollapseOf(floor)));
+                }
             }
         }
         if (floorTimer.expired()) {
@@ -810,14 +813,19 @@ public final class CrawlEngine {
     }
 
     private List<Effect> skipFloor(Event.FloorSkipped skipped) {
-        if (!apocalypseHappened || crawlersOn(timerFloor).isEmpty()) {
+        if (!apocalypseHappened || crawlers.stream().noneMatch(floorOf::containsKey)) {
             return List.of(new Effect.SkipRefused());
         }
         floorTimer.advance(clock.nowTicks(), !crawlers.isEmpty());
+        List<Effect> effects = new ArrayList<>();
+        while (crawlersOn(timerFloor).isEmpty()) {
+            floorTimer.setRemaining(0);
+            effects.addAll(collapse(List.of()));
+        }
         floorTimer.setRemaining(skipped.minutesRemaining().isPresent()
                 ? FloorTimer.minutesToTicks(skipped.minutesRemaining().getAsInt())
                 : FloorTimer.DESCENT_WINDOW_TICKS);
-        List<Effect> effects = new ArrayList<>(List.of(new Effect.TimerSkipped(floorTimer.remaining())));
+        effects.add(new Effect.TimerSkipped(floorTimer.remaining()));
         if (!floorTimer.windowOpen()) {
             if (windowAnnounced) {
                 effects.add(new Effect.SealStairwells(timerFloor));
@@ -825,6 +833,10 @@ public final class CrawlEngine {
             windowAnnounced = false;
         }
         return effects;
+    }
+
+    private long untilCollapseOf(int floor) {
+        return floorTimer.remaining() + (floor - timerFloor) * config.floorTimerTicks();
     }
 
     private List<Effect> descend(UUID crawler) {

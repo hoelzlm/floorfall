@@ -25,7 +25,7 @@ One level of the **Crawl**, generated once as its own dimension of room and corr
 _Avoid_: Level, stage, map
 
 **Floor Timer**:
-The single countdown shared by every **Crawler** on a **Floor**, at whose end the **Floor** collapses and kills everyone still on it. A late arrival simply gets less time.
+The single countdown shared by every **Crawler** on a **Floor**, at whose end the **Floor** collapses and kills everyone still on it. A late arrival simply gets less time; an early one also has what is left on the **Floor** above, and sees the sum.
 _Avoid_: Time limit, clock
 
 **Descent Window**:
