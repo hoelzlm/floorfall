@@ -1,12 +1,20 @@
 package dev.crawlmode.adapter;
 
+import dev.crawlmode.engine.LootItem;
+import dev.crawlmode.engine.LootTables;
+import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.content.ContentReference;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
 
 final class ContentCheck {
     private ContentCheck() {}
@@ -19,6 +27,41 @@ final class ContentCheck {
         if (!unknown.isEmpty()) {
             throw new IllegalStateException("Unknown ids in data files:\n" + String.join("\n", unknown));
         }
+    }
+
+    static void requireFittingEnchantments(RegistryAccess registries, LootTables tables) {
+        Registry<Enchantment> enchantments = registries.lookupOrThrow(Registries.ENCHANTMENT);
+        List<String> misfits = Stream.of(LootTier.values())
+                .flatMap(tier -> tables.entries(tier).stream().filter(item -> !item.enchants().isEmpty())
+                        .flatMap(item -> misfits(enchantments, item).map(misfit -> tier.key() + " " + item.id() + " " + misfit)))
+                .toList();
+        if (!misfits.isEmpty()) {
+            throw new IllegalStateException("Enchantments that do not fit in the loot tables:\n" + String.join("\n", misfits));
+        }
+    }
+
+    private static Stream<String> misfits(Registry<Enchantment> enchantments, LootItem item) {
+        ItemStack stack = ItemStacks.of(item.id(), item.count()).orElseThrow();
+        List<String> ids = item.enchants().keySet().stream().sorted().toList();
+        List<String> found = new ArrayList<>();
+        for (String id : ids) {
+            Holder<Enchantment> enchantment = holder(enchantments, id);
+            int most = enchantment.value().getMaxLevel();
+            if (!stack.supportsEnchantment(enchantment)) {
+                found.add("cannot carry " + id);
+            }
+            if (item.enchants().get(id) > most) {
+                found.add("has " + id + " " + item.enchants().get(id) + ", the most is " + most);
+            }
+            ids.stream().filter(other -> other.compareTo(id) > 0)
+                    .filter(other -> !Enchantment.areCompatible(enchantment, holder(enchantments, other)))
+                    .forEach(other -> found.add("has " + id + " and " + other + ", which exclude each other"));
+        }
+        return found.stream();
+    }
+
+    private static Holder<Enchantment> holder(Registry<Enchantment> enchantments, String id) {
+        return enchantments.get(Identifier.parse(id)).orElseThrow();
     }
 
     private static boolean isKnown(RegistryAccess registries, ContentReference reference) {

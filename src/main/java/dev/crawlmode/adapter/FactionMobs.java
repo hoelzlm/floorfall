@@ -71,6 +71,7 @@ final class FactionMobs {
         stat(mob, Attributes.ATTACK_DAMAGE, def.damage());
         def.gear().forEach((slot, itemId) -> equip(mob, slot, itemId));
         Allegiance.enlist(mob, def);
+        mob.addTag(Factions.MOB_TAG);
         mob.addTag(AchievementAdapter.TAG_RANK + def.rank().key());
         level.addFreshEntity(mob);
         return mob;
