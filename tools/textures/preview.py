@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw
 from creatures import shapes
 
 SCALE = 7
+HIDDEN = "cocoon"
 VIEWS = (25, 90, 205)
 TILE = (330, 330)
 LIGHTS = {"top": 1.0, "bottom": 0.5, "front": 0.85, "back": 0.85, "left": 0.65, "right": 0.65}
@@ -57,6 +58,8 @@ def draw(shape, yaw):
         return TILE[0] / 2 + x * SCALE, TILE[1] - 30 + y * SCALE, z
 
     for part in shape.walk():
+        if part.name == HIDDEN:
+            continue
         for box in part.boxes:
             for side, light in LIGHTS.items():
                 left, top, width, height = box.face_rect(side)

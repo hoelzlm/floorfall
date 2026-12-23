@@ -28,6 +28,10 @@ public final class CreatureTypes {
             ENTITIES.registerEntityType("ability_missile", AbilityMissile::new, MobCategory.MISC,
                     builder -> builder.sized(0.35F, 0.35F).clientTrackingRange(6).updateInterval(2).noSave().noLootTable());
 
+    public static final DeferredHolder<EntityType<?>, EntityType<AbilityPuddle>> PUDDLE =
+            ENTITIES.registerEntityType("ability_puddle", AbilityPuddle::new, MobCategory.MISC,
+                    builder -> builder.sized(1, 0.1F).clientTrackingRange(6).updateInterval(20).noSave().noLootTable());
+
     private CreatureTypes() {}
 
     public static void register(IEventBus modBus) {
@@ -36,6 +40,7 @@ public final class CreatureTypes {
             Creature traits = CREATURES.creature(id).orElseThrow();
             event.put(type.get(), Monster.createMonsterAttributes()
                     .add(Attributes.MOVEMENT_SPEED, traits.speed())
+                    .add(Attributes.FLYING_SPEED, traits.speed() * FlyingCreature.SPEED_SHARE)
                     .add(Attributes.FOLLOW_RANGE, FOLLOW_RANGE)
                     .add(Attributes.KNOCKBACK_RESISTANCE, traits.steadiness())
                     .build());
@@ -57,6 +62,8 @@ public final class CreatureTypes {
     private static EntityType.EntityFactory<CrawlCreature> behaviour(String id) {
         return switch (id) {
             case "clockwork_skitter", "gearwork_sentinel", "sparkcaller" -> MachineCreature::new;
+            case "dingo_rider", "dingo_packleader" -> RiderCreature::new;
+            case "rust_wasp", "hornet_matron", "venom_caller" -> FlyingCreature::new;
             case "ghost_cutthroat", "ghost_highwayman", "ghost_fence" -> GhostCreature::new;
             default -> CrawlCreature::new;
         };

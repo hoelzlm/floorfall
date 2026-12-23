@@ -14,14 +14,20 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 
 public final class MissileRenderer extends EntityRenderer<AbilityMissile, MissileRenderer.State> {
     private static final int BRIGHT = 15;
     private static final float SIZE = 0.75F;
     private static final float SPIN = 14;
+    private static final float ROPE_HOLD = 0.75F;
+    private static final float ROPE_WIDTH = 0.04F;
+    private static final Identifier ROPE = Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "textures/entity/missile/rope.png");
 
     public static final class State extends EntityRenderState {
         private String look = "";
+        private Vec3 rope = Vec3.ZERO;
     }
 
     public MissileRenderer(EntityRendererProvider.Context context) {
@@ -37,6 +43,9 @@ public final class MissileRenderer extends EntityRenderer<AbilityMissile, Missil
     public void extractRenderState(AbilityMissile missile, State state, float partialTicks) {
         super.extractRenderState(missile, state, partialTicks);
         state.look = missile.look();
+        state.rope = missile.isRoped() && missile.getOwner() instanceof LivingEntity owner
+                ? owner.getPosition(partialTicks).add(0, owner.getBbHeight() * ROPE_HOLD, 0).subtract(missile.getPosition(partialTicks))
+                : Vec3.ZERO;
     }
 
     @Override
@@ -46,6 +55,12 @@ public final class MissileRenderer extends EntityRenderer<AbilityMissile, Missil
 
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (state.rope.lengthSqr() > 0) {
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(ROPE), (pose, buffer) -> {
+                strand(buffer, pose, state, ROPE_WIDTH, 0);
+                strand(buffer, pose, state, 0, ROPE_WIDTH);
+            });
+        }
         if (!state.look.isEmpty()) {
             poseStack.pushPose();
             poseStack.translate(0, state.boundingBoxHeight / 2, 0);
@@ -62,6 +77,21 @@ public final class MissileRenderer extends EntityRenderer<AbilityMissile, Missil
             poseStack.popPose();
         }
         super.submit(state, poseStack, collector, camera);
+    }
+
+    private static void strand(VertexConsumer buffer, PoseStack.Pose pose, State state, float aside, float up) {
+        Vec3 across = state.rope.cross(new Vec3(0, 1, 0)).normalize().scale(aside).add(0, up, 0);
+        float turns = (float) state.rope.length() * 2;
+        Vec3 near = new Vec3(0, state.boundingBoxHeight / 2, 0);
+        ropeEnd(buffer, pose, state, near.subtract(across), 0, 0);
+        ropeEnd(buffer, pose, state, near.add(across), 1, 0);
+        ropeEnd(buffer, pose, state, state.rope.add(across), 1, turns);
+        ropeEnd(buffer, pose, state, state.rope.subtract(across), 0, turns);
+    }
+
+    private static void ropeEnd(VertexConsumer buffer, PoseStack.Pose pose, State state, Vec3 at, float u, float v) {
+        buffer.addVertex(pose, (float) at.x, (float) at.y, (float) at.z).setColor(-1).setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(state.lightCoords).setNormal(0, 1, 0);
     }
 
     private static void corner(VertexConsumer buffer, PoseStack.Pose pose, int light, int x, int y) {

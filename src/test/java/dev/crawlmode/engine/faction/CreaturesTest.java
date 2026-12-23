@@ -39,7 +39,7 @@ class CreaturesTest {
 
     @Test
     void readsACreatureFromItsLine() {
-        assertEquals(new Creature("imp", 0.7, 1.3, 1.0, 0.3, 9, 0.4, "minecraft:entity.piglin", 1.5f),
+        assertEquals(new Creature("imp", 0.7, 1.3, 1.0, 0.3, 9, 0.4, "minecraft:entity.piglin", 1.5f, Flight.NONE),
                 load("# a comment\n\n" + IMP).creature("imp").orElseThrow());
     }
 
@@ -65,7 +65,16 @@ class CreaturesTest {
 
     @Test
     void everyFloorOneRankIsACreatureOfItsOwn() {
-        List<MobDef> mobs = Factions.load(new StringReader(FloorSpec.readFactionData("factions"))).forFloor(1).stream()
+        everyRankIsACreatureOfItsOwn(1);
+    }
+
+    @Test
+    void everyFloorTwoRankIsACreatureOfItsOwn() {
+        everyRankIsACreatureOfItsOwn(2);
+    }
+
+    private static void everyRankIsACreatureOfItsOwn(int floor) {
+        List<MobDef> mobs = Factions.load(new StringReader(FloorSpec.readFactionData("factions"))).forFloor(floor).stream()
                 .flatMap(f -> f.mobs().values().stream()).toList();
 
         assertTrue(mobs.stream().allMatch(m -> m.entity().startsWith(OWN)), mobs.toString());
@@ -107,6 +116,16 @@ class CreaturesTest {
         assertFalse(looks.isEmpty());
         for (String look : looks) {
             assertNotNull(CreaturesTest.class.getResource("/assets/crawlmode/textures/entity/missile/" + look + ".png"), look);
+        }
+    }
+
+    @Test
+    void everyPuddleHasATexture() {
+        List<Ability> puddles = Factions.load(new StringReader(FloorSpec.readFactionData("factions"))).abilities().stream()
+                .filter(ability -> ability.kind() == AbilityKind.PUDDLE).toList();
+        assertFalse(puddles.isEmpty());
+        for (Ability puddle : puddles) {
+            assertNotNull(CreaturesTest.class.getResource("/assets/crawlmode/textures/entity/puddle/" + puddle.look() + ".png"), puddle.id());
         }
     }
 
