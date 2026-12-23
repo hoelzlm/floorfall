@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class GhostCreature extends CrawlCreature {
     private static final EntityDataAccessor<Boolean> FADED =
             SynchedEntityData.defineId(GhostCreature.class, EntityDataSerializers.BOOLEAN);
-    private static final float SOLID = 0.88F;
+    private static final float SOLID = 0.8F;
     private static final float FAINT = 0.14F;
     private static final float FADING_SPEED = 0.12F;
 

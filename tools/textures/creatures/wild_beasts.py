@@ -47,12 +47,12 @@ for i, (z, w, h, turn) in enumerate(((-7, 7, 4, 24), (-3, 6, 5, 28), (1, 5, 4, 3
 neck = body.part("neck", at=(0, 5, -8), turn=(-18, 0, 0))
 neck.box((-3, -3, -4), (6, 6, 6), SANDY)
 head = neck.part("head", at=(0, 0, -4), turn=(24, 0, 0))
-head.box((-3.5, -2, -5), (7, 6, 6), SAND, art={"front": ["d..d..d", ".d...d.", "kEk.kEk", "kek.kek"], "left": ["", "d.....", ".d...."], "right": ["", ".....d", "....d."]})
-head.box((-2.5, -1, -9), (5, 3, 4), SANDY, art={"front": [".kkk.", "..k.."], "top": [".kkk."], "left": ["", "", "k.k."], "right": ["", "", ".k.k"]})
-for x in (-2.5, 1.5):
-    head.box((x, -4, -8.8), (1, 3, 1), IVORY)
-jaw = head.part("jaw", at=(0, -1, -4), turn=(14, 0, 0))
-jaw.box((-2, -2, -4), (4, 2, 5), DUSK, art={"top": ["w..w", "pppp", "pppp"]})
+head.box((-3.5, -2, -5), (7, 6, 6), SAND, art={"front": ["d..d..d", "kkd.dkk", "kEk.kEk", "kek.kek"], "left": ["", "d.....", ".d...."], "right": ["", ".....d", "....d."]})
+head.box((-2, -2, -9), (4, 3, 4), SANDY, art={"front": [".kk.", ".kk."], "top": [".kk."], "left": ["", "", "k.k."], "right": ["", "", ".k.k"]})
+for x in (-2.2, 1.2):
+    head.box((x, -5, -8.8), (1, 3, 1), IVORY)
+jaw = head.part("jaw", at=(0, -2, -4), turn=(14, 0, 0))
+jaw.box((-1.5, -1, -4), (3, 1, 5), DUSK, art={"top": ["w.w", "ppp", "ppp"]})
 head.box((-4, -2, -2), (8, 5, 3), SANDY, art={"left": ["d.d"], "right": ["d.d"]})
 head.box((-2, 3.6, -4.5), (4, 1, 4), STONE, art={"top": ["g...", "Gg..", "", "...g"]})
 for side, sign in (("right", -1), ("left", 1)):
@@ -84,7 +84,7 @@ for i, (x, y, z, w, h, d, turn) in enumerate(((-5, 12, 5, 6, 4, 6, 18), (2, 11.5
     brick = body.part(f"brick_{i}", at=(x + 2, y, z), turn=(8, turn, -6 + 5 * i))
     brick.box((-w / 2, 0, -d / 2), (w, h, d), STONE, art={"top": ["g" * (w - 2), "Gg"], "sides": ["g.Gg..", ".g"]})
 head = body.part("head", at=(0, 6, -10), turn=(16, 0, 0))
-head.box((-5, -5, -8), (10, 11, 9), UMBER_FACE, art={"front": ["nnnnnnnnnn", "n.nn..nn.n", "", "", ".kkk..kkk.", ".keE..Eek.", "..kk..kk.."],
+head.box((-5, -5, -8), (10, 11, 9), UMBER_FACE, art={"front": ["nnnnnnnnnn", "n.nn..nn.n", "", "kkk....kkk", "keE....Eek", "kkk....kkk"],
                                                     "left": ["nnnnnnnnn", ".n.n.n.n."], "right": ["nnnnnnnnn", "n.n.n.n.n"]})
 head.box((-5, 4, -7), (10, 4, 9), MANE, inflate=0.4)
 head.box((-3.5, -6, -13), (7, 7, 6), UMBER_FACE, art={"front": ["ppppppp", "pkkpkkp", "pkkpkkp", "ppppppp", "K.K.K.K"], "top": ["..K.K..", "", "..K.K.."]})
