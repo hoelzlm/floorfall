@@ -28,7 +28,8 @@ class ArchitectureTest {
     private static final String ADAPTER_PACKAGE = "dev.crawlmode.adapter";
     private static final String HUB = "CrawlAdapter";
 
-    private static final Set<String> SHARED_HELPERS = Set.of("DynamicLevels", "Floors", "HostChat", "Inventories", "ItemStacks");
+    private static final Set<String> SHARED_HELPERS = Set.of("DynamicLevels", "Floors", "HostChat", "Inventories", "ItemStacks",
+            "KillCredit");
 
     private static final Map<String, Set<String>> ALLOWED_ADAPTER_DEPENDENCIES = Map.of(
             "AidAdapter", Set.of("TemplateFloorAdapter"),

@@ -55,6 +55,15 @@ class WinningTest {
     }
 
     @Test
+    void onlyAWinnerMayTravelOutOfARunningCrawl() {
+        start(CARL, DONUT);
+        everyoneToFloor3(CARL, DONUT);
+        engine.handle(new Event.StairwellUsed(CARL));
+        assertTrue(engine.mayTravelOut(CARL));
+        assertFalse(engine.mayTravelOut(DONUT));
+    }
+
+    @Test
     void theLastStairwellIsStillSealedOutsideTheWindow() {
         start(CARL);
         everyoneToFloor3(CARL);

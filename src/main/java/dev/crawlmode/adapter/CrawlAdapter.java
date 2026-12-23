@@ -71,6 +71,11 @@ public final class CrawlAdapter {
                 apply(engine.handle(e));
             }
         });
+        ProgressionAdapter.register(modBus, e -> {
+            if (engine != null) {
+                apply(engine.handle(e));
+            }
+        });
         LootBoxAdapter.register(modBus, e -> {
             if (engine != null) {
                 apply(engine.handle(e));
@@ -189,7 +194,7 @@ public final class CrawlAdapter {
     }
 
     private static void onTravel(EntityTravelToDimensionEvent event) {
-        if (engine != null && engine.apocalypseHappened()
+        if (engine != null && !engine.mayTravelOut(event.getEntity().getUUID())
                 && !event.getDimension().identifier().getNamespace().equals(CrawlMode.MOD_ID)) {
             event.setCanceled(true);
         }
@@ -222,7 +227,8 @@ public final class CrawlAdapter {
                 lootTables, new Random()::nextInt, EliminationBridge.configFor(server),
                 safeRoomRules)
                 .withAchievements(AchievementAdapter.load())
-                .withFloorMap(FloorMapAdapter.config());
+                .withFloorMap(FloorMapAdapter.config())
+                .withProgression(ProgressionAdapter.loadRules());
         SafeRoomAdapter.plannedDoors().forEach((floor, doors) -> {
             engine.handle(new Event.SafeRoomDoorsPlanned(floor, doors));
             LOGGER.info("Safe Room Doors reached the engine: floor {} count {}", floor, doors.size());
@@ -345,6 +351,8 @@ public final class CrawlAdapter {
                 case Effect.ShowFloorMap show -> FloorMapAdapter.show(server, show);
                 case Effect.HideFloorMap hide -> FloorMapAdapter.hide(server, hide);
                 case Effect.UpdateMapDots dots -> FloorMapAdapter.showDots(server, dots);
+                case Effect.ShowCharacterSheet show -> ProgressionAdapter.show(server, show);
+                case Effect.ClearCharacterSheet clear -> ProgressionAdapter.clear(server, clear);
                 case Effect.ServeBuffet buffet -> LootBoxAdapter.handItems(server, buffet.crawler(), buffet.items());
                 case Effect.PullToFloor pull -> {
                     ServerPlayer player = server.getPlayerList().getPlayer(pull.crawler());

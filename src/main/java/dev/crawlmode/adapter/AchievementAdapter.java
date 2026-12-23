@@ -16,7 +16,6 @@ import java.util.function.Consumer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -46,8 +45,8 @@ final class AchievementAdapter {
             return event.getSource().is(DamageTypeTags.IS_FALL)
                     ? Optional.of(new Event.Triggered(player.getUUID(), "death.fall")) : Optional.empty();
         }
-        Entity killer = event.getSource().getEntity();
-        if (!(killer instanceof ServerPlayer player)) {
+        ServerPlayer player = KillCredit.of(event).orElse(null);
+        if (player == null) {
             return Optional.empty();
         }
         for (String tag : victim.entityTags()) {
@@ -84,7 +83,7 @@ final class AchievementAdapter {
         if (victim instanceof ServerPlayer player) {
             String type = event.getSource().typeHolder().getRegisteredName();
             SillyTriggers.death(type).ifPresent(t -> out.add(new Event.Triggered(player.getUUID(), t)));
-        } else if (event.getSource().getEntity() instanceof ServerPlayer player) {
+        } else if (KillCredit.of(event).orElse(null) instanceof ServerPlayer player) {
             String type = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
             SillyTriggers.kill(type).ifPresent(t -> out.add(new Event.Triggered(player.getUUID(), t)));
             List<String> kinds = new ArrayList<>(List.of("kill.any"));
