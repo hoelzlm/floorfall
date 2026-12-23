@@ -1,0 +1,34 @@
+# Spells. Fields are separated by |. A measure is a number, or a number and its change per rank above the first.
+# Wits (spell power) multiplies power alone.
+
+# ranks | casts needed for rank 2 | for rank 3 | ... A cast that finds nothing to do does not count.
+ranks | 10 | 25 | 45 | 70
+# tome | casts a Spell Tome is worth to a Crawler who knows the Spell already
+tome | 12
+
+# spell | id | name | shape | colour | measures | text
+# cost is Mana, cooldown is seconds. What power counts depends on the shape:
+# bolt      power damage, range, count bolts
+# chain     power damage, range to the first monster, count monsters
+# wall      power damage twice a second, radius half the width, seconds
+# nova      power damage, radius, seconds of frost
+# rockfall  power damage per rock, range, radius of the patch, count rocks
+# dome      power seconds, radius
+# mend      power health, radius for the others
+# blink     power blocks
+# vortex    power seconds, range, radius of the pull
+# fright    power seconds, radius
+# hounds    power damage per bite, seconds, count hounds
+# moth      power seconds, radius in which it dusts monsters
+spell | spite_bolt | Spite Bolt | bolt | ff4fa3 | cost=4 cooldown=0.6 power=5+1 range=40 count=1+0.5 | A grudge, thrown. It bends towards whoever deserves it.
+spell | chain_gossip | Chain Gossip | chain | 6fd3ff | cost=10 cooldown=4-0.25 power=6+1 range=16+1 count=3+1 | Lightning that cannot keep a secret. It jumps from monster to monster.
+spell | curtain_call | Curtain Call | wall | ff7a1f | cost=16 cooldown=14-1 power=3+0.5 radius=3+0.25 seconds=6+1 | A curtain of fire drops in front of you. Nobody walks off this stage unburnt.
+spell | cold_reception | Cold Reception | nova | a9ecff | cost=12 cooldown=9-0.5 power=5+1 radius=5+0.5 seconds=4+0.5 | Frost bursts out around you. Everything close stops feeling its feet.
+spell | loose_ceiling | Loose Ceiling | rockfall | c08cff | cost=20 cooldown=15-1 power=9+1.5 range=28 radius=3 count=5+1 | Marks a spot. A second later the ceiling keeps the appointment.
+spell | stubborn_bubble | Stubborn Bubble | dome | 63f0c8 | cost=18 cooldown=30-2 power=6+1 radius=3+0.2 | A dome that stays where you cast it. Monsters and their missiles stay out.
+spell | kind_word | Kind Word | mend | 7dff6a | cost=14 cooldown=12-1 power=7+2 radius=6+1 | Heals you, and half as much every Crawler near you. It means it, too.
+spell | skipstone | Skipstone | blink | 4f7dff | cost=8 cooldown=5-0.5 power=10+2 | You skip across the room like a stone across a pond. Walls still count.
+spell | drain_plug | Drain Plug | vortex | 5a4bd6 | cost=14 cooldown=16-1 power=3+0.4 range=22 radius=7+0.5 | Pulls the plug on a spot in the air. Monsters go down the drain together.
+spell | stage_fright | Stage Fright | fright | ffd84a | cost=12 cooldown=18-1 power=4+0.5 radius=8+1 | The spotlight finds your monsters. They forget their lines and run.
+spell | borrowed_hounds | Borrowed Hounds | hounds | 9fb8ff | cost=20 cooldown=45-3 power=4+1 seconds=25+3 count=2+0.25 | Two ghostly hounds, on loan. They bite what you hate and never need walking.
+spell | lantern_moth | Lantern Moth | moth | fff0a0 | cost=6 cooldown=10 power=90+30 radius=9+1.5 | A glowing moth follows you, lights the way and dusts monsters so they shine.
