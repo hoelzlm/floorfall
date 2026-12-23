@@ -6,6 +6,7 @@ import dev.crawlmode.arms.ThrownExplosive;
 import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.combat.Show;
 import dev.crawlmode.combat.Targets;
+import dev.crawlmode.creature.Allegiance;
 import dev.crawlmode.enchanting.Enchanting;
 import dev.crawlmode.engine.calling.Calling;
 import dev.crawlmode.engine.calling.CallingRules;
@@ -40,6 +41,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
+import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
@@ -60,13 +62,7 @@ public final class Passives {
     private static final CallingRules RULES = CallingRules.shipped();
     private static final String HIT_BEFORE_TAG = "crawlmode_ricochet:";
     private static final String SURPRISED_BY_TAG = "crawlmode_surprised_by:";
-    private static final int CORPSE_FUSE = 12;
     private static final int HURT_AGAIN_BELOW = 10;
-    private static final int ALMOST_FULL = 19;
-    private static final double THROW_LIFT = 0.85;
-    private static final double SLAM_PUSH = 0.8;
-    private static final double PUNCH_PUSH = 1.5;
-    private static final double BELCH_PUSH = 1.2;
     private static final double LIFT = 0.4;
     private static final float ARROW_SPEED = 2;
     private static final Homing ARROW_HOMING = new Homing(20, 60, 16);
@@ -120,7 +116,7 @@ public final class Passives {
 
     private static void fire(ServerPlayer crawler, Passive.Cannonball ball) {
         Vec3 ahead = Vec3.directionFromRotation(0, crawler.getYRot());
-        crawler.setDeltaMovement(ahead.scale(ball.throwSpeed()).add(0, THROW_LIFT, 0));
+        crawler.setDeltaMovement(ahead.scale(ball.throwSpeed()).add(0, Passive.Cannonball.LIFT, 0));
         crawler.syncVelocity = true;
         crawler.resetFallDistance();
         Show.puff(crawler.level(), ParticleTypes.CLOUD, crawler.position(), 24, 0.3, 0.12);
@@ -139,7 +135,7 @@ public final class Passives {
 
     private static void slam(ServerPlayer crawler, double radius, double damage) {
         ServerLevel level = crawler.level();
-        hurtAround(crawler, radius, damage, SLAM_PUSH);
+        hurtAround(crawler, radius, damage, Passive.Cannonball.PUSH);
         BlockState ground = level.getBlockState(crawler.blockPosition().below());
         for (double ring : new double[] {radius / 3, radius * 2 / 3, radius}) {
             int puffs = (int) (ring * 8);
@@ -214,7 +210,7 @@ public final class Passives {
         ServerLevel level = crawler.level();
         Vec3 at = Targets.middle(monster);
         if (punch.finishes()) {
-            later.in(1, () -> throwAway(crawler, monster, PUNCH_PUSH));
+            later.in(1, () -> throwAway(crawler, monster, Passive.Combo.PUSH));
             Show.puff(level, ParticleTypes.EXPLOSION, at, 1, 0, 0);
             Show.puff(level, ParticleTypes.CRIT, at, 40, 0.3, 0.6);
             Show.sound(level, at, SoundEvents.ANVIL_LAND, 0.5F, 1.4F);
@@ -230,7 +226,7 @@ public final class Passives {
     private void burstTheDead(LivingDeathEvent event) {
         LivingEntity dead = event.getEntity();
         DamageSource source = event.getSource();
-        if (!source.is(DamageTypeTags.IS_EXPLOSION) || !Monsters.isMonster(dead)) {
+        if (!source.is(DamageTypeTags.IS_EXPLOSION) || !Monsters.isMonster(dead) || Allegiance.isUnpaid(dead)) {
             return;
         }
         passive(source.getEntity(), Passive.ChainBurst.class).ifPresent(chain -> {
@@ -238,7 +234,7 @@ public final class Passives {
             ServerLevel level = crawler.level();
             double damage = chain.burst(dead.getMaxHealth());
             Show.sound(level, dead.position(), SoundEvents.CREEPER_PRIMED, 1, 1.6F);
-            later.in(CORPSE_FUSE, () -> burst(level, crawler, Targets.middle(dead), chain.radius(), damage));
+            later.in(Passive.ChainBurst.FUSE_TICKS, () -> burst(level, crawler, Targets.middle(dead), chain.radius(), damage));
         });
     }
 
@@ -314,7 +310,7 @@ public final class Passives {
             ServerPlayer crawler = (ServerPlayer) event.getEntity();
             ServerLevel level = crawler.level();
             crawler.heal((float) belch.heal());
-            hurtAround(crawler, belch.radius(), belch.power(), BELCH_PUSH);
+            hurtAround(crawler, belch.radius(), belch.power(), Passive.Belch.PUSH);
             for (int i = 0; i < 40; i++) {
                 Vec3 out = Show.onCircle(i, 40);
                 Show.drift(level, ParticleTypes.SNEEZE, crawler.getEyePosition().add(out.scale(0.6)), out.scale(0.35));
@@ -326,10 +322,10 @@ public final class Passives {
     }
 
     private void keepAppetite(PlayerTickEvent.Post event) {
-        if (event.getEntity().getFoodData().getFoodLevel() > ALMOST_FULL) {
-            passive(event.getEntity(), Passive.Belch.class)
-                    .ifPresent(belch -> event.getEntity().getFoodData().setFoodLevel(ALMOST_FULL));
-        }
+        passive(event.getEntity(), Passive.Belch.class).ifPresent(belch -> {
+            FoodData food = event.getEntity().getFoodData();
+            food.setFoodLevel(belch.appetite(food.getFoodLevel()));
+        });
     }
 
     private static void tell(ServerPlayer crawler, String key, ChatFormatting colour) {

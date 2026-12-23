@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.magic.SpellRules;
 import dev.crawlmode.engine.progression.Stat;
@@ -82,5 +83,12 @@ class CallingRulesTest {
         CallingRules rules = load(HEAD + BOOM + ZAP + HIT + STARTERS);
         assertTrue(assertThrows(DataFormatException.class, () -> rules.requireSpells(SpellRules.shipped())).getMessage()
                 .contains("zap"));
+    }
+
+    @Test
+    void noLinePutsAnArticleBeforeANameThatMayStartWithAVowel() {
+        List<String> wrong = DataFile.read("/data/crawlmode/host/lines.txt").text().lines()
+                .filter(line -> line.matches("(?i).*\\ban? \\{calling}.*")).toList();
+        assertEquals(List.of(), wrong);
     }
 }

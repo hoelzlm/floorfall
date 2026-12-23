@@ -1,6 +1,7 @@
 package dev.crawlmode.creature;
 
 import dev.crawlmode.engine.boss.Lane;
+import dev.crawlmode.engine.boss.SignatureRules;
 import dev.crawlmode.engine.faction.Ability;
 import java.util.HashSet;
 import java.util.Set;
@@ -13,8 +14,6 @@ import net.minecraft.world.phys.Vec3;
 final class Rampage extends Signature {
     private static final double REACH = 0.5;
     private static final double PUSH = 1.5;
-    private static final double STOPPED_SHARE = 0.3;
-    private static final int GETS_GOING = 2;
     private static final double CLEARANCE = 0.3;
 
     private final Set<UUID> trampled = new HashSet<>();
@@ -45,7 +44,7 @@ final class Rampage extends Signature {
     void sustain(ServerLevel level, int tick) {
         double covered = mob.position().subtract(before).horizontalDistance();
         before = mob.position();
-        if (tick > GETS_GOING && covered < ability.speed() * STOPPED_SHARE) {
+        if (SignatureRules.rampageCrashes(ability, tick, covered)) {
             crash(level);
         } else {
             run(level);

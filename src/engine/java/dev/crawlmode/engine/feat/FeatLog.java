@@ -1,6 +1,7 @@
 package dev.crawlmode.engine.feat;
 
 import dev.crawlmode.engine.Effect;
+import dev.crawlmode.engine.ModId;
 import dev.crawlmode.engine.arms.Arsenal;
 import dev.crawlmode.engine.audience.KillStyle;
 import java.util.EnumMap;
@@ -25,7 +26,7 @@ public final class FeatLog {
     private final Map<UUID, Record> byCrawler = new HashMap<>();
 
     public FeatLog(Arsenal arsenal) {
-        signatureWeapons = arsenal.weapons().stream().map(weapon -> "crawlmode:" + weapon.id())
+        signatureWeapons = arsenal.weapons().stream().map(weapon -> ModId.of(weapon.id()))
                 .collect(Collectors.toUnmodifiableSet());
     }
 

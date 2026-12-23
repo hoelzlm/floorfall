@@ -68,7 +68,7 @@ calling.offer: Career day! We went through your footage: {reason}! So how about 
 calling.offer: Every star needs a Calling! {calling} has your name on it, because {reason}! Choose within a minute, or I choose!
 calling.chosen: {calling}! It is on your badge, it is on your tombstone, it is official!
 calling.chosen: Ladies, gentlemen and others: the {calling}! Please keep hands and tentacles inside the vehicle!
-calling.chosen: A {calling}! Your family will tell the neighbours you work in an office!
+calling.chosen: Say hello to the {calling}! Your family will tell the neighbours you work in an office!
 calling.host-picked: Time is up, and I love deciding things for people! You are the {calling} now, since {reason}!
 calling.host-picked: Too slow! The audience voted, I ignored them, and you are the {calling}!
 

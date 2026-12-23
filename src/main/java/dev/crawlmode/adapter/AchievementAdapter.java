@@ -72,7 +72,7 @@ final class AchievementAdapter {
             if (e.getEntity() instanceof ServerPlayer player) {
                 String item = BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).toString();
                 if (e.getItem().has(DataComponents.FOOD)) {
-                    sink.accept(new Event.Counted(player.getUUID(), "meal"));
+                    sink.accept(new Event.Counted(player.getUUID(), Triggers.MEAL));
                 }
                 SillyTriggers.eat(item).ifPresent(t -> sink.accept(new Event.Triggered(player.getUUID(), t)));
             }

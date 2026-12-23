@@ -1,5 +1,6 @@
 package dev.crawlmode.gametest;
 
+import dev.crawlmode.arms.Arms;
 import dev.crawlmode.creature.BossLook;
 import dev.crawlmode.creature.CrawlCreature;
 import dev.crawlmode.creature.CreatureTypes;
@@ -24,6 +25,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.vehicle.minecart.Minecart;
 import net.minecraft.world.item.ItemStack;
@@ -457,5 +459,24 @@ final class BossGameTests {
         Fight fight = new Fight(helper, "ghost_bandits");
         fight.signature(AbilityKind.DECOYS, wound -> fight.until(wound.thenExecute(() -> fight.hit(fight.boss, 5)), "no decoys",
                 () -> decoys(fight).size() >= 2 && !fight.is(BossLook.Mood.STAGGERED)).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aDecoyFeedsNoPassive(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "ghost_bandits");
+        MinecraftServer server = fight.arena.level().getServer();
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withEntity(fight.crawler), "crawl calling party_popper");
+        Mob[] near = new Mob[1];
+        fight.signature(AbilityKind.DECOYS, wound -> fight.until(wound, "no decoys", () -> decoys(fight).size() >= 2)
+                .thenExecute(() -> {
+                    CrawlCreature decoy = decoys(fight).getFirst();
+                    Vec3 at = fight.arena.where(decoy);
+                    near[0] = fight.arena.dummy(at.x + 1, at.z);
+                    decoy.hurtServer(fight.arena.level(), fight.arena.level().damageSources().source(Arms.BLAST_DAMAGE, fight.crawler), 5);
+                    helper.assertTrue(decoy.isDeadOrDying(), "the decoy lives");
+                })
+                .thenIdle(20)
+                .thenExecute(() -> helper.assertValueEqual(near[0].getHealth(), near[0].getMaxHealth(), "health beside the decoy"))
+                .thenSucceed());
     }
 }

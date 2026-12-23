@@ -5,6 +5,8 @@ import dev.crawlmode.engine.Clock;
 public sealed interface Passive {
     record Cannonball(double throwSpeed, double power, double radius, double most) implements Passive {
         private static final double SHORTEST_FALL = 1.5;
+        public static final double LIFT = 0.85;
+        public static final double PUSH = 0.8;
 
         public double slam(double blocksFallen) {
             return blocksFallen < SHORTEST_FALL ? 0 : Math.min(most, power * blocksFallen);
@@ -12,6 +14,8 @@ public sealed interface Passive {
     }
 
     record ChainBurst(double share, double least, double most, double radius) implements Passive {
+        public static final int FUSE_TICKS = 12;
+
         public double burst(double maxHealth) {
             return Math.clamp(share * maxHealth, least, most);
         }
@@ -19,7 +23,9 @@ public sealed interface Passive {
 
     record Encore(int mana) implements Passive {}
 
-    record Combo(double power, int every, double seconds, double finish) implements Passive {}
+    record Combo(double power, int every, double seconds, double finish) implements Passive {
+        public static final double PUSH = 1.5;
+    }
 
     record Unseen(double notice, double sneaking, double surprise) implements Passive {
         public double noticedWithin(boolean isSneaking) {
@@ -48,5 +54,12 @@ public sealed interface Passive {
         }
     }
 
-    record Belch(double power, double radius, double heal) implements Passive {}
+    record Belch(double power, double radius, double heal) implements Passive {
+        public static final double PUSH = 1.2;
+        private static final int ALMOST_FULL = 19;
+
+        public int appetite(int food) {
+            return Math.min(food, ALMOST_FULL);
+        }
+    }
 }

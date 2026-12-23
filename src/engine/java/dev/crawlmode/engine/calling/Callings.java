@@ -6,6 +6,7 @@ import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.Triggers;
 import dev.crawlmode.engine.audience.KillStyle;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.magic.Spellcasting;
@@ -28,7 +29,6 @@ public final class Callings {
     private static final String HOST_PICKED_TOPIC = "calling.host-picked";
     private static final String CALLING_PLACEHOLDER = "{calling}";
     private static final String REASON_PLACEHOLDER = "{reason}";
-    private static final String MEAL = "meal";
 
     private sealed interface Stage {
         record Filming() implements Stage {}
@@ -179,7 +179,7 @@ public final class Callings {
             }
             case Event.KilledWith with when rules.isRanged(with.weapon()) -> film(with.crawler(), Deed.RANGED_KILL);
             case Event.SpellResolved resolved when resolved.tookHold() -> film(resolved.crawler(), Deed.SPELL_CAST);
-            case Event.Counted counted when counted.kind().equals(MEAL) -> film(counted.crawler(), Deed.MEAL);
+            case Event.Counted counted when counted.kind().equals(Triggers.MEAL) -> film(counted.crawler(), Deed.MEAL);
             case Event.CrawlerHurt hurt -> hurt(hurt);
             default -> { }
         }
