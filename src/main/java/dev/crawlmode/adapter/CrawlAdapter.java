@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.arms.Arms;
 import dev.crawlmode.arms.CrawlHooks;
+import dev.crawlmode.calling.CallingHooks;
 import dev.crawlmode.creature.BossStaging;
 import dev.crawlmode.creature.CreatureCombat;
 import dev.crawlmode.creature.CreatureTypes;
@@ -20,16 +21,23 @@ import dev.crawlmode.engine.arms.Arsenal;
 import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.boss.BossMoment;
 import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.calling.CallingRules;
+import dev.crawlmode.engine.calling.Passive;
+import dev.crawlmode.engine.calling.Punch;
 import dev.crawlmode.engine.content.ContentReference;
 import dev.crawlmode.engine.content.ContentReferences;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.PlannedSpawn;
+import dev.crawlmode.engine.feat.FeatLog;
 import dev.crawlmode.engine.floorgen.FloorSpec;
+import dev.crawlmode.engine.handbook.Handbook;
 import dev.crawlmode.engine.npc.Npc;
 import dev.crawlmode.engine.npc.Npcs;
 import dev.crawlmode.engine.pet.PetRules;
 import dev.crawlmode.engine.progression.CharacterSheet;
+import dev.crawlmode.engine.progression.ProgressionRules;
+import dev.crawlmode.engine.settings.CrawlSettings;
 import dev.crawlmode.engine.trade.ShopRules;
 import dev.crawlmode.npc.NpcTypes;
 import java.io.IOException;
@@ -80,6 +88,13 @@ public final class CrawlAdapter {
 
     public static void register(IEventBus modBus, ModContainer container) {
         FloorMapAdapter.register(modBus, container);
+        SettingsFile.register(container);
+        DifficultyAdapter.register(() -> Optional.ofNullable(engine).map(CrawlEngine::difficulty));
+        HandbookAdapter.register(modBus, e -> {
+            if (engine != null) {
+                apply(engine.handle(e));
+            }
+        });
         CreatureTypes.register(modBus);
         CreatureCombat.register(modBus, FactionMobs::factions, BossAdapter::loadBosses,
                 (level, x, z) -> TemplateFloorAdapter.layoutFor(level).filter(layout -> layout.isVillage(x, z)).isPresent(),
@@ -153,6 +168,26 @@ public final class CrawlAdapter {
                 }
             }
         });
+        CallingAdapter.register(modBus, new CallingHooks() {
+            @Override
+            public Optional<Passive> passive(UUID crawler) {
+                return engine == null ? Optional.empty() : engine.passive(crawler);
+            }
+
+            @Override
+            public Optional<Punch> punch(UUID crawler) {
+                return engine == null ? Optional.empty() : engine.punch(crawler);
+            }
+
+            @Override
+            public boolean isChoosing(UUID crawler) {
+                return engine != null && engine.isChoosingCalling(crawler);
+            }
+        }, e -> {
+            if (engine != null) {
+                apply(engine.handle(e));
+            }
+        });
         LootBoxAdapter.register(modBus, e -> {
             if (engine != null) {
                 apply(engine.handle(e));
@@ -217,6 +252,17 @@ public final class CrawlAdapter {
                     @Override
                     public void spawn(CommandSourceStack source, String faction, String rank) {
                         CrawlAdapter.spawn(source, faction, rank);
+                    }
+
+                    @Override
+                    public void calling(CommandSourceStack source, String calling) {
+                        if (engine != null && source.getEntity() instanceof ServerPlayer player) {
+                            List<Effect> effects = engine.handle(new Event.CallingGranted(player.getUUID(), calling));
+                            apply(effects);
+                            if (effects.isEmpty()) {
+                                source.sendFailure(Component.literal("No Calling " + calling + ", or this Crawler has one"));
+                            }
+                        }
                     }
 
                     @Override
@@ -318,16 +364,24 @@ public final class CrawlAdapter {
         AudienceRules audienceRules = AudienceAdapter.loadRules();
         requireKnownContent(lootTables, safeRoomRules, audienceRules);
         Clock clock = () -> server.getTickCount();
-        CrawlConfig config = configFromSystemProperties();
+        CrawlSettings settings = SettingsFile.read();
+        LOGGER.info("Crawl settings: {}", settings.describe());
+        CrawlConfig config = settings.crawlConfig();
+        ProgressionRules progressionRules = ProgressionAdapter.loadRules();
+        Arsenal arsenal = Arsenal.shipped();
         engine = new CrawlEngine(clock, config, loadHostLines(),
-                lootTables, new Random()::nextInt, EliminationBridge.configFor(server),
+                lootTables, new Random()::nextInt, settings.eliminationConfig(server.isSingleplayer()),
                 safeRoomRules)
                 .withAchievements(AchievementAdapter.load())
                 .withFloorMap(FloorMapAdapter.config())
-                .withProgression(ProgressionAdapter.loadRules())
+                .withProgression(progressionRules)
                 .withSpells(SpellAdapter.rules())
                 .withAudience(audienceRules)
-                .withArmourSet(Arsenal.shipped().armour())
+                .withCallings(CallingAdapter.rules())
+                .withArmourSet(arsenal.armour())
+                .withFeats(new FeatLog(arsenal))
+                .withDifficulty(settings.difficulty())
+                .withHandbook(Handbook.shipped().write(settings, server.isSingleplayer(), progressionRules, SpellAdapter.rules()))
                 .withNpcs(NpcAdapter.loadService())
                 .withPets(NpcTypes.PET_RULES);
         SafeRoomAdapter.plannedDoors().forEach((floor, doors) -> {
@@ -349,6 +403,7 @@ public final class CrawlAdapter {
                 .loot(lootTables, DataFile.read(LootBoxAdapter.TABLES_RESOURCE))
                 .safeRoom(safeRoomRules, DataFile.read(SafeRoomAdapter.RULES_RESOURCE))
                 .audience(audienceRules, DataFile.read(AudienceAdapter.RULES_RESOURCE))
+                .callings(CallingAdapter.rules(), DataFile.read(CallingRules.RESOURCE))
                 .factions(factions, FloorSpec.factionFiles(FactionMobs.DATA_KIND))
                 .creatures(CreatureTypes.creatures(), FloorSpec.factionFiles(CreatureTypes.DATA_KIND))
                 .bosses(bosses, FloorSpec.factionFiles(BossAdapter.DATA_KIND))
@@ -358,19 +413,6 @@ public final class CrawlAdapter {
                 .all());
         ContentCheck.requireFittingEnchantments(server.registryAccess(), lootTables);
         ContentCheck.requireFittingEnchantments(server.registryAccess(), ShopRules.RESOURCE, shops.goods());
-    }
-
-    private static CrawlConfig configFromSystemProperties() {
-        String days = System.getProperty("crawlmode.apocalypseDelayDays");
-        CrawlConfig base = CrawlConfig.DEFAULT;
-        if (days != null) {
-            base = new CrawlConfig((long) (Double.parseDouble(days) * CrawlConfig.TICKS_PER_DAY), base.warningLeadTicks(), base.floorTimerTicks());
-        }
-        String minutes = System.getProperty("crawlmode.floorTimerMinutes");
-        if (minutes != null) {
-            base = new CrawlConfig(base.apocalypseDelayTicks(), base.warningLeadTicks(), (long) (Double.parseDouble(minutes) * 60 * 20));
-        }
-        return base;
     }
 
     private static void onServerStopped(ServerStoppedEvent event) {
@@ -481,6 +523,8 @@ public final class CrawlAdapter {
                 case Effect.CloseShop close -> NpcAdapter.closeShop(server, close);
                 case Effect.TakeCoins take -> NpcAdapter.takeCoins(server, take);
                 case Effect.HandGoods goods -> LootBoxAdapter.handItems(server, goods.crawler(), List.of(goods.goods()));
+                case Effect.GiveHandbook give -> HandbookAdapter.give(server, give);
+                case Effect.ShowHandbook show -> HandbookAdapter.show(server, show);
                 case Effect.ConsumePetEgg consume -> PetAdapter.consumeEgg(server, consume);
                 case Effect.ShowPet show -> PetAdapter.show(server, show);
                 case Effect.DismissPet dismiss -> PetAdapter.dismiss(server, dismiss.crawler());
@@ -490,6 +534,9 @@ public final class CrawlAdapter {
                 case Effect.SpellRankedUp up -> SpellAdapter.rankUp(server, up);
                 case Effect.ShowSpellbook show -> SpellAdapter.show(server, show);
                 case Effect.ClearSpellbook clear -> SpellAdapter.clear(server, clear);
+                case Effect.ShowCalling show -> CallingAdapter.show(server, show);
+                case Effect.CallingBegins begins -> CallingAdapter.begin(server, begins);
+                case Effect.PassiveStrikes strikes -> CallingAdapter.strike(server, strikes);
                 case Effect.ShowAudience show -> AudienceAdapter.show(server, show);
                 case Effect.ClearAudience clear -> AudienceAdapter.clear(server, clear);
                 case Effect.DropSponsorCrate drop -> dropCrate(drop);

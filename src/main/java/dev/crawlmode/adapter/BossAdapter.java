@@ -2,6 +2,7 @@ package dev.crawlmode.adapter;
 
 import dev.crawlmode.creature.CreatureCombat;
 import dev.crawlmode.engine.Event;
+import dev.crawlmode.engine.Triggers;
 import dev.crawlmode.engine.boss.BossEncounter;
 import dev.crawlmode.engine.boss.BossKill;
 import dev.crawlmode.engine.boss.BossPlacement;
@@ -205,6 +206,6 @@ final class BossAdapter {
                 level.players().stream().collect(Collectors.toMap(ServerPlayer::getUUID,
                         player -> new MapCell(player.getBlockX(), player.getBlockZ()))), level.getRandom().nextLong())));
         kill.loot().ifPresent(lootGranted);
-        killer.ifPresent(crawler -> lootGranted.accept(new Event.Triggered(crawler.getUUID(), "kill.boss")));
+        killer.ifPresent(crawler -> lootGranted.accept(new Event.Triggered(crawler.getUUID(), Triggers.BOSS_KILL)));
     }
 }

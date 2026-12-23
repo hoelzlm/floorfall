@@ -62,7 +62,7 @@ final class LootBoxAdapter {
     static void give(MinecraftServer server, Effect.GiveLootBox box) {
         ServerPlayer player = server.getPlayerList().getPlayer(box.crawler());
         if (player != null) {
-            Inventories.giveOrDrop(player, stack(box.tier()));
+            Inventories.giveAsideOrDrop(player, stack(box.tier()));
         }
     }
 

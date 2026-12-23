@@ -1,0 +1,39 @@
+# Callings: what a Crawler becomes on Floor 3. Fields are separated by |. Format: docs/adr/0004.
+
+# floor on whose arrival a Crawler chooses, and seconds before the Host chooses
+floor | 3
+seconds | 60
+# close-call | health share a hit leaves at most | seconds before the next one counts
+close-call | 0.25 | 10
+# ranged | weapons whose kills count as ranged-kill
+ranged | minecraft:bow minecraft:crossbow minecraft:trident
+# newcomers | Callings that fill the offers when the footage earns fewer than three
+newcomers | unlicensed_boxer encore_addict human_cannonball difficult_patient trick_shot_uncle
+# The reasons on such an offer: late with no footage at all, luck otherwise.
+late | you came late and we have no footage of you
+luck | the wheel stopped there and nobody checked
+
+# calling | id | name | colour | deed=typical count | reason | Stats | gift | passive | text
+# Only a deed done at least its typical count earns an offer; the more times over, the better the fit.
+# Deeds: kill, bare-kill, ranged-kill, explosion-kill, spell-cast, own-blast, close-call, room, silly, meal.
+# Passives (seconds, blocks, points of damage; share, keeps and below are 0 to 1):
+# cannonball   own blasts throw at speed throw, landing hurts power per block fallen up to most, in radius
+# chain-burst  a monster killed by an explosion hurts others in radius for share of its health, least to most
+# encore       a Spell kill gives mana back and makes every Spell ready
+# combo        bare hands hit for power more; every so many hits within seconds the damage is times finish
+# unseen       monsters notice within notice blocks, or sneaking blocks; a first strike is times surprise
+# pack         a kill calls a hound that bites for power and stays seconds, at most most at a time
+# defiance     below this share of health, hits heal share of their damage
+# ricochet     arrows fly on to jumps more monsters within range and keep a share of the damage
+# showtime     so many kills within so many seconds frighten every monster in radius for seconds, a Boss for the share bosses of it
+# belch        eating hurts and pushes monsters in radius and heals
+calling | human_cannonball | Human Cannonball | ff8a3c | own-blast=3 | you blew yourself up {count} times | vigor+5 agility+4 | crawlmode:short_fuse*12 | cannonball throw=1.15 power=3 radius=4 most=20 | Your own blasts do not hurt, they throw you where you look. You land like a wrecking ball.
+calling | party_popper | Party Popper | ff4f8b | explosion-kill=6 | you blew up {count} monsters | vigor+4 presence+5 | crawlmode:short_fuse*6 crawlmode:group_hug*4 | chain-burst share=0.5 least=8 most=24 radius=4.5 | Whatever you kill with an explosion explodes too. So does whatever that kills.
+calling | encore_addict | Encore Addict | 9a6bff | spell-cast=25 | you cast {count} Spells and bowed after each | wits+9 | spell=chain_gossip | encore mana=8 | Kill with a Spell, and every Spell is ready again, with some Mana back.
+calling | unlicensed_boxer | Unlicensed Boxer | e0483c | bare-kill=4 | you beat {count} monsters to death by hand | might+6 agility+3 | crawlmode:red_rescue*2 | combo power=6 every=4 seconds=3 finish=2.5 | Your empty hands hit like hammers. Every fourth punch sends them flying.
+calling | professional_stranger | Professional Stranger | 6f8f9f | room=60 | you snooped through {count} rooms uninvited | agility+9 | crawlmode:second_opinion | unseen notice=5 sneaking=2.5 surprise=3 | Monsters only notice you up close. Hit first, and it hurts three times as much.
+calling | overbooked_dog_sitter | Overbooked Dog Sitter | 8fb4ff | kill=120 | nobody should kill {count} monsters without staff | presence+4 vigor+5 | spell=borrowed_hounds | pack power=5 seconds=15 most=3 | Every kill calls a ghostly hound to your side. Three at most, they get jealous.
+calling | difficult_patient | Difficult Patient | 5fd07a | close-call=4 | you nearly died {count} times and learned nothing | vigor+3 might+6 | crawlmode:red_rescue*3 | defiance below=0.4 share=0.5 | Badly hurt, you refuse to die: every hit heals you for half the damage.
+calling | trick_shot_uncle | Trick Shot Uncle | e8c24a | ranged-kill=8 | you shot {count} monsters from where it was safe | agility+7 might+2 | minecraft:bow minecraft:arrow*64 | ricochet jumps=2 range=10 keeps=0.8 | Your arrows bounce to two more monsters. You call every shot afterwards.
+calling | scene_stealer | Scene Stealer | ffd23c | silly=3 | {count} silly Achievements are no accident | presence+6 agility+4 | crawlmode:chimney_bomb*6 | showtime kills=3 within=6 radius=12 seconds=5 bosses=0.25 | Three quick kills, and the spotlight hits. Every monster near you panics and runs.
+calling | competitive_eater | Competitive Eater | c98b4e | meal=15 | we watched you eat {count} meals, some with a fork | vigor+8 | minecraft:pumpkin_pie*32 | belch power=9 radius=5 heal=3 | Finish any food, and your burp knocks down the room. You are never quite full.

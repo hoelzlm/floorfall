@@ -25,7 +25,7 @@ One level of the **Crawl**, generated once as its own dimension of room and corr
 _Avoid_: Level, stage, map
 
 **Floor Timer**:
-The single countdown shared by every **Crawler** on a **Floor**, at whose end the **Floor** collapses and kills everyone still on it. A late arrival simply gets less time.
+The single countdown shared by every **Crawler** on a **Floor**, at whose end the **Floor** collapses and kills everyone still on it. A late arrival simply gets less time; an early one also has what is left on the **Floor** above, and sees the sum.
 _Avoid_: Time limit, clock
 
 **Descent Window**:
@@ -55,6 +55,30 @@ _Avoid_: Captain, mage
 **Boss**:
 The top rank of a **Faction**, optional and not guarding a **Stairwell**. Defeating it opens a larger area of the **Floor** and may reveal a **Stairwell**.
 _Avoid_: Guardian, miniboss
+
+**Lair**:
+The room a **Boss** stands in. It never leaves it, takes harm only from **Crawlers** inside it, and heals and starts over when they stay away for five seconds.
+_Avoid_: Arena, boss room (in rules)
+
+**Phase**:
+A stretch of a **Boss** fight, bounded by the **Boss**'s health, with its own attacks, pace and **Helpers**. Every **Boss** has at least two and no hit can skip one.
+_Avoid_: Stage, form
+
+**Signature Attack**:
+The attack only one **Boss** has. It shows itself for at least a second and asks for an answer of its own: step aside, hide, break something, find the real one.
+_Avoid_: Ultimate, special
+
+**Helper**:
+A monster a **Boss** calls or hatches during its fight. It counts for no kill, drops nothing and vanishes when the fight ends. A guarded **Boss** takes little harm while one lives.
+_Avoid_: Add, minion
+
+**Stagger**:
+The short time a **Boss** stands dazed after its **Signature Attack** was answered well. It does nothing and takes more harm.
+_Avoid_: Stun (in rules)
+
+**Send-off**:
+The slow collapse of a beaten **Boss** with a last word from the **Host**, before the body vanishes.
+_Avoid_: Death animation
 
 **Creature**:
 One of the mod's own monsters, with its own shape, texture, size and voice, which a **Faction** puts at one of its ranks.
@@ -93,6 +117,15 @@ _Avoid_: Subtitle, toast, popup
 A named feat the **System** recognises and rewards.
 _Avoid_: Advancement, quest
 
+**Handbook**:
+The written book every **Crawler** gets on arriving in the **Crawl**: how to win, every key, item and rule. Opened, it shows the keys the reader has bound and the settings of this **Crawl**.
+_In-fiction name_: **Contestant's Handbook**.
+_Avoid_: Guide (that is an **NPC**), manual, tutorial
+
+**Difficulty**:
+The setting that makes the monsters of the **Crawl**, **Bosses** included, weaker or tougher: how much health they have and how hard they hit. Easy, normal, hard or brutal. Minecraft's own difficulty counts on top.
+_Avoid_: Game mode, world difficulty (that is Minecraft's)
+
 **Level**:
 How far a **Crawler** has grown in this **Crawl**, from 1 to 30. Experience from kills, **Bosses**, descents and **Achievements** raises it, and every Level gives **Stat** points. It ends with the **Crawl** and is separate from vanilla experience levels.
 _Avoid_: Rank (that is a monster's), experience level
@@ -118,8 +151,24 @@ A book from a **Loot Box** that teaches the **Spell** on its cover and is used u
 _Avoid_: Scroll, spellbook
 
 **Character Sheet**:
-The screen where a **Crawler** sees their **Level**, **Mana**, **Stats**, **Viewers** and **Sponsors** and spends **Stat** points.
+The screen where a **Crawler** sees their **Calling**, **Level**, **Mana**, **Stats**, **Viewers** and **Sponsors** and spends **Stat** points.
 _Avoid_: Skill tree, profile
+
+**Calling**:
+What a **Crawler** becomes on arriving on Floor 3, one of three offers or the **Host**'s pick after a minute: a change of **Stats**, a **Passive** and a starting **Spell** or item. It is kept until the **Crawl** ends for that Crawler, and there is only one.
+_Avoid_: Class, race, job, profession
+
+**Passive**:
+What a **Calling** does by itself in every fight, without a key and without **Mana**. Each Calling has one of its own kind, and it can be seen when it acts.
+_Avoid_: Perk, trait, talent, ability (that is a Shaman's)
+
+**Footage**:
+The record of how one **Crawler** has played in this **Crawl**, counted in deeds such as kills by bare hand, blasts survived or rooms seen. The offered **Callings** and the reasons the **Host** gives come from it.
+_Avoid_: Statistics, history, log
+
+**Truce**:
+The time a **Crawler** has an open choice of **Calling**: monsters do not notice them, nothing hurts them, and they hurt nothing.
+_Avoid_: Invulnerability, god mode, grace period
 
 **Audience**:
 Everyone in the fiction who watches one **Crawler**. It grows with **Moments** and shrinks when nothing happens; **Presence** makes it grow faster. It starts anew with every **Crawl**.
@@ -230,5 +279,5 @@ Four pieces of armour that belong together and give their set effect only when a
 _Avoid_: Outfit, kit
 
 **Rescue**:
-Surviving a deadly blow with half a heart thanks to a full **Armour Set**, with a long cooldown that leaving the game does not reset. The collapse of a **Floor** cannot be survived this way.
+Surviving a deadly blow with half a heart thanks to a full **Armour Set**, with a long cooldown that leaving the game does not reset but a new **Crawl** does. The collapse of a **Floor** cannot be survived this way.
 _Avoid_: Totem, extra life

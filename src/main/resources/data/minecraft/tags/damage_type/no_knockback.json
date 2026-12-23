@@ -2,6 +2,7 @@
   "values": [
     "crawlmode:signature",
     "crawlmode:blast",
-    "crawlmode:spell"
+    "crawlmode:spell",
+    "crawlmode:calling"
   ]
 }

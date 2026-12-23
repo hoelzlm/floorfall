@@ -2,6 +2,7 @@ package dev.crawlmode.client;
 
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.engine.audience.AudienceView;
+import dev.crawlmode.engine.calling.Calling;
 import dev.crawlmode.engine.progression.Bonus;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.Stat;
@@ -44,6 +45,8 @@ final class CharacterSheetScreen extends Screen {
     private static final int SPONSORS_TOP = 208;
     private static final int ICON_SIZE = 16;
     private static final int BUTTON_SIZE = 17;
+    private static final int CALLING_REACH = 40;
+    private static final int CALLING_TOOLTIP_WIDTH = 180;
     private static final int MANY_POINTS = 5;
     private static final Duration TOOLTIP_DELAY = Duration.ofMillis(700);
     private static final int TEXT = 0xFFFFFFFF;
@@ -116,6 +119,8 @@ final class CharacterSheetScreen extends Screen {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PANEL, left(), top(), PANEL_WIDTH, PANEL_HEIGHT);
         CharacterSheetClient.sheet().ifPresent(sheet -> drawSheet(graphics, sheet));
+        CallingClient.calling().filter(calling -> isOverCalling(mouseX, mouseY)).ifPresent(calling ->
+                graphics.setTooltipForNextFrame(font.split(Component.literal(calling.text()), CALLING_TOOLTIP_WIDTH), mouseX, mouseY));
         AudienceClient.view().map(AudienceView::backers).filter(backers -> !backers.isEmpty() && isOverSponsors(mouseX, mouseY))
                 .ifPresent(backers -> graphics.setComponentTooltipForNextFrame(font, backers.stream()
                         .<Component>map(backer -> Component.translatable("screen.crawlmode.character_sheet.gifts",
@@ -127,7 +132,8 @@ final class CharacterSheetScreen extends Screen {
         int left = left() + PADDING;
         int right = left() + PANEL_WIDTH - PADDING;
         int top = top();
-        graphics.text(font, title, left, top + TITLE_TOP, TEXT);
+        CallingClient.calling().ifPresentOrElse(calling -> drawCalling(graphics, calling, left, top),
+                () -> graphics.text(font, title, left, top + TITLE_TOP, TEXT));
         rightText(graphics, Component.translatable("hud.crawlmode.level", sheet.level()), right, top + TITLE_TOP, TEXT);
 
         Component experience = sheet.atMaxLevel()
@@ -150,6 +156,16 @@ final class CharacterSheetScreen extends Screen {
             drawStat(graphics, sheet, stat, left, right);
         }
         AudienceClient.view().ifPresent(audience -> drawAudience(graphics, audience, left, right));
+    }
+
+    private void drawCalling(GuiGraphicsExtractor graphics, Calling calling, int left, int top) {
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CallingClient.icon(calling), left - 2, top + TITLE_TOP - 5, ICON_SIZE, ICON_SIZE);
+        graphics.text(font, calling.name(), left + ICON_SIZE, top + TITLE_TOP, Mesh.mix(calling.colour(), TEXT, 0.4F));
+    }
+
+    private boolean isOverCalling(int mouseX, int mouseY) {
+        return mouseX >= left() + PADDING && mouseX < left() + PANEL_WIDTH / 2 + CALLING_REACH
+                && mouseY >= top() + TITLE_TOP - 4 && mouseY < top() + LABEL_TOP - 2;
     }
 
     private void drawAudience(GuiGraphicsExtractor graphics, AudienceView audience, int left, int right) {

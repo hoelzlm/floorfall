@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 public final class Achievements {
     private final Map<String, Achievement> byId;
@@ -68,10 +69,14 @@ public final class Achievements {
     }
 
     List<Achievement> unlock(UUID crawler, String trigger) {
+        return unlock(crawler, trigger::equals);
+    }
+
+    List<Achievement> unlock(UUID crawler, Predicate<String> triggered) {
         List<Achievement> fresh = new ArrayList<>();
         Set<String> have = unlocked.computeIfAbsent(crawler, c -> new HashSet<>());
         for (Achievement a : byId.values()) {
-            if (a.trigger().equals(trigger) && have.add(a.id())) {
+            if (triggered.test(a.trigger()) && have.add(a.id())) {
                 fresh.add(a);
             }
         }

@@ -13,8 +13,8 @@ lootbox.silver: Silver! Someone is being almost competent. Open wide!
 lootbox.gold: Gold! The audience is on its feet! Do not trip over the loot!
 lootbox.radiant: A RADIANT box! Savor it, contestant. It may be the last nice thing that happens to you!
 lootbox.granted: A new Loot Box is in your inventory! Find a Safe Room to open it, or watch it pop!
-apocalypse-start: Welcome, contestant! The world ends on day three. Do enjoy the brief remainder of your freedom!
-apocalypse-start: Ooh, a fresh face! Pack a snack. In a few days you will not be leaving this planet, or what remains of it!
+apocalypse-start: Welcome, contestant! The end of the world is already in the schedule. Do enjoy the brief remainder of your freedom!
+apocalypse-start: Ooh, a fresh face! Pack a snack. Soon you will not be leaving this planet, or what remains of it!
 apocalypse-soon: Five minutes, contestants! Say goodbye to the sun. It never really liked you anyway!
 apocalypse-soon: The countdown is nearly over! Final hugs, final loot, final regrets!
 
@@ -57,6 +57,16 @@ spell.learned: Ooh, {spell}! Point it away from your face, contestant. Or do not
 spell.rank-up: {spell} is rank {rank} now! Practice makes perfect, and perfect makes excellent television!
 spell.rank-up: Rank {rank}! Your {spell} just got worse for everybody else. Lovely!
 spell.rank-up: {spell}, rank {rank}! The monsters have asked for a union representative!
+
+# {calling} becomes the name of a Calling, {reason} why it is on offer, such as: you blew yourself up nine times.
+calling.offer: Time to pick a Calling, contestant! The producers suggest {calling}, since {reason}! You have one minute, and nobody may touch you!
+calling.offer: Career day! We went through your footage: {reason}! So how about {calling}? One minute to decide, and the monsters are holding their breath!
+calling.offer: Every star needs a Calling! {calling} has your name on it, because {reason}! Choose within a minute, or I choose!
+calling.chosen: {calling}! It is on your badge, it is on your tombstone, it is official!
+calling.chosen: Ladies, gentlemen and others: the {calling}! Please keep hands and tentacles inside the vehicle!
+calling.chosen: A {calling}! Your family will tell the neighbours you work in an office!
+calling.host-picked: Time is up, and I love deciding things for people! You are the {calling} now, since {reason}!
+calling.host-picked: Too slow! The audience voted, I ignored them, and you are the {calling}!
 
 # The Audience. These wait behind every other line and keep their distance (chatter in audience/audience.txt).
 # audience.<moment> is said of a big moment; plain kills get none. {viewers} and {sponsor} work in audience.milestone.

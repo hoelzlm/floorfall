@@ -55,6 +55,7 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureRend
         }
         if (state.boss) {
             state.collapse = state.deathTime;
+            state.hasRedOverlay = mob.hurtTime > 0;
             state.deathTime = 0;
         }
     }

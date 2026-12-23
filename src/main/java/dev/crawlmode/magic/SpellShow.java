@@ -9,7 +9,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-final class SpellShow {
+public final class SpellShow {
     private static final int OPAQUE = 0xFF000000;
     private static final int RUNES = 10;
     private static final double RUNE_RING = 1.3;
@@ -28,15 +28,15 @@ final class SpellShow {
         return ColorParticleOption.create(type, OPAQUE | colour);
     }
 
-    static void cloud(ServerLevel level, ParticleOptions particle, Vec3 at, int count, double spread, double speed) {
+    public static void cloud(ServerLevel level, ParticleOptions particle, Vec3 at, int count, double spread, double speed) {
         level.sendParticles(particle, at.x, at.y, at.z, count, spread, spread, spread, speed);
     }
 
-    static void drift(ServerLevel level, ParticleOptions particle, Vec3 at, Vec3 velocity) {
+    public static void drift(ServerLevel level, ParticleOptions particle, Vec3 at, Vec3 velocity) {
         level.sendParticles(particle, at.x, at.y, at.z, 0, velocity.x, velocity.y, velocity.z, 1);
     }
 
-    static void line(ServerLevel level, ParticleOptions particle, Vec3 from, Vec3 to, double step) {
+    public static void line(ServerLevel level, ParticleOptions particle, Vec3 from, Vec3 to, double step) {
         Vec3 path = to.subtract(from);
         int steps = Math.max(1, (int) Math.ceil(path.length() / step));
         for (int i = 0; i <= steps; i++) {
@@ -44,11 +44,11 @@ final class SpellShow {
         }
     }
 
-    static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
+    public static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
         level.playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch);
     }
 
-    static void gesture(ServerLevel level, LivingEntity caster, int colour) {
+    public static void gesture(ServerLevel level, LivingEntity caster, int colour) {
         for (int i = 0; i < RUNES; i++) {
             Vec3 out = onCircle(i, RUNES);
             Vec3 around = new Vec3(-out.z, 0, out.x);
@@ -63,7 +63,7 @@ final class SpellShow {
         return caster.getEyePosition().add(look.scale(0.9)).add(look.cross(new Vec3(0, 1, 0)).scale(0.4)).add(0, -0.35, 0);
     }
 
-    static Vec3 onCircle(int index, int of) {
+    public static Vec3 onCircle(int index, int of) {
         double angle = 2 * Math.PI * index / of;
         return new Vec3(Math.cos(angle), 0, Math.sin(angle));
     }

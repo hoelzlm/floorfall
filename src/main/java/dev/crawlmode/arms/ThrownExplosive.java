@@ -257,12 +257,16 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
         }
     }
 
+    public boolean throwsBack() {
+        return bomb != null && !(bomb.payload() instanceof Payload.Burn) && !(bomb.payload() instanceof Payload.Smoke);
+    }
+
     private void shake(LivingEntity victim, Vec3 centre) {
         if (bomb.payload() instanceof Payload.Burn) {
             if (Monsters.isMonster(victim)) {
                 victim.igniteForSeconds(BURN_SECONDS);
             }
-        } else if (!(bomb.payload() instanceof Payload.Smoke)) {
+        } else if (throwsBack()) {
             Vec3 away = victim.position().subtract(centre).horizontal().normalize();
             Targets.push(victim, away.scale(BLAST_PUSH).add(0, BLAST_LIFT, 0));
             victim.syncVelocity = true;
