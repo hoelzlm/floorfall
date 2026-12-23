@@ -195,6 +195,7 @@
   "entity.crawlmode.boxling": "Boxling",
   "entity.crawlmode.pet_of": "%s's %s",
   "item.crawlmode.crawl_coin": "Crawl Coin",
+  "item.crawlmode.handbook": "Contestant's Handbook",
   "item.crawlmode.pet_egg": "Rattling Egg",
   "item.crawlmode.pet_egg.desc": "Something in there wants out. Use it to hatch a companion.",
   "screen.crawlmode.shop.coins": "%s Crawl Coins",

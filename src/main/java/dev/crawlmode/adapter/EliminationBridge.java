@@ -1,7 +1,6 @@
 package dev.crawlmode.adapter;
 
 import dev.crawlmode.engine.Effect;
-import dev.crawlmode.engine.EliminationConfig;
 import dev.crawlmode.engine.Event;
 import java.util.List;
 import java.util.Set;
@@ -29,13 +28,6 @@ final class EliminationBridge {
         this.server = server;
         this.engine = engine;
         this.apply = apply;
-    }
-
-    static EliminationConfig configFor(MinecraftServer server) {
-        String mode = System.getProperty("crawlmode.elimination", "permanent");
-        EliminationConfig.Mode parsed = mode.equalsIgnoreCase("respawn")
-                ? EliminationConfig.Mode.RESPAWN : EliminationConfig.Mode.PERMANENT;
-        return new EliminationConfig(parsed, server.isSingleplayer());
     }
 
     void onDeath(LivingDeathEvent event) {

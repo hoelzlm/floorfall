@@ -3,6 +3,7 @@ package dev.crawlmode.adapter;
 import dev.crawlmode.engine.Achievements;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.SillyTriggers;
+import dev.crawlmode.engine.Triggers;
 import dev.crawlmode.engine.faction.Rank;
 import java.io.IOException;
 import java.io.InputStream;
@@ -43,7 +44,7 @@ final class AchievementAdapter {
         LivingEntity victim = event.getEntity();
         if (victim instanceof ServerPlayer player) {
             return event.getSource().is(DamageTypeTags.IS_FALL)
-                    ? Optional.of(new Event.Triggered(player.getUUID(), "death.fall")) : Optional.empty();
+                    ? Optional.of(new Event.Triggered(player.getUUID(), Triggers.DEADLY_FALL)) : Optional.empty();
         }
         ServerPlayer player = KillCredit.of(event).orElse(null);
         if (player == null) {

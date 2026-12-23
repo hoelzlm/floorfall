@@ -89,6 +89,15 @@ _Avoid_: Subtitle, toast, popup
 A named feat the **System** recognises and rewards.
 _Avoid_: Advancement, quest
 
+**Handbook**:
+The written book every **Crawler** gets on arriving in the **Crawl**: how to win, every key, item and rule. Opened, it shows the keys the reader has bound and the settings of this **Crawl**.
+_In-fiction name_: **Contestant's Handbook**.
+_Avoid_: Guide (that is an **NPC**), manual, tutorial
+
+**Difficulty**:
+The setting that makes the monsters of the **Crawl**, **Bosses** included, weaker or tougher: how much health they have and how hard they hit. Easy, normal, hard or brutal. Minecraft's own difficulty counts on top.
+_Avoid_: Game mode, world difficulty (that is Minecraft's)
+
 **Level**:
 How far a **Crawler** has grown in this **Crawl**, from 1 to 30. Experience from kills, **Bosses**, descents and **Achievements** raises it, and every Level gives **Stat** points. It ends with the **Crawl** and is separate from vanilla experience levels.
 _Avoid_: Rank (that is a monster's), experience level
