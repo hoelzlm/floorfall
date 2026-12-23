@@ -20,6 +20,7 @@ final class AbilityDriver implements Surroundings {
     private static final double RAM_REACH = 0.4;
     private static final double RAM_PUSH = 1.3;
     private static final double SLAM_PUSH = 0.7;
+    private static final int JET_PARTICLES_EVERY = 2;
     private static final int WINDUP_PARTICLES_EVERY = 3;
 
     private final Mob mob;
@@ -100,6 +101,7 @@ final class AbilityDriver implements Surroundings {
             case DETONATE -> {
                 AbilityStrikes.blast(level, mob, mob, mob.position().add(0, mob.getBbHeight() / 2, 0), ability);
                 mob.hurtServer(level, level.damageSources().genericKill(), Float.MAX_VALUE);
+                mob.discard();
             }
             case HEAL -> allies(ability.radius(), true).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
             case RALLY -> allies(ability.radius(), false).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
@@ -162,8 +164,10 @@ final class AbilityDriver implements Surroundings {
                 AbilityStrikes.hurt(level, mob, victim, level.damageSources().mobAttack(mob), ability, ability.damage());
             }
         }
-        for (int step = 1; step <= ability.maxRange(); step++) {
-            AbilityStrikes.particles(level, ability, from.add(aim.scale(step)), 2, 0.1 * step, 0.03);
+        if (mob.tickCount % JET_PARTICLES_EVERY == 0) {
+            for (int step = 1; step <= ability.maxRange(); step++) {
+                AbilityStrikes.particles(level, ability, from.add(aim.scale(step)), 1, 0.1 * step, 0.03);
+            }
         }
     }
 

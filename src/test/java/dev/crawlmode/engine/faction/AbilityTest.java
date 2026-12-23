@@ -65,6 +65,12 @@ class AbilityTest {
     }
 
     @Test
+    void aBlastThatCarriesAnEffectSplashesInsteadOfExploding() {
+        assertFalse(parse(BOMB).explodes());
+        assertTrue(parse(BOMB.replace("effect=minecraft:slowness:2:60 ", "")).explodes());
+    }
+
+    @Test
     void aJetReachesOnlyWhatIsAheadAndNear() {
         Ability steam = parse("ability steam jet cooldown=90 windup=10 active=20 range=0-5 damage=3 "
                 + "particle=minecraft:cloud sound=minecraft:block.fire.extinguish");

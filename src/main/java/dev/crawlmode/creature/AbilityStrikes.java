@@ -42,10 +42,14 @@ final class AbilityStrikes {
                         ability.damageAt(Math.sqrt(distance)));
             }
         }
-        level.sendParticles(ParticleTypes.EXPLOSION, centre.x, centre.y + 0.3, centre.z,
-                (int) Math.ceil(ability.radius()), ability.radius() / 3, 0.2, ability.radius() / 3, 0);
         particles(level, ability, centre.add(0, 0.3, 0), 40, ability.radius() / 3, 0.15);
-        level.playSound(null, centre.x, centre.y, centre.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 0.8F, 1.4F);
+        if (ability.explodes()) {
+            level.sendParticles(ParticleTypes.EXPLOSION, centre.x, centre.y + 0.3, centre.z,
+                    (int) Math.ceil(ability.radius()), ability.radius() / 3, 0.2, ability.radius() / 3, 0);
+            level.playSound(null, centre.x, centre.y, centre.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 0.8F, 1.4F);
+        } else {
+            level.playSound(null, centre.x, centre.y, centre.z, SoundEvents.SPLASH_POTION_BREAK, SoundSource.HOSTILE, 1, 1);
+        }
     }
 
     static List<LivingEntity> foesIn(ServerLevel level, LivingEntity owner, AABB box) {

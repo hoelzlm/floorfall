@@ -66,6 +66,10 @@ public record Ability(String id, AbilityKind kind, int cooldown, int windup, int
         return damage * (1 - (1 - EDGE_SHARE) * distance / radius);
     }
 
+    public boolean explodes() {
+        return effects.isEmpty();
+    }
+
     public boolean jetReaches(double distance, double cosineToAim) {
         return distance <= maxRange && cosineToAim >= JET_CONE;
     }

@@ -56,6 +56,18 @@ _Avoid_: Captain, mage
 The top rank of a **Faction**, optional and not guarding a **Stairwell**. Defeating it opens a larger area of the **Floor** and may reveal a **Stairwell**.
 _Avoid_: Guardian, miniboss
 
+**Creature**:
+One of the mod's own monsters, with its own shape, texture, size and voice, which a **Faction** puts at one of its ranks.
+_Avoid_: Custom mob, model
+
+**Ability**:
+A special attack or support act of a monster, listed in the data and shown by a **Windup** before it takes effect.
+_Avoid_: Skill, power, **Spell** (those belong to **Crawlers**)
+
+**Windup**:
+The visible moment between a monster starting an **Ability** and the **Ability** striking, long enough for a **Crawler** to react.
+_Avoid_: Cast time, telegraph
+
 **Stairwell Aid**:
 An item that helps find a hidden **Stairwell** without giving its exact position on the map: Seeker's Draught, Echo Chime, Revealing Lantern or Fragment Map. Using one paints a rough area containing a **Stairwell** on the user's **Floor Map**, never an exact spot; the Revealing Lantern also outlines the nearest **Stairwell** within about 40 blocks for 30 seconds. An aid that finds nothing is not spent.
 _Avoid_: Compass, hint item

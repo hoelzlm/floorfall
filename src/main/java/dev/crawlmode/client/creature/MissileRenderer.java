@@ -66,6 +66,6 @@ public final class MissileRenderer extends EntityRenderer<AbilityMissile, Missil
 
     private static void corner(VertexConsumer buffer, PoseStack.Pose pose, int light, int x, int y) {
         buffer.addVertex(pose, x - 0.5F, y - 0.5F, 0).setColor(-1).setUv(x, 1 - y).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light).setNormal(pose, 0, 1, 0);
+                .setLight(light).setNormal(0, 1, 0);
     }
 }
