@@ -97,6 +97,8 @@ final class RuinCreatureGameTests {
             Vec3 at = helper.relativeVec(ghost.position());
             helper.assertTrue(at.x > 0 && at.x < 9 && at.z > 0 && at.z < 9 && at.y >= 1 && at.y < 3, "the ghost left the room to " + at);
             helper.assertTrue(helper.getLevel().noCollision(ghost), "the ghost is stuck in a wall");
+            boolean wasFaded = watch.faded;
+            int openFor = ghost.isFaded() ? watch.solidFor : watch.solidFor + 1;
             if (ghost.isFaded()) {
                 watch.fades += watch.faded ? 0 : 1;
                 watch.faded = true;
@@ -109,9 +111,11 @@ final class RuinCreatureGameTests {
             }
             boolean hurt = crawler.getHealth() < crawler.getMaxHealth();
             crawler.setHealth(crawler.getMaxHealth());
-            if (hurt && watch.fades > 0) {
-                helper.assertTrue(watch.solidFor >= EVERY_TICK_OF_AN_OPENING, "struck " + watch.solidFor + " ticks after its return");
-                if (watch.fades >= 2) {
+            helper.assertFalse(hurt && wasFaded && watch.faded, "struck while faded");
+            boolean returnedBefore = watch.fades > (watch.faded ? 1 : 0);
+            if (hurt && returnedBefore) {
+                helper.assertTrue(openFor >= EVERY_TICK_OF_AN_OPENING, "struck " + openFor + " ticks after its return");
+                if (watch.fades >= 2 && !watch.faded) {
                     helper.assertTrue(ghost.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(crawler), 1),
                             "a solid ghost could not be hit");
                     helper.succeed();
