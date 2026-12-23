@@ -20,7 +20,7 @@ public enum Stat {
         return key;
     }
 
-    static Optional<Stat> fromKey(String key) {
+    public static Optional<Stat> fromKey(String key) {
         return Stream.of(values()).filter(stat -> stat.key.equals(key)).findFirst();
     }
 }

@@ -62,6 +62,16 @@ spell.rank-up: {spell} is rank {rank} now! Practice makes perfect, and perfect m
 spell.rank-up: Rank {rank}! Your {spell} just got worse for everybody else. Lovely!
 spell.rank-up: {spell}, rank {rank}! The monsters have asked for a union representative!
 
+# {calling} becomes the name of a Calling, {reason} why it is on offer, such as: you blew yourself up nine times.
+calling.offer: Time to pick a Calling, contestant! The producers suggest {calling}, since {reason}! You have one minute, and nobody may touch you!
+calling.offer: Career day! We went through your footage: {reason}! So how about {calling}? One minute to decide, and the monsters are holding their breath!
+calling.offer: Every star needs a Calling! {calling} has your name on it, because {reason}! Choose within a minute, or I choose!
+calling.chosen: {calling}! It is on your badge, it is on your tombstone, it is official!
+calling.chosen: Ladies, gentlemen and others: the {calling}! Please keep hands and tentacles inside the vehicle!
+calling.chosen: A {calling}! Your family will tell the neighbours you work in an office!
+calling.host-picked: Time is up, and I love deciding things for people! You are the {calling} now, since {reason}!
+calling.host-picked: Too slow! The audience voted, I ignored them, and you are the {calling}!
+
 # The Audience. These wait behind every other line and keep their distance (chatter in audience/audience.txt).
 # audience.<moment> is said of a big moment; plain kills get none. {viewers} and {sponsor} work in audience.milestone.
 audience.new-weapon: New toy, new trick! Variety, contestant, is why they have not changed the channel!

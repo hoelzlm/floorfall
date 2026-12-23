@@ -127,8 +127,24 @@ A book from a **Loot Box** that teaches the **Spell** on its cover and is used u
 _Avoid_: Scroll, spellbook
 
 **Character Sheet**:
-The screen where a **Crawler** sees their **Level**, **Mana**, **Stats**, **Viewers** and **Sponsors** and spends **Stat** points.
+The screen where a **Crawler** sees their **Calling**, **Level**, **Mana**, **Stats**, **Viewers** and **Sponsors** and spends **Stat** points.
 _Avoid_: Skill tree, profile
+
+**Calling**:
+What a **Crawler** becomes on arriving on Floor 3, one of three offers or the **Host**'s pick after a minute: a change of **Stats**, a **Passive** and a starting **Spell** or item. It is kept until the **Crawl** ends for that Crawler, and there is only one.
+_Avoid_: Class, race, job, profession
+
+**Passive**:
+What a **Calling** does by itself in every fight, without a key and without **Mana**. Each Calling has one of its own kind, and it can be seen when it acts.
+_Avoid_: Perk, trait, talent, ability (that is a Shaman's)
+
+**Footage**:
+The record of how one **Crawler** has played in this **Crawl**, counted in deeds such as kills by bare hand, blasts survived or rooms seen. The offered **Callings** and the reasons the **Host** gives come from it.
+_Avoid_: Statistics, history, log
+
+**Truce**:
+The time a **Crawler** has an open choice of **Calling**: monsters do not notice them, nothing hurts them, and they hurt nothing.
+_Avoid_: Invulnerability, god mode, grace period
 
 **Audience**:
 Everyone in the fiction who watches one **Crawler**. It grows with **Moments** and shrinks when nothing happens; **Presence** makes it grow faster. It starts anew with every **Crawl**.
@@ -239,5 +255,5 @@ Four pieces of armour that belong together and give their set effect only when a
 _Avoid_: Outfit, kit
 
 **Rescue**:
-Surviving a deadly blow with half a heart thanks to a full **Armour Set**, with a long cooldown that leaving the game does not reset. The collapse of a **Floor** cannot be survived this way.
+Surviving a deadly blow with half a heart thanks to a full **Armour Set**, with a long cooldown that leaving the game does not reset but a new **Crawl** does. The collapse of a **Floor** cannot be survived this way.
 _Avoid_: Totem, extra life

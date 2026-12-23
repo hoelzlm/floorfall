@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -71,6 +72,9 @@ final class AchievementAdapter {
         NeoForge.EVENT_BUS.addListener((LivingEntityUseItemEvent.Finish e) -> {
             if (e.getEntity() instanceof ServerPlayer player) {
                 String item = BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).toString();
+                if (e.getItem().has(DataComponents.FOOD)) {
+                    sink.accept(new Event.Counted(player.getUUID(), "meal"));
+                }
                 SillyTriggers.eat(item).ifPresent(t -> sink.accept(new Event.Triggered(player.getUUID(), t)));
             }
         });

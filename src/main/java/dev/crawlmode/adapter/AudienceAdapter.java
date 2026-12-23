@@ -33,6 +33,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.item.ItemStack;
@@ -106,7 +107,9 @@ final class AudienceAdapter {
 
     private static void reportKill(DamageSource source, ServerPlayer killer, Consumer<Event> sink) {
         KillStyle style = source.is(DamageTypeTags.IS_EXPLOSION) ? KillStyle.EXPLOSION
-                : source.is(SPELL) ? KillStyle.SPELL : KillStyle.WEAPON;
+                : source.is(SPELL) ? KillStyle.SPELL
+                : source.is(DamageTypes.PLAYER_ATTACK) && killer.getMainHandItem().isEmpty() ? KillStyle.BARE_HANDS
+                : KillStyle.WEAPON;
         sink.accept(new Event.KillSeen(killer.getUUID(), style, healthShare(killer)));
         if (style == KillStyle.SPELL) {
             return;

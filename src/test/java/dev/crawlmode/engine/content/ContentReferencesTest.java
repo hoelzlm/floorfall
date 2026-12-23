@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.crawlmode.engine.LootTables;
 import dev.crawlmode.engine.SafeRoomRules;
 import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.calling.CallingRules;
 import dev.crawlmode.engine.faction.Creatures;
 import dev.crawlmode.engine.faction.Factions;
 import java.io.StringReader;
@@ -126,6 +127,13 @@ class ContentReferencesTest {
         assertEquals(List.of(
                 new ContentReference(ContentReference.Kind.ITEM, "minecraft:bread", "rules.txt line 3"),
                 new ContentReference(ContentReference.Kind.ITEM, "minecraft:apple", "rules.txt line 4")), references.all());
+    }
+
+    @Test
+    void theGiftsOfCallingsAreReferenced() {
+        assertTrue(new ContentReferences().callings(CallingRules.shipped(), DataFile.read(CallingRules.RESOURCE)).all().stream()
+                .anyMatch(reference -> reference.kind() == ContentReference.Kind.ITEM && reference.id().equals("crawlmode:short_fuse")
+                        && reference.place().contains("callings.txt line")));
     }
 
     @Test

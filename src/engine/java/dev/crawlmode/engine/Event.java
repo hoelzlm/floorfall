@@ -89,6 +89,10 @@ public sealed interface Event {
 
     record SponsorCrateOpened(UUID crawler, UUID crate) implements Event {}
 
+    record CallingChosen(UUID crawler, String calling) implements Event {}
+
+    record CallingGranted(UUID crawler, String calling) implements Event {}
+
     record ManaRestored(UUID crawler, double amount) implements Event {}
 
     record CrawlerArrived(UUID crawler) implements Event {}
