@@ -65,6 +65,10 @@ The announcing voice of the **Crawl**, speaking pre-written lines that narrate e
 _In-fiction name_: **The Host** (code and data files say Host).
 _Avoid_: AI, narrator, announcer
 
+**Host Banner**:
+The box near the top of a **Crawler**'s screen that shows a Host line, wrapped to fit. Lines wait their turn there and stay long enough to be read; each also stands in the chat.
+_Avoid_: Subtitle, toast, popup
+
 **Achievement**:
 A named feat the **System** recognises and rewards.
 _Avoid_: Advancement, quest

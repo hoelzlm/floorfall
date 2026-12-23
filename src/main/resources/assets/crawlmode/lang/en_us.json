@@ -8,5 +8,9 @@
   "item.crawlmode.copper_loot_box": "Copper Loot Box",
   "item.crawlmode.silver_loot_box": "Silver Loot Box",
   "item.crawlmode.gold_loot_box": "Gold Loot Box",
-  "item.crawlmode.radiant_loot_box": "Radiant Loot Box"
+  "item.crawlmode.radiant_loot_box": "Radiant Loot Box",
+  "enchantment.crawlmode.blazing": "Blazing",
+  "enchantment.crawlmode.seeking": "Seeking",
+  "crawlmode.host.name": "The Host",
+  "itemGroup.crawlmode": "Dungeon Crawl"
 }

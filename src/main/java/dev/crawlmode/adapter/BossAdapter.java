@@ -36,6 +36,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 final class BossAdapter {
+    static final String DATA_KIND = "bosses";
     private static final String TAG_BOSS = "crawlmode_boss:";
     private static final BlockState GATE_STATE = Blocks.IRON_BARS.defaultBlockState();
 
@@ -69,8 +70,12 @@ final class BossAdapter {
         });
     }
 
+    static Bosses loadBosses() {
+        return Bosses.load(new StringReader(FloorSpec.readFactionData(DATA_KIND)), FactionMobs.factions());
+    }
+
     static void init(int floor, FloorLayout floorLayout, FactionAreas areas, long seed) {
-        Bosses bosses = Bosses.load(new StringReader(FloorSpec.readFactionData("bosses")), FactionMobs.factions());
+        Bosses bosses = loadBosses();
         BossPlan plan = BossPlan.generate(floorLayout, areas, FactionMobs.factions().forFloor(floor), bosses, seed);
         Map<GateGeometry.Pos, Gate> gateBlocks = new HashMap<>();
         for (Gate gate : floorLayout.gates()) {
