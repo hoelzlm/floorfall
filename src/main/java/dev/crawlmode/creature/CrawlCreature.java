@@ -89,6 +89,10 @@ public class CrawlCreature extends Monster {
         return ticks == 0 ? 0 : Math.clamp((tickCount - actStarted + partialTicks) / ticks, 0F, 1F);
     }
 
+    public float opacity(float partialTicks) {
+        return 1;
+    }
+
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
         super.onSyncedDataUpdated(accessor);

@@ -1,6 +1,7 @@
 package dev.crawlmode.adapter;
 
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.network.HostLinePayload;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,8 +20,12 @@ final class HostChat {
     }
 
     static void announce(ServerPlayer player, String line) {
-        PacketDistributor.sendToPlayer(player, new HostLinePayload(line));
-        player.sendSystemMessage(say(line));
+        announce(player, new HostLine("host", line));
+    }
+
+    static void announce(ServerPlayer player, HostLine line) {
+        PacketDistributor.sendToPlayer(player, new HostLinePayload(line.text(), line.aside()));
+        player.sendSystemMessage(say(line.text()));
     }
 
     static Component say(String text) {

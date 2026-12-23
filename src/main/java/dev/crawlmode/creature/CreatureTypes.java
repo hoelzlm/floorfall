@@ -57,6 +57,7 @@ public final class CreatureTypes {
     private static EntityType.EntityFactory<CrawlCreature> behaviour(String id) {
         return switch (id) {
             case "clockwork_skitter", "gearwork_sentinel", "sparkcaller" -> MachineCreature::new;
+            case "ghost_cutthroat", "ghost_highwayman", "ghost_fence" -> GhostCreature::new;
             default -> CrawlCreature::new;
         };
     }

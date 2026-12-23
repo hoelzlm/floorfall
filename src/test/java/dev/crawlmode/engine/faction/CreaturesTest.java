@@ -73,6 +73,14 @@ class CreaturesTest {
     }
 
     @Test
+    void everyFloorThreeRankIsACreatureOfItsOwn() {
+        List<MobDef> mobs = Factions.load(new StringReader(FloorSpec.readFactionData("factions"))).forFloor(3).stream()
+                .flatMap(f -> f.mobs().values().stream()).toList();
+
+        assertEquals(9, mobs.stream().map(MobDef::entity).filter(entity -> entity.startsWith(OWN)).distinct().count());
+    }
+
+    @Test
     void everyOwnCreatureAFactionNamesExists() {
         Creatures creatures = shipped();
         for (MobDef mob : shippedMobs()) {

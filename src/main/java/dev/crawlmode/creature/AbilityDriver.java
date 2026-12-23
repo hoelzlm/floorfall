@@ -25,11 +25,13 @@ final class AbilityDriver implements Surroundings {
 
     private final Mob mob;
     private final AbilityRoutine routine;
+    private final RuinActs ruinActs;
     private final Set<UUID> rammed = new HashSet<>();
     private Vec3 heading = Vec3.ZERO;
 
     AbilityDriver(Mob mob, List<Ability> abilities) {
         this.mob = mob;
+        this.ruinActs = new RuinActs(mob);
         this.routine = new AbilityRoutine(abilities, mob.getRandom()::nextInt);
     }
 
@@ -64,8 +66,8 @@ final class AbilityDriver implements Surroundings {
 
     private static boolean soundsBeforeStrike(Ability ability) {
         return switch (ability.kind()) {
-            case CHARGE, DETONATE, LOB, HEAL, RALLY -> true;
-            case SHOOT, SLAM, JET -> false;
+            case CHARGE, DETONATE, LOB, FADE, POUNCE, ERUPT, WHIRL, HEAL, RALLY -> true;
+            case SHOOT, SLAM, JET, SCATTER, GRASP, TOSS, RIPPLE -> false;
         };
     }
 
@@ -103,6 +105,7 @@ final class AbilityDriver implements Surroundings {
                 mob.hurtServer(level, level.damageSources().genericKill(), Float.MAX_VALUE);
                 mob.discard();
             }
+            case FADE, SCATTER, GRASP, POUNCE, TOSS, ERUPT, WHIRL, RIPPLE -> ruinActs.strike(level, ability);
             case HEAL -> allies(ability.radius(), true).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
             case RALLY -> allies(ability.radius(), false).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
         }
@@ -112,6 +115,7 @@ final class AbilityDriver implements Surroundings {
         switch (ability.kind()) {
             case CHARGE -> ram(level, ability);
             case JET -> spray(level, ability);
+            case FADE, SCATTER, GRASP, POUNCE, TOSS, ERUPT, WHIRL, RIPPLE -> ruinActs.sustain(level, ability);
             case SHOOT, LOB, SLAM, DETONATE, HEAL, RALLY -> {}
         }
     }
@@ -172,6 +176,10 @@ final class AbilityDriver implements Surroundings {
     }
 
     private Vec3 muzzle() {
+        return muzzle(mob);
+    }
+
+    static Vec3 muzzle(Mob mob) {
         Vec3 ahead = Vec3.directionFromRotation(0, mob.getYHeadRot()).scale(mob.getBbWidth() / 2 + 0.2);
         return mob.getEyePosition().add(ahead);
     }

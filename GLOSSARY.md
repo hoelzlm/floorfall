@@ -68,6 +68,10 @@ _Avoid_: Skill, power, **Spell** (those belong to **Crawlers**)
 The visible moment between a monster starting an **Ability** and the **Ability** striking, long enough for a **Crawler** to react.
 _Avoid_: Cast time, telegraph
 
+**Fade**:
+The **Ability** of a ghost to become a faint outline for a moment: it cannot be hit and cannot hit, and once back it is open to attack before it strikes.
+_Avoid_: Invisibility, teleport, phase
+
 **Stairwell Aid**:
 An item that helps find a hidden **Stairwell** without giving its exact position on the map: Seeker's Draught, Echo Chime, Revealing Lantern or Fragment Map. Using one paints a rough area containing a **Stairwell** on the user's **Floor Map**, never an exact spot; the Revealing Lantern also outlines the nearest **Stairwell** within about 40 blocks for 30 seconds. An aid that finds nothing is not spent.
 _Avoid_: Compass, hint item
@@ -78,7 +82,7 @@ _In-fiction name_: **The Host** (code and data files say Host).
 _Avoid_: AI, narrator, announcer
 
 **Host Banner**:
-The box near the top of a **Crawler**'s screen that shows a Host line, wrapped to fit. Lines wait their turn there and stay long enough to be read; each also stands in the chat.
+The box near the top of a **Crawler**'s screen that shows a Host line, wrapped to fit. Lines wait their turn there and stay long enough to be read, lines about the **Audience** behind all others; each also stands in the chat.
 _Avoid_: Subtitle, toast, popup
 
 **Achievement**:
@@ -98,8 +102,32 @@ What a **Crawler** spends on magic. The pool refills by itself over time, and **
 _Avoid_: Energy, magic points
 
 **Character Sheet**:
-The screen where a **Crawler** sees their **Level**, **Mana** and **Stats** and spends **Stat** points.
+The screen where a **Crawler** sees their **Level**, **Mana**, **Stats**, **Viewers** and **Sponsors** and spends **Stat** points.
 _Avoid_: Skill tree, profile
+
+**Audience**:
+Everyone in the fiction who watches one **Crawler**. It grows with **Moments** and shrinks when nothing happens; **Presence** makes it grow faster. It starts anew with every **Crawl**.
+_Avoid_: Fans, followers, popularity
+
+**Viewers**:
+The size of a **Crawler**'s **Audience**, shown on the screen with an arrow for its trend.
+_Avoid_: Score, points
+
+**Moment**:
+Something a **Crawler** does that wins **Viewers**, such as a kill at low health, several kills at once, a **Boss** kill or a silly **Achievement**. The same Moment again and again is worth less each time.
+_Avoid_: Highlight, combo
+
+**Milestone**:
+A number of **Viewers** that, reached for the first time in a **Crawl**, makes a **Sponsor** send a **Sponsor Crate**.
+_Avoid_: Goal, checkpoint
+
+**Sponsor**:
+An invented brand with a taste for certain **Moments**. The one whose Moments won the most **Viewers** since its last gift pays at the next **Milestone**.
+_Avoid_: Patron, donor, advertiser
+
+**Sponsor Crate**:
+The gift of a **Sponsor**, falling on a parachute near the **Crawler** it is for. Only that **Crawler** can open it, on the spot, and finds a **Loot Box** and an extra from the brand.
+_Avoid_: Airdrop, supply drop, **Loot Box** (that is inside)
 
 **Loot Box**:
 A tiered container of rewards handed out by the **System**, kept unopened in a **Crawler**'s inventory and opened only inside the **Safe Room**.
@@ -138,8 +166,36 @@ A monster, **Crawler** or **NPC** seen near a **Crawler**, reported to the **Flo
 _Avoid_: Ping, blip
 
 **NPC**:
-A non-hostile character of the **Crawl** that a **Crawler** can trade with, get items from, learn from, or keep as a pet. Not yet designed.
+A friendly character of the **Crawl** with a fixed place: the **Guide** or a **Trader**. Nothing can hurt or move it, and it is a white dot on the **Floor Map**. A **Pet** is not an NPC.
 _Avoid_: Villager, vendor
+
+**Guide**:
+The **NPC** in every **Safe Room** who answers with a tip that fits the **Crawler**'s situation and repeats one only after all fitting ones were told.
+_In-fiction name_: **Wick**.
+_Avoid_: Tutor, helper, tutorial
+
+**Trader**:
+An **NPC** that sells things for **Crawl Coins**. What it sells changes with the **Floor**, each **Crawler** has their own stock with it, and **Presence** lowers its prices. It buys nothing.
+_In-fiction names_: **Madam Pica** in the **Safe Room**, **Uncle Gullet** in the villages of Floor 3.
+_Avoid_: Shop, merchant, vendor
+
+**Crawl Coin**:
+The money of the **Crawl**, dropped by the **Faction** monsters a **Crawler** kills: more for a higher rank, most for a **Boss**. Monsters summoned or hatched by others drop none.
+_Avoid_: Gold, emerald, credits
+
+**Pet**:
+The one companion a **Crawler** can have. It follows them everywhere, also into the **Safe Room** and down a **Stairwell**, fights what they fight and grows with their **Level**. It never dies; beaten, it **Rests**.
+_In-fiction name_: **Boxling**, a small walking box with teeth.
+_Avoid_: Familiar, minion, tamed mob
+
+**Pet Egg**:
+The item a **Pet** hatches from when used, found in gold and radiant **Loot Boxes**, the ones **Bosses** pay with. Useless, but not spent, while the **Crawler** already has a **Pet**.
+_In-fiction name_: **Rattling Egg**.
+_Avoid_: Spawn egg
+
+**Rest**:
+What a beaten **Pet** does for a minute: it shuts its lid, stays where it is, cannot be hurt and does not fight, then wakes with full health.
+_Avoid_: Death, respawn, faint
 
 **Signature Weapon**:
 A weapon that exists only in the **Crawl**, found in **Loot Boxes**, with its own look and one ability on use that then cools down. Its ability strikes monsters only.

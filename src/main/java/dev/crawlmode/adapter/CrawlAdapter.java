@@ -16,6 +16,7 @@ import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.LootTables;
 import dev.crawlmode.engine.SafeRoomRules;
 import dev.crawlmode.engine.arms.Arsenal;
+import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.content.ContentReference;
 import dev.crawlmode.engine.content.ContentReferences;
@@ -95,6 +96,11 @@ public final class CrawlAdapter {
             }
         });
         ProgressionAdapter.register(modBus, e -> {
+            if (engine != null) {
+                apply(engine.handle(e));
+            }
+        });
+        AudienceAdapter.register(modBus, e -> {
             if (engine != null) {
                 apply(engine.handle(e));
             }
@@ -255,6 +261,13 @@ public final class CrawlAdapter {
         }
     }
 
+    private static void pullToFloor(UUID crawler, int floor) {
+        ServerPlayer player = server.getPlayerList().getPlayer(crawler);
+        if (player != null) {
+            pullToFloor(player, floor);
+        }
+    }
+
     private static void pullToFloor(ServerPlayer player, int floor) {
         ServerLevel level = server.getLevel(Floors.key(floor));
         if (level == null) {
@@ -275,7 +288,8 @@ public final class CrawlAdapter {
         SafeRoomAdapter.deleteLeftovers(server);
         LootTables lootTables = LootBoxAdapter.loadTables();
         SafeRoomRules safeRoomRules = SafeRoomAdapter.loadRules();
-        requireKnownContent(lootTables, safeRoomRules);
+        AudienceRules audienceRules = AudienceAdapter.loadRules();
+        requireKnownContent(lootTables, safeRoomRules, audienceRules);
         Clock clock = () -> server.getTickCount();
         CrawlConfig config = configFromSystemProperties();
         engine = new CrawlEngine(clock, config, loadHostLines(),
@@ -284,6 +298,7 @@ public final class CrawlAdapter {
                 .withAchievements(AchievementAdapter.load())
                 .withFloorMap(FloorMapAdapter.config())
                 .withProgression(ProgressionAdapter.loadRules())
+                .withAudience(audienceRules)
                 .withArmourSet(Arsenal.shipped().armour())
                 .withNpcs(NpcAdapter.loadService())
                 .withPets(NpcTypes.PET_RULES);
@@ -297,13 +312,15 @@ public final class CrawlAdapter {
         LOGGER.info("Crawl engine ready");
     }
 
-    private static void requireKnownContent(LootTables lootTables, SafeRoomRules safeRoomRules) {
+    private static void requireKnownContent(LootTables lootTables, SafeRoomRules safeRoomRules,
+            AudienceRules audienceRules) {
         Factions factions = FactionMobs.factions();
         Bosses bosses = BossAdapter.loadBosses();
         ShopRules shops = ShopRules.load(DataFile.read(ShopRules.RESOURCE), NpcTypes.NPCS);
         ContentCheck.requireKnown(server.registryAccess(), new ContentReferences()
                 .loot(lootTables, DataFile.read(LootBoxAdapter.TABLES_RESOURCE))
                 .safeRoom(safeRoomRules, DataFile.read(SafeRoomAdapter.RULES_RESOURCE))
+                .audience(audienceRules, DataFile.read(AudienceAdapter.RULES_RESOURCE))
                 .factions(factions, FloorSpec.factionFiles(FactionMobs.DATA_KIND))
                 .creatures(CreatureTypes.creatures(), FloorSpec.factionFiles(CreatureTypes.DATA_KIND))
                 .bosses(bosses, FloorSpec.factionFiles(BossAdapter.DATA_KIND))
@@ -379,6 +396,14 @@ public final class CrawlAdapter {
         }
     }
 
+    private static void dropCrate(Effect.DropSponsorCrate drop) {
+        ServerPlayer player = server.getPlayerList().getPlayer(drop.crawler());
+        if (player != null) {
+            TemplateFloorAdapter.layoutFor(player.level()).ifPresent(layout -> AudienceAdapter.drop(player, drop, layout,
+                    BossAdapter.bossCells(Floors.numberOf(player.level()).orElseThrow()), e -> apply(engine.handle(e))));
+        }
+    }
+
     private static void apply(List<Effect> effects) {
         for (Effect effect : effects) {
             if (elimination != null && elimination.applyEffect(effect)) {
@@ -388,7 +413,7 @@ public final class CrawlAdapter {
                 case Effect.HostSays says -> {
                     ServerPlayer player = server.getPlayerList().getPlayer(says.crawler());
                     if (player != null) {
-                        HostChat.announce(player, says.line().text());
+                        HostChat.announce(player, says.line());
                     }
                 }
                 case Effect.ShowTimer timer -> {
@@ -431,13 +456,14 @@ public final class CrawlAdapter {
                 case Effect.ConsumePetEgg consume -> PetAdapter.consumeEgg(server, consume);
                 case Effect.ShowPet show -> PetAdapter.show(server, show);
                 case Effect.DismissPet dismiss -> PetAdapter.dismiss(server, dismiss.crawler());
+                case Effect.ShowAudience show -> AudienceAdapter.show(server, show);
+                case Effect.ClearAudience clear -> AudienceAdapter.clear(server, clear);
+                case Effect.DropSponsorCrate drop -> dropCrate(drop);
+                case Effect.OpenSponsorCrate open -> AudienceAdapter.open(server, open);
+                case Effect.RefuseSponsorCrate refuse -> AudienceAdapter.refuse(server, refuse);
                 case Effect.ServeBuffet buffet -> LootBoxAdapter.handItems(server, buffet.crawler(), buffet.items());
-                case Effect.PullToFloor pull -> {
-                    ServerPlayer player = server.getPlayerList().getPlayer(pull.crawler());
-                    if (player != null) {
-                        pullToFloor(player, pull.floor());
-                    }
-                }
+                case Effect.PullToFloor pull -> TemplateFloorAdapter.whenRebuilt(server, pull.floor(),
+                        () -> pullToFloor(pull.crawler(), pull.floor()));
                 default -> {}
             }
         }

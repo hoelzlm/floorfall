@@ -68,4 +68,25 @@ final class FloorGameTests {
                         crawler.getBoundingBox().inflate(64)).isEmpty(), "no mobs on the new Floor 1"))
                 .thenSucceed();
     }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void anApocalypseRightAfterAFreshCrawlPullsEveryoneToTheNewFloor(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerPlayer fallen = MockCrawlers.join(helper);
+        ServerPlayer survivor = MockCrawlers.join(helper);
+        Crawls.apocalypse(server);
+        ServerLevel oldFloor = fallen.level();
+        Crawls.die(fallen);
+        Crawls.fresh(fallen);
+        Crawls.apocalypse(server);
+        ServerPlayer late = MockCrawlers.join(helper);
+        helper.succeedWhen(() -> {
+            for (ServerPlayer crawler : List.of(fallen, survivor, late)) {
+                helper.assertTrue(crawler.level() == server.getLevel(FLOOR_1), "a Crawler was left behind on "
+                        + crawler.level().dimension().identifier());
+                helper.assertTrue(crawler.level() != oldFloor, "the old Floor 1 is still in use");
+                helper.assertFalse(crawler.level().getBlockState(crawler.blockPosition().below()).isAir(), "no ground under a Crawler");
+            }
+        });
+    }
 }

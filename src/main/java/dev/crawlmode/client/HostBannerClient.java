@@ -41,7 +41,7 @@ public final class HostBannerClient {
 
     @SubscribeEvent
     static void onClientPayloads(RegisterClientPayloadHandlersEvent event) {
-        event.register(HostLinePayload.TYPE, (payload, context) -> BANNER.say(payload.text()));
+        event.register(HostLinePayload.TYPE, (payload, context) -> BANNER.say(payload.text(), payload.aside()));
     }
 
     @SubscribeEvent

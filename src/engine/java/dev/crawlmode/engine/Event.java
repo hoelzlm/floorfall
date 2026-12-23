@@ -1,5 +1,6 @@
 package dev.crawlmode.engine;
 
+import dev.crawlmode.engine.audience.KillStyle;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.Stairwell;
 import dev.crawlmode.engine.map.MapCell;
@@ -43,6 +44,8 @@ public sealed interface Event {
 
     record Triggered(UUID crawler, String trigger) implements Event {}
 
+    record Counted(UUID crawler, String kind) implements Event {}
+
     record SafeRoomDoorUsed(UUID crawler, DoorPos door) implements Event {}
 
     record SafeRoomExited(UUID crawler) implements Event {}
@@ -67,6 +70,16 @@ public sealed interface Event {
     record BuffetUsed(UUID crawler) implements Event {}
 
     record StatPointsSpent(UUID crawler, String stat, int points) implements Event {}
+
+    record KillSeen(UUID crawler, KillStyle style, double healthShare) implements Event {}
+
+    record KilledWith(UUID crawler, String weapon) implements Event {}
+
+    record CrawlerHurt(UUID crawler, double healthShare, boolean byOwnBlast) implements Event {}
+
+    record SponsorCrateDropped(UUID crawler, UUID crate) implements Event {}
+
+    record SponsorCrateOpened(UUID crawler, UUID crate) implements Event {}
 
     record ManaRestored(UUID crawler, double amount) implements Event {}
 

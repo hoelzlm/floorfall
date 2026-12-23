@@ -1,0 +1,114 @@
+package dev.crawlmode.client;
+
+import dev.crawlmode.CrawlMode;
+import dev.crawlmode.audience.SponsorCrates;
+import dev.crawlmode.client.creature.CreatureShape;
+import dev.crawlmode.engine.audience.AudienceView;
+import dev.crawlmode.engine.audience.Trend;
+import dev.crawlmode.network.AudiencePayload;
+import java.util.Locale;
+import java.util.Optional;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+
+@EventBusSubscriber(modid = CrawlMode.MOD_ID, value = Dist.CLIENT)
+public final class AudienceClient {
+    static final int ICON = 9;
+    private static final int MARGIN = 4;
+    private static final int PADDING = 3;
+    private static final int HEIGHT = 13;
+    private static final int BACKGROUND = 0xA0101018;
+    private static final int TEXT = 0xFFFFFFFF;
+    private static final double CATCH_UP = 0.2;
+
+    private static Optional<AudienceView> view = Optional.empty();
+    private static double counted;
+
+    private AudienceClient() {}
+
+    static Optional<AudienceView> view() {
+        return view;
+    }
+
+    static Identifier icon(Trend trend) {
+        return sprite(trend.name().toLowerCase(Locale.ROOT));
+    }
+
+    static Identifier eye() {
+        return sprite("eye");
+    }
+
+    private static Identifier sprite(String name) {
+        return Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "audience/" + name);
+    }
+
+    @SubscribeEvent
+    static void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        SponsorCrateRenderer.shapes().forEach((layer, id) -> event.registerLayerDefinition(layer, CreatureShape.read(id)::layer));
+    }
+
+    @SubscribeEvent
+    static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(SponsorCrates.TYPE.get(), SponsorCrateRenderer::new);
+    }
+
+    @SubscribeEvent
+    static void onRegisterPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
+        event.register(AudiencePayload.TYPE, (payload, context) -> context.enqueueWork(() -> receive(payload.view())));
+    }
+
+    private static void receive(Optional<AudienceView> received) {
+        if (view.isEmpty()) {
+            counted = received.map(AudienceView::viewers).orElse(0L);
+        }
+        view = received;
+    }
+
+    @SubscribeEvent
+    static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        view = Optional.empty();
+    }
+
+    @SubscribeEvent
+    static void onClientTick(ClientTickEvent.Post event) {
+        view.ifPresent(shown -> {
+            double left = shown.viewers() - counted;
+            counted = Math.abs(left) < 1 ? shown.viewers() : counted + left * CATCH_UP;
+        });
+    }
+
+    @SubscribeEvent
+    static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAbove(VanillaGuiLayers.HOTBAR, Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "audience"),
+                AudienceClient::drawHud);
+    }
+
+    private static void drawHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (view.isEmpty() || minecraft.player == null || minecraft.gui.screen() != null) {
+            return;
+        }
+        String count = AudienceView.count(Math.round(counted));
+        int width = 4 * PADDING + 2 * ICON + minecraft.font.width(count);
+        boolean mapInTheWay = FloorMapSettings.CORNER.get() == FloorMapSettings.Corner.TOP_LEFT;
+        int left = mapInTheWay ? graphics.guiWidth() - MARGIN - width : MARGIN;
+        int top = mapInTheWay ? graphics.guiHeight() - MARGIN - HEIGHT : MARGIN;
+        graphics.fill(left, top, left + width, top + HEIGHT, BACKGROUND);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, eye(), left + PADDING, top + 2, ICON, ICON);
+        graphics.text(minecraft.font, count, left + 2 * PADDING + ICON, top + PADDING, TEXT);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon(view.get().trend()), left + width - PADDING - ICON, top + 2,
+                ICON, ICON);
+    }
+}

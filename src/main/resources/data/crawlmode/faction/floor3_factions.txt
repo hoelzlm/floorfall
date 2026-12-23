@@ -1,15 +1,30 @@
-# Floor 3 Factions (villages ringed by ruins), loaded together with factions.txt. Lineup is provisional.
+# Floor 3 Factions (villages ringed by ruins), loaded together with factions.txt.
+
+ability slip_behind fade cooldown=130 windup=16 active=36 range=0-14 particle=minecraft:soul sound=minecraft:entity.illusioner.mirror_move
+ability slip_away fade cooldown=200 windup=12 active=30 range=0-5 below=75 particle=minecraft:soul sound=minecraft:entity.illusioner.mirror_move
+ability blunderbuss scatter cooldown=70 windup=24 active=6 range=1-9 damage=2 speed=1.2 look=shot particle=minecraft:smoke sound=minecraft:entity.firework_rocket.large_blast
+ability grasping_hand grasp cooldown=90 windup=18 range=3-18 damage=4 speed=0.32 look=hand particle=minecraft:soul_fire_flame sound=minecraft:entity.vex.charge
+
+ability pounce pounce cooldown=80 windup=14 active=20 range=3-9 damage=6 speed=0.6 particle=minecraft:cloud sound=minecraft:entity.fox.aggro
+ability tusk_toss toss cooldown=80 windup=16 active=8 range=0-3.6 damage=8 speed=0.75 particle=minecraft:poof sound=minecraft:entity.ravager.attack
+ability rubble_fling lob cooldown=130 windup=18 range=6-15 damage=6 radius=2.5 speed=0.6 look=rubble particle=minecraft:dust_plume sound=minecraft:entity.hoglin.angry
+ability bramble_snare erupt cooldown=100 windup=16 active=22 range=2-16 damage=4 radius=1.8 effect=minecraft:slowness:6:50 particle=minecraft:composter sound=minecraft:entity.evoker.prepare_attack
+
+ability ash_burst erupt cooldown=70 windup=16 active=24 range=1-13 damage=6 radius=1.8 particle=minecraft:flame sound=minecraft:entity.blaze.burn
+ability lantern_whirl whirl cooldown=140 windup=18 active=36 range=0-5 damage=5 radius=3 particle=minecraft:flame sound=minecraft:entity.breeze.charge
+ability lamp_ripple ripple cooldown=120 windup=22 active=36 range=0-9 damage=6 radius=10 particle=minecraft:small_flame sound=minecraft:block.bell.resonate
+
 faction ghost_bandits floor=3 name="Ghost Bandits"
-mob ghost_bandits grunt entity=minecraft:skeleton name="Ghost Cutthroat" health=16 damage=4 weight=60 mainhand=minecraft:iron_sword head=minecraft:leather_helmet
-mob ghost_bandits elite entity=minecraft:stray name="Ghost Highwayman" health=36 damage=6 weight=28 mainhand=minecraft:bow chest=minecraft:chainmail_chestplate
-mob ghost_bandits shaman entity=minecraft:evoker name="Ghost Fence" health=28 damage=3 weight=12 ability=heal_allies ability=rally
+mob ghost_bandits grunt entity=crawlmode:ghost_cutthroat name="Ghost Cutthroat" health=16 damage=4 weight=60 ability=slip_behind
+mob ghost_bandits elite entity=crawlmode:ghost_highwayman name="Ghost Highwayman" health=36 damage=6 weight=28 ability=blunderbuss
+mob ghost_bandits shaman entity=crawlmode:ghost_fence name="Ghost Fence" health=28 damage=3 weight=12 ability=slip_away ability=heal_allies ability=grasping_hand
 
 faction wild_beasts floor=3 name="Ruin Beasts"
-mob wild_beasts grunt entity=minecraft:spider name="Ruin Skitterer" health=15 damage=3 weight=60
-mob wild_beasts elite entity=minecraft:ravager name="Tusk Charger" health=44 damage=7 weight=28
-mob wild_beasts shaman entity=minecraft:witch name="Beastcaller" health=26 damage=2 weight=12 ability=rally ability=fireball
+mob wild_beasts grunt entity=crawlmode:rubble_prowler name="Rubble Prowler" health=15 damage=3 weight=60 ability=pounce
+mob wild_beasts elite entity=crawlmode:tusk_breaker name="Tusk Breaker" health=44 damage=7 weight=28 ability=tusk_toss ability=rubble_fling
+mob wild_beasts shaman entity=crawlmode:beastcaller name="Beastcaller" health=26 damage=2 weight=12 ability=rally ability=bramble_snare
 
 faction ash_cult floor=3 name="Cult of the Ashen Lamp"
-mob ash_cult grunt entity=minecraft:zombie name="Ashen Acolyte" health=15 damage=3 weight=60 mainhand=minecraft:stone_axe chest=minecraft:leather_chestplate
-mob ash_cult elite entity=minecraft:husk name="Lamp Zealot" health=34 damage=6 weight=28 mainhand=minecraft:iron_sword head=minecraft:iron_helmet
-mob ash_cult shaman entity=minecraft:witch name="Lamp Oracle" health=26 damage=2 weight=12 ability=heal_allies ability=fireball
+mob ash_cult grunt entity=crawlmode:ashen_acolyte name="Ashen Acolyte" health=15 damage=3 weight=60 ability=ash_burst
+mob ash_cult elite entity=crawlmode:lamp_zealot name="Lamp Zealot" health=34 damage=6 weight=28 ability=lantern_whirl
+mob ash_cult shaman entity=crawlmode:lamp_oracle name="Lamp Oracle" health=26 damage=2 weight=12 ability=heal_allies ability=lamp_ripple ability=fireball

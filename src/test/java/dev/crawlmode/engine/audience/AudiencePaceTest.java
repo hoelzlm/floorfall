@@ -1,0 +1,91 @@
+package dev.crawlmode.engine.audience;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.crawlmode.engine.floorgen.FloorSpec;
+import java.util.Set;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+class AudiencePaceTest {
+    private static final UUID CRAWLER = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    private static final int SECOND = 20;
+    private static final int FIGHTS = 12;
+    private static final int KILLS_IN_A_FIGHT = 5;
+    private static final int SECONDS_BETWEEN_FIGHTS = 240;
+
+    private long now;
+    private int floor = 1;
+    private double presence;
+    private int crates;
+    private final Audience audience = new Audience(AudienceRulesTest.shipped(), () -> now, new Stage() {
+        @Override
+        public int floor(UUID crawler) {
+            return floor;
+        }
+
+        @Override
+        public double growth(UUID crawler) {
+            return presence;
+        }
+
+        @Override
+        public boolean canReceiveCrate(UUID crawler) {
+            return true;
+        }
+    });
+
+    private void pass(int seconds) {
+        for (int i = 0; i < seconds; i++) {
+            now += SECOND;
+            if (!audience.tick(Set.of(CRAWLER)).isEmpty()) {
+                audience.crateDropped(CRAWLER, UUID.randomUUID());
+                crates++;
+            }
+        }
+    }
+
+    private void playFloor(boolean daring) {
+        for (int fight = 0; fight < FIGHTS; fight++) {
+            pass(SECONDS_BETWEEN_FIGHTS);
+            for (int kill = 0; kill < KILLS_IN_A_FIGHT; kill++) {
+                pass(8);
+                audience.killed(CRAWLER, daring && kill % 2 == 0 ? KillStyle.EXPLOSION : KillStyle.WEAPON,
+                        daring && kill == 4 ? 0.2 : 1);
+            }
+            if (daring && fight % 3 == 0) {
+                audience.killedWith(CRAWLER, floor + "/" + fight);
+                audience.silly(CRAWLER);
+            }
+        }
+        for (int boss = 0; boss < 2; boss++) {
+            pass(SECONDS_BETWEEN_FIGHTS);
+            audience.bossKilled(CRAWLER);
+            pass(1);
+        }
+    }
+
+    private int[] cratesAfterEachFloor(boolean daring) {
+        audience.begin(CRAWLER);
+        int[] after = new int[FloorSpec.ALL.size()];
+        for (FloorSpec spec : FloorSpec.ALL) {
+            floor = spec.floor();
+            playFloor(daring);
+            after[spec.floor() - 1] = crates;
+        }
+        return after;
+    }
+
+    @Test
+    void aDaringCrawlerEarnsTwoToFourCratesOnFloorOneAndFiveToSevenInAll() {
+        int[] after = cratesAfterEachFloor(true);
+        String pace = after[0] + ", " + after[1] + ", " + after[2] + ", " + audience.view(CRAWLER).orElseThrow().viewers();
+        assertTrue(after[0] >= 2 && after[0] <= 4, pace);
+        assertTrue(after[2] >= 5 && after[2] <= 7, pace);
+    }
+
+    @Test
+    void aCarefulCrawlerStillMeetsASponsorOnFloorOne() {
+        assertTrue(cratesAfterEachFloor(false)[0] >= 1);
+    }
+}
