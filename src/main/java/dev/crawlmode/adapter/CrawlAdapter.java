@@ -83,6 +83,11 @@ public final class CrawlAdapter {
                 apply(engine.handle(e));
             }
         });
+        SpellAdapter.register(modBus, e -> {
+            if (engine != null) {
+                apply(engine.handle(e));
+            }
+        });
         AudienceAdapter.register(modBus, e -> {
             if (engine != null) {
                 apply(engine.handle(e));
@@ -276,6 +281,7 @@ public final class CrawlAdapter {
                 .withAchievements(AchievementAdapter.load())
                 .withFloorMap(FloorMapAdapter.config())
                 .withProgression(ProgressionAdapter.loadRules())
+                .withSpells(SpellAdapter.rules())
                 .withAudience(audienceRules)
                 .withArmourSet(Arsenal.shipped().armour());
         SafeRoomAdapter.plannedDoors().forEach((floor, doors) -> {
@@ -416,6 +422,12 @@ public final class CrawlAdapter {
                 case Effect.UpdateMapDots dots -> FloorMapAdapter.showDots(server, dots);
                 case Effect.ShowCharacterSheet show -> ProgressionAdapter.show(server, show);
                 case Effect.ClearCharacterSheet clear -> ProgressionAdapter.clear(server, clear);
+                case Effect.CastSpell cast -> SpellAdapter.cast(server, cast, e -> apply(engine.handle(e)));
+                case Effect.SpellRefused refused -> SpellAdapter.refuse(server, refused);
+                case Effect.TomeStudied studied -> SpellAdapter.study(server, studied);
+                case Effect.SpellRankedUp up -> SpellAdapter.rankUp(server, up);
+                case Effect.ShowSpellbook show -> SpellAdapter.show(server, show);
+                case Effect.ClearSpellbook clear -> SpellAdapter.clear(server, clear);
                 case Effect.ShowAudience show -> AudienceAdapter.show(server, show);
                 case Effect.ClearAudience clear -> AudienceAdapter.clear(server, clear);
                 case Effect.DropSponsorCrate drop -> dropCrate(drop);

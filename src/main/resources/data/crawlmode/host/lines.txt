@@ -42,6 +42,14 @@ level-up: Welcome to Level {level}! Fresh Stat points are waiting on your charac
 level-up: Level {level}, live on air! Stronger, faster, and still wearing that outfit. Go pick your Stats!
 level-up: Ding! Level {level}! Somebody out there just lost a bet on you. Your character sheet has points to spend!
 
+# {spell} becomes the name of the Spell, {rank} the rank reached.
+spell.learned: You can cast {spell} now! No diploma, no safety briefing. The audience in the front row is moving back!
+spell.learned: {spell}! A contestant who reads! We had a whole segment planned about how you do not!
+spell.learned: Ooh, {spell}! Point it away from your face, contestant. Or do not. Either way we are filming!
+spell.rank-up: {spell} is rank {rank} now! Practice makes perfect, and perfect makes excellent television!
+spell.rank-up: Rank {rank}! Your {spell} just got worse for everybody else. Lovely!
+spell.rank-up: {spell}, rank {rank}! The monsters have asked for a union representative!
+
 # The Audience. These wait behind every other line and keep their distance (chatter in audience/audience.txt).
 # audience.<moment> is said of a big moment; plain kills get none. {viewers} and {sponsor} work in audience.milestone.
 audience.new-weapon: New toy, new trick! Variety, contestant, is why they have not changed the channel!

@@ -70,6 +70,14 @@ public sealed interface Event {
 
     record StatPointsSpent(UUID crawler, String stat, int points) implements Event {}
 
+    record SpellTomeRead(UUID crawler, String spell) implements Event {}
+
+    record SpellCastAsked(UUID crawler) implements Event {}
+
+    record SpellsCycled(UUID crawler, int steps) implements Event {}
+
+    record SpellResolved(UUID crawler, String spell, boolean tookHold) implements Event {}
+
     record KillSeen(UUID crawler, KillStyle style, double healthShare) implements Event {}
 
     record KilledWith(UUID crawler, String weapon) implements Event {}

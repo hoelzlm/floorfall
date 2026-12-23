@@ -29,6 +29,7 @@ public final class CharacterSheetClient {
     private static final int MARGIN = 4;
     private static final int WIDTH = 84;
     private static final int HEIGHT = 34;
+    static final int TAKEN_WIDTH = WIDTH + 2 * MARGIN;
     private static final int EXPERIENCE_TOP = 10;
     private static final int EXPERIENCE_HEIGHT = 5;
     private static final int MANA_TOP = 17;

@@ -4,6 +4,10 @@ import dev.crawlmode.engine.aids.Area;
 import dev.crawlmode.engine.audience.AudienceView;
 import dev.crawlmode.engine.audience.CrateLanding;
 import dev.crawlmode.engine.audience.SponsorGift;
+import dev.crawlmode.engine.magic.Refusal;
+import dev.crawlmode.engine.magic.SpellStrength;
+import dev.crawlmode.engine.magic.Spellbook;
+import dev.crawlmode.engine.magic.TomeOutcome;
 import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapDot;
 import dev.crawlmode.engine.map.MapSpan;
@@ -82,6 +86,18 @@ public sealed interface Effect {
     record ShowCharacterSheet(UUID crawler, CharacterSheet sheet) implements Effect {}
 
     record ClearCharacterSheet(UUID crawler) implements Effect {}
+
+    record TomeStudied(UUID crawler, String spell, TomeOutcome outcome) implements Effect {}
+
+    record CastSpell(UUID crawler, String spell, SpellStrength strength) implements Effect {}
+
+    record SpellRefused(UUID crawler, Refusal reason) implements Effect {}
+
+    record SpellRankedUp(UUID crawler, String spell, int rank) implements Effect {}
+
+    record ShowSpellbook(UUID crawler, Spellbook book) implements Effect {}
+
+    record ClearSpellbook(UUID crawler) implements Effect {}
 
     record ShowAudience(UUID crawler, AudienceView view) implements Effect {}
 
