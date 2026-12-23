@@ -26,6 +26,8 @@ final class WeaponAbilities {
     private static final double LUNGE_LIFT = 0.15;
     private static final double LUNGE_MARGIN = 0.7;
     private static final int CHILL_AMPLIFIER = 3;
+    private static final double MUZZLE_BELOW_THE_EYE = 0.3;
+    private static final double MUZZLE_AHEAD = 1.2;
     private static final int FROST_FLAKES = 90;
     private static final float HOOK_SPEED = 2.2F;
     private static final float BOOMERANG_SPEED = 1.3F;
@@ -63,6 +65,10 @@ final class WeaponAbilities {
                 yield true;
             }
         };
+    }
+
+    private static Vec3 muzzle(ServerPlayer crawler) {
+        return crawler.getEyePosition().add(0, -MUZZLE_BELOW_THE_EYE, 0).add(crawler.getLookAngle().scale(MUZZLE_AHEAD));
     }
 
     static boolean strike(ServerLevel level, LivingEntity monster, Entity direct, Entity crawler, double damage) {
@@ -145,7 +151,7 @@ final class WeaponAbilities {
         LivingEntity first = aimed.get();
         List<LivingEntity> monsters = Stream.concat(Stream.of(first),
                 Targets.monstersSeen(first, level, chain.jump() * chain.most()).stream().filter(m -> m != first)).toList();
-        Vec3 from = crawler.getEyePosition().add(0, -0.3, 0);
+        Vec3 from = muzzle(crawler);
         for (int index : Aim.chain(monsters.stream().map(Targets::middle).toList(), 0, chain.jump(), chain.most())) {
             LivingEntity monster = monsters.get(index);
             Vec3 to = monster.getBoundingBox().getCenter();
@@ -164,7 +170,7 @@ final class WeaponAbilities {
             monster.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, CHILL_AMPLIFIER), crawler);
             Show.puff(level, ParticleTypes.SNOWFLAKE, monster.getBoundingBox().getCenter(), 15, 0.4, 0.05);
         }
-        Vec3 mouth = crawler.getEyePosition().add(0, -0.3, 0).add(crawler.getLookAngle().scale(0.6));
+        Vec3 mouth = muzzle(crawler);
         for (int i = 0; i < FROST_FLAKES; i++) {
             Vec3 flight = crawler.getLookAngle().add(crawler.getRandom().triangle(0, 0.6),
                     crawler.getRandom().triangle(0, 0.35), crawler.getRandom().triangle(0, 0.6)).scale(0.6);

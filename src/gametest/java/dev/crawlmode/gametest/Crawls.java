@@ -1,6 +1,5 @@
 package dev.crawlmode.gametest;
 
-import dev.crawlmode.CrawlMode;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorSpec;
@@ -30,6 +29,14 @@ public final class Crawls {
         run(crawler.createCommandSourceStack(), "crawlgame fresh");
     }
 
+    public static void skipTimer(MinecraftServer server, int minutesLeft) {
+        run(server.createCommandSourceStack(), "crawlgame skip " + minutesLeft);
+    }
+
+    public static void useStairwell(ServerPlayer crawler) {
+        run(crawler.level().getServer().createCommandSourceStack().withEntity(crawler), "stairwell");
+    }
+
     public static void walkIntoFactionArea(ServerPlayer crawler, int floor) {
         FloorSpec spec = FloorSpec.forFloor(floor).orElseThrow();
         long seed = spec.seedFor(crawler.level().getServer().overworld().getSeed());
@@ -50,10 +57,8 @@ public final class Crawls {
 
     static void end(MinecraftServer server) {
         ServerPlayer last = MockCrawlers.join(server.overworld());
-        if (last.level().dimension().identifier().getNamespace().equals(CrawlMode.MOD_ID)) {
-            die(last);
-            fresh(last);
-        }
+        die(last);
+        fresh(last);
         MockCrawlers.leaveAll(server);
     }
 

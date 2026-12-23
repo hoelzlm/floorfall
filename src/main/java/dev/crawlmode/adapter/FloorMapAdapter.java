@@ -1,5 +1,6 @@
 package dev.crawlmode.adapter;
 
+import dev.crawlmode.CrawlMode;
 import dev.crawlmode.client.FloorMapClient;
 import dev.crawlmode.client.FloorMapSettings;
 import dev.crawlmode.engine.Effect;
@@ -7,7 +8,6 @@ import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.map.DotKind;
 import dev.crawlmode.engine.map.FloorMapConfig;
 import dev.crawlmode.engine.map.Sighting;
-import dev.crawlmode.network.CrawlPayloads;
 import dev.crawlmode.network.MapDoorsPayload;
 import dev.crawlmode.network.MapDotsPayload;
 import dev.crawlmode.network.PaintMapAreaPayload;
@@ -117,7 +117,7 @@ final class FloorMapAdapter {
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = CrawlPayloads.registrar(event);
+        PayloadRegistrar registrar = event.registrar(CrawlMode.PROTOCOL_VERSION);
         toClient(registrar, RevealMapPayload.TYPE, RevealMapPayload.CODEC, FloorMapClient::receive);
         toClient(registrar, PaintMapAreaPayload.TYPE, PaintMapAreaPayload.CODEC, FloorMapClient::receive);
         toClient(registrar, MapDoorsPayload.TYPE, MapDoorsPayload.CODEC, FloorMapClient::receive);

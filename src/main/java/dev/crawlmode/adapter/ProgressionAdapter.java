@@ -3,17 +3,13 @@ package dev.crawlmode.adapter;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
+import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.progression.Bonus;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.ProgressionRules;
 import dev.crawlmode.network.CharacterSheetPayload;
-import dev.crawlmode.network.CrawlPayloads;
 import dev.crawlmode.network.SpendStatPointsPayload;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
+import java.io.StringReader;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -66,7 +62,7 @@ final class ProgressionAdapter {
     }
 
     static void register(IEventBus modBus, Consumer<Event> sink) {
-        modBus.addListener((RegisterPayloadHandlersEvent event) -> CrawlPayloads.registrar(event)
+        modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(CrawlMode.PROTOCOL_VERSION)
                 .playToClient(CharacterSheetPayload.TYPE, CharacterSheetPayload.CODEC)
                 .playToServer(SpendStatPointsPayload.TYPE, SpendStatPointsPayload.CODEC,
                         (payload, context) -> context.enqueueWork(() -> sink.accept(new Event.StatPointsSpent(
@@ -74,14 +70,7 @@ final class ProgressionAdapter {
     }
 
     static ProgressionRules loadRules() {
-        try (InputStream in = ProgressionAdapter.class.getResourceAsStream(RULES_RESOURCE)) {
-            if (in == null) {
-                throw new IllegalStateException("Missing " + RULES_RESOURCE);
-            }
-            return ProgressionRules.load(new InputStreamReader(in, StandardCharsets.UTF_8));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        return ProgressionRules.load(new StringReader(DataFile.read(RULES_RESOURCE).text()));
     }
 
     static void show(MinecraftServer server, Effect.ShowCharacterSheet show) {

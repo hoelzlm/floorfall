@@ -7,6 +7,7 @@ import dev.crawlmode.engine.progression.Stat;
 import dev.crawlmode.network.SpendStatPointsPayload;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.time.Duration;
 import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
@@ -39,6 +40,7 @@ final class CharacterSheetScreen extends Screen {
     private static final int ICON_SIZE = 16;
     private static final int BUTTON_SIZE = 17;
     private static final int MANY_POINTS = 5;
+    private static final Duration TOOLTIP_DELAY = Duration.ofMillis(700);
     private static final int TEXT = 0xFFFFFFFF;
     private static final int QUIET_TEXT = 0xFFB4B4C0;
     private static final int POINTS_TEXT = 0xFFFFD04A;
@@ -69,10 +71,12 @@ final class CharacterSheetScreen extends Screen {
     @Override
     protected void init() {
         for (Stat stat : Stat.values()) {
-            buttons.put(stat, addRenderableWidget(Button.builder(Component.literal("+"), button -> spend(stat))
+            Button raise = addRenderableWidget(Button.builder(Component.literal("+"), button -> spend(stat))
                     .bounds(left() + PANEL_WIDTH - PADDING - BUTTON_SIZE - 4, rowTop(stat) + 4, BUTTON_SIZE, BUTTON_SIZE)
                     .tooltip(Tooltip.create(Component.translatable(key(stat, "tooltip"))))
-                    .build()));
+                    .build());
+            raise.setTooltipDelay(TOOLTIP_DELAY);
+            buttons.put(stat, raise);
         }
         refreshButtons();
     }

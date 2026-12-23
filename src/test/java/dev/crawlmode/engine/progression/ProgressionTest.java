@@ -182,6 +182,15 @@ class ProgressionTest {
     }
 
     @Test
+    void restoredManaFillsThePoolButNeverOverfillsIt() {
+        progression.spendMana(CRAWLER, 30);
+        progression.restoreMana(CRAWLER, 20);
+        assertEquals(30, sheet().mana());
+        progression.restoreMana(CRAWLER, 20);
+        assertEquals(40, sheet().mana());
+    }
+
+    @Test
     void manaDoesNotComeBackWhileTheCrawlerIsAway() {
         progression.tick(0, Set.of(CRAWLER));
         progression.spendMana(CRAWLER, 30);

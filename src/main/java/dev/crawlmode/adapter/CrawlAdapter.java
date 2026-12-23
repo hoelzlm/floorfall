@@ -207,7 +207,7 @@ public final class CrawlAdapter {
     }
 
     private static void onTravel(EntityTravelToDimensionEvent event) {
-        if (engine != null && engine.apocalypseHappened()
+        if (engine != null && !engine.mayTravelOut(event.getEntity().getUUID())
                 && !event.getDimension().identifier().getNamespace().equals(CrawlMode.MOD_ID)) {
             event.setCanceled(true);
         }

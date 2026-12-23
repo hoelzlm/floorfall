@@ -517,6 +517,10 @@ public final class CrawlEngine {
         return apocalypseHappened;
     }
 
+    public boolean mayTravelOut(UUID traveller) {
+        return !apocalypseHappened || winners.contains(traveller);
+    }
+
     public List<Effect> tick() {
         progression.ifPresent(p -> p.tick(clock.nowTicks(), crawlers));
         List<Effect> effects = new ArrayList<>(apocalypseTick());
