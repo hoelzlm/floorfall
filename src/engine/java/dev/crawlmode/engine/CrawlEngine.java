@@ -2,6 +2,8 @@ package dev.crawlmode.engine;
 
 import dev.crawlmode.engine.aids.Area;
 import dev.crawlmode.engine.aids.StairwellAids;
+import dev.crawlmode.engine.magic.SpellRules;
+import dev.crawlmode.engine.magic.Spellcasting;
 import dev.crawlmode.engine.map.FloorMap;
 import dev.crawlmode.engine.map.FloorMapConfig;
 import dev.crawlmode.engine.map.MapCell;
@@ -49,6 +51,7 @@ public final class CrawlEngine {
     private final Map<Integer, List<MapCell>> safeRoomDoorCells = new HashMap<>();
     private FloorMapConfig floorMapConfig = FloorMapConfig.DEFAULT;
     private Optional<Progression> progression = Optional.empty();
+    private Optional<Spellcasting> spellcasting = Optional.empty();
 
     public CrawlEngine(Clock clock, CrawlConfig config) {
         this(clock, config, HostLineSource.SILENT);
@@ -92,11 +95,12 @@ public final class CrawlEngine {
     }
 
     public List<Effect> handle(Event event) {
-        return withProgressionUpdates(respond(event));
+        return withUpdates(respond(event));
     }
 
-    private List<Effect> withProgressionUpdates(List<Effect> effects) {
+    private List<Effect> withUpdates(List<Effect> effects) {
         List<Effect> all = new ArrayList<>(effects);
+        spellcasting.ifPresent(s -> all.addAll(s.updates(host, clock.nowTicks())));
         progression.ifPresent(p -> all.addAll(p.updates(host)));
         return all;
     }
@@ -113,6 +117,7 @@ public final class CrawlEngine {
                 floorTimer.advance(clock.nowTicks(), !crawlers.isEmpty());
                 crawlers.add(joined.crawler());
                 progression.ifPresent(p -> p.showAgain(joined.crawler()));
+                spellcasting.ifPresent(s -> s.showAgain(joined.crawler()));
                 if (winners.contains(joined.crawler())) {
                     yield List.of();
                 }
@@ -123,6 +128,7 @@ public final class CrawlEngine {
                     int floor = Math.max(timerFloor, floorOf.getOrDefault(joined.crawler(), timerFloor));
                     floorOf.put(joined.crawler(), floor);
                     progression.ifPresent(p -> p.begin(joined.crawler()));
+                    spellcasting.ifPresent(s -> s.begin(joined.crawler()));
                     List<Effect> effects = new ArrayList<>();
                     effects.add(new Effect.PullToFloor(joined.crawler(), floor));
                     effects.addAll(resendMap(joined.crawler()));
@@ -165,6 +171,15 @@ public final class CrawlEngine {
                 progression.ifPresent(p -> p.spendPoints(spent.crawler(), spent.stat(), spent.points()));
                 yield List.of();
             }
+            case Event.SpellTomeRead read -> spellcasting.map(s -> s.readTome(read.crawler(), read.spell())).orElse(List.of());
+            case Event.SpellCastAsked asked -> spellcasting
+                    .map(s -> s.cast(asked.crawler(), isInSafeRoom(asked.crawler()), clock.nowTicks())).orElse(List.of());
+            case Event.SpellsCycled cycled -> {
+                spellcasting.ifPresent(s -> s.cycle(cycled.crawler(), cycled.steps()));
+                yield List.of();
+            }
+            case Event.SpellResolved resolved -> spellcasting
+                    .map(s -> s.resolve(resolved.crawler(), resolved.spell(), resolved.tookHold())).orElse(List.of());
             case Event.Triggered triggered -> unlock(triggered.crawler(), triggered.trigger());
         };
     }
@@ -172,6 +187,15 @@ public final class CrawlEngine {
     public CrawlEngine withProgression(ProgressionRules rules) {
         this.progression = Optional.of(new Progression(rules));
         return this;
+    }
+
+    public CrawlEngine withSpells(SpellRules rules) {
+        this.spellcasting = Optional.of(new Spellcasting(rules, progression.orElseThrow()));
+        return this;
+    }
+
+    public Map<String, Integer> spellCasts(UUID crawler) {
+        return spellcasting.map(s -> s.casts(crawler)).orElse(Map.of());
     }
 
     private int currentFloor(UUID crawler) {
@@ -332,6 +356,7 @@ public final class CrawlEngine {
         }
         if (elimination.mode() == EliminationConfig.Mode.RESPAWN) {
             progression.ifPresent(p -> p.showAgain(crawler));
+            spellcasting.ifPresent(s -> s.showAgain(crawler));
             return List.of(new Effect.PullToFloor(crawler, currentFloor(crawler)));
         }
         return eliminate(crawler);
@@ -351,6 +376,7 @@ public final class CrawlEngine {
     private List<Effect> eliminate(UUID crawler) {
         eliminated.add(crawler);
         progression.ifPresent(p -> p.end(crawler));
+        spellcasting.ifPresent(s -> s.end(crawler));
         onLanding.remove(crawler);
         floorOf.remove(crawler);
         List<Effect> effects = new ArrayList<>(deleteMap(crawler));
@@ -436,6 +462,7 @@ public final class CrawlEngine {
             effects.add(new Effect.DiscardFloor(floor));
         }
         progression.ifPresent(Progression::endAll);
+        spellcasting.ifPresent(Spellcasting::endAll);
         eliminated.clear();
         winners.clear();
         apocalypseHappened = false;
@@ -504,7 +531,7 @@ public final class CrawlEngine {
         progression.ifPresent(p -> p.tick(clock.nowTicks(), crawlers));
         List<Effect> effects = new ArrayList<>(apocalypseTick());
         effects.addAll(floorTick());
-        return withProgressionUpdates(effects);
+        return withUpdates(effects);
     }
 
     private List<Effect> floorTick() {
@@ -601,6 +628,7 @@ public final class CrawlEngine {
         if (floor == FINAL_FLOOR) {
             winners.add(crawler);
             progression.ifPresent(p -> p.end(crawler));
+            spellcasting.ifPresent(s -> s.end(crawler));
             floorOf.remove(crawler);
             List<Effect> effects = new ArrayList<>(deleteMap(crawler));
             effects.addAll(leaveSafeRoom(crawler));
@@ -653,6 +681,7 @@ public final class CrawlEngine {
             effects.add(new Effect.PullToFloor(crawler, 1));
             floorOf.put(crawler, 1);
             progression.ifPresent(p -> p.begin(crawler));
+            spellcasting.ifPresent(s -> s.begin(crawler));
             host.lineFor("apocalypse").ifPresent(line -> effects.add(new Effect.HostSays(crawler, line)));
         }
         return effects;

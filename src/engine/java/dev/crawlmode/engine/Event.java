@@ -60,4 +60,12 @@ public sealed interface Event {
     record BuffetUsed(UUID crawler) implements Event {}
 
     record StatPointsSpent(UUID crawler, String stat, int points) implements Event {}
+
+    record SpellTomeRead(UUID crawler, String spell) implements Event {}
+
+    record SpellCastAsked(UUID crawler) implements Event {}
+
+    record SpellsCycled(UUID crawler, int steps) implements Event {}
+
+    record SpellResolved(UUID crawler, String spell, boolean tookHold) implements Event {}
 }
