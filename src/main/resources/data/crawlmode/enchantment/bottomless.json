@@ -1,0 +1,35 @@
+{
+  "description": {
+    "translate": "enchantment.crawlmode.bottomless"
+  },
+  "supported_items": "#crawlmode:enchantable/arrow",
+  "weight": 2,
+  "max_level": 3,
+  "min_cost": {
+    "base": 15,
+    "per_level_above_first": 15
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 15
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ],
+  "exclusive_set": "minecraft:infinity",
+  "effects": {
+    "minecraft:ammo_use": [
+      {
+        "effect": {
+          "type": "minecraft:remove_binomial",
+          "chance": {
+            "type": "minecraft:linear",
+            "base": 0.25,
+            "per_level_above_first": 0.2
+          }
+        }
+      }
+    ]
+  }
+}

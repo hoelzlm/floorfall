@@ -2,10 +2,7 @@
   "description": {
     "translate": "enchantment.crawlmode.seeking"
   },
-  "supported_items": [
-    "minecraft:bow",
-    "minecraft:trident"
-  ],
+  "supported_items": "#crawlmode:enchantable/projectile",
   "weight": 2,
   "max_level": 2,
   "min_cost": {
@@ -20,7 +17,25 @@
   "slots": [
     "mainhand"
   ],
+  "exclusive_set": [
+    "crawlmode:cheap_seats",
+    "minecraft:piercing"
+  ],
   "effects": {
+    "minecraft:projectile_spawned": [
+      {
+        "effect": {
+          "type": "crawlmode:seek",
+          "degrees_per_block": {
+            "type": "minecraft:linear",
+            "base": 4.0,
+            "per_level_above_first": 4.0
+          },
+          "cone_degrees": 45.0,
+          "reach": 24.0
+        }
+      }
+    ],
     "minecraft:post_attack": [
       {
         "enchanted": "attacker",
@@ -40,6 +55,12 @@
           },
           "min_amplifier": 0.0,
           "max_amplifier": 0.0
+        },
+        "requirements": {
+          "type": "minecraft:damage_source_properties",
+          "predicate": {
+            "is_direct": false
+          }
         }
       }
     ]
