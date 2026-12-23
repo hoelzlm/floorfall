@@ -22,33 +22,45 @@ repositories {
 
 sourceSets {
     engine
+    gametest {
+        compileClasspath += main.output + engine.output
+        runtimeClasspath += main.output + engine.output
+    }
 }
 
 neoForge {
     version = project.neo_version
-
-    runs {
-        client {
-            client()
-            environment 'XDG_SESSION_TYPE', 'x11'
-            environment 'WAYLAND_DISPLAY', ''
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-        }
-        server {
-            server()
-            programArgument '--nogui'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-        }
-        gameTestServer {
-            type = 'gameTestServer'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-        }
-    }
+    addModdingDependenciesTo(sourceSets.gametest)
 
     mods {
         "${mod_id}" {
             sourceSet sourceSets.main
             sourceSet sourceSets.engine
+        }
+        "${mod_id}_with_game_tests" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.engine
+            sourceSet sourceSets.gametest
+        }
+    }
+
+    runs {
+        client {
+            client()
+            loadedMods = [mods[project.mod_id]]
+            environment 'XDG_SESSION_TYPE', 'x11'
+            environment 'WAYLAND_DISPLAY', ''
+        }
+        server {
+            server()
+            loadedMods = [mods[project.mod_id]]
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            loadedMods = [mods["${project.mod_id}_with_game_tests"]]
+            gameDirectory = layout.buildDirectory.dir('gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
     }
 }
@@ -101,11 +113,12 @@ tasks.withType(Test).configureEach {
     useJUnitPlatform()
     systemProperty 'crawl.engine.classes', sourceSets.engine.output.classesDirs.asPath
     systemProperty 'crawl.main.classes', sourceSets.main.output.classesDirs.asPath
-    systemProperty 'crawl.source.dirs', ['src/engine/java', 'src/main/java', 'src/test/java'].collect { file(it).path }.join(File.pathSeparator)
+    systemProperty 'crawl.source.dirs', ['src/engine/java', 'src/main/java', 'src/test/java', 'src/gametest/java'].collect { file(it).path }.join(File.pathSeparator)
     dependsOn 'classes', 'engineClasses'
 }
 
 apply from: 'gradle/smoke.gradle'
+apply from: 'gradle/gametest.gradle'
 
 tasks.withType(ProcessResources).configureEach {
     var replaceProperties = [
