@@ -48,7 +48,7 @@ final class BossAdapter {
 
     static void register(Consumer<Event> lootGranted) {
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent event) -> {
-            if (!(event.getEntity() instanceof Mob mob) || !(event.getSource().getEntity() instanceof ServerPlayer killer)
+            if (!(event.getEntity() instanceof Mob mob) || !(KillCredit.of(event).orElse(null) instanceof ServerPlayer killer)
                     || !(mob.level() instanceof ServerLevel level)) {
                 return;
             }
