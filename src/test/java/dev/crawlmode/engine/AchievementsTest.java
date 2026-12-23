@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.faction.Rank;
 import java.io.InputStreamReader;
 import java.io.StringReader;
@@ -37,6 +38,7 @@ class AchievementsTest {
                 TABLES, bound -> 0).withAchievements(Achievements.load(new StringReader(data)));
         engine.handle(new Event.CrawlerJoined(CARL));
         engine.handle(new Event.CrawlerJoined(DONUT));
+        engine.handle(new Event.ApocalypseCommanded());
         return engine;
     }
 
@@ -104,14 +106,79 @@ class AchievementsTest {
         assertTrue(unlocked(engine.tick(), "w"));
     }
 
+    private static CrawlEngine singlePlayer(String data) {
+        CrawlEngine engine = new CrawlEngine(new FakeClock(), new CrawlConfig(72_000), HostLineSource.SILENT, TABLES,
+                bound -> 0, new EliminationConfig(EliminationConfig.Mode.PERMANENT, true))
+                .withAchievements(Achievements.load(new StringReader(data)));
+        engine.handle(new Event.CrawlerJoined(CARL));
+        engine.handle(new Event.ApocalypseCommanded());
+        return engine;
+    }
+
+    private static void startAFreshCrawl(CrawlEngine engine) {
+        engine.handle(new Event.CrawlerDied(CARL));
+        engine.handle(new Event.FreshCrawlChosen(CARL));
+        engine.handle(new Event.ApocalypseCommanded());
+    }
+
+    private static List<Effect> count(CrawlEngine engine, int times) {
+        List<Effect> effects = List.of();
+        for (int i = 0; i < times; i++) {
+            effects = engine.handle(new Event.Counted(CARL, "kill.grunt"));
+        }
+        return effects;
+    }
+
+    @Test
+    void aFreshCrawlCanUnlockEveryAchievementAgain() {
+        var engine = singlePlayer(DATA);
+        engine.handle(new Event.MobKilled(CARL, Rank.GRUNT));
+        startAFreshCrawl(engine);
+
+        assertTrue(unlocked(engine.handle(new Event.MobKilled(CARL, Rank.GRUNT)), "first-grunt"));
+    }
+
+    @Test
+    void doingAThingOftenEnoughUnlocksItsMilestone() {
+        var engine = singlePlayer("ten | kill.grunt.10 | silver | Ten!");
+
+        assertTrue(count(engine, 9).isEmpty());
+        assertTrue(unlocked(count(engine, 1), "ten"));
+    }
+
+    @Test
+    void aFreshCrawlCountsFromZero() {
+        var engine = singlePlayer("ten | kill.grunt.10 | silver | Ten!");
+        count(engine, 6);
+        startAFreshCrawl(engine);
+
+        assertTrue(count(engine, 9).isEmpty());
+        assertTrue(unlocked(count(engine, 1), "ten"));
+    }
+
+    @Test
+    void aFeatBeforeTheApocalypseUnlocksNothingAndCanBeEarnedInTheCrawl() {
+        CrawlEngine engine = new CrawlEngine(new FakeClock(), new CrawlConfig(72_000), HostLineSource.SILENT, TABLES, bound -> 0)
+                .withAchievements(Achievements.load(new StringReader(DATA + "ten | kill.grunt.10 | silver | Ten!")));
+        engine.handle(new Event.CrawlerJoined(CARL));
+        assertTrue(engine.handle(new Event.Triggered(CARL, "death.fall")).isEmpty());
+        assertTrue(count(engine, 10).isEmpty());
+
+        engine.handle(new Event.ApocalypseCommanded());
+
+        assertTrue(unlocked(engine.handle(new Event.Triggered(CARL, "death.fall")), "fell"));
+        assertTrue(count(engine, 9).isEmpty());
+        assertTrue(unlocked(count(engine, 1), "ten"));
+    }
+
     @Test
     void malformedEntriesFailLoadingWithTheLineNumber() {
-        var e = assertThrows(AchievementFormatException.class,
+        var e = assertThrows(DataFormatException.class,
                 () -> Achievements.load(new StringReader("ok | kill.grunt | copper | hi\nbad | only | three")));
         assertTrue(e.getMessage().contains("line 2"));
-        assertThrows(AchievementFormatException.class,
+        assertThrows(DataFormatException.class,
                 () -> Achievements.load(new StringReader("a | t | platinum | hi")));
-        assertThrows(AchievementFormatException.class,
+        assertThrows(DataFormatException.class,
                 () -> Achievements.load(new StringReader("a | t | copper | hi\na | t2 | copper | hi")));
     }
 

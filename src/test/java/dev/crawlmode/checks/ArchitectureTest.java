@@ -26,26 +26,36 @@ import org.junit.jupiter.api.Test;
 
 class ArchitectureTest {
     private static final String ADAPTER_PACKAGE = "dev.crawlmode.adapter";
+    private static final Set<String> STATE_CHECKED_PACKAGES = Set.of(ADAPTER_PACKAGE, "dev.crawlmode.arms", "dev.crawlmode.magic",
+            "dev.crawlmode.creature", "dev.crawlmode.npc", "dev.crawlmode.enchanting", "dev.crawlmode.calling", "dev.crawlmode.combat");
     private static final String HUB = "CrawlAdapter";
 
-    private static final Set<String> SHARED_HELPERS = Set.of("DynamicLevels", "Floors", "HostChat", "Inventories", "ItemStacks");
+    private static final Set<String> SHARED_HELPERS = Set.of("DynamicLevels", "Floors", "HostChat", "Inventories", "ItemStacks",
+            "KillCredit");
 
     private static final Map<String, Set<String>> ALLOWED_ADAPTER_DEPENDENCIES = Map.of(
             "AidAdapter", Set.of("TemplateFloorAdapter"),
+            "CreativeTab", Set.of("LootBoxAdapter"),
             "FactionMobs", Set.of("AchievementAdapter"),
             "LootBoxAdapter", Set.of("AidAdapter"),
-            "TemplateFloorAdapter", Set.of("BossAdapter", "FactionMobs", "SafeRoomAdapter"),
+            "TemplateFloorAdapter", Set.of("BossAdapter", "FactionMobs", "NpcAdapter", "SafeRoomAdapter"),
+            "SafeRoomAdapter", Set.of("NpcAdapter"),
+            "NpcAdapter", Set.of("LootBoxAdapter"),
             "BossAdapter", Set.of("FactionMobs"),
             "StairwellAdapter", Set.of("TimerHud"));
 
-    private static final Map<String, Set<String>> ALLOWED_SIBLING_CALLS = Map.of(
-            "AidAdapter->TemplateFloorAdapter", Set.of("layoutFor"),
-            "BossAdapter->FactionMobs", Set.of("factions", "spawn"),
-            "LootBoxAdapter->AidAdapter", Set.of("stack"),
-            "StairwellAdapter->TimerHud", Set.of("format"),
-            "TemplateFloorAdapter->BossAdapter", Set.of("bossCells", "clear", "discard", "init", "isClosedGateBlock", "onCellBuilt"),
-            "TemplateFloorAdapter->FactionMobs", Set.of("clear", "factions", "spawnAll", "tick"),
-            "TemplateFloorAdapter->SafeRoomAdapter", Set.of("onCellBuilt", "plan"));
+    private static final Map<String, Set<String>> ALLOWED_SIBLING_CALLS = Map.ofEntries(
+            Map.entry("AidAdapter->TemplateFloorAdapter", Set.of("layoutFor")),
+            Map.entry("BossAdapter->FactionMobs", Set.of("factions", "spawnBoss")),
+            Map.entry("CreativeTab->LootBoxAdapter", Set.of("stack")),
+            Map.entry("LootBoxAdapter->AidAdapter", Set.of("stack")),
+            Map.entry("StairwellAdapter->TimerHud", Set.of("format")),
+            Map.entry("TemplateFloorAdapter->BossAdapter", Set.of("bossCells", "clear", "discard", "init", "isClosedGateBlock", "onCellBuilt")),
+            Map.entry("TemplateFloorAdapter->FactionMobs", Set.of("clear", "factions", "spawnAll")),
+            Map.entry("TemplateFloorAdapter->SafeRoomAdapter", Set.of("onCellBuilt", "plan")),
+            Map.entry("TemplateFloorAdapter->NpcAdapter", Set.of("spawn")),
+            Map.entry("SafeRoomAdapter->NpcAdapter", Set.of("spawn")),
+            Map.entry("NpcAdapter->LootBoxAdapter", Set.of("stack")));
 
     private static final Set<String> REFLECTION_ALLOWED = Set.of("DynamicLevels");
 
@@ -63,7 +73,11 @@ class ArchitectureTest {
             "dev.crawlmode.adapter.SafeRoomAdapter.ROOMS",
             "dev.crawlmode.adapter.BossAdapter.FLOORS",
             "dev.crawlmode.adapter.AidAdapter.ACTIVE",
-            "dev.crawlmode.adapter.AidAdapter.BY_ID");
+            "dev.crawlmode.adapter.AidAdapter.BY_ID",
+            "dev.crawlmode.creature.Allegiance.PERSONAL",
+            "dev.crawlmode.creature.CreatureTypes.TYPES",
+            "dev.crawlmode.magic.Magic.VOICES",
+            "dev.crawlmode.npc.NpcTypes.TYPES");
 
     private static final String MAP_RECT = "dev.crawlmode.engine.map.MapRect";
 
@@ -162,7 +176,7 @@ class ArchitectureTest {
     void adaptersAddNoStaticMutableState() {
         Set<String> found = new TreeSet<>();
         for (JavaClass type : classesIn("crawl.main.classes")) {
-            if (!type.getPackageName().equals(ADAPTER_PACKAGE)) {
+            if (!STATE_CHECKED_PACKAGES.contains(type.getPackageName())) {
                 continue;
             }
             for (JavaField field : type.getFields()) {

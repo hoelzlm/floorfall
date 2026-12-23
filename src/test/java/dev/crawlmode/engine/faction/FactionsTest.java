@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
@@ -19,14 +20,18 @@ class FactionsTest {
             mob goblins elite entity=minecraft:husk name="Goblin Brute" health=30 damage=6 weight=30 chest=minecraft:iron_chestplate
             mob goblins shaman entity=minecraft:witch name="Goblin Hexer" health=24 damage=2 weight=10 ability=heal_allies ability=fireball
             """;
-    private static final String VALID = GOBLINS + GOBLINS.replace("goblins", "constructs") + GOBLINS.replace("goblins", "llamas");
+    private static final String ABILITIES = """
+            ability heal_allies heal cooldown=80 windup=10 radius=12 effect=minecraft:regeneration:2:100 particle=minecraft:heart sound=minecraft:entity.evoker.cast_spell
+            ability fireball shoot cooldown=70 windup=10 range=3-24 damage=5 speed=0.8 look=ember particle=minecraft:flame sound=minecraft:entity.blaze.shoot
+            """;
+    private static final String VALID = ABILITIES + GOBLINS + GOBLINS.replace("goblins", "constructs") + GOBLINS.replace("goblins", "llamas");
 
     private static Factions load(String text) {
         return Factions.load(new StringReader(text));
     }
 
     private static void rejects(String text, String fragment) {
-        FactionFormatException e = assertThrows(FactionFormatException.class, () -> load(text));
+        DataFormatException e = assertThrows(DataFormatException.class, () -> load(text));
         assertTrue(e.getMessage().contains(fragment), e.getMessage());
     }
 
@@ -42,7 +47,7 @@ class FactionsTest {
         assertEquals(3, grunt.damage());
         assertEquals("minecraft:stone_sword", grunt.gear().get(GearSlot.MAINHAND));
         assertEquals("minecraft:leather_helmet", grunt.gear().get(GearSlot.HEAD));
-        assertEquals(List.of(Ability.HEAL_ALLIES, Ability.FIREBALL), f.mob(Rank.SHAMAN).abilities());
+        assertEquals(List.of("heal_allies", "fireball"), f.mob(Rank.SHAMAN).abilities().stream().map(Ability::id).toList());
     }
 
     @Test
@@ -53,7 +58,7 @@ class FactionsTest {
 
     @Test
     void everyFloorNeedsThreeFactions() {
-        rejects(GOBLINS + GOBLINS.replace("goblins", "llamas"), "at least 3");
+        rejects(ABILITIES + GOBLINS + GOBLINS.replace("goblins", "llamas"), "at least 3");
     }
 
     @Test
@@ -64,11 +69,23 @@ class FactionsTest {
     @Test
     void rejectsUnknownAbilityMissingRankAndBadNumbers() {
         rejects(VALID.replace("ability=fireball", "ability=explode"), "unknown ability");
-        rejects(GOBLINS.lines().filter(l -> !l.contains(" elite ")).reduce("", (a, b) -> a + b + "\n"), "missing elite");
+        rejects(ABILITIES + GOBLINS.lines().filter(l -> !l.contains(" elite ")).reduce("", (a, b) -> a + b + "\n"), "missing elite");
         rejects(VALID.replace("health=14", "health=0"), "health");
         rejects(VALID.replace("minecraft:zombie", "zombie"), "entity");
         rejects(VALID.replace("mob goblins grunt", "mob ghosts grunt"), "unknown faction");
         rejects(VALID + "mob goblins grunt entity=minecraft:zombie name=\"Dup\" health=5 damage=1 weight=9\n", "duplicate");
+    }
+
+    @Test
+    void rejectsUnknownOptions() {
+        rejects(VALID.replaceFirst(" weight=60", " weight=60 leavse=puddle"), "unknown option 'leavse'");
+        rejects(VALID.replaceFirst("floor=1", "floor=1 flor=2"), "unknown option 'flor'");
+    }
+
+    @Test
+    void abilitiesAreDeclaredOnceAndBeforeTheirUse() {
+        rejects(GOBLINS + ABILITIES, "unknown ability");
+        rejects(ABILITIES + ABILITIES, "duplicate ability");
     }
 
     @Test

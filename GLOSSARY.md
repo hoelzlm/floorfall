@@ -9,7 +9,7 @@ The moment the vanilla world is sealed off and every **Crawler**, including anyo
 _Avoid_: Start, intro, opt-in trigger
 
 **Crawl**:
-The whole forced descent through a stack of **Floors**, from the first **Floor** down as far as a **Crawler** survives.
+The whole forced descent through a stack of **Floors**, from the first **Floor** down as far as a **Crawler** survives. It is over when the last **Floor** collapses or nobody is left in it; whoever joins then stays in the overworld.
 _Avoid_: Run, campaign, dungeon
 
 **Crawler**:
@@ -17,7 +17,7 @@ A player participating in the **Crawl**, keeping whatever they owned at the **Ap
 _Avoid_: Player (when meaning a participant in the **Crawl**), contestant
 
 **Elimination**:
-A **Crawler**'s death ending their part in the **Crawl**, after which they spectate.
+A **Crawler**'s death ending their part in the **Crawl**, after which they spectate. Who is offline when their **Floor** collapses is eliminated on coming back, however deaths are set to count.
 _Avoid_: Permadeath, game over
 
 **Floor**:
@@ -25,7 +25,7 @@ One level of the **Crawl**, generated once as its own dimension of room and corr
 _Avoid_: Level, stage, map
 
 **Floor Timer**:
-The single countdown shared by every **Crawler** on a **Floor**, at whose end the **Floor** collapses and kills everyone still on it. A late arrival simply gets less time.
+The single countdown shared by every **Crawler** on a **Floor**, at whose end the **Floor** collapses and kills everyone still on it. It stands still while nobody is online. A late arrival simply gets less time; an early one also has what is left on the **Floor** above, and sees the sum.
 _Avoid_: Time limit, clock
 
 **Descent Window**:
@@ -56,6 +56,50 @@ _Avoid_: Captain, mage
 The top rank of a **Faction**, optional and not guarding a **Stairwell**. Defeating it opens a larger area of the **Floor** and may reveal a **Stairwell**.
 _Avoid_: Guardian, miniboss
 
+**Lair**:
+The room a **Boss** stands in. It never leaves it, takes harm only from **Crawlers** and pets that stand inside it, and heals and starts over when no **Crawler** has been inside for five seconds, or when it cannot find the one who is.
+_Avoid_: Arena, boss room (in rules)
+
+**Phase**:
+A stretch of a **Boss** fight, bounded by the **Boss**'s health, with its own attacks, pace and **Helpers**. Every **Boss** has at least two and no hit can skip one.
+_Avoid_: Stage, form
+
+**Signature Attack**:
+The attack only one **Boss** has. It shows itself for at least a second and asks for an answer of its own: step aside, hide, break something, find the real one.
+_Avoid_: Ultimate, special
+
+**Helper**:
+A monster a **Boss** calls or hatches during its fight. It counts for no kill, drops nothing and vanishes when the fight ends. A guarded **Boss** takes little harm while one lives.
+_Avoid_: Add, minion
+
+**Stagger**:
+The short time a **Boss** stands dazed after its **Signature Attack** was answered well. It does nothing and takes more harm.
+_Avoid_: Stun (in rules)
+
+**Send-off**:
+The slow collapse of a beaten **Boss** with a last word from the **Host**, before the body vanishes.
+_Avoid_: Death animation
+
+**Creature**:
+One of the mod's own monsters, with its own shape, texture, size and voice, which a **Faction** puts at one of its ranks.
+_Avoid_: Custom mob, model
+
+**Offshoot**:
+A **Creature** that comes out of another monster: hatched from it, laid by it, or left behind when it dies. It never brings another one, and only a hatched one counts as a kill.
+_Avoid_: Summon, spawn, minion
+
+**Ability**:
+A special attack or support act of a monster, listed in the data and shown by a **Windup** before it takes effect.
+_Avoid_: Skill, power, **Spell** (those belong to **Crawlers**)
+
+**Windup**:
+The visible moment between a monster starting an **Ability** and the **Ability** striking, long enough for a **Crawler** to react.
+_Avoid_: Cast time, telegraph
+
+**Fade**:
+The **Ability** of a ghost to become a faint outline for a moment: it cannot be hit and cannot hit, and once back it is open to attack before it strikes.
+_Avoid_: Invisibility, teleport, phase
+
 **Stairwell Aid**:
 An item that helps find a hidden **Stairwell** without giving its exact position on the map: Seeker's Draught, Echo Chime, Revealing Lantern or Fragment Map. Using one paints a rough area containing a **Stairwell** on the user's **Floor Map**, never an exact spot; the Revealing Lantern also outlines the nearest **Stairwell** within about 40 blocks for 30 seconds. An aid that finds nothing is not spent.
 _Avoid_: Compass, hint item
@@ -65,13 +109,102 @@ The announcing voice of the **Crawl**, speaking pre-written lines that narrate e
 _In-fiction name_: **The Host** (code and data files say Host).
 _Avoid_: AI, narrator, announcer
 
+**Host Banner**:
+The box near the top of a **Crawler**'s screen that shows a Host line, wrapped to fit. Lines wait their turn there and stay long enough to be read, lines about the **Audience** behind all others; each also stands in the chat.
+_Avoid_: Subtitle, toast, popup
+
 **Achievement**:
-A named feat the **System** recognises and rewards.
+A named feat the **System** recognises and rewards while a **Crawl** runs. A feat done before the **Apocalypse** counts for nothing and can be earned later.
 _Avoid_: Advancement, quest
+
+**Handbook**:
+The written book every **Crawler** gets on arriving in the **Crawl**: how to win, every key, item and rule. Opened, it shows the keys the reader has bound and the settings of this **Crawl**.
+_In-fiction name_: **Contestant's Handbook**.
+_Avoid_: Guide (that is an **NPC**), manual, tutorial
+
+**Difficulty**:
+The setting that makes the monsters of the **Crawl**, **Bosses** included, weaker or tougher: how much health they have and how hard they hit. Easy, normal, hard or brutal. Minecraft's own difficulty counts on top.
+_Avoid_: Game mode, world difficulty (that is Minecraft's)
+
+**Level**:
+How far a **Crawler** has grown in this **Crawl**, from 1 to 30. Experience from kills, **Bosses**, descents and **Achievements** raises it, and every Level gives **Stat** points. It ends with the **Crawl** and is separate from vanilla experience levels.
+_Avoid_: Rank (that is a monster's), experience level
+
+**Stat**:
+One of five qualities a **Crawler** raises with points: **Might** (melee damage), **Agility** (movement and attack speed), **Vigor** (health), **Wits** (**Mana** and **Spell** power) and **Presence** (Audience growth and prices).
+_Avoid_: Attribute (that is Minecraft's), skill
+
+**Mana**:
+What a **Crawler** spends on magic. The pool refills by itself over time, and **Wits** makes it deeper and faster.
+_Avoid_: Energy, magic points
+
+**Spell**:
+Magic a **Crawler** knows for the rest of the **Crawl** and casts for **Mana**, with a cooldown of its own. One Spell is chosen at a time; the cast key casts it. Spells act on monsters or help **Crawlers**, never the other way round.
+_Avoid_: Ability (that is a Shaman's), skill
+
+**Spell Rank**:
+How practised a **Crawler** is in one **Spell**. Casts that take hold raise it, and a higher rank makes that Spell stronger.
+_Avoid_: Level (that is the Crawler's), spell level
+
+**Spellbook**:
+All **Spells** a **Crawler** knows, with their **Spell Ranks** and cooldowns, and which one is chosen. It is no item.
+_Avoid_: Spell list, tome
+
+**Spell Tome**:
+A book from a **Loot Box** that teaches the **Spell** on its cover and is used up. To a **Crawler** who knows the Spell it counts as practice towards the next **Spell Rank**.
+_Avoid_: Scroll, **Spellbook** (that is what a **Crawler** knows)
+
+**Character Sheet**:
+The screen where a **Crawler** sees their **Calling**, **Level**, **Mana**, **Stats**, **Viewers** and **Sponsors** and spends **Stat** points.
+_Avoid_: Skill tree, profile
+
+**Calling**:
+What a **Crawler** becomes on arriving on Floor 3, one of three offers or the **Host**'s pick after a minute: a change of **Stats**, a **Passive** and a starting **Spell** or item. It is kept until the **Crawl** ends for that Crawler, and there is only one.
+_Avoid_: Class, race, job, profession
+
+**Passive**:
+What a **Calling** does by itself in every fight, without a key and without **Mana**. Each Calling has one of its own kind, and it can be seen when it acts.
+_Avoid_: Perk, trait, talent, ability (that is a Shaman's)
+
+**Footage**:
+The record of how one **Crawler** has played in this **Crawl**, counted in deeds such as kills by bare hand, blasts survived or rooms seen. The offered **Callings** and the reasons the **Host** gives come from it.
+_Avoid_: Statistics, history, log
+
+**Truce**:
+The time a **Crawler** has an open choice of **Calling**: monsters do not notice them, nothing hurts them, and neither they nor their pets hurt anything.
+_Avoid_: Invulnerability, god mode, grace period
+
+**Audience**:
+Everyone in the fiction who watches one **Crawler**. It grows with **Moments** and shrinks when nothing happens; **Presence** makes it grow faster. It starts anew with every **Crawl**.
+_Avoid_: Fans, followers, popularity
+
+**Viewers**:
+The size of a **Crawler**'s **Audience**, shown on the screen with an arrow for its trend.
+_Avoid_: Score, points
+
+**Moment**:
+Something a **Crawler** does that wins **Viewers**, such as a kill at low health, several kills at once, a **Boss** kill or a silly **Achievement**. The same Moment again and again is worth less each time.
+_Avoid_: Highlight, combo
+
+**Milestone**:
+A number of **Viewers** that, reached for the first time in a **Crawl**, makes a **Sponsor** send a **Sponsor Crate**.
+_Avoid_: Goal, checkpoint
+
+**Sponsor**:
+An invented brand with a taste for certain **Moments**. The one whose Moments won the most **Viewers** since its last gift pays at the next **Milestone**.
+_Avoid_: Patron, donor, advertiser
+
+**Sponsor Crate**:
+The gift of a **Sponsor**, falling on a parachute near the **Crawler** it is for. Only that **Crawler** can open it, on the spot, and finds a **Loot Box** and an extra from the brand.
+_Avoid_: Airdrop, supply drop, **Loot Box** (that is inside)
 
 **Loot Box**:
 A tiered container of rewards handed out by the **System**, kept unopened in a **Crawler**'s inventory and opened only inside the **Safe Room**.
 _Avoid_: Chest, crate, drop
+
+**Crawl Enchantment**:
+An enchantment that exists only in the **Crawl**, found on gear from **Loot Boxes** and never offered by an enchanting table. A plain sentence under its name on the item says what it does; some exclude each other.
+_Avoid_: Perk, affix, custom enchant
 
 **Safe Room**:
 A **Crawler**'s own private refuge, the same one across every **Floor** of the **Crawl**, furnished as a cosy old farmhouse with no view of the outside, holding their stored items, a food supply (a refilling pot plus a starter pantry stocked once on first entry) and the only place **Loot Boxes** can be opened. Nothing can hurt a **Crawler** inside, but the **Floor Timer** keeps running and a collapse of the **Floor** they entered from still kills them. A light regeneration soothes them while inside.
@@ -82,8 +215,12 @@ A visible entrance to the **Safe Room** found on a **Floor**, at least four per 
 _Avoid_: Portal, entrance
 
 **Floor Map**:
-A **Crawler**'s own map of the **Floor** they are on, part of the game's interface and shown as a corner minimap or held open full-screen. It starts empty on every **Floor** and fills in as the **Crawler** explores, with **Safe Room Doors** shown prominently once revealed, and a **Boss** defeat revealing a larger area. It marks monsters in red, **NPCs** in white and other **Crawlers** in blue. It is hidden inside the **Safe Room** and for an eliminated **Crawler**.
+A **Crawler**'s own map of the **Floor** they are on, part of the game's interface and shown as a corner minimap or held open full-screen. It starts empty on every **Floor** and fills in as the **Crawler** explores, with **Safe Room Doors** shown prominently once revealed, and a **Boss** defeat revealing a larger area. North is always up and an arrow shows where the **Crawler** stands and looks. It draws **Terrain**, marks monsters in red, **NPCs** in white, other **Crawlers** in blue and a living **Boss** with a crowned skull wherever it stands on revealed cells; a **Stairwell** is never marked and looks like plain floor. It zooms on a key, and the full-screen view has a legend. It is hidden inside the **Safe Room** and for an eliminated **Crawler**.
 _Avoid_: Minimap (for the whole concept), radar, waypoint map
+
+**Terrain**:
+What the **Floor Map** shows for one column of blocks: wall, floor, doorway, obstacle, grass or water. It says where a **Crawler** can walk, not what the blocks are made of.
+_Avoid_: Block colour, map colour
 
 **Reveal**:
 Marking cells of the **Floor Map** as explored, by walking near them or by a **Boss** defeat. Revealed cells stay on the map for the rest of that **Floor**.
@@ -98,5 +235,53 @@ A monster, **Crawler** or **NPC** seen near a **Crawler**, reported to the **Flo
 _Avoid_: Ping, blip
 
 **NPC**:
-A non-hostile character of the **Crawl** that a **Crawler** can trade with, get items from, learn from, or keep as a pet. Not yet designed.
+A friendly character of the **Crawl** with a fixed place: the **Guide** or a **Trader**. Nothing can hurt or move it, and it is a white dot on the **Floor Map**. A **Pet** is not an NPC.
 _Avoid_: Villager, vendor
+
+**Guide**:
+The **NPC** in every **Safe Room** who answers with a tip that fits the **Crawler**'s situation and repeats one only after all fitting ones were told.
+_In-fiction name_: **Wick**.
+_Avoid_: Tutor, helper, tutorial
+
+**Trader**:
+An **NPC** that sells things for **Crawl Coins**. What it sells changes with the **Floor**, each **Crawler** has their own stock with it, and **Presence** lowers its prices. It buys nothing.
+_In-fiction names_: **Madam Pica** in the **Safe Room**, **Uncle Gullet** in the villages of Floor 3.
+_Avoid_: Shop, merchant, vendor
+
+**Crawl Coin**:
+The money of the **Crawl**, dropped by the **Faction** monsters a **Crawler** kills: more for a higher rank, most for a **Boss**. Monsters summoned or hatched by others drop none.
+_Avoid_: Gold, emerald, credits
+
+**Pet**:
+The one companion a **Crawler** can have. It follows them everywhere, also into the **Safe Room** and down a **Stairwell**, fights what they fight and grows with their **Level**. It never dies; beaten, it **Rests**.
+_In-fiction name_: **Boxling**, a small walking box with teeth.
+_Avoid_: Familiar, minion, tamed mob
+
+**Pet Egg**:
+The item a **Pet** hatches from when used, found in gold and radiant **Loot Boxes**, the ones **Bosses** pay with. Useless, but not spent, while the **Crawler** already has a **Pet**.
+_In-fiction name_: **Rattling Egg**.
+_Avoid_: Spawn egg
+
+**Rest**:
+What a beaten **Pet** does for a minute: it shuts its lid, stays where it is, cannot be hurt and does not fight, then wakes with full health.
+_Avoid_: Death, respawn, faint
+
+**Signature Weapon**:
+A weapon that exists only in the **Crawl**, found in **Loot Boxes**, with its own look and one ability on use that then cools down. Its ability strikes monsters only.
+_Avoid_: Artifact, unique, legendary
+
+**Explosive**:
+A thrown item spent on use that hurts monsters and its thrower. It never hurts another **Crawler** and never breaks a block.
+_Avoid_: Bomb (for the whole group), grenade
+
+**Grudge**:
+One stored hit of the **Signature Weapon** Grudgekeeper, kept on the weapon until its ability spends them all.
+_Avoid_: Stack, charge
+
+**Armour Set**:
+Four pieces of armour that belong together and give their set effect only when all four are worn. The first is Stunt Double: less damage from the wearer's own **Explosives** and a **Rescue**.
+_Avoid_: Outfit, kit
+
+**Rescue**:
+Surviving a deadly blow with half a heart thanks to a full **Armour Set**, with a long cooldown that leaving the game does not reset but a new **Crawl** does. The collapse of a **Floor** cannot be survived this way.
+_Avoid_: Totem, extra life

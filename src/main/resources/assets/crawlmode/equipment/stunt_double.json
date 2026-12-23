@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crawlmode:stunt_double"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crawlmode:stunt_double"
+      }
+    ]
+  }
+}

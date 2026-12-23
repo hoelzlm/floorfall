@@ -1,21 +1,34 @@
 package dev.crawlmode.engine.boss;
 
 import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.content.DataFormatException;
+import dev.crawlmode.engine.faction.Ability;
+import dev.crawlmode.engine.faction.AbilityKind;
 import dev.crawlmode.engine.faction.Faction;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.GearSlot;
-import java.io.BufferedReader;
-import java.io.IOException;
+import dev.crawlmode.engine.faction.OptionLine;
 import java.io.Reader;
-import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 public final class Bosses {
+    public static final String MOB_TAG = "crawlmode_boss:";
+    public static final String RANK_KEY = "boss";
+    public static final int SHORTEST_SIGNATURE_WINDUP = 20;
+    private static final int FEWEST_PHASES = 2;
+    private static final Set<String> BOSS_OPTIONS = Set.of("entity", "name", "health", "damage", "tier", "reveals", "bar",
+            "signature", "mainhand", "offhand", "head", "chest", "legs", "feet");
+    private static final Set<String> PHASE_OPTIONS = Set.of("from", "ability", "summon", "guarded", "pace");
+
     private final Map<String, BossDef> byFaction;
 
     private Bosses(Map<String, BossDef> byFaction) {
@@ -24,150 +37,149 @@ public final class Bosses {
 
     public static Bosses load(Reader reader, Factions factions) {
         Map<String, BossDef> defs = new LinkedHashMap<>();
-        try (BufferedReader in = new BufferedReader(reader)) {
-            String raw;
-            int number = 0;
-            while ((raw = in.readLine()) != null) {
-                number++;
-                String line = raw.strip();
-                if (line.isEmpty() || line.startsWith("#")) {
-                    continue;
-                }
-                try {
-                    BossDef def = parse(line, factions);
-                    if (defs.put(def.factionId(), def) != null) {
-                        throw new BossFormatException("duplicate boss for '" + def.factionId() + "'");
-                    }
-                } catch (BossFormatException e) {
-                    throw new BossFormatException("line " + number + ": " + e.getMessage());
-                }
-            }
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-        validate(defs, factions);
-        return new Bosses(Map.copyOf(defs));
+        DataFile.of("bosses", reader).forEachLine(line -> parseLine(OptionLine.parse(line), factions, defs));
+        requireABossPerFaction(defs, factions);
+        defs.values().forEach(Bosses::requirePhases);
+        requireOwnSignatures(defs.values());
+        return new Bosses(Collections.unmodifiableMap(defs));
     }
 
-    private static void validate(Map<String, BossDef> defs, Factions factions) {
-        for (int floor = 1; floor <= 99; floor++) {
-            List<Faction> onFloor = factions.forFloor(floor);
-            if (onFloor.isEmpty()) {
-                if (floor > 3) {
-                    break;
-                }
-                continue;
-            }
-            int revealing = 0;
-            for (Faction f : onFloor) {
-                BossDef def = defs.get(f.id());
-                if (def == null) {
-                    throw new BossFormatException(f.id() + ": missing boss");
-                }
-                if (def.revealsStairwell()) {
-                    revealing++;
-                }
-            }
-            if (revealing == 0) {
-                throw new BossFormatException("floor " + floor + ": at least one boss must reveal a Stairwell");
-            }
-            if (revealing * 2 >= onFloor.size()) {
-                throw new BossFormatException("floor " + floor + ": most bosses must not reveal a Stairwell");
-            }
+    private static void parseLine(OptionLine line, Factions factions, Map<String, BossDef> defs) {
+        if (line.tokens().size() < 2) {
+            throw new DataFormatException("expected 'boss <faction> ...' or 'phase <faction> ...'");
         }
-    }
-
-    private static BossDef parse(String line, Factions factions) {
-        List<String> tokens = tokenize(line);
-        if (tokens.size() < 2 || !tokens.get(0).equals("boss")) {
-            throw new BossFormatException("expected 'boss <faction> ...'");
-        }
-        String factionId = tokens.get(1);
+        String factionId = line.tokens().get(1);
         if (factions.faction(factionId) == null) {
-            throw new BossFormatException("unknown faction '" + factionId + "'");
+            throw new DataFormatException("unknown faction '" + factionId + "'");
         }
-        Map<String, String> opts = new LinkedHashMap<>();
-        for (int i = 2; i < tokens.size(); i++) {
-            String[] kv = tokens.get(i).split("=", 2);
-            if (kv.length != 2) {
-                throw new BossFormatException("bad option '" + tokens.get(i) + "'");
+        switch (line.tokens().getFirst()) {
+            case "boss" -> {
+                if (defs.putIfAbsent(factionId, parseBoss(factionId, line, factions)) != null) {
+                    throw new DataFormatException("duplicate boss for '" + factionId + "'");
+                }
             }
-            opts.put(kv[0], kv[1]);
+            case "phase" -> {
+                BossDef boss = defs.get(factionId);
+                if (boss == null) {
+                    throw new DataFormatException("a phase of '" + factionId + "' needs its 'boss' line above");
+                }
+                defs.put(factionId, withPhase(boss, parsePhase(line, factions)));
+            }
+            default -> throw new DataFormatException("unknown line type '" + line.tokens().getFirst() + "'");
         }
-        String entity = required(opts, "entity");
-        if (!isId(entity)) {
-            throw new BossFormatException("entity must be a namespaced id like minecraft:ravager");
-        }
+    }
+
+    private static BossDef parseBoss(String factionId, OptionLine line, Factions factions) {
+        OptionLine.Options options = line.optionsFrom(2);
+        options.allowOnly(BOSS_OPTIONS);
         LootTier tier;
         try {
-            tier = LootTier.valueOf(required(opts, "tier").toUpperCase(Locale.ROOT));
+            tier = LootTier.valueOf(options.text("tier").toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw new BossFormatException("unknown tier '" + opts.get("tier") + "'");
+            throw new DataFormatException("unknown tier '" + options.text("tier") + "'");
         }
         if (tier != LootTier.GOLD && tier != LootTier.RADIANT) {
-            throw new BossFormatException("a boss rewards a gold or radiant Loot Box");
+            throw new DataFormatException("a boss rewards a gold or radiant Loot Box");
         }
         Map<GearSlot, String> gear = new EnumMap<>(GearSlot.class);
         for (GearSlot slot : GearSlot.values()) {
-            String item = opts.get(slot.key());
-            if (item != null) {
-                if (!isId(item)) {
-                    throw new BossFormatException(slot.key() + " must be a namespaced item id");
-                }
-                gear.put(slot, item);
+            if (options.has(slot.key())) {
+                gear.put(slot, options.id(slot.key()));
             }
         }
-        boolean reveals = Boolean.parseBoolean(opts.getOrDefault("reveals", "false"));
-        return new BossDef(factionId, entity, required(opts, "name"), positive(opts, "health"),
-                positive(opts, "damage"), tier, reveals, Map.copyOf(gear));
-    }
-
-    private static String required(Map<String, String> opts, String key) {
-        String v = opts.get(key);
-        if (v == null) {
-            throw new BossFormatException("missing '" + key + "'");
+        Ability signature = ability(options.text("signature"), factions);
+        if (signature.windup() < SHORTEST_SIGNATURE_WINDUP) {
+            throw new DataFormatException("the signature attack " + signature.id() + " must be shown for at least "
+                    + SHORTEST_SIGNATURE_WINDUP + " ticks");
         }
-        return v;
+        return new BossDef(factionId, options.id("entity"), options.text("name"), options.count("health"), options.count("damage"),
+                tier, options.has("reveals") && options.flag("reveals"), BossBar.parse(options.text("bar")), signature, List.of(),
+                Map.copyOf(gear));
     }
 
-    private static int positive(Map<String, String> opts, String key) {
-        try {
-            int n = Integer.parseInt(required(opts, key));
-            if (n >= 1) {
-                return n;
-            }
-        } catch (NumberFormatException ignored) {
-        }
-        throw new BossFormatException(key + " must be a whole number of at least 1");
-    }
-
-    private static boolean isId(String s) {
-        return s.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");
-    }
-
-    private static List<String> tokenize(String line) {
-        List<String> tokens = new ArrayList<>();
-        StringBuilder cur = new StringBuilder();
-        boolean quoted = false;
-        for (char c : line.toCharArray()) {
-            if (c == '"') {
-                quoted = !quoted;
-            } else if (Character.isWhitespace(c) && !quoted) {
-                if (cur.length() > 0) {
-                    tokens.add(cur.toString());
-                    cur.setLength(0);
-                }
-            } else {
-                cur.append(c);
+    private static BossPhase parsePhase(OptionLine line, Factions factions) {
+        OptionLine.Options options = line.optionsFrom(2);
+        options.allowOnly(PHASE_OPTIONS);
+        for (String summoned : options.all("summon")) {
+            if (factions.offshoot(summoned).isEmpty()) {
+                throw new DataFormatException("unknown offshoot '" + summoned + "'");
             }
         }
-        if (quoted) {
-            throw new BossFormatException("unterminated quote");
+        List<Ability> attacks = options.all("ability").stream().map(id -> ability(id, factions)).toList();
+        if (attacks.isEmpty()) {
+            throw new DataFormatException("a phase needs at least one 'ability'");
         }
-        if (cur.length() > 0) {
-            tokens.add(cur.toString());
+        int from = options.count("from");
+        if (from > 100) {
+            throw new DataFormatException("from must be a percentage from 1 to 100");
         }
-        return tokens;
+        return new BossPhase(from / 100.0, attacks, options.all("summon"), options.has("guarded") && options.flag("guarded"),
+                options.has("pace") ? options.count("pace") / 100.0 : 1);
+    }
+
+    private static Ability ability(String id, Factions factions) {
+        return factions.ability(id).orElseThrow(() -> new DataFormatException("unknown ability '" + id + "'"));
+    }
+
+    private static BossDef withPhase(BossDef boss, BossPhase phase) {
+        List<BossPhase> phases = new ArrayList<>(boss.phases());
+        phases.add(phase);
+        return new BossDef(boss.factionId(), boss.entity(), boss.name(), boss.health(), boss.damage(), boss.tier(),
+                boss.revealsStairwell(), boss.bar(), boss.signature(), List.copyOf(phases), boss.gear());
+    }
+
+    private static void requirePhases(BossDef boss) {
+        List<BossPhase> phases = boss.phases();
+        if (phases.size() < FEWEST_PHASES) {
+            throw new DataFormatException(boss.factionId() + ": a boss needs at least " + FEWEST_PHASES + " phases");
+        }
+        if (phases.getFirst().from() != 1 || !phases.getFirst().summons().isEmpty()) {
+            throw new DataFormatException(boss.factionId() + ": the first phase starts from=100 and summons nobody");
+        }
+        for (int i = 1; i < phases.size(); i++) {
+            if (phases.get(i).from() >= phases.get(i - 1).from()) {
+                throw new DataFormatException(boss.factionId() + ": each phase must start at less health than the one before");
+            }
+        }
+        if (phases.stream().noneMatch(phase -> phase.attacks().contains(boss.signature()))) {
+            throw new DataFormatException(boss.factionId() + ": no phase uses the signature attack " + boss.signature().id());
+        }
+    }
+
+    private static void requireOwnSignatures(Iterable<BossDef> bosses) {
+        Map<AbilityKind, String> owners = new HashMap<>();
+        for (BossDef boss : bosses) {
+            String other = owners.put(boss.signature().kind(), boss.factionId());
+            if (other != null) {
+                throw new DataFormatException(boss.factionId() + ": shares its signature attack with " + other);
+            }
+        }
+        for (BossDef boss : bosses) {
+            boss.phases().stream().flatMap(phase -> phase.attacks().stream()).map(Ability::kind)
+                    .filter(kind -> !owners.getOrDefault(kind, boss.factionId()).equals(boss.factionId())).findFirst().ifPresent(kind -> {
+                        throw new DataFormatException(boss.factionId() + ": uses the signature attack of " + owners.get(kind));
+                    });
+        }
+    }
+
+    private static void requireABossPerFaction(Map<String, BossDef> defs, Factions factions) {
+        for (int floor : factions.all().stream().map(Faction::floor).distinct().toList()) {
+            List<Faction> onFloor = factions.forFloor(floor);
+            onFloor.stream().filter(faction -> !defs.containsKey(faction.id())).findFirst().ifPresent(faction -> {
+                throw new DataFormatException(faction.id() + ": missing boss");
+            });
+            long revealing = onFloor.stream().filter(faction -> defs.get(faction.id()).revealsStairwell()).count();
+            if (revealing == 0) {
+                throw new DataFormatException("floor " + floor + ": at least one boss must reveal a Stairwell");
+            }
+            if (revealing * 2 >= onFloor.size()) {
+                throw new DataFormatException("floor " + floor + ": most bosses must not reveal a Stairwell");
+            }
+        }
+    }
+
+    public List<BossDef> all() {
+        return List.copyOf(byFaction.values());
     }
 
     public BossDef of(String factionId) {

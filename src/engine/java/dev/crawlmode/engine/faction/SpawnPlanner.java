@@ -1,18 +1,27 @@
 package dev.crawlmode.engine.faction;
 
 import dev.crawlmode.engine.floorgen.Cell;
+import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
+import dev.crawlmode.engine.floorgen.StandingRoom;
+import dev.crawlmode.engine.space.Body;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
+import java.util.function.Function;
 
 public final class SpawnPlanner {
-    public static final int MOBS_PER_ROOM = 4;
+    public static final int MOBS_PER_ROOM = 3;
 
     private SpawnPlanner() {}
 
-    public static List<PlannedSpawn> forCell(Cell cell, FactionAreas areas, long seed) {
+    public static List<PlannedSpawn> forCell(Cell cell, FactionAreas areas, Set<CellPos> lairs, Function<String, Body> bodies, long seed) {
+        return lairs.contains(cell.pos()) ? List.of() : forCell(cell, areas, bodies, seed);
+    }
+
+    public static List<PlannedSpawn> forCell(Cell cell, FactionAreas areas, Function<String, Body> bodies, long seed) {
         if (cell.area() < 1 || cell.template().stairwellMarker().isPresent()
                 || cell.template().role() == FloorTemplate.Role.VILLAGE) {
             return List.of();
@@ -38,9 +47,11 @@ public final class SpawnPlanner {
                 }
                 at -= m.weight();
             }
-            int x = cell.pos().x() * 16 + 2 + rnd.nextInt(12);
-            int z = cell.pos().z() * 16 + 2 + rnd.nextInt(12);
-            out.add(new PlannedSpawn(pick, x, FloorLayout.FLOOR_Y + 1, z));
+            List<StandingRoom.Spot> spots = StandingRoom.in(cell, bodies.apply(pick.entity()));
+            if (!spots.isEmpty()) {
+                StandingRoom.Spot spot = spots.get(rnd.nextInt(spots.size()));
+                out.add(new PlannedSpawn(pick, spot.x(), FloorLayout.FLOOR_Y + 1, spot.z()));
+            }
         }
         return out;
     }

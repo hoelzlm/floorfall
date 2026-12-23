@@ -1,195 +1,176 @@
 package dev.crawlmode.engine.faction;
 
-import java.io.BufferedReader;
-import java.io.IOException;
+import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.content.DataFormatException;
 import java.io.Reader;
-import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public final class Factions {
+    public static final String MOB_TAG = "crawlmode_mob";
+
     public static final int MIN_FACTIONS_PER_FLOOR = 3;
 
-    private final Map<String, Faction> byId;
+    private static final Set<String> MOB_OPTIONS = Stream.concat(
+            Stream.of("entity", "name", "health", "damage", "weight", "ability", "leaves"),
+            Stream.of(GearSlot.values()).map(GearSlot::key)).collect(Collectors.toUnmodifiableSet());
 
-    private Factions(Map<String, Faction> byId) {
+    private final Map<String, Faction> byId;
+    private final Map<String, Ability> abilities;
+    private final Map<String, Offshoot> offshoots;
+
+    private Factions(Map<String, Faction> byId, Map<String, Ability> abilities, Map<String, Offshoot> offshoots) {
         this.byId = byId;
+        this.abilities = abilities;
+        this.offshoots = offshoots;
     }
 
     private record Draft(String id, String name, int floor, Map<Rank, MobDef> mobs) {}
 
     public static Factions load(Reader reader) {
         Map<String, Draft> drafts = new LinkedHashMap<>();
-        try (BufferedReader in = new BufferedReader(reader)) {
-            String raw;
-            int number = 0;
-            while ((raw = in.readLine()) != null) {
-                number++;
-                String line = raw.strip();
-                if (line.isEmpty() || line.startsWith("#")) {
-                    continue;
-                }
-                try {
-                    parseLine(line, drafts);
-                } catch (FactionFormatException e) {
-                    throw new FactionFormatException("line " + number + ": " + e.getMessage());
-                }
-            }
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        Map<String, Ability> abilities = new LinkedHashMap<>();
+        Map<String, Offshoot> offshoots = new LinkedHashMap<>();
+        DataFile.of("factions", reader).forEachLine(line -> parseLine(OptionLine.parse(line), abilities, offshoots, drafts));
         Map<String, Faction> result = new LinkedHashMap<>();
         Map<Integer, Integer> perFloor = new LinkedHashMap<>();
         for (Draft d : drafts.values()) {
             for (Rank rank : Rank.values()) {
                 if (!d.mobs().containsKey(rank)) {
-                    throw new FactionFormatException(d.id() + ": missing " + rank.key());
+                    throw new DataFormatException(d.id() + ": missing " + rank.key());
                 }
             }
             int g = d.mobs().get(Rank.GRUNT).weight();
             int e = d.mobs().get(Rank.ELITE).weight();
             int s = d.mobs().get(Rank.SHAMAN).weight();
             if (!(g > e && e > s)) {
-                throw new FactionFormatException(d.id() + ": each rank must be rarer than the one before (weights grunt > elite > shaman)");
+                throw new DataFormatException(d.id() + ": each rank must be rarer than the one before (weights grunt > elite > shaman)");
             }
             result.put(d.id(), new Faction(d.id(), d.name(), d.floor(), Map.copyOf(d.mobs())));
             perFloor.merge(d.floor(), 1, Integer::sum);
         }
         perFloor.forEach((floor, n) -> {
             if (n < MIN_FACTIONS_PER_FLOOR) {
-                throw new FactionFormatException("floor " + floor + " needs at least " + MIN_FACTIONS_PER_FLOOR + " factions");
+                throw new DataFormatException("floor " + floor + " needs at least " + MIN_FACTIONS_PER_FLOOR + " factions");
             }
         });
-        return new Factions(result);
+        requireOffshoots(result.values(), abilities.values(), offshoots);
+        return new Factions(result, abilities, offshoots);
     }
 
-    private static void parseLine(String line, Map<String, Draft> drafts) {
-        List<String> tokens = tokenize(line);
-        if (tokens.size() < 2) {
-            throw new FactionFormatException("expected 'faction <id> ...' or 'mob <faction> <rank> ...'");
-        }
-        switch (tokens.get(0)) {
-            case "faction" -> {
-                String id = tokens.get(1);
-                if (drafts.containsKey(id)) {
-                    throw new FactionFormatException("duplicate faction '" + id + "'");
-                }
-                Map<String, List<String>> opts = options(tokens, 2);
-                int floor = number(single(opts, "floor"), "floor");
-                drafts.put(id, new Draft(id, single(opts, "name"), floor, new EnumMap<>(Rank.class)));
+    private static void requireOffshoots(Collection<Faction> factions, Collection<Ability> abilities, Map<String, Offshoot> known) {
+        for (Ability ability : abilities) {
+            if (ability.specials().bringsOffshoots() && !known.containsKey(ability.specials().into())) {
+                throw new DataFormatException(ability.id() + ": unknown offshoot '" + ability.specials().into() + "'");
             }
-            case "mob" -> parseMob(tokens, drafts);
-            default -> throw new FactionFormatException("unknown line type '" + tokens.get(0) + "'");
+        }
+        factions.stream().flatMap(faction -> faction.mobs().values().stream()).flatMap(mob -> mob.leaves().stream())
+                .filter(left -> !known.containsKey(left)).findFirst().ifPresent(left -> {
+                    throw new DataFormatException("unknown offshoot '" + left + "'");
+                });
+    }
+
+    private static void parseLine(OptionLine line, Map<String, Ability> abilities, Map<String, Offshoot> offshoots,
+            Map<String, Draft> drafts) {
+        if (line.tokens().size() < 2) {
+            throw new DataFormatException("expected 'ability <id> ...', 'offshoot <id> ...', 'faction <id> ...' or 'mob <faction> <rank> ...'");
+        }
+        String id = line.tokens().get(1);
+        switch (line.tokens().get(0)) {
+            case "ability" -> {
+                if (abilities.putIfAbsent(id, Ability.parse(line)) != null) {
+                    throw new DataFormatException("duplicate ability '" + id + "'");
+                }
+            }
+            case "offshoot" -> {
+                if (offshoots.putIfAbsent(id, Offshoot.parse(line, abilities, offshoots.keySet())) != null) {
+                    throw new DataFormatException("duplicate offshoot '" + id + "'");
+                }
+            }
+            case "faction" -> {
+                if (drafts.containsKey(id)) {
+                    throw new DataFormatException("duplicate faction '" + id + "'");
+                }
+                OptionLine.Options options = line.optionsFrom(2);
+                options.allowOnly(Set.of("name", "floor"));
+                drafts.put(id, new Draft(id, options.text("name"), options.count("floor"), new EnumMap<>(Rank.class)));
+            }
+            case "mob" -> parseMob(line, abilities, drafts);
+            default -> throw new DataFormatException("unknown line type '" + line.tokens().get(0) + "'");
         }
     }
 
-    private static void parseMob(List<String> tokens, Map<String, Draft> drafts) {
-        if (tokens.size() < 3) {
-            throw new FactionFormatException("expected 'mob <faction> <rank> ...'");
+    private static void parseMob(OptionLine line, Map<String, Ability> known, Map<String, Draft> drafts) {
+        if (line.tokens().size() < 3) {
+            throw new DataFormatException("expected 'mob <faction> <rank> ...'");
         }
-        Draft draft = drafts.get(tokens.get(1));
+        Draft draft = drafts.get(line.tokens().get(1));
         if (draft == null) {
-            throw new FactionFormatException("unknown faction '" + tokens.get(1) + "'");
+            throw new DataFormatException("unknown faction '" + line.tokens().get(1) + "'");
         }
-        Rank rank = Rank.fromKey(tokens.get(2));
+        Rank rank = Rank.fromKey(line.tokens().get(2));
         if (rank == null) {
-            throw new FactionFormatException("unknown rank '" + tokens.get(2) + "'");
+            throw new DataFormatException("unknown rank '" + line.tokens().get(2) + "'");
         }
         if (draft.mobs().containsKey(rank)) {
-            throw new FactionFormatException("duplicate " + rank.key() + " for " + draft.id());
+            throw new DataFormatException("duplicate " + rank.key() + " for " + draft.id());
         }
-        Map<String, List<String>> opts = options(tokens, 3);
-        String entity = single(opts, "entity");
-        if (!isId(entity)) {
-            throw new FactionFormatException("entity must be a namespaced id like minecraft:zombie");
-        }
+        OptionLine.Options options = line.optionsFrom(3);
+        options.allowOnly(MOB_OPTIONS);
         Map<GearSlot, String> gear = new EnumMap<>(GearSlot.class);
         for (GearSlot slot : GearSlot.values()) {
-            List<String> v = opts.get(slot.key());
-            if (v != null) {
-                if (!isId(v.get(0))) {
-                    throw new FactionFormatException(slot.key() + " must be a namespaced item id");
-                }
-                gear.put(slot, v.get(0));
+            if (options.has(slot.key())) {
+                gear.put(slot, options.id(slot.key()));
             }
         }
         List<Ability> abilities = new ArrayList<>();
-        for (String key : opts.getOrDefault("ability", List.of())) {
-            Ability a = Ability.fromKey(key);
-            if (a == null) {
-                throw new FactionFormatException("unknown ability '" + key + "'");
+        for (String key : options.all("ability")) {
+            if (!known.containsKey(key)) {
+                throw new DataFormatException("unknown ability '" + key + "', declare it on an 'ability' line above");
             }
-            abilities.add(a);
+            if (known.get(key).kind().isSignature()) {
+                throw new DataFormatException("only a boss may use '" + key + "'");
+            }
+            abilities.add(known.get(key));
         }
         if (rank == Rank.SHAMAN && abilities.isEmpty()) {
-            throw new FactionFormatException("a shaman needs at least one ability");
+            throw new DataFormatException("a shaman needs at least one ability");
         }
-        draft.mobs().put(rank, new MobDef(draft.id(), rank, entity, single(opts, "name"),
-                number(single(opts, "health"), "health"), number(single(opts, "damage"), "damage"),
-                number(single(opts, "weight"), "weight"), Map.copyOf(gear), List.copyOf(abilities)));
+        draft.mobs().put(rank, new MobDef(draft.id(), rank, options.id("entity"), options.text("name"),
+                options.count("health"), options.count("damage"), options.count("weight"), Map.copyOf(gear),
+                List.copyOf(abilities), options.all("leaves")));
     }
 
-    private static boolean isId(String s) {
-        return s.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");
+    public Optional<Ability> ability(String id) {
+        return Optional.ofNullable(abilities.get(id));
     }
 
-    private static int number(String text, String what) {
-        try {
-            int n = Integer.parseInt(text);
-            if (n >= 1) {
-                return n;
-            }
-        } catch (NumberFormatException ignored) {
-        }
-        throw new FactionFormatException(what + " must be a whole number of at least 1");
+    public Collection<Ability> abilities() {
+        return abilities.values();
     }
 
-    private static String single(Map<String, List<String>> opts, String key) {
-        List<String> v = opts.get(key);
-        if (v == null) {
-            throw new FactionFormatException("missing '" + key + "'");
-        }
-        return v.get(0);
+    public Optional<Offshoot> offshoot(String id) {
+        return Optional.ofNullable(offshoots.get(id));
     }
 
-    private static Map<String, List<String>> options(List<String> tokens, int from) {
-        Map<String, List<String>> opts = new LinkedHashMap<>();
-        for (int i = from; i < tokens.size(); i++) {
-            String[] kv = tokens.get(i).split("=", 2);
-            if (kv.length != 2) {
-                throw new FactionFormatException("bad option '" + tokens.get(i) + "'");
-            }
-            opts.computeIfAbsent(kv[0], k -> new ArrayList<>()).add(kv[1]);
-        }
-        return opts;
+    public Collection<Offshoot> offshoots() {
+        return offshoots.values();
     }
 
-    private static List<String> tokenize(String line) {
-        List<String> tokens = new ArrayList<>();
-        StringBuilder cur = new StringBuilder();
-        boolean quoted = false;
-        for (char c : line.toCharArray()) {
-            if (c == '"') {
-                quoted = !quoted;
-            } else if (Character.isWhitespace(c) && !quoted) {
-                if (cur.length() > 0) {
-                    tokens.add(cur.toString());
-                    cur.setLength(0);
-                }
-            } else {
-                cur.append(c);
-            }
-        }
-        if (quoted) {
-            throw new FactionFormatException("unterminated quote");
-        }
-        if (cur.length() > 0) {
-            tokens.add(cur.toString());
-        }
-        return tokens;
+    public Optional<MobDef> mob(String factionId, String rankKey) {
+        return Optional.ofNullable(byId.get(factionId)).map(f -> f.mobs().get(Rank.fromKey(rankKey)));
+    }
+
+    public List<Faction> all() {
+        return List.copyOf(byId.values());
     }
 
     public List<Faction> forFloor(int floor) {

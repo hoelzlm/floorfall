@@ -1,41 +1,33 @@
 package dev.crawlmode.adapter;
 
-import dev.crawlmode.engine.faction.Ability;
+import dev.crawlmode.creature.Allegiance;
+import dev.crawlmode.creature.Muster;
+import dev.crawlmode.creature.Territory;
+import dev.crawlmode.engine.boss.BossDef;
+import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.GearSlot;
 import dev.crawlmode.engine.faction.MobDef;
 import dev.crawlmode.engine.faction.PlannedSpawn;
+import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.FloorSpec;
+import dev.crawlmode.engine.space.Body;
 import java.io.StringReader;
 import java.util.List;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
+import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
 final class FactionMobs {
-    private static final String TAG_MOB = "crawlmode_mob";
-    private static final String TAG_FACTION = "crawlmode_faction:";
-    private static final String TAG_ABILITY = "crawlmode_ability:";
-    private static final int HEAL_EVERY = 80;
-    private static final int RALLY_EVERY = 240;
-    private static final int FIREBALL_EVERY = 70;
-    private static final double AWARE_RADIUS = 48;
-    private static final double SUPPORT_RADIUS = 12;
+    static final String DATA_KIND = "factions";
+    private static final int MOST_STEPS_UP = 3;
 
     private static Factions factions;
 
@@ -43,13 +35,18 @@ final class FactionMobs {
 
     static Factions factions() {
         if (factions == null) {
-            factions = Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
+            factions = Factions.load(new StringReader(FloorSpec.readFactionData(DATA_KIND)));
         }
         return factions;
     }
 
     static void clear() {
         factions = null;
+    }
+
+    static Body bodyOf(String entity) {
+        EntityDimensions size = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(entity)).getDimensions();
+        return new Body(size.width(), size.height());
     }
 
     static void spawnAll(ServerLevel level, List<PlannedSpawn> spawns) {
@@ -60,42 +57,41 @@ final class FactionMobs {
 
     static Mob spawn(ServerLevel level, PlannedSpawn spawn) {
         MobDef def = spawn.mob();
-        var type = BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(def.entity()));
-        if (type.isEmpty()) {
-            return null;
-        }
-        BlockPos pos = new BlockPos(spawn.x(), spawn.y(), spawn.z());
-        for (int i = 0; i < 3 && !(level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir()); i++) {
-            pos = pos.above();
-        }
-        if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir()) {
-            return null;
-        }
-        Object created = type.get().value().create(level, EntitySpawnReason.EVENT);
-        if (!(created instanceof Mob mob)) {
-            return null;
-        }
-        mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.getRandom().nextFloat() * 360f, 0f);
-        mob.setCustomName(Component.literal(def.name()));
-        mob.setCustomNameVisible(true);
-        mob.setPersistenceRequired();
-        stat(mob, Attributes.MAX_HEALTH, def.health());
-        mob.setHealth(def.health());
-        stat(mob, Attributes.ATTACK_DAMAGE, def.damage());
-        def.gear().forEach((slot, itemId) -> equip(mob, slot, itemId));
-        mob.addTag(TAG_MOB);
-        mob.addTag(TAG_FACTION + def.factionId());
-        mob.addTag(AchievementAdapter.TAG_RANK + def.rank().key());
-        def.abilities().forEach(a -> mob.addTag(TAG_ABILITY + a.key()));
-        level.addFreshEntity(mob);
-        return mob;
+        return raise(level, def.entity(), spawn.x(), spawn.y(), spawn.z(), mob -> {
+            Muster.outfit(mob, def.name(), def.health(), def.damage());
+            def.gear().forEach((slot, itemId) -> equip(mob, slot, itemId));
+            Allegiance.enlist(mob, def);
+            mob.addTag(def.rank().tag());
+        }).orElse(null);
     }
 
-    private static void stat(Mob mob, Holder<Attribute> attribute, double value) {
-        var instance = mob.getAttribute(attribute);
-        if (instance != null) {
-            instance.setBaseValue(value);
+    static Optional<Mob> spawnBoss(ServerLevel level, BossDef def, int x, int y, int z) {
+        return raise(level, def.entity(), x, y, z, mob -> {
+            Muster.outfit(mob, def.name(), def.health(), def.damage());
+            def.gear().forEach((slot, itemId) -> equip(mob, slot, itemId));
+            Allegiance.join(mob, def.factionId());
+            mob.addTag(Rank.MOB_TAG + Bosses.RANK_KEY);
+            mob.addTag(Bosses.MOB_TAG + def.factionId());
+        });
+    }
+
+    private static Optional<Mob> raise(ServerLevel level, String entity, int x, int y, int z, Consumer<Mob> outfit) {
+        var type = BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(entity));
+        if (type.isEmpty() || !(type.get().value().create(level, EntitySpawnReason.EVENT) instanceof Mob mob)) {
+            return Optional.empty();
         }
+        float turn = level.getRandom().nextFloat() * 360f;
+        mob.snapTo(x + 0.5, y, z + 0.5, turn, 0f);
+        for (int i = 0; i < MOST_STEPS_UP && !level.noCollision(mob); i++) {
+            mob.snapTo(mob.getX(), mob.getY() + 1, mob.getZ(), turn, 0f);
+        }
+        if (!level.noCollision(mob)) {
+            return Optional.empty();
+        }
+        outfit.accept(mob);
+        Territory.settle(mob, mob.blockPosition());
+        level.addFreshEntity(mob);
+        return Optional.of(mob);
     }
 
     private static void equip(Mob mob, GearSlot slot, String itemId) {
@@ -113,72 +109,5 @@ final class FactionMobs {
         };
         mob.setItemSlot(target, new ItemStack(item.get().value()));
         mob.setDropChance(target, 0.05f);
-    }
-
-    static void tick(ServerLevel level) {
-        long time = level.getGameTime();
-        for (var player : level.players()) {
-            AABB area = player.getBoundingBox().inflate(AWARE_RADIUS);
-            for (Mob mob : level.getEntitiesOfClass(Mob.class, area, m -> m.isAlive() && m.entityTags().contains(TAG_MOB))) {
-                long phase = time + mob.getId();
-                for (Ability ability : Ability.values()) {
-                    if (!mob.entityTags().contains(TAG_ABILITY + ability.key())) {
-                        continue;
-                    }
-                    switch (ability) {
-                        case HEAL_ALLIES -> {
-                            if (phase % HEAL_EVERY == 0) {
-                                healAllies(level, mob);
-                            }
-                        }
-                        case RALLY -> {
-                            if (phase % RALLY_EVERY == 0) {
-                                rally(level, mob);
-                            }
-                        }
-                        case FIREBALL -> {
-                            if (phase % FIREBALL_EVERY == 0) {
-                                fireball(level, mob);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private static List<Mob> allies(ServerLevel level, Mob shaman) {
-        String faction = shaman.entityTags().stream().filter(t -> t.startsWith(TAG_FACTION)).findFirst().orElse("");
-        return level.getEntitiesOfClass(Mob.class, shaman.getBoundingBox().inflate(SUPPORT_RADIUS),
-                m -> m != shaman && m.isAlive() && m.entityTags().contains(faction));
-    }
-
-    private static void healAllies(ServerLevel level, Mob shaman) {
-        for (Mob ally : allies(level, shaman)) {
-            if (ally.getHealth() < ally.getMaxHealth()) {
-                ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1));
-            }
-        }
-    }
-
-    private static void rally(ServerLevel level, Mob shaman) {
-        if (shaman.getTarget() == null) {
-            return;
-        }
-        for (Mob ally : allies(level, shaman)) {
-            ally.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 200, 0));
-            ally.addEffect(new MobEffectInstance(MobEffects.SPEED, 200, 0));
-        }
-    }
-
-    private static void fireball(ServerLevel level, Mob shaman) {
-        LivingEntity target = shaman.getTarget();
-        if (target == null || shaman.distanceToSqr(target) > 24 * 24 || !shaman.hasLineOfSight(target)) {
-            return;
-        }
-        Vec3 direction = target.getEyePosition().subtract(shaman.getEyePosition()).normalize().scale(0.8);
-        SmallFireball ball = new SmallFireball(level, shaman, direction);
-        ball.setPos(shaman.getX() + direction.x, shaman.getEyeY() - 0.2, shaman.getZ() + direction.z);
-        level.addFreshEntity(ball);
     }
 }

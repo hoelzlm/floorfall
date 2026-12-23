@@ -40,12 +40,15 @@ final class DynamicLevels {
     }
 
     static void evacuate(MinecraftServer server, ServerLevel level) {
-        ServerLevel overworld = server.overworld();
         for (ServerPlayer inside : List.copyOf(level.players())) {
-            var spawn = overworld.getRespawnData().pos();
-            inside.teleport(new TeleportTransition(overworld, Vec3.atBottomCenterOf(spawn), Vec3.ZERO, 0f, 0f,
-                    TeleportTransition.DO_NOTHING));
+            sendToOverworldSpawn(server, inside);
         }
+    }
+
+    static void sendToOverworldSpawn(MinecraftServer server, ServerPlayer player) {
+        ServerLevel overworld = server.overworld();
+        player.teleport(new TeleportTransition(overworld, Vec3.atBottomCenterOf(overworld.getRespawnData().pos()), Vec3.ZERO, 0f, 0f,
+                TeleportTransition.DO_NOTHING));
     }
 
     static void remove(MinecraftServer server, ServerLevel level) throws ReflectiveOperationException, IOException {

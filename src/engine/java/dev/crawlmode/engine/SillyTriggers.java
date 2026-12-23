@@ -17,6 +17,7 @@ public final class SillyTriggers {
             Map.entry("minecraft:in_fire", "death.fire"),
             Map.entry("minecraft:explosion", "death.explosion"),
             Map.entry("minecraft:player_explosion", "death.explosion"),
+            Map.entry(ModId.of("blast"), "death.explosion"),
             Map.entry("minecraft:starve", "death.starve"),
             Map.entry("minecraft:out_of_world", "death.void"),
             Map.entry("minecraft:lightning_bolt", "death.lightning"),
@@ -43,6 +44,8 @@ public final class SillyTriggers {
             "kill.grunt", List.of(10),
             "kill.any", List.of(50));
 
+    static final String WASTED_BOX = "lootbox.poof";
+
     private SillyTriggers() {}
 
     public static Optional<String> death(String damageTypeId) {
@@ -64,6 +67,10 @@ public final class SillyTriggers {
         all.addAll(EATS.values());
         MILESTONES.forEach((kind, counts) -> counts.forEach(n -> all.add(kind + "." + n)));
         return all;
+    }
+
+    static boolean isSilly(String trigger) {
+        return trigger.equals(WASTED_BOX) || allTriggers().contains(trigger);
     }
 
     public static final class Tally {

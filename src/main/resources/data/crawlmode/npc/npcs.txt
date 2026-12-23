@@ -1,0 +1,7 @@
+# The friendly faces of the Crawl, one line each. See ADR 0004 for the format. The id names the entity type
+# (crawlmode:<id>), its shape (assets/crawlmode/creature/<id>.json), its texture and its name in the language file.
+# The Safe Room has exactly one guide and one trader; every Floor 3 village takes one of the village traders.
+
+npc wick guide at=safe_room width=0.7 height=2.0 eye=1.45 voice=minecraft:entity.villager.ambient pitch=130
+npc madam_pica trader at=safe_room width=0.8 height=1.7 eye=1.4 voice=minecraft:entity.parrot.ambient pitch=70
+npc uncle_gullet trader at=village width=0.95 height=1.6 eye=1.2 voice=minecraft:entity.frog.ambient pitch=70

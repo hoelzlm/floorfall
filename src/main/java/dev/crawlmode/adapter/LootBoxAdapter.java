@@ -40,7 +40,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 final class LootBoxAdapter {
-    private static final String TABLES_RESOURCE = "/data/crawlmode/loot/tables.txt";
+    static final String TABLES_RESOURCE = "/data/crawlmode/loot/tables.txt";
 
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CrawlMode.MOD_ID);
     private static final Map<LootTier, DeferredItem<Item>> BOXES = new EnumMap<>(LootTier.class);
@@ -55,10 +55,14 @@ final class LootBoxAdapter {
         ITEMS.register(modBus);
     }
 
+    static ItemStack stack(LootTier tier) {
+        return new ItemStack(BOXES.get(tier).get());
+    }
+
     static void give(MinecraftServer server, Effect.GiveLootBox box) {
         ServerPlayer player = server.getPlayerList().getPlayer(box.crawler());
         if (player != null) {
-            Inventories.giveOrDrop(player, new ItemStack(BOXES.get(box.tier()).get()));
+            Inventories.giveAsideOrDrop(player, stack(box.tier()));
         }
     }
 
@@ -139,7 +143,7 @@ final class LootBoxAdapter {
         }
     }
 
-    private static ItemStack stackFor(MinecraftServer server, LootItem item) {
+    static ItemStack stackFor(MinecraftServer server, LootItem item) {
         if (item.kind() == LootItem.Kind.AID) {
             return AidAdapter.stack(item.id(), item.count());
         }

@@ -1,9 +1,23 @@
 package dev.crawlmode.engine;
 
 import dev.crawlmode.engine.aids.Area;
+import dev.crawlmode.engine.audience.AudienceView;
+import dev.crawlmode.engine.audience.CrateLanding;
+import dev.crawlmode.engine.audience.SponsorGift;
+import dev.crawlmode.engine.calling.Calling;
+import dev.crawlmode.engine.calling.CallingView;
+import dev.crawlmode.engine.handbook.HandbookPage;
+import dev.crawlmode.engine.magic.Refusal;
+import dev.crawlmode.engine.magic.SpellStrength;
+import dev.crawlmode.engine.magic.Spellbook;
+import dev.crawlmode.engine.magic.TomeOutcome;
 import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapDot;
 import dev.crawlmode.engine.map.MapSpan;
+import dev.crawlmode.engine.map.MapTile;
+import dev.crawlmode.engine.pet.PetState;
+import dev.crawlmode.engine.progression.CharacterSheet;
+import dev.crawlmode.engine.trade.Shop;
 import java.util.List;
 import java.util.UUID;
 
@@ -11,6 +25,10 @@ public sealed interface Effect {
     record PullToFloor(UUID crawler, int floor) implements Effect {}
 
     record ShowTimer(UUID crawler, long remainingTicks) implements Effect {}
+
+    record HideTimer(UUID crawler) implements Effect {}
+
+    record BeginAnew() implements Effect {}
 
     record HostSays(UUID crawler, HostLine line) implements Effect {}
 
@@ -60,6 +78,8 @@ public sealed interface Effect {
 
     record ShowMapDoors(UUID crawler, int floor, List<MapCell> doors) implements Effect {}
 
+    record ShowMapTerrain(UUID crawler, int floor, List<MapTile> tiles) implements Effect {}
+
     record ShowFloorMap(UUID crawler, int floor, List<MapSpan> spans) implements Effect {}
 
     record HideFloorMap(UUID crawler) implements Effect {}
@@ -71,4 +91,58 @@ public sealed interface Effect {
     record TimerSkipped(long remainingTicks) implements Effect {}
 
     record SkipRefused() implements Effect {}
+
+    record ShowCharacterSheet(UUID crawler, CharacterSheet sheet) implements Effect {}
+
+    record ClearCharacterSheet(UUID crawler) implements Effect {}
+
+    record DropCoins(UUID crawler, UUID monster, int coins) implements Effect {}
+
+    record NpcSays(UUID crawler, String npc, String text) implements Effect {}
+
+    record ShowShop(UUID crawler, Shop shop) implements Effect {}
+
+    record CloseShop(UUID crawler) implements Effect {}
+
+    record TakeCoins(UUID crawler, int coins) implements Effect {}
+
+    record HandGoods(UUID crawler, LootItem goods) implements Effect {}
+
+    record GiveHandbook(UUID crawler) implements Effect {}
+
+    record ShowHandbook(UUID crawler, List<HandbookPage> pages) implements Effect {}
+
+    record ConsumePetEgg(UUID crawler) implements Effect {}
+
+    record ShowPet(UUID crawler, PetState pet) implements Effect {}
+
+    record DismissPet(UUID crawler) implements Effect {}
+
+    record TomeStudied(UUID crawler, String spell, TomeOutcome outcome) implements Effect {}
+
+    record CastSpell(UUID crawler, String spell, SpellStrength strength) implements Effect {}
+
+    record SpellRefused(UUID crawler, Refusal reason) implements Effect {}
+
+    record SpellRankedUp(UUID crawler, String spell, int rank) implements Effect {}
+
+    record ShowSpellbook(UUID crawler, Spellbook book) implements Effect {}
+
+    record ClearSpellbook(UUID crawler) implements Effect {}
+
+    record ShowCalling(UUID crawler, CallingView view) implements Effect {}
+
+    record CallingBegins(UUID crawler, String calling) implements Effect {}
+
+    record PassiveStrikes(UUID crawler, Calling calling) implements Effect {}
+
+    record ShowAudience(UUID crawler, AudienceView view) implements Effect {}
+
+    record ClearAudience(UUID crawler) implements Effect {}
+
+    record DropSponsorCrate(UUID crawler, SponsorGift gift, CrateLanding landing) implements Effect {}
+
+    record OpenSponsorCrate(UUID crawler, UUID crate) implements Effect {}
+
+    record RefuseSponsorCrate(UUID crawler) implements Effect {}
 }

@@ -1,0 +1,123 @@
+# The pages of the Handbook every Crawler gets on arriving in the Crawl. See ADR 0004 for the format.
+# page | title | conditions     starts a page; conditions are optional: permanent, respawn (Elimination), alone, together.
+# Every other line is a paragraph of that page. {key ID} becomes the key the reader has bound, {name ID} a name from the
+# language file, the other placeholders the numbers of this Crawl. The list of contents writes itself.
+# A page holds 14 lines of the book with its title and the empty line below it; HandbookFitTest measures them.
+
+page | Welcome
+Hello, contestant! The world upstairs is closed. You are on a Floor of a dungeon, live on air. Nobody asked you. We checked, and nobody was going to.
+Read this before something reads you.
+
+page | How to Win
+There are {floors} Floors. Find a Stairwell on each and go down before the Floor Timer ends.
+Take the last one and you are out, with all you carry and all that is in your Safe Room chests.
+
+page | The Floor Timer
+It is the red bar at the top. A Floor lasts {floor-minutes} minutes. Stairwells stay sealed until the last {window-minutes}.
+At zero the Floor collapses with everybody still on it. No Safe Room helps, nor does logging out while others play. People have tried.
+
+page | Finding Stairwells
+Look for old stone stairs going down. Your map never marks them.
+These paint a rough area on it, once each:
+{name item.crawlmode.fragment_map}
+{name item.crawlmode.echo_chime}
+{name item.crawlmode.seekers_draught}
+{name item.crawlmode.revealing_lantern}, if one is within {lantern-range} blocks
+
+page | Your Keys
+{key key.crawlmode.floor_map}: hold for the big map
+{key key.crawlmode.floor_map_zoom}: zoom the map
+{key key.crawlmode.character_sheet}: Character Sheet
+{key key.crawlmode.cast_spell}: cast your Spell
+{key key.crawlmode.next_spell}: next Spell
+{key key.crawlmode.previous_spell}: previous Spell
+{key key.crawlmode.calling}: your Calling
+{key key.use}: use, open, throw, talk
+Change them in Options, Controls. This page will notice.
+
+page | The Floor Map
+It fills in where you walk. The arrow is you. Red dots are monsters, white dots NPCs, blue dots other Crawlers. A crowned skull is a Boss.
+Safe Room Doors are marked. Stairwells are not. This is a show, not a tour.
+
+page | Walls and Floors
+The Floor cannot be dug up or blown up. A few walls only pretend to be walls, and those do break. So does whatever you build yourself.
+Please do not lick the marble.
+
+page | The Locals
+Each Floor has three Factions. Grunts come in numbers, Elites hit harder, Shamans make it everybody's problem.
+Before a special attack they wind up. That is your cue to be elsewhere.
+
+page | The Bosses
+Each Faction has one, in a big room. Beat it for a good Loot Box and an open gate. Some give away a Stairwell too.
+Marks on the ground are where not to stand. Dodge its big trick. Some reel then: hit it.
+Leave, and it heals.
+
+page | Safe Rooms
+Look for a small wooden door with a lantern above it. Each Floor has at least {doors}. Every one leads to the same room, and it is yours alone.
+Nothing can hurt you in there. The Floor Timer is not nothing.
+
+page | Room Service
+Your chests keep things from Floor to Floor. The pot serves food, then needs a minute.
+{name entity.crawlmode.wick} gives advice, {name entity.crawlmode.madam_pica} takes coins. The door puts you back where you came in.
+
+page | Loot Boxes
+Achievements, Bosses and Sponsors pay in boxes: copper, silver, gold and radiant.
+Hold one and use it in your Safe Room. Anywhere else it goes pop, and so does your prize. Yes, even if you say please.
+
+page | Levels
+Kills, descents and Achievements give experience. Each Level, up to {max-level}, gives {points-per-level} Stat points.
+Spend them on the Character Sheet: {key key.crawlmode.character_sheet}. Dead contestants with unspent points get laughed at twice.
+
+page | The Five Stats
+Might: melee damage
+Agility: faster feet, faster swings
+Vigor: more health
+Wits: more Mana, stronger Spells
+Presence: a bigger Audience, lower prices
+
+page | Spells
+Use a Spell Tome to learn its Spell. Casting takes Mana, the blue bar, which refills by itself. Then the Spell must cool down.
+Casting a Spell often raises its rank, up to {max-rank}. No casting in the Safe Room. We just had it cleaned.
+
+page | Your Calling
+On Floor 3 you become something. We offer three Callings, based on the footage of your crimes.
+Nothing touches you while you choose. After a minute the Host picks. Do not let the Host pick.
+{key key.crawlmode.calling}: choose
+
+page | Named Weapons
+Some weapons have a name and a trick. Swing them as usual, or use them for the trick, which then cools down.
+The item tells you what it does. Read that before the fight. Reading during the fight is a different show.
+
+page | Things That Burst
+Use one to throw it. It hurts monsters and it hurts you. It spares other Crawlers and the Floor. Do not ask why you are the exception.
+{name item.crawlmode.red_rescue} brings back health, {name item.crawlmode.blue_refill} Mana.
+
+page | Your Audience
+The eye in the corner counts your Viewers. Daring and silly deeds win them, standing about loses them.
+Win enough and a Sponsor drops you a crate. Use it to open it. Nobody else can.
+
+page | Money
+Faction monsters drop Crawl Coins. {name entity.crawlmode.madam_pica} takes them in your Safe Room, {name entity.crawlmode.uncle_gullet} in the villages of Floor 3.
+New Floor, new stock. They buy nothing from you. They have seen where you keep it.
+
+page | A Small Friend
+Gold and radiant boxes may hold a {name item.crawlmode.pet_egg}. Use it, and a Boxling hatches.
+It follows, bites and grows with your Level. It never dies. Beaten, it shuts its lid and sulks for a minute.
+
+page | If You Die | permanent alone
+Then this Crawl is over, and the chat gives you a choice: a fresh Crawl, or the way out.
+A fresh one starts from nothing, new countdown included. We do keep the footage.
+
+page | If You Die | permanent together
+Then you are out. You watch the others as a spectator, and you may heckle.
+Your Safe Room goes with you, chests and all, so do not leave it full of good intentions.
+
+page | If You Die | respawn
+You wake where this Floor began, with everything you carry. Your dignity is not covered.
+A collapse is different. When the Floor goes, you go, and that is final.
+
+page | This Crawl
+Floor Timer: {floor-minutes} minutes
+Death: {elimination}
+Difficulty {difficulty}
+Good luck, contestant. Statistically, somebody has to have it.

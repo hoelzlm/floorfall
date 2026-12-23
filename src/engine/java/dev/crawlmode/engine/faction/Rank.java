@@ -5,6 +5,8 @@ public enum Rank {
     ELITE("elite"),
     SHAMAN("shaman");
 
+    public static final String MOB_TAG = "crawlmode_rank:";
+
     private final String key;
 
     Rank(String key) {
@@ -13,6 +15,10 @@ public enum Rank {
 
     public String key() {
         return key;
+    }
+
+    public String tag() {
+        return MOB_TAG + key;
     }
 
     static Rank fromKey(String key) {

@@ -111,4 +111,20 @@ class FloorSpecTest {
             }
         }
     }
+
+    @Test
+    void nobodyCanWalkOffTheEdgeOfAFloor() throws Exception {
+        for (FloorSpec spec : FloorSpec.ALL) {
+            for (long seed = 0; seed < 10; seed++) {
+                FloorLayout layout = FloorLayout.generate(seed, library(spec), spec);
+                for (List<Integer> spot : FootWalk.fromSpawn(layout)) {
+                    for (Side side : Side.values()) {
+                        int x = spot.get(0) + side.dx;
+                        int z = spot.get(2) + side.dz;
+                        assertTrue(layout.cellAt(x, z).isPresent(), "Floor " + spec.floor() + " seed " + seed + " ends at " + spot);
+                    }
+                }
+            }
+        }
+    }
 }

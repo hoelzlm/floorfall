@@ -49,7 +49,7 @@ class SpawnPlannerTest {
         FactionAreas areas = FactionAreas.assign(factions.forFloor(1), layout.areaCount());
         Map<Integer, Set<String>> seenFactions = new HashMap<>();
         for (Cell cell : layout.cells()) {
-            List<PlannedSpawn> spawns = SpawnPlanner.forCell(cell, areas, 11);
+            List<PlannedSpawn> spawns = SpawnPlanner.forCell(cell, areas, Bodies::of, 11);
             boolean stairwellRoom = cell.template().stairwellMarker().isPresent();
             if (cell.area() <= 0 || stairwellRoom) {
                 assertTrue(spawns.isEmpty());
@@ -64,14 +64,24 @@ class SpawnPlannerTest {
     }
 
     @Test
+    void aLairHoldsNobodyButItsBoss() throws Exception {
+        FloorLayout layout = layout(11);
+        FactionAreas areas = FactionAreas.assign(factions().forFloor(1), layout.areaCount());
+        Cell lair = layout.cells().stream().filter(cell -> !SpawnPlanner.forCell(cell, areas, Bodies::of, 11).isEmpty())
+                .findFirst().orElseThrow();
+        assertEquals(List.of(), SpawnPlanner.forCell(lair, areas, Set.of(lair.pos()), Bodies::of, 11));
+        assertEquals(SpawnPlanner.forCell(lair, areas, Bodies::of, 11), SpawnPlanner.forCell(lair, areas, Set.of(), Bodies::of, 11));
+    }
+
+    @Test
     void planningIsDeterministicAndRarityFollowsRank() throws Exception {
         FloorLayout layout = layout(3);
         FactionAreas areas = FactionAreas.assign(factions().forFloor(1), layout.areaCount());
         Map<Rank, Integer> counts = new HashMap<>();
         for (long seed = 0; seed < 40; seed++) {
             for (Cell cell : layout.cells()) {
-                List<PlannedSpawn> a = SpawnPlanner.forCell(cell, areas, seed);
-                assertEquals(a, SpawnPlanner.forCell(cell, areas, seed));
+                List<PlannedSpawn> a = SpawnPlanner.forCell(cell, areas, Bodies::of, seed);
+                assertEquals(a, SpawnPlanner.forCell(cell, areas, Bodies::of, seed));
                 a.forEach(s -> counts.merge(s.mob().rank(), 1, Integer::sum));
             }
         }

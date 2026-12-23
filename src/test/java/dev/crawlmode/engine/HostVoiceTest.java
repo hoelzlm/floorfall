@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.content.DataFormatException;
 import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.util.List;
@@ -60,7 +61,7 @@ class HostVoiceTest {
     @Test
     void malformedLinesAreRejectedWithTheirLineNumber() {
         for (String bad : List.of("no separator here", ": text without topic", "topic:   ")) {
-            var e = assertThrows(HostLineFormatException.class, () -> load("# ok\n" + bad));
+            var e = assertThrows(DataFormatException.class, () -> load("# ok\n" + bad));
             assertTrue(e.getMessage().contains("line 2"), e.getMessage());
         }
     }

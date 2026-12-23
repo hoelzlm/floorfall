@@ -12,6 +12,8 @@ import dev.crawlmode.engine.SafeRoomRules;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.engine.floorgen.Side;
+import dev.crawlmode.engine.npc.Npc;
+import dev.crawlmode.npc.NpcTypes;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -66,7 +68,7 @@ final class SafeRoomAdapter {
     private static final int TEMPLATE_FLOOR = 1;
     private static final int PANTRY_SLOTS = 27;
 
-    private static final String RULES_RESOURCE = "/data/crawlmode/saferoom/rules.txt";
+    static final String RULES_RESOURCE = "/data/crawlmode/saferoom/rules.txt";
     private static final String ROOM_RESOURCE = "/data/crawlmode/saferoom/room.txt";
     private static final FloorTemplate ROOM = loadRoom();
     private static final BlockPos ROOM_EXIT = at(ROOM.markers(FloorTemplate.Furniture.EXIT_DOOR).getFirst());
@@ -139,7 +141,6 @@ final class SafeRoomAdapter {
                 throw new IllegalStateException("Missing " + RULES_RESOURCE);
             }
             SafeRoomRules rules = SafeRoomRules.load(new InputStreamReader(in, StandardCharsets.UTF_8));
-            rules.pantry().forEach(item -> ItemStacks.of(item.id(), item.count()).orElseThrow(() -> unknownPantryItem(item)));
             if (rules.pantry().size() > PANTRY_SLOTS) {
                 throw new IllegalStateException("More than " + PANTRY_SLOTS + " pantry lines in " + RULES_RESOURCE);
             }
@@ -188,6 +189,17 @@ final class SafeRoomAdapter {
             }
         } catch (ReflectiveOperationException | IOException | RuntimeException e) {
             LOGGER.error("Could not look for leftover Safe Room folders", e);
+        }
+    }
+
+    static void leaveGoneRoom(MinecraftServer server, ServerPlayer player) {
+        boolean savedInAnotherRoom = server.getPlayerList().loadPlayerData(player.nameAndId())
+                .flatMap(saved -> saved.getString("Dimension"))
+                .filter(saved -> saved.startsWith(CrawlMode.MOD_ID + ":" + ROOM_PREFIX))
+                .filter(saved -> !saved.equals(player.level().dimension().identifier().toString()))
+                .isPresent();
+        if (savedInAnotherRoom) {
+            DynamicLevels.sendToOverworldSpawn(server, player);
         }
     }
 
@@ -374,6 +386,16 @@ final class SafeRoomAdapter {
         roomPositions(FloorTemplate.Furniture.CHEST).forEach(at -> room.setBlockAndUpdate(at, chest));
         BlockState barrel = Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP);
         roomPositions(FloorTemplate.Furniture.PANTRY_BARREL).forEach(at -> room.setBlockAndUpdate(at, barrel));
+        roomPositions(FloorTemplate.Furniture.GUIDE).forEach(at -> settle(room, NpcTypes.NPCS.guide(), at));
+        roomPositions(FloorTemplate.Furniture.TRADER).forEach(at -> settle(room, NpcTypes.NPCS.safeRoomTrader(), at));
+    }
+
+    private static void settle(ServerLevel room, Npc npc, BlockPos at) {
+        NpcAdapter.spawn(room, npc.id(), at, yawTowards(at, ROOM_SPAWN));
+    }
+
+    private static float yawTowards(BlockPos from, BlockPos to) {
+        return (float) Math.toDegrees(Math.atan2(from.getX() - to.getX(), to.getZ() - from.getZ()));
     }
 
     private static BlockState parse(String spec) {

@@ -1,0 +1,252 @@
+package dev.crawlmode.creature;
+
+import dev.crawlmode.engine.faction.AbilityKind;
+import dev.crawlmode.engine.faction.Creature;
+import java.util.Optional;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+public class CrawlCreature extends Monster {
+    private static final int NO_ACT = 0;
+    private static final EntityDataAccessor<Integer> ACT =
+            SynchedEntityData.defineId(CrawlCreature.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> ACT_TICKS =
+            SynchedEntityData.defineId(CrawlCreature.class, EntityDataSerializers.INT);
+
+    private static final EntityDataAccessor<Integer> LOOK =
+            SynchedEntityData.defineId(CrawlCreature.class, EntityDataSerializers.INT);
+
+    private int actStarted;
+    private int moodStarted;
+    private BossLook look = BossLook.NONE;
+    private Grounds grounds = Grounds.OPEN;
+    private boolean held;
+
+    public CrawlCreature(EntityType<? extends CrawlCreature> type, Level level) {
+        super(type, level);
+        setPersistenceRequired();
+    }
+
+    protected final Creature traits() {
+        return CreatureTypes.traits(getType());
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(2, fightingGoal());
+        goalSelector.addGoal(6, new GoHomeGoal(this));
+        goalSelector.addGoal(7, wanderingGoal());
+        goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    protected Goal fightingGoal() {
+        return traits().keepsDistance()
+                ? new HoldDistanceGoal(this, traits().keepDistance())
+                : new MeleeAttackGoal(this, 1.0, true);
+    }
+
+    protected Goal wanderingGoal() {
+        return new WaterAvoidingRandomStrollGoal(this, 0.7);
+    }
+
+    public boolean isHelpless() {
+        return false;
+    }
+
+    @Override
+    protected int getBaseExperienceReward(ServerLevel level) {
+        return Allegiance.isUnpaid(this) ? 0 : super.getBaseExperienceReward(level);
+    }
+
+    @Override
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return !Allegiance.isUnpaid(this) && super.shouldDropLoot(level);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ACT_TICKS, 0);
+        builder.define(ACT, NO_ACT);
+        builder.define(LOOK, BossLook.NONE.packed());
+    }
+
+    void standOn(Grounds grounds) {
+        this.grounds = grounds;
+    }
+
+    boolean mayChase(Vec3 at) {
+        return Territory.mayChase(this, grounds, at);
+    }
+
+    @Override
+    public void move(MoverType mover, Vec3 step) {
+        super.move(mover, level().isClientSide() ? step : Territory.hold(this, grounds, step));
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (getTarget() != null && !mayChase(getTarget().position())) {
+            setTarget(null);
+            getNavigation().stop();
+        }
+    }
+
+    void hold(boolean held) {
+        this.held = held;
+        if (held) {
+            getNavigation().stop();
+        }
+        updateControlFlags();
+    }
+
+    @Override
+    protected void updateControlFlags() {
+        super.updateControlFlags();
+        if (held) {
+            goalSelector.setControlFlag(Goal.Flag.MOVE, false);
+            goalSelector.setControlFlag(Goal.Flag.LOOK, false);
+            goalSelector.setControlFlag(Goal.Flag.JUMP, false);
+        }
+    }
+
+    void show(BossLook shown) {
+        getEntityData().set(LOOK, shown.packed());
+    }
+
+    public BossLook bossLook() {
+        return look;
+    }
+
+    public float moodTicks(float partialTicks) {
+        return tickCount - moodStarted + partialTicks;
+    }
+
+    public boolean isBoss() {
+        return traits().keepsToItsLair();
+    }
+
+    @Override
+    protected void tickDeath() {
+        if (!isBoss()) {
+            super.tickDeath();
+            return;
+        }
+        deathTime++;
+        if (level() instanceof ServerLevel level) {
+            SendOff.tick(level, this);
+        }
+    }
+
+    void showWindup(AbilityKind kind, int ticks) {
+        getEntityData().set(ACT_TICKS, ticks);
+        getEntityData().set(ACT, kind.ordinal() * 2 + 1);
+    }
+
+    void showStrike(AbilityKind kind, int ticks) {
+        getEntityData().set(ACT_TICKS, ticks);
+        getEntityData().set(ACT, kind.ordinal() * 2 + 2);
+    }
+
+    void showRest() {
+        getEntityData().set(ACT, NO_ACT);
+    }
+
+    public Optional<AbilityKind> act() {
+        int act = getEntityData().get(ACT);
+        return act == NO_ACT ? Optional.empty() : Optional.of(AbilityKind.values()[(act - 1) / 2]);
+    }
+
+    public boolean isWindingUp() {
+        return getEntityData().get(ACT) % 2 == 1;
+    }
+
+    public float actProgress(float partialTicks) {
+        int ticks = getEntityData().get(ACT_TICKS);
+        return ticks == 0 ? 0 : Math.clamp((tickCount - actStarted + partialTicks) / ticks, 0F, 1F);
+    }
+
+    public float opacity(float partialTicks) {
+        return 1;
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (ACT.equals(accessor)) {
+            actStarted = tickCount;
+        }
+        if (LOOK.equals(accessor)) {
+            BossLook before = look;
+            look = BossLook.unpack(getEntityData().get(LOOK));
+            if (look.mood() != before.mood()) {
+                moodStarted = tickCount;
+            }
+        }
+    }
+
+    @Override
+    protected boolean considersEntityAsAlly(Entity other) {
+        return super.considersEntityAsAlly(other) || Allegiance.sameFaction(this, other);
+    }
+
+    @Override
+    protected boolean canRide(Entity vehicle) {
+        return false;
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceSquared) {
+        return false;
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return super.getVoicePitch() * traits().pitch();
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return voice("ambient").orElse(null);
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return voice(Creature.HURT).orElseGet(() -> super.getHurtSound(source));
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return voice(Creature.DEATH).orElseGet(super::getDeathSound);
+    }
+
+    private Optional<SoundEvent> voice(String mood) {
+        return BuiltInRegistries.SOUND_EVENT.getOptional(Identifier.parse(traits().sound(mood)));
+    }
+}

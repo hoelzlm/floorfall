@@ -1,0 +1,18 @@
+# Creatures of Floor 3, loaded together with creatures.txt. Same format.
+
+creature ghost_cutthroat width=0.7 height=1.7 eye=1.35 speed=0.31 behaviour=ghost voice=minecraft:entity.vex pitch=65
+creature ghost_highwayman width=0.8 height=2.3 eye=1.9 speed=0.26 keep=6 behaviour=ghost voice=minecraft:entity.illusioner pitch=75
+creature ghost_fence width=1.0 height=1.9 eye=1.3 speed=0.25 keep=9 behaviour=ghost voice=minecraft:entity.wandering_trader pitch=70
+
+creature rubble_prowler width=0.95 height=1.1 eye=0.85 speed=0.33 voice=minecraft:entity.ocelot pitch=60
+creature tusk_breaker width=1.7 height=2.3 eye=1.4 speed=0.23 steady=80 voice=minecraft:entity.hoglin pitch=65
+creature beastcaller width=0.9 height=2.2 eye=1.8 speed=0.27 keep=9 voice=minecraft:entity.parrot pitch=45
+
+creature ashen_acolyte width=0.8 height=1.7 eye=1.3 speed=0.25 keep=6 voice=minecraft:entity.husk pitch=115
+creature lamp_zealot width=1.1 height=2.6 eye=2.1 speed=0.25 steady=60 voice=minecraft:entity.blaze pitch=65
+creature lamp_oracle width=0.8 height=2.6 eye=2.1 speed=0.25 keep=8 voice=minecraft:entity.evoker pitch=85
+
+# The Bosses.
+creature hollow_king width=1.6 height=3.9 eye=3.3 speed=0.27 steady=100 lair=true behaviour=ghost voice=minecraft:entity.illusioner pitch=50
+creature mother_of_tusks width=2.9 height=3.8 eye=2.4 speed=0.23 steady=100 lair=true voice=minecraft:entity.ravager pitch=75
+creature pale_prophet width=1.6 height=4.5 eye=3.9 speed=0.24 keep=6 steady=100 lair=true voice=minecraft:entity.evoker pitch=60

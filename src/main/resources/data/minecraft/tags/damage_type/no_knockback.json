@@ -1,0 +1,8 @@
+{
+  "values": [
+    "crawlmode:signature",
+    "crawlmode:blast",
+    "crawlmode:spell",
+    "crawlmode:calling"
+  ]
+}

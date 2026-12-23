@@ -16,6 +16,13 @@ import dev.crawlmode.engine.floorgen.SafeRoomDoorPlanner;
 import dev.crawlmode.engine.floorgen.SpawnPoint;
 import dev.crawlmode.engine.floorgen.Stairwell;
 import dev.crawlmode.engine.floorgen.TemplateLibrary;
+import dev.crawlmode.engine.floorgen.TraderPlanner;
+import dev.crawlmode.engine.floorgen.TraderSpot;
+import dev.crawlmode.engine.map.MapSurvey;
+import dev.crawlmode.engine.map.MapTile;
+import dev.crawlmode.engine.map.Material;
+import dev.crawlmode.engine.npc.Npc;
+import dev.crawlmode.npc.NpcTypes;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -35,13 +42,19 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import org.slf4j.Logger;
@@ -59,6 +72,8 @@ final class TemplateFloorAdapter {
         private final FloorLayout layout;
         private final FactionAreas areas;
         private final long seed;
+        private final List<TraderSpot> traders;
+        private final Set<BlockPos> placed = new HashSet<>();
         private boolean stairwellsOpen;
 
         FloorState(FloorSpec spec, FloorLayout layout, FactionAreas areas, long seed) {
@@ -66,6 +81,7 @@ final class TemplateFloorAdapter {
             this.layout = layout;
             this.areas = areas;
             this.seed = seed;
+            this.traders = TraderPlanner.plan(layout, NpcTypes.NPCS.villageTraders().stream().map(Npc::id).toList());
         }
 
         FloorSpec spec() {
@@ -82,6 +98,14 @@ final class TemplateFloorAdapter {
 
         long seed() {
             return seed;
+        }
+
+        List<TraderSpot> traders() {
+            return traders;
+        }
+
+        Set<BlockPos> placed() {
+            return placed;
         }
 
         boolean stairwellsOpen() {
@@ -106,7 +130,29 @@ final class TemplateFloorAdapter {
         return FLOORS.containsKey(floor);
     }
 
+    static void whenRebuilt(MinecraftServer server, int floor, Runnable arrival) {
+        if (generates(floor)) {
+            arrival.run();
+        } else {
+            server.schedule(new TickTask(server.getTickCount(), arrival));
+        }
+    }
+
+    static boolean isPlacedByACrawler(Level level, BlockPos at) {
+        return stateOf(level).filter(floor -> floor.placed().contains(at)).isPresent();
+    }
+
+    private static void remember(BlockEvent.EntityPlaceEvent event) {
+        List<BlockSnapshot> replaced = event instanceof BlockEvent.EntityMultiPlaceEvent several
+                ? several.getReplacedBlockSnapshots() : List.of(event.getBlockSnapshot());
+        if (event.getEntity() instanceof ServerPlayer crawler) {
+            stateOf(crawler.level()).ifPresent(floor -> replaced.stream().filter(before -> before.getState().canBeReplaced())
+                    .forEach(before -> floor.placed().add(before.getPos().immutable())));
+        }
+    }
+
     static void register(Consumer<Event> events) {
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, TemplateFloorAdapter::remember);
         NeoForge.EVENT_BUS.addListener((BreakBlockEvent event) -> {
             BlockPos p = event.getPos();
             Level level = event.getPlayer().level();
@@ -242,6 +288,26 @@ final class TemplateFloorAdapter {
         return stateOf(level).map(FloorState::layout);
     }
 
+    static Map<Integer, List<MapTile>> surveys() {
+        Map<Integer, List<MapTile>> surveys = new HashMap<>();
+        FLOORS.forEach((floor, state) -> surveys.put(floor, state.layout().cells().stream()
+                .map(cell -> MapSurvey.of(cell, id -> materialOf(state(id)))).toList()));
+        return surveys;
+    }
+
+    private static Material materialOf(BlockState state) {
+        if (state.getFluidState().is(FluidTags.WATER)) {
+            return Material.WATER;
+        }
+        if (state.is(BlockTags.STAIRS) || state.is(BlockTags.SLABS)) {
+            return Material.STEP;
+        }
+        if (state.is(Blocks.GRASS_BLOCK)) {
+            return Material.TURF;
+        }
+        return state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty() ? Material.OPEN : Material.SOLID;
+    }
+
     static BlockPos prepareSpawn(ServerLevel level) {
         FloorState floor = stateOf(level).orElseThrow();
         SpawnPoint spawn = floor.layout().spawn();
@@ -269,7 +335,6 @@ final class TemplateFloorAdapter {
             for (CellPos pos : GenerationPlanner.cellsToBuild(floor.layout(), players, RADIUS_CELLS, p -> built(level, p), CELLS_PER_TICK)) {
                 build(level, floor, pos);
             }
-            FactionMobs.tick(level);
         }
         events.accept(new Event.LandingsScanned(standing));
     }
@@ -294,9 +359,15 @@ final class TemplateFloorAdapter {
                 }
             }
         }
-        FactionMobs.spawnAll(level, SpawnPlanner.forCell(cell, floor.areas(), floor.seed()));
+        FactionMobs.spawnAll(level, SpawnPlanner.forCell(cell, floor.areas(), BossAdapter.bossCells(floor.spec().floor()),
+                FactionMobs::bodyOf, floor.seed()));
         BossAdapter.onCellBuilt(level, floor.spec().floor(), cell);
         SafeRoomAdapter.onCellBuilt(level, floor.spec().floor(), pos);
+        for (TraderSpot spot : floor.traders()) {
+            if (spot.cell().equals(pos)) {
+                NpcAdapter.spawn(level, spot.trader(), new BlockPos(spot.x(), spot.y(), spot.z()), 0F);
+            }
+        }
     }
 
     private static BlockState state(String id) {

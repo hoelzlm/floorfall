@@ -1,0 +1,82 @@
+package dev.crawlmode.engine.faction;
+
+import java.util.Optional;
+import java.util.Set;
+
+public enum AbilityKind {
+    SHOOT("shoot", true, Set.of("range", "damage", "speed", "look")),
+    LOB("lob", true, Set.of("range", "damage", "radius", "speed", "look")),
+    CHARGE("charge", true, Set.of("range", "damage", "speed", "active")),
+    SLAM("slam", true, Set.of("range", "damage", "radius")),
+    JET("jet", true, Set.of("range", "damage", "active")),
+    DETONATE("detonate", true, Set.of("range", "damage", "radius")),
+    FADE("fade", true, Set.of("range", "active")),
+    SCATTER("scatter", true, Set.of("range", "damage", "speed", "look")),
+    GRASP("grasp", true, Set.of("range", "damage", "speed", "look")),
+    POUNCE("pounce", true, Set.of("range", "damage", "speed", "active")),
+    TOSS("toss", true, Set.of("range", "damage", "speed")),
+    ERUPT("erupt", true, Set.of("range", "damage", "radius", "active")),
+    WHIRL("whirl", true, Set.of("range", "damage", "radius", "active")),
+    RIPPLE("ripple", true, Set.of("range", "damage", "radius", "active")),
+    HEAL("heal", false, Set.of("radius", "effect")),
+    RALLY("rally", false, Set.of("radius", "effect")),
+    HATCH("hatch", false, Set.of("into", "after")),
+    BROOD("brood", false, Set.of("into", "count", "uses")),
+    LEAP("leap", true, Set.of("range", "damage", "radius", "active")),
+    DIVE("dive", true, Set.of("range", "damage", "speed", "active")),
+    VOLLEY("volley", true, Set.of("range", "damage", "speed", "look", "count")),
+    SWARM("swarm", true, Set.of("range", "damage", "speed", "look")),
+    PUDDLE("puddle", true, Set.of("range", "damage", "radius", "speed", "look", "lasts")),
+    LASSO("lasso", true, Set.of("range", "damage", "speed", "look")),
+    TOPPLE("topple", true, Set.of("range", "damage", "radius", "active")),
+    OVERLOAD("overload", true, Set.of("damage", "radius", "breaks", "stun")),
+    RAMPAGE("rampage", true, Set.of("range", "damage", "speed", "active", "stun")),
+    CLUTCH("clutch", false, Set.of("into", "count", "radius")),
+    HOWL("howl", false, Set.of("into", "count")),
+    IMPALE("impale", true, Set.of("damage", "radius", "speed", "active", "stun")),
+    DECOYS("decoys", true, Set.of("damage", "speed", "count", "look", "active", "breaks", "stun")),
+    ROCKFALL("rockfall", true, Set.of("damage", "radius", "count", "look")),
+    LAST_LIGHT("last_light", true, Set.of("damage", "radius", "count"));
+
+    private final String key;
+    private final boolean attack;
+    private final Set<String> required;
+
+    AbilityKind(String key, boolean attack, Set<String> required) {
+        this.key = key;
+        this.attack = attack;
+        this.required = required;
+    }
+
+    public String key() {
+        return key;
+    }
+
+    public boolean isAttack() {
+        return attack;
+    }
+
+    public boolean isSignature() {
+        return switch (this) {
+            case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT -> true;
+            default -> false;
+        };
+    }
+
+    public boolean breaksInItsWindup() {
+        return this != DECOYS;
+    }
+
+    Set<String> required() {
+        return required;
+    }
+
+    static Optional<AbilityKind> fromKey(String key) {
+        for (AbilityKind kind : values()) {
+            if (kind.key.equals(key)) {
+                return Optional.of(kind);
+            }
+        }
+        return Optional.empty();
+    }
+}

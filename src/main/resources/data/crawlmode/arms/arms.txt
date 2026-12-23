@@ -1,0 +1,24 @@
+# Signature Weapons, explosives, potions and the armour set. Format: docs/adr/0004.
+# Seconds, blocks and points of damage (2 points are one heart). power and reach belong to the ability.
+
+weapon bellringer        ability=slam      attack=10 speed=0.9 durability=600 cooldown=8  power=10 reach=5
+weapon second_opinion    ability=lunge     attack=6  speed=2.0 durability=450 cooldown=5  power=9  reach=6
+weapon overdue_notice    ability=reap      attack=8  speed=1.1 durability=600 cooldown=10 power=7  reach=4 heal=1.5 most=5
+weapon grudgekeeper      ability=vent      attack=9  speed=1.0 durability=700 cooldown=6  power=3  reach=4 most=8
+weapon party_line        ability=chain     attack=3  speed=1.6 durability=350 cooldown=4  power=8  reach=16 jump=6 most=4
+weapon cold_shoulder     ability=frost     attack=3  speed=1.6 durability=350 cooldown=7  power=6  reach=7 seconds=5
+weapon long_goodbye      ability=hook      attack=4  speed=1.4 durability=350 cooldown=5  power=6  reach=20
+weapon return_to_sender  ability=boomerang attack=5  speed=1.6 durability=400 cooldown=3  power=8  reach=14
+weapon small_change      ability=scatter   attack=2  speed=2.4 durability=300 cooldown=2  power=4  reach=12 pieces=6
+
+explosive short_fuse        effect=blast   power=18 radius=4.5 self=0.5 fuse=2
+explosive firewater_jug     effect=burn    power=4  radius=3.5 self=0.5 seconds=6
+explosive chimney_bomb      effect=smoke   power=3  radius=5   self=0.5 seconds=8
+explosive doorstep_surprise effect=mine    power=22 radius=3.5 self=0.5 trigger=2 arm=1.5 seconds=90
+explosive group_hug         effect=implode power=12 radius=7   self=0.5 fuse=1.5
+
+potions cooldown=45
+potion red_rescue  restores=health percent=50
+potion blue_refill restores=mana   percent=50
+
+armour stunt_double helmet=3 chestplate=7 leggings=5 boots=3 durability=28 self_blast=0.25 rescue_cooldown=300

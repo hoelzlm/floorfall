@@ -1,10 +1,16 @@
 package dev.crawlmode.engine;
 
+import dev.crawlmode.engine.audience.KillStyle;
+import dev.crawlmode.engine.boss.BossMoment;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.Stairwell;
+import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapRect;
+import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.map.Sighting;
+import dev.crawlmode.engine.npc.Belongings;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
@@ -40,11 +46,17 @@ public sealed interface Event {
 
     record Triggered(UUID crawler, String trigger) implements Event {}
 
+    record Counted(UUID crawler, String kind) implements Event {}
+
     record SafeRoomDoorUsed(UUID crawler, DoorPos door) implements Event {}
 
     record SafeRoomExited(UUID crawler) implements Event {}
 
     record SafeRoomDoorsPlanned(int floor, List<DoorPos> doors) implements Event {}
+
+    record FloorSurveyed(int floor, List<MapTile> tiles) implements Event {}
+
+    record BossesLocated(int floor, List<MapCell> places) implements Event {}
 
     record CrawlerMoved(UUID crawler, int x, int z) implements Event {}
 
@@ -53,9 +65,55 @@ public sealed interface Event {
     record StairwellAidUsed(UUID crawler, String aid, int x, int z, List<Stairwell> stairwells, long salt)
             implements Event {}
 
-    record BossKilled(UUID crawler, int x, int z, List<MapRect> area) implements Event {}
+    record BossKilled(UUID crawler, LootTier tier, int x, int z, List<MapRect> area) implements Event {}
+
+    record BossStaged(String factionId, BossMoment moment, Set<UUID> crawlers) implements Event {}
+
+    record StairwellRevealed(Stairwell stairwell, Map<UUID, MapCell> crawlers, long salt) implements Event {}
 
     record FloorSkipped(OptionalInt minutesRemaining) implements Event {}
 
     record BuffetUsed(UUID crawler) implements Event {}
+
+    record StatPointsSpent(UUID crawler, String stat, int points) implements Event {}
+
+    record SpellTomeRead(UUID crawler, String spell) implements Event {}
+
+    record SpellCastAsked(UUID crawler) implements Event {}
+
+    record SpellsCycled(UUID crawler, int steps) implements Event {}
+
+    record SpellResolved(UUID crawler, String spell, boolean tookHold) implements Event {}
+
+    record KillSeen(UUID crawler, KillStyle style, double healthShare) implements Event {}
+
+    record KilledWith(UUID crawler, String weapon) implements Event {}
+
+    record CrawlerHurt(UUID crawler, double healthShare, boolean byOwnBlast) implements Event {}
+
+    record SponsorCrateDropped(UUID crawler, UUID crate) implements Event {}
+
+    record SponsorCrateOpened(UUID crawler, UUID crate) implements Event {}
+
+    record CallingChosen(UUID crawler, String calling) implements Event {}
+
+    record CallingGranted(UUID crawler, String calling) implements Event {}
+
+    record ManaRestored(UUID crawler, double amount) implements Event {}
+
+    record CrawlerArrived(UUID crawler) implements Event {}
+
+    record MonsterLooted(UUID crawler, UUID monster, String rank) implements Event {}
+
+    record NpcTalkedTo(UUID crawler, String npc, Belongings belongings) implements Event {}
+
+    record OfferChosen(UUID crawler, int offer, int coins, Set<String> nearby) implements Event {}
+
+    record ShopLeft(UUID crawler) implements Event {}
+
+    record HandbookOpened(UUID crawler) implements Event {}
+
+    record PetEggUsed(UUID crawler) implements Event {}
+
+    record PetDowned(UUID crawler) implements Event {}
 }

@@ -1,0 +1,64 @@
+{
+  "description": {
+    "translate": "enchantment.crawlmode.no_shoes_policy"
+  },
+  "supported_items": "#minecraft:enchantable/leg_armor",
+  "weight": 2,
+  "max_level": 2,
+  "min_cost": {
+    "base": 15,
+    "per_level_above_first": 15
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 15
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "legs"
+  ],
+  "effects": {
+    "minecraft:location_changed": [
+      {
+        "effect": {
+          "type": "minecraft:all_of",
+          "effects": [
+            {
+              "type": "minecraft:attribute",
+              "id": "crawlmode:enchantment.no_shoes_policy",
+              "attribute": "minecraft:attack_damage",
+              "amount": {
+                "type": "minecraft:linear",
+                "base": 2.0,
+                "per_level_above_first": 1.5
+              },
+              "operation": "add_value"
+            },
+            {
+              "type": "minecraft:attribute",
+              "id": "crawlmode:enchantment.no_shoes_policy",
+              "attribute": "minecraft:movement_speed",
+              "amount": {
+                "type": "minecraft:linear",
+                "base": 0.15,
+                "per_level_above_first": 0.1
+              },
+              "operation": "add_multiplied_base"
+            }
+          ]
+        },
+        "requirements": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "feet": {
+                "count": 0
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

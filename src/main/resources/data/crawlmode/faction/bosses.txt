@@ -1,7 +1,17 @@
-# Boss definitions, one per Faction. See Bosses for the format. A boss kill opens the gates behind its Faction's
-# areas and rewards a Loot Box of the given tier. reveals=true means the kill also reveals a hidden Stairwell.
-# Per Floor at least one Boss reveals and fewer than half do. Floor 1 lineup is provisional.
+# Boss definitions, one per Faction, and the phases of their fights. See ADR 0004 for the format. A boss kill opens the
+# gates behind its Faction's areas and rewards a Loot Box of the given tier. reveals=true means the kill also reveals a
+# hidden Stairwell. Per Floor at least one Boss reveals and fewer than half do. signature is the attack no other Boss has.
+# A phase lasts until the health the next one starts from. Attacks and helpers are declared in factions.txt.
 
-boss marble_goblins entity=minecraft:ravager name="Goblin Warlord" health=120 damage=9 tier=gold reveals=true head=minecraft:iron_helmet
-boss brass_constructs entity=minecraft:iron_golem name="The Clockwork Colossus" health=160 damage=10 tier=radiant
-boss sour_llamas entity=minecraft:vindicator name="Llama Overlord" health=110 damage=11 tier=gold mainhand=minecraft:diamond_axe chest=minecraft:iron_chestplate
+boss marble_goblins entity=crawlmode:goblin_warlord name="Goblin Warlord" health=700 damage=3 tier=gold reveals=true bar=green signature=column_drop
+phase marble_goblins from=100 ability=column_drop ability=warlord_sweep ability=keg_toss
+phase marble_goblins from=55 ability=column_drop ability=keg_toss ability=warlord_sweep summon=warlord_runt summon=warlord_runt pace=115
+phase marble_goblins from=25 ability=column_drop ability=keg_toss ability=warlord_sweep pace=135
+
+boss brass_constructs entity=crawlmode:clockwork_colossus name="The Clockwork Colossus" health=600 damage=3 tier=radiant bar=yellow signature=overload
+phase brass_constructs from=100 ability=overload ability=colossus_stomp ability=colossus_rivets
+phase brass_constructs from=50 ability=overload ability=colossus_steam ability=colossus_stomp ability=colossus_rivets pace=125
+
+boss sour_llamas entity=crawlmode:llama_overlord name="Llama Overlord" health=800 damage=3 tier=gold bar=pink signature=rampage
+phase sour_llamas from=100 ability=rampage ability=overlord_spit
+phase sour_llamas from=55 ability=rampage ability=overlord_batch ability=overlord_spit summon=overlord_lackey summon=overlord_lackey pace=120
