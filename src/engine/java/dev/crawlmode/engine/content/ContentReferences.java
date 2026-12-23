@@ -7,6 +7,7 @@ import dev.crawlmode.engine.SafeRoomRules;
 import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.boss.BossDef;
 import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.calling.CallingRules;
 import dev.crawlmode.engine.content.ContentReference.Kind;
 import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.AppliedEffect;
@@ -44,6 +45,10 @@ public final class ContentReferences {
 
     public ContentReferences audience(AudienceRules rules, DataFile file) {
         return add(Kind.ITEM, rules.sponsors().stream().map(sponsor -> sponsor.extra().id()), List.of(file));
+    }
+
+    public ContentReferences callings(CallingRules rules, DataFile file) {
+        return add(Kind.ITEM, rules.giftItems().stream().map(LootItem::id), List.of(file));
     }
 
     public ContentReferences factions(Factions factions, List<DataFile> files) {

@@ -58,6 +58,10 @@ public final class Spellcasting {
         this.progression = progression;
     }
 
+    public SpellRules rules() {
+        return rules;
+    }
+
     public void begin(UUID crawler) {
         cleared.remove(crawler);
         byCrawler.computeIfAbsent(crawler, id -> new Studies());
@@ -152,6 +156,14 @@ public final class Spellcasting {
         cast.practice().readyAt = 0;
         studies.changed = true;
         return refused(crawler, Refusal.NOTHING_TO_DO);
+    }
+
+    public void readyAll(UUID crawler) {
+        Studies studies = byCrawler.get(crawler);
+        if (studies != null) {
+            studies.known.forEach(practice -> practice.readyAt = 0);
+            studies.changed = true;
+        }
     }
 
     public Map<String, Integer> casts(UUID crawler) {

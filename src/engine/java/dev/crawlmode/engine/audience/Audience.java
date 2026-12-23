@@ -108,7 +108,7 @@ public final class Audience {
         switch (style) {
             case EXPLOSION -> win(crawler, Moment.EXPLOSION_KILL);
             case SPELL -> win(crawler, Moment.SPELL_KILL);
-            case WEAPON -> { }
+            case WEAPON, BARE_HANDS -> { }
         }
         if (healthShare <= rules.lowHealth()) {
             win(crawler, Moment.CLOSE_KILL);
