@@ -1,6 +1,7 @@
 package dev.crawlmode.client;
 
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.engine.audience.AudienceView;
 import dev.crawlmode.engine.progression.Bonus;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.Stat;
@@ -9,6 +10,7 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.Duration;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -18,6 +20,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
@@ -25,7 +28,7 @@ final class CharacterSheetScreen extends Screen {
     private static final Identifier PANEL = sprite("panel");
     private static final Identifier ROW = sprite("row");
     private static final int PANEL_WIDTH = 236;
-    private static final int PANEL_HEIGHT = 200;
+    private static final int PANEL_HEIGHT = 226;
     private static final int PADDING = 10;
     private static final int GAP = 8;
     private static final int BAR_WIDTH = (PANEL_WIDTH - 2 * PADDING - GAP) / 2;
@@ -37,6 +40,8 @@ final class CharacterSheetScreen extends Screen {
     private static final int ROWS_TOP = 57;
     private static final int ROW_STEP = 27;
     private static final int ROW_HEIGHT = 25;
+    private static final int AUDIENCE_TOP = 195;
+    private static final int SPONSORS_TOP = 208;
     private static final int ICON_SIZE = 16;
     private static final int BUTTON_SIZE = 17;
     private static final int MANY_POINTS = 5;
@@ -111,6 +116,11 @@ final class CharacterSheetScreen extends Screen {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PANEL, left(), top(), PANEL_WIDTH, PANEL_HEIGHT);
         CharacterSheetClient.sheet().ifPresent(sheet -> drawSheet(graphics, sheet));
+        AudienceClient.view().map(AudienceView::backers).filter(backers -> !backers.isEmpty() && isOverSponsors(mouseX, mouseY))
+                .ifPresent(backers -> graphics.setComponentTooltipForNextFrame(font, backers.stream()
+                        .<Component>map(backer -> Component.translatable("screen.crawlmode.character_sheet.gifts",
+                                Component.literal(backer.brand()).withColor(backer.colour()), backer.gifts())).toList(),
+                        mouseX, mouseY));
     }
 
     private void drawSheet(GuiGraphicsExtractor graphics, CharacterSheet sheet) {
@@ -139,6 +149,50 @@ final class CharacterSheetScreen extends Screen {
         for (Stat stat : Stat.values()) {
             drawStat(graphics, sheet, stat, left, right);
         }
+        AudienceClient.view().ifPresent(audience -> drawAudience(graphics, audience, left, right));
+    }
+
+    private void drawAudience(GuiGraphicsExtractor graphics, AudienceView audience, int left, int right) {
+        int top = top() + AUDIENCE_TOP;
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, AudienceClient.eye(), left, top, AudienceClient.ICON, AudienceClient.ICON);
+        Component viewers = Component.translatable("screen.crawlmode.character_sheet.viewers", AudienceView.count(audience.viewers()));
+        int textLeft = left + AudienceClient.ICON + 4;
+        graphics.text(font, viewers, textLeft, top + 1, TEXT);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, AudienceClient.icon(audience.trend()), textLeft + font.width(viewers) + 4,
+                top, AudienceClient.ICON, AudienceClient.ICON);
+        if (audience.nextMilestone() > 0) {
+            rightText(graphics, Component.translatable("screen.crawlmode.character_sheet.next_sponsor",
+                    AudienceView.count(audience.nextMilestone())), right, top + 1, QUIET_TEXT);
+        }
+        graphics.text(font, sponsors(audience.backers(), right - left), left, top() + SPONSORS_TOP, QUIET_TEXT);
+    }
+
+    private Component sponsors(List<AudienceView.Backer> backers, int width) {
+        if (backers.isEmpty()) {
+            return Component.translatable("screen.crawlmode.character_sheet.no_sponsors");
+        }
+        for (int shown = backers.size(); shown > 1; shown--) {
+            Component names = sponsorNames(backers, shown);
+            if (font.width(names) <= width) {
+                return names;
+            }
+        }
+        return sponsorNames(backers, 1);
+    }
+
+    private static Component sponsorNames(List<AudienceView.Backer> backers, int shown) {
+        MutableComponent names = Component.empty();
+        for (int i = 0; i < shown; i++) {
+            AudienceView.Backer backer = backers.get(backers.size() - 1 - i);
+            names.append(i == 0 ? "" : ", ").append(Component.literal(backer.brand()).withColor(backer.colour()));
+        }
+        return Component.translatable("screen.crawlmode.character_sheet.sponsors", shown == backers.size() ? names
+                : Component.translatable("screen.crawlmode.character_sheet.more_sponsors", names, backers.size() - shown));
+    }
+
+    private boolean isOverSponsors(int mouseX, int mouseY) {
+        int top = top() + SPONSORS_TOP;
+        return mouseX >= left() + PADDING && mouseX < left() + PANEL_WIDTH - PADDING && mouseY >= top - 1 && mouseY < top + 10;
     }
 
     private void drawStat(GuiGraphicsExtractor graphics, CharacterSheet sheet, Stat stat, int left, int right) {
