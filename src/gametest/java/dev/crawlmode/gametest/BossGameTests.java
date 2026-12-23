@@ -473,7 +473,8 @@ final class BossGameTests {
                 .thenExecute(() -> {
                     CrawlCreature decoy = decoys(fight).getFirst();
                     Vec3 at = fight.arena.where(decoy);
-                    near[0] = fight.arena.dummy(at.x + 1, at.z);
+                    Vec3 behind = at.subtract(fight.arena.where(fight.crawler)).horizontal().normalize().add(at);
+                    near[0] = fight.arena.dummy(behind.x, behind.z);
                     decoy.hurtServer(fight.arena.level(), fight.arena.level().damageSources().source(Arms.BLAST_DAMAGE, fight.crawler), 5);
                     helper.assertTrue(decoy.isDeadOrDying(), "the decoy lives");
                 })
