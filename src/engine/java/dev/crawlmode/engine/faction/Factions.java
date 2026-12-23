@@ -11,11 +11,18 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public final class Factions {
     public static final String MOB_TAG = "crawlmode_mob";
 
     public static final int MIN_FACTIONS_PER_FLOOR = 3;
+
+    private static final Set<String> MOB_OPTIONS = Stream.concat(
+            Stream.of("entity", "name", "health", "damage", "weight", "ability", "leaves"),
+            Stream.of(GearSlot.values()).map(GearSlot::key)).collect(Collectors.toUnmodifiableSet());
 
     private final Map<String, Faction> byId;
     private final Map<String, Ability> abilities;
@@ -111,6 +118,7 @@ public final class Factions {
                     throw new FactionFormatException("duplicate faction '" + id + "'");
                 }
                 OptionLine.Options options = line.optionsFrom(2);
+                options.allowOnly(Set.of("name", "floor"));
                 drafts.put(id, new Draft(id, options.text("name"), options.count("floor"), new EnumMap<>(Rank.class)));
             }
             case "mob" -> parseMob(line, abilities, drafts);
@@ -134,6 +142,7 @@ public final class Factions {
             throw new FactionFormatException("duplicate " + rank.key() + " for " + draft.id());
         }
         OptionLine.Options options = line.optionsFrom(3);
+        options.allowOnly(MOB_OPTIONS);
         Map<GearSlot, String> gear = new EnumMap<>(GearSlot.class);
         for (GearSlot slot : GearSlot.values()) {
             if (options.has(slot.key())) {

@@ -76,6 +76,12 @@ class FactionsTest {
     }
 
     @Test
+    void rejectsUnknownOptions() {
+        rejects(VALID.replaceFirst(" weight=60", " weight=60 leavse=puddle"), "unknown option 'leavse'");
+        rejects(VALID.replaceFirst("floor=1", "floor=1 flor=2"), "unknown option 'flor'");
+    }
+
+    @Test
     void abilitiesAreDeclaredOnceAndBeforeTheirUse() {
         rejects(GOBLINS + ABILITIES, "unknown ability");
         rejects(ABILITIES + ABILITIES, "duplicate ability");
