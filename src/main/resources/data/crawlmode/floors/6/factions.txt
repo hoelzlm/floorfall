@@ -1,0 +1,51 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+ability fireball_6 shoot cooldown=80 windup=14 range=3-24 damage=6 speed=0.8 look=ember particle=minecraft:flame sound=minecraft:entity.blaze.shoot
+ability heal_allies_6 heal cooldown=140 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:entity.evoker.cast_spell
+ability rally_6 rally cooldown=240 windup=20 radius=12 effect=minecraft:speed:2:160 particle=minecraft:angry_villager sound=minecraft:entity.piglin_brute.angry
+
+ability slip_behind_6 fade cooldown=130 windup=16 active=36 range=0-14 particle=minecraft:soul sound=minecraft:entity.illusioner.mirror_move
+ability slip_away_6 fade cooldown=200 windup=12 active=30 range=0-5 below=75 particle=minecraft:soul sound=minecraft:entity.illusioner.mirror_move
+ability blunderbuss_6 scatter cooldown=70 windup=24 active=6 range=1-9 damage=5 speed=1.2 look=shot particle=minecraft:smoke sound=minecraft:entity.firework_rocket.large_blast
+ability grasping_hand_6 grasp cooldown=90 windup=18 range=3-18 damage=8 speed=0.32 look=hand particle=minecraft:soul_fire_flame sound=minecraft:entity.vex.charge
+
+ability pounce_6 pounce cooldown=80 windup=14 active=20 range=3-9 damage=12 speed=0.6 particle=minecraft:cloud sound=minecraft:entity.fox.aggro
+ability tusk_toss_6 toss cooldown=80 windup=16 active=8 range=0-3.6 damage=14 speed=0.75 particle=minecraft:poof sound=minecraft:entity.ravager.attack
+ability rubble_fling_6 lob cooldown=130 windup=18 range=6-15 damage=12 radius=2.5 speed=0.6 look=rubble particle=minecraft:dust_plume sound=minecraft:entity.hoglin.angry
+ability bramble_snare_6 erupt cooldown=100 windup=16 active=22 range=2-16 damage=10 radius=1.8 effect=minecraft:slowness:6:50 particle=minecraft:composter sound=minecraft:entity.evoker.prepare_attack
+
+ability ash_burst_6 erupt cooldown=70 windup=16 active=24 range=1-13 damage=12 radius=1.8 particle=minecraft:flame sound=minecraft:entity.blaze.burn
+ability lantern_whirl_6 whirl cooldown=140 windup=18 active=36 range=0-5 damage=11 radius=3 particle=minecraft:flame sound=minecraft:entity.breeze.charge
+ability lamp_ripple_6 ripple cooldown=120 windup=22 active=36 range=0-9 damage=12 radius=10 particle=minecraft:small_flame sound=minecraft:block.bell.resonate
+
+faction ghost_bandits_6 floor=6 name="Ghost Bandits"
+mob ghost_bandits_6 grunt entity=crawlmode:ghost_cutthroat name="Ghost Cutthroat" health=53 damage=10 weight=60 ability=slip_behind_6
+mob ghost_bandits_6 elite entity=crawlmode:ghost_highwayman name="Ghost Highwayman" health=140 damage=14 weight=28 ability=blunderbuss_6
+mob ghost_bandits_6 shaman entity=crawlmode:ghost_fence name="Ghost Fence" health=93 damage=6 weight=12 ability=slip_away_6 ability=heal_allies_6 ability=grasping_hand_6
+
+faction wild_beasts_6 floor=6 name="Ruin Beasts"
+mob wild_beasts_6 grunt entity=crawlmode:rubble_prowler name="Rubble Prowler" health=50 damage=7 weight=60 ability=pounce_6
+mob wild_beasts_6 elite entity=crawlmode:tusk_breaker name="Tusk Breaker" health=143 damage=12 weight=28 ability=tusk_toss_6 ability=rubble_fling_6
+mob wild_beasts_6 shaman entity=crawlmode:beastcaller name="Beastcaller" health=93 damage=6 weight=12 ability=rally_6 ability=bramble_snare_6
+
+faction ash_cult_6 floor=6 name="Cult of the Ashen Lamp"
+mob ash_cult_6 grunt entity=crawlmode:ashen_acolyte name="Ashen Acolyte" health=50 damage=8 weight=60 ability=ash_burst_6
+mob ash_cult_6 elite entity=crawlmode:lamp_zealot name="Lamp Zealot" health=133 damage=14 weight=28 ability=lantern_whirl_6
+mob ash_cult_6 shaman entity=crawlmode:lamp_oracle name="Lamp Oracle" health=93 damage=6 weight=12 ability=heal_allies_6 ability=lamp_ripple_6 ability=fireball_6
+
+ability shell_game_6 decoys cooldown=220 windup=26 active=110 damage=24 speed=0.9 count=3 look=knife breaks=1 stun=80 particle=minecraft:soul sound=minecraft:entity.illusioner.mirror_move
+ability kings_hand_6 grasp cooldown=80 windup=22 range=4-18 damage=12 speed=0.36 look=hand particle=minecraft:soul_fire_flame sound=minecraft:entity.vex.charge
+ability kings_coins_6 scatter cooldown=70 windup=22 active=6 range=0-12 damage=6 speed=1.1 look=coin particle=minecraft:wax_on sound=minecraft:entity.firework_rocket.large_blast
+ability kings_flourish_6 whirl cooldown=110 windup=20 active=24 range=0-4 damage=17 radius=3.4 particle=minecraft:soul sound=minecraft:entity.player.attack.sweep
+
+ability rockfall_6 rockfall cooldown=150 windup=40 damage=29 radius=2 count=9 look=boulder particle=minecraft:dust_plume sound=minecraft:entity.ravager.roar
+ability tusk_upheaval_6 toss cooldown=80 windup=22 active=8 range=0-4.5 damage=20 speed=0.85 particle=minecraft:poof sound=minecraft:entity.ravager.attack
+ability trample_down_6 charge cooldown=100 windup=22 active=16 range=4-15 damage=26 speed=0.75 particle=minecraft:dust_plume sound=minecraft:entity.hoglin.angry
+ability boulder_fling_6 lob cooldown=90 windup=22 range=5-18 damage=19 radius=3 speed=0.65 look=boulder particle=minecraft:dust_plume sound=minecraft:entity.hoglin.angry
+offshoot tusk_cub_6 entity=crawlmode:rubble_prowler name="Fierce Foundling" health=40 damage=8 ability=pounce_6
+
+ability last_light_6 last_light cooldown=260 windup=90 damage=34 radius=2 count=3 particle=minecraft:soul_fire_flame sound=minecraft:block.bell.resonate
+ability prophets_ash_6 erupt cooldown=60 windup=20 active=22 range=0-16 damage=19 radius=2.4 particle=minecraft:flame sound=minecraft:entity.blaze.burn
+ability prophets_toll_6 ripple cooldown=110 windup=24 active=34 range=0-10 damage=19 radius=11 particle=minecraft:small_flame sound=minecraft:block.bell.use
+ability prophets_embers_6 volley cooldown=70 windup=20 range=0-18 damage=14 speed=0.8 count=5 look=ember particle=minecraft:flame sound=minecraft:entity.blaze.shoot
+offshoot prophets_wick_6 entity=crawlmode:ashen_acolyte name="Prophet's Wick" health=40 damage=7 ability=ash_burst_6

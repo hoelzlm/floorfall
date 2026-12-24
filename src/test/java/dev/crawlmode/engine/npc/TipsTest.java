@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
+import dev.crawlmode.engine.floorgen.FloorSpec;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +19,11 @@ class TipsTest {
     private static final Situation QUIET = situation(1, 0, Belongings.NONE, Situation.Companion.NONE);
 
     private static Tips load(String text) {
-        return Tips.load(new DataFile("tips.txt", text));
+        return load(text, Map.of());
+    }
+
+    private static Tips load(String text, Map<Integer, String> perFloor) {
+        return Tips.load(new DataFile("tips.txt", text), spec -> new DataFile("floor.txt", perFloor.getOrDefault(spec.floor(), "")));
     }
 
     private static Situation situation(int floor, int points, Belongings belongings, Situation.Companion companion) {
@@ -37,7 +43,7 @@ class TipsTest {
 
     @Test
     void askingAgainGivesTheNextTipAndStartsOverAtTheEnd() {
-        Tips tips = load("floor.1 | One.\nfloor.2 | Not here.\nalways | Two.");
+        Tips tips = load("floors\nalways | Two.", Map.of(1, "always | One.", 2, "always | Not here."));
         assertEquals("One.", tips.next(ANA, QUIET));
         assertEquals("Two.", tips.next(ANA, QUIET));
         assertEquals("One.", tips.next(ANA, QUIET));
@@ -54,7 +60,7 @@ class TipsTest {
 
     @Test
     void everyConditionOfATipMustHold() {
-        Tips tips = load("floor.3 coins | Go shopping with {coins}.\nalways | No.");
+        Tips tips = load("floors\nalways | No.", Map.of(3, "window-closed coins | Go shopping with {coins}."));
         assertEquals("No.", tips.next(ANA, situation(3, 0, Belongings.NONE, Situation.Companion.NONE)));
         assertEquals("Go shopping with 5.", tips.next(BEN, situation(3, 0, new Belongings(5, 0, 0), Situation.Companion.NONE)));
     }
@@ -81,15 +87,16 @@ class TipsTest {
             assertTrue(e.getMessage().startsWith("tips.txt line 2: "), e.getMessage());
         }
         assertThrows(DataFormatException.class, () -> load("coins | Rich."));
+        assertThrows(DataFormatException.class, () -> load("floors\ncoins | Rich.", Map.of(1, "always | Only here.")));
     }
 
     @Test
     void theShippedTipsAnswerInEverySituation() {
-        Tips tips = Tips.load(DataFile.read(Tips.RESOURCE));
-        for (int floor = 1; floor <= 3; floor++) {
+        Tips tips = Tips.shipped();
+        for (FloorSpec spec : FloorSpec.ALL) {
             for (Situation.Companion companion : Situation.Companion.values()) {
                 for (int talk = 0; talk < 20; talk++) {
-                    String text = tips.next(ANA, situation(floor, talk % 3, new Belongings(talk, talk % 2, talk % 4), companion));
+                    String text = tips.next(ANA, situation(spec.floor(), talk % 3, new Belongings(talk, talk % 2, talk % 4), companion));
                     assertFalse(text.isBlank() || text.contains("{") || text.contains("minutes minutes"), text);
                 }
             }

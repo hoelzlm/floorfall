@@ -2,9 +2,9 @@
 
 A Minecraft mod that ends the world and puts what is left of it on television.
 
-For a few days you play normal survival. Then the Apocalypse comes, every player is dropped into a dungeon of three Floors, and a cheerful Host comments on what happens to them. Find a Stairwell before the Floor collapses, go down, and leave the last Floor alive.
+For a few days you play normal survival. Then the Apocalypse comes, every player is dropped into a dungeon of nine Floors, and a cheerful Host comments on what happens to them. Find a Stairwell before the Floor collapses, go down, and leave the last Floor alive.
 
-On the way there are nine Factions of monsters and their Bosses, Safe Rooms, Loot Boxes, Levels and Stats, Spells, weapons with a name and a trick, things to throw, an Audience with Sponsors, traders and a pet. It works alone and with friends.
+On the way there are many Factions of monsters and their Bosses, Safe Rooms, Loot Boxes, Levels and Stats, Spells, weapons with a name and a trick, things to throw, an Audience with Sponsors, traders and a pet. It works alone and with friends.
 
 > **Unofficial fan work.** This mod is inspired by the book series *Dungeon Crawler Carl*. It is not affiliated with, endorsed by or connected to its author or publisher. All names, characters and texts in the mod are its own, and nothing is quoted from the books. It is also not an official Minecraft product, and is neither approved by nor associated with Mojang or Microsoft.
 
@@ -35,7 +35,7 @@ You need Minecraft **26.3**, NeoForge **26.3.0.118** or newer for 26.3, and the 
 4. Start the server with `./run.sh` (Windows: `run.bat`). The first start stops and asks you to read the [Minecraft EULA](https://aka.ms/MinecraftEULA). If you accept it, set `eula=true` in `eula.txt` and start again.
 5. Every player installs the mod as above and joins.
 
-A restart of the server, or leaving a single-player world, ends a running Crawl. The next start begins a new one with a new countdown. Plan to finish in one sitting: three Floors of up to 90 minutes each.
+A restart of the server, or leaving a single-player world, ends a running Crawl. The next start begins a new one with a new countdown. Plan to finish in one sitting: nine Floors of up to 45 minutes each.
 
 ## How to play
 
@@ -48,7 +48,7 @@ A restart of the server, or leaving a single-player world, ends a running Crawl.
 - **Getting stronger.** Kills, descents and Achievements give experience. Each Level gives points to spend on the Character Sheet.
 - **Bosses.** Every Faction has one, three to a Floor. A Boss waits in its own room, fights in phases and shows each attack before it lands: get off the marks on the ground. Every Boss has one big trick of its own, and some leave it dazed if you answer them well. Beating a Boss gives a gold or radiant Loot Box and opens a gate, and one Boss per Floor gives away a Stairwell. Alone and with the gear of its Floor, plan one to two minutes and bring potions.
 - **Your Calling.** On Floor 3 you choose one of three Callings, offered for how you have played so far. A Calling changes your Stats, gives you a Passive that works by itself, and a Spell or an item to start with. Nothing can touch you while you choose, but after a minute the Host chooses for you.
-- **Winning.** Take a Stairwell on Floor 3. You go home with what you carry and what is in your Safe Room chests.
+- **Winning.** Take a Stairwell on Floor 9, the last one. You go home with what you carry and what is in your Safe Room chests.
 - **Dying.** By default you are out and watch the others. Alone, you can choose a fresh Crawl in the chat.
 
 ## Keys
@@ -71,6 +71,7 @@ Change them under *Options > Controls > Key Binds*. Everything else (opening, th
 | `/crawl apocalypse` | Starts the Crawl now; after one is over, begins a new one from a clean world | Operators (level 2), or a world with cheats |
 | `/crawl spawn <faction> <rank>` | Spawns one monster, for example `/crawl spawn marble_goblins grunt` (ranks: `grunt`, `elite`, `shaman`) | Operators |
 | `/crawl calling <id>` | Gives you a Calling, for example `/crawl calling party_popper` (ids: `data/crawlmode/calling/callings.txt`) | Operators, for themselves |
+| `/crawl floor <number>` | Takes you straight to a Floor, at the Level usual there and, if nobody stays behind above, with a fresh Floor Timer. Starts no Crawl by itself | Operators, for themselves |
 | `/crawlgame skip [minutes]` | Sets the time left on the Floor Timer. Without a number: 10 minutes, when the Stairwells open | Operators |
 | `/stairwell` | Takes you down as if you stood in a Stairwell. Sealed Stairwells stay sealed | Operators, for themselves |
 | `/crawlgame fresh` | Starts a fresh Crawl | An eliminated player in single-player |
@@ -85,7 +86,7 @@ The files appear in the `config` folder after the first start. The rules of the 
 | Setting | Default | What it does | System property |
 | --- | --- | --- | --- |
 | `daysUntilApocalypse` | `3` | Minecraft days (20 minutes each) until the Crawl starts, 0 to 1000 | `crawlmode.apocalypseDelayDays` |
-| `floorTimerMinutes` | `90` | How long a Floor lasts, 0.1 to 1440 | `crawlmode.floorTimerMinutes` |
+| `floorTimerMinutes` | `45` | How long a Floor lasts, 0.1 to 1440 | `crawlmode.floorTimerMinutes` |
 | `elimination` | `PERMANENT` | `PERMANENT`: a death is final. `RESPAWN`: you return to the start of the Floor. A collapsing Floor is final either way | `crawlmode.elimination` |
 | `difficulty` | `NORMAL` | How tough the monsters and Bosses are, see below | `crawlmode.difficulty` |
 

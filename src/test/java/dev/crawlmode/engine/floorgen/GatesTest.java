@@ -3,16 +3,13 @@ package dev.crawlmode.engine.floorgen;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class GatesTest {
     private static FloorLayout layout(long seed) throws Exception {
-        try (var in = GatesTest.class.getResourceAsStream("/data/crawlmode/floor/floor1_templates.txt")) {
-            return FloorLayout.generate(seed, TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8)));
-        }
+        return FloorLayout.generate(seed, TemplateLibrary.shipped(FloorSpec.ALL.getFirst()));
     }
 
     @Test

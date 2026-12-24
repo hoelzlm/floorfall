@@ -75,6 +75,8 @@ public sealed interface Event {
 
     record FloorSkipped(OptionalInt minutesRemaining) implements Event {}
 
+    record FloorChosen(UUID crawler, int floor) implements Event {}
+
     record BuffetUsed(UUID crawler) implements Event {}
 
     record StatPointsSpent(UUID crawler, String stat, int points) implements Event {}

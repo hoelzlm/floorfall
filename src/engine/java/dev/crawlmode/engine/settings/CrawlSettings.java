@@ -18,7 +18,7 @@ public record CrawlSettings(double daysUntilApocalypse, double floorTimerMinutes
     public static final double SHORTEST_TIMER = 0.1;
     public static final double LONGEST_TIMER = 1440;
     public static final CrawlSettings DEFAULT =
-            new CrawlSettings(3, 90, EliminationConfig.Mode.PERMANENT, Difficulty.NORMAL);
+            new CrawlSettings(3, 45, EliminationConfig.Mode.PERMANENT, Difficulty.NORMAL);
 
     public CrawlSettings {
         requireWithin("days until the Apocalypse", daysUntilApocalypse, FEWEST_DAYS, MOST_DAYS);

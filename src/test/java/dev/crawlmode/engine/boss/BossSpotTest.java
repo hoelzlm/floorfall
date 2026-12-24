@@ -17,8 +17,6 @@ import dev.crawlmode.engine.floorgen.Side;
 import dev.crawlmode.engine.floorgen.StandingRoom;
 import dev.crawlmode.engine.floorgen.TemplateLibrary;
 import dev.crawlmode.engine.space.Body;
-import java.io.StringReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -27,15 +25,11 @@ import org.junit.jupiter.api.Test;
 
 class BossSpotTest {
     private static final int SEEDS = 300;
-    private static final Factions FACTIONS = Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
-    private static final Bosses BOSSES = Bosses.load(new StringReader(FloorSpec.readFactionData("bosses")), FACTIONS);
+    private static final Factions FACTIONS = Factions.shipped();
+    private static final Bosses BOSSES = Bosses.shipped(FACTIONS);
 
     private static TemplateLibrary library(FloorSpec spec) {
-        try (var in = BossSpotTest.class.getResourceAsStream(spec.templatesResource())) {
-            return TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-        } catch (Exception e) {
-            throw new IllegalStateException(e);
-        }
+        return TemplateLibrary.shipped(spec);
     }
 
     private static void onEveryFloor(int seeds, BiConsumer<FloorSpec, FloorLayout> check) {

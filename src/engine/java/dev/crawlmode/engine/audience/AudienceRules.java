@@ -16,7 +16,6 @@ import java.util.stream.Stream;
 
 public final class AudienceRules {
     private static final String MOMENT = "moment";
-    private static final String ON_FLOOR = "on-floor";
     private static final Map<String, Integer> SETTINGS = Map.of("start", 1, "low-health", 1, "multi-kill", 2,
             "repeat", 2, "boredom", 2, "rising", 1, "chatter", 2, "crate", 4);
     private static final Set<String> SHARES = Set.of("low-health 1", "repeat 1", "boredom 2");
@@ -37,8 +36,7 @@ public final class AudienceRules {
 
     private void requireAll() {
         Stream<String> required = Stream.of(SETTINGS.keySet().stream(),
-                Stream.of(Moment.values()).map(moment -> entry(MOMENT, moment.key())),
-                FloorSpec.ALL.stream().map(spec -> entry(ON_FLOOR, String.valueOf(spec.floor())))).flatMap(keys -> keys);
+                Stream.of(Moment.values()).map(moment -> entry(MOMENT, moment.key()))).flatMap(keys -> keys);
         required.filter(key -> !numbers.containsKey(key)).sorted().findFirst().ifPresent(key -> {
             throw new DataFormatException("missing '" + key + "'");
         });
@@ -53,13 +51,6 @@ public final class AudienceRules {
             case MOMENT -> {
                 expect(fields, 3);
                 momentOf(fields[1]);
-                put(entry(key, fields[1]), number(fields[2]));
-            }
-            case ON_FLOOR -> {
-                expect(fields, 3);
-                if (FloorSpec.ALL.stream().noneMatch(spec -> String.valueOf(spec.floor()).equals(fields[1]))) {
-                    throw new DataFormatException("unknown Floor '" + fields[1] + "'");
-                }
                 put(entry(key, fields[1]), number(fields[2]));
             }
             case "milestone" -> addMilestone(fields);
@@ -163,8 +154,7 @@ public final class AudienceRules {
     }
 
     double worth(Moment moment, int floor) {
-        int known = Math.min(floor, FloorSpec.ALL.getLast().floor());
-        return value(entry(MOMENT, moment.key()), 0) * value(entry(ON_FLOOR, String.valueOf(known)), 0);
+        return value(entry(MOMENT, moment.key()), 0) * FloorSpec.nearest(floor).audienceFactor();
     }
 
     double lowHealth() {

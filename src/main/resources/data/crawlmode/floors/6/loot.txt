@@ -1,0 +1,4 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+gold gear minecraft:netherite_helmet weight=3 enchant=minecraft:protection:3
+radiant gear minecraft:netherite_sword weight=3 enchant=minecraft:sharpness:5

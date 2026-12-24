@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.npc.Belongings;
 import dev.crawlmode.engine.npc.NpcService;
 import dev.crawlmode.engine.npc.Npcs;
@@ -37,24 +38,30 @@ class NpcsInTheCrawlTest {
             coins elite least=3 most=5
             coins shaman least=4 most=6
             coins boss least=20 most=30
-            floor 1 factor=1
-            floor 2 factor=2
-            floor 3 factor=3
-            stock shop item=minecraft:bread count=3 price=20 left=2 floors=1-3
-            stock shop item=minecraft:iron_sword price=60 left=1 floors=2-3
-            stock stall item=minecraft:bread count=3 price=10 left=1 floors=3-3
             """;
-    private static final String TIPS = "stat-points | Points: {points}.\nloot-box | Box.\nfloor.2 | Deeper.\nalways | Hello.";
+    private static final String FIRST_STOCK = "stock shop item=minecraft:bread count=3 price=20 left=2\n";
+    private static final String STOCK = FIRST_STOCK + "stock shop item=minecraft:iron_sword price=60 left=1\n";
+    private static final String VILLAGE_STOCK = STOCK + "stock stall item=minecraft:bread count=3 price=10 left=1\n";
+    private static final String TIPS = "stat-points | Points: {points}.\nloot-box | Box.\nfloors\nalways | Hello.";
     private static final EliminationConfig SINGLE_PLAYER = new EliminationConfig(EliminationConfig.Mode.PERMANENT, true);
 
     private final FakeClock clock = new FakeClock();
+
+    private static DataFile tipOf(FloorSpec spec) {
+        return new DataFile("floor.txt", spec.floor() == 2 ? "always | Deeper." : "");
+    }
+
+    private static ShopRules shops() {
+        return ShopRules.load(new DataFile("shops.txt", SHOPS), spec -> new DataFile("stock.txt",
+                spec.floor() == 1 ? FIRST_STOCK : spec.floor() == 2 ? STOCK : VILLAGE_STOCK), NPCS);
+    }
 
     private CrawlEngine waiting(EliminationConfig elimination, UUID... crawlers) {
         CrawlEngine engine = new CrawlEngine(clock, new CrawlConfig(72_000), HostLineSource.SILENT, elimination)
                 .withProgression(ProgressionRules.load(new StringReader(
                         DataFile.read("/data/crawlmode/progression/progression.txt").text())))
-                .withNpcs(new NpcService(NPCS, Tips.load(new DataFile("tips.txt", TIPS)),
-                        ShopRules.load(new DataFile("shops.txt", SHOPS), NPCS)));
+                .withNpcs(new NpcService(NPCS, Tips.load(new DataFile("tips.txt", TIPS), NpcsInTheCrawlTest::tipOf),
+                        shops()));
         for (UUID crawler : crawlers) {
             engine.handle(new Event.CrawlerJoined(crawler));
         }
@@ -223,8 +230,8 @@ class NpcsInTheCrawlTest {
     void theGuideTellsAnEarlyArrivalAboutTheirOwnFloor() {
         CrawlEngine engine = new CrawlEngine(clock, new CrawlConfig(72_000), HostLineSource.SILENT)
                 .withNpcs(new NpcService(NPCS, Tips.load(new DataFile("tips.txt",
-                        "window-open | {minutes-left}, go.\nalways | {minutes-left}, opens in {minutes-until-window}.")),
-                        ShopRules.load(new DataFile("shops.txt", SHOPS), NPCS)));
+                        "window-open | {minutes-left}, go.\nalways | {minutes-left}, opens in {minutes-until-window}."), NpcsInTheCrawlTest::tipOf),
+                        shops()));
         engine.handle(new Event.CrawlerJoined(ANA));
         engine.handle(new Event.CrawlerJoined(BEN));
         engine.handle(new Event.ApocalypseCommanded());
@@ -232,7 +239,7 @@ class NpcsInTheCrawlTest {
         engine.tick();
         engine.handle(new Event.StairwellUsed(ANA));
 
-        assertEquals(List.of(new Effect.NpcSays(ANA, "host", "97 minutes, opens in 87 minutes.")), talk(engine, ANA, "host"));
+        assertEquals(List.of(new Effect.NpcSays(ANA, "host", "52 minutes, opens in 42 minutes.")), talk(engine, ANA, "host"));
         assertEquals(List.of(new Effect.NpcSays(BEN, "host", "7 minutes, go.")), talk(engine, BEN, "host"));
     }
 

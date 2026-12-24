@@ -7,10 +7,8 @@ import dev.crawlmode.engine.LootTables;
 import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.faction.Factions;
-import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
@@ -58,9 +56,8 @@ class ArsenalContentTest {
 
     @Test
     void everyItemIsInALootBoxOrTheTrophyOfABoss() {
-        Bosses bosses = Bosses.load(new StringReader(FloorSpec.readFactionData("bosses")),
-                Factions.load(new StringReader(FloorSpec.readFactionData("factions"))));
-        LootTables loot = LootTables.load(new StringReader(resource("/data/crawlmode/loot/tables.txt")));
+        Bosses bosses = Bosses.shipped(Factions.shipped());
+        LootTables loot = LootTables.shipped();
         Set<String> found = Stream.concat(bosses.all().stream().flatMap(boss -> boss.trophies().stream()),
                 Stream.of(LootTier.values()).flatMap(tier -> loot.entries(tier).stream()).map(LootItem::id)).collect(Collectors.toSet());
 

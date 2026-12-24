@@ -33,14 +33,14 @@ public final class ContentReferences {
         return this;
     }
 
-    public ContentReferences loot(LootTables tables, DataFile file) {
-        return goods(Stream.of(LootTier.values()).flatMap(tier -> tables.entries(tier).stream()).toList(), file);
+    public ContentReferences loot(LootTables tables, List<DataFile> files) {
+        return goods(Stream.of(LootTier.values()).flatMap(tier -> tables.entries(tier).stream()).toList(), files);
     }
 
-    public ContentReferences goods(List<LootItem> goods, DataFile file) {
+    public ContentReferences goods(List<LootItem> goods, List<DataFile> files) {
         List<LootItem> items = goods.stream().filter(item -> item.kind() != LootItem.Kind.AID).toList();
-        return add(Kind.ITEM, items.stream().map(LootItem::id), List.of(file))
-                .add(Kind.ENCHANTMENT, items.stream().flatMap(item -> item.enchants().keySet().stream()), List.of(file));
+        return add(Kind.ITEM, items.stream().map(LootItem::id), files)
+                .add(Kind.ENCHANTMENT, items.stream().flatMap(item -> item.enchants().keySet().stream()), files);
     }
 
     public ContentReferences safeRoom(SafeRoomRules rules, DataFile file) {

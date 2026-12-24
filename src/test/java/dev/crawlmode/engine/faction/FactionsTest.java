@@ -6,9 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.content.DataFormatException;
-import java.io.InputStreamReader;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.StringReader;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -89,11 +88,11 @@ class FactionsTest {
     }
 
     @Test
-    void shippedFloorOneDataHasThreeValidFactions() throws Exception {
-        try (var in = FactionsTest.class.getResourceAsStream("/data/crawlmode/faction/factions.txt")) {
-            Factions all = Factions.load(new InputStreamReader(in, StandardCharsets.UTF_8));
-            assertTrue(all.forFloor(1).size() >= 3);
-            for (Faction f : all.forFloor(1)) {
+    void everyShippedFloorHasThreeValidFactions() {
+        Factions all = Factions.shipped();
+        for (FloorSpec spec : FloorSpec.ALL) {
+            assertEquals(3, all.forFloor(spec.floor()).size(), "Floor " + spec.floor());
+            for (Faction f : all.forFloor(spec.floor())) {
                 assertFalse(f.mob(Rank.SHAMAN).abilities().isEmpty());
                 assertTrue(f.mob(Rank.ELITE).health() > f.mob(Rank.GRUNT).health());
             }

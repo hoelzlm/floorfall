@@ -1,0 +1,14 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+boss ghost_bandits_6 entity=crawlmode:hollow_king name="The Hollow King of Thieves" health=2400 damage=7 tier=gold reveals=true bar=blue signature=shell_game_6
+phase ghost_bandits_6 from=100 ability=shell_game_6 ability=kings_hand_6 ability=kings_coins_6
+phase ghost_bandits_6 from=50 ability=shell_game_6 ability=kings_flourish_6 ability=kings_hand_6 ability=kings_coins_6 pace=125
+
+boss wild_beasts_6 entity=crawlmode:mother_of_tusks name="Mother of Tusks" health=2250 damage=6 tier=gold bar=green signature=rockfall_6
+phase wild_beasts_6 from=100 ability=rockfall_6 ability=tusk_upheaval_6 ability=trample_down_6 ability=boulder_fling_6
+phase wild_beasts_6 from=50 ability=rockfall_6 ability=trample_down_6 ability=tusk_upheaval_6 ability=boulder_fling_6 summon=tusk_cub_6 summon=tusk_cub_6 pace=125
+
+boss ash_cult_6 entity=crawlmode:pale_prophet name="The Pale Prophet" health=1875 damage=11 tier=radiant bar=purple signature=last_light_6
+phase ash_cult_6 from=100 ability=prophets_embers_6 ability=last_light_6 ability=prophets_ash_6
+phase ash_cult_6 from=60 ability=last_light_6 ability=prophets_toll_6 ability=prophets_ash_6 ability=prophets_embers_6 summon=prophets_wick_6 summon=prophets_wick_6 pace=115
+phase ash_cult_6 from=25 ability=last_light_6 ability=prophets_toll_6 ability=prophets_ash_6 ability=prophets_embers_6 pace=130

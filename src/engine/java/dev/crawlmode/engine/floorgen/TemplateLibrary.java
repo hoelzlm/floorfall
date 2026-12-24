@@ -11,6 +11,10 @@ public final class TemplateLibrary {
 
     private TemplateLibrary() {}
 
+    public static TemplateLibrary shipped(FloorSpec spec) {
+        return parse(FloorFile.TEMPLATES.of(spec).text());
+    }
+
     public static TemplateLibrary parse(String text) {
         TemplateLibrary lib = new TemplateLibrary();
         for (String chunk : text.split("(?m)^---\\s*$")) {

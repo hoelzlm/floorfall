@@ -1,0 +1,9 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+stock madam_pica item=crawlmode:red_rescue count=3 price=170 left=4
+stock madam_pica item=crawlmode:blue_refill count=3 price=140 left=3
+stock madam_pica item=crawlmode:group_hug count=5 price=270 left=2
+stock madam_pica item=minecraft:golden_apple count=3 price=230 left=2
+stock madam_pica aid=revealing_lantern price=490 left=1
+stock madam_pica item=minecraft:netherite_chestplate price=1300 left=1 enchant=minecraft:protection:4
+stock madam_pica item=crawlmode:bellringer price=1400 left=1

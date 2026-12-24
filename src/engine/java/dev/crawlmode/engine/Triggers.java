@@ -1,7 +1,9 @@
 package dev.crawlmode.engine;
 
+import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.feat.Feat;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -19,10 +21,20 @@ public final class Triggers {
         return "kill." + rank.key();
     }
 
+    static String arrivalOn(int floor) {
+        return "reach.floor." + floor;
+    }
+
+    public static String bossKillOf(String factionId) {
+        return BOSS_KILL + "." + factionId;
+    }
+
     static boolean canFire(String trigger, Map<Feat, Long> most) {
         return Stream.of(BOSS_KILL, DEADLY_FALL, CRAWL_WON, STAIRWELL_REACHED, DESCENT_WINDOW_REACHED, SillyTriggers.WASTED_BOX)
                 .anyMatch(trigger::equals)
                 || Stream.of(Rank.values()).map(Triggers::killOf).anyMatch(trigger::equals)
+                || FloorSpec.ALL.stream().skip(1).map(spec -> arrivalOn(spec.floor())).anyMatch(trigger::equals)
+                || Factions.shipped().all().stream().map(faction -> bossKillOf(faction.id())).anyMatch(trigger::equals)
                 || SillyTriggers.allTriggers().contains(trigger)
                 || most.entrySet().stream().anyMatch(feat -> feat.getKey().reaches(trigger, feat.getValue()));
     }

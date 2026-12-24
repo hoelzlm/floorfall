@@ -44,7 +44,7 @@ final class LootEnchantmentGameTests {
 
     @CrawlGameTest
     static void everyCrawlEnchantmentCanBeFoundInALootBox(GameTestHelper helper) {
-        Set<String> inLoot = Stream.of(LootTier.values()).flatMap(tier -> LootBoxAdapter.loadTables().entries(tier).stream())
+        Set<String> inLoot = Stream.of(LootTier.values()).flatMap(tier -> LootTables.shipped().entries(tier).stream())
                 .map(LootItem::enchants).flatMap(enchants -> enchants.keySet().stream())
                 .filter(id -> Identifier.parse(id).getNamespace().equals(CrawlMode.MOD_ID)).collect(Collectors.toSet());
         Set<String> existing = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).listElementIds()

@@ -238,8 +238,7 @@ class LootBoxTest {
 
     @Test
     void theShippedTablesLoadAndOnlyUseRealStairwellAids() {
-        var in = LootBoxTest.class.getResourceAsStream("/data/crawlmode/loot/tables.txt");
-        var t = LootTables.load(new InputStreamReader(in));
+        var t = LootTables.shipped();
         var aids = Set.of("seekers_draught", "echo_chime", "revealing_lantern", "fragment_map");
         for (LootTier tier : LootTier.values()) {
             assertTrue(t.entries(tier).size() > 0);

@@ -117,7 +117,7 @@ class ContentReferencesTest {
                 radiant food minecraft:bread weight=1
                 """;
         ContentReferences references = new ContentReferences().loot(
-                LootTables.load(new StringReader(loot)), new DataFile("loot.txt", loot));
+                LootTables.load(new StringReader(loot)), List.of(new DataFile("loot.txt", loot)));
 
         assertEquals(List.of(
                 new ContentReference(ContentReference.Kind.ITEM, "minecraft:bow", "loot.txt line 4"),

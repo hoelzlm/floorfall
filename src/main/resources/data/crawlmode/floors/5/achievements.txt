@@ -1,0 +1,3 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+window-shopping | reach.floor.5 | silver | Floor 5! Half the way down, and you have not bought a single souvenir! Take a box!

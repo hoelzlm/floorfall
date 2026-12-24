@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.DoorPos;
-import dev.crawlmode.engine.content.DataFile;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -14,7 +13,7 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 class TraderPlannerTest {
-    private static final String VILLAGES = DataFile.read("/data/crawlmode/floor/floor3_templates.txt").text();
+    private static final String VILLAGES = FloorFile.TEMPLATES.of(FloorSpec.forFloor(3).orElseThrow()).text();
     private static final TemplateLibrary LIBRARY = TemplateLibrary.parse(VILLAGES);
 
     @Test
@@ -52,7 +51,7 @@ class TraderPlannerTest {
 
     @Test
     void floorsWithoutVillagesHaveNoTraders() {
-        TemplateLibrary library = TemplateLibrary.parse(DataFile.read(FloorSpec.forFloor(1).orElseThrow().templatesResource()).text());
+        TemplateLibrary library = TemplateLibrary.shipped(FloorSpec.forFloor(1).orElseThrow());
         assertEquals(List.of(), TraderPlanner.plan(FloorLayout.generate(1, library), List.of("one")));
     }
 

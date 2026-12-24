@@ -3,9 +3,6 @@ package dev.crawlmode.engine.floorgen;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -15,11 +12,7 @@ class GenerationPlannerTest {
     private static final FloorLayout LAYOUT = layout();
 
     private static FloorLayout layout() {
-        try (InputStream in = GenerationPlannerTest.class.getResourceAsStream("/data/crawlmode/floor/floor1_templates.txt")) {
-            return FloorLayout.generate(5, TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8)));
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
+        return FloorLayout.generate(5, TemplateLibrary.shipped(FloorSpec.ALL.getFirst()));
     }
 
     private static List<CellPos> plan(List<PlayerBlock> players, int radiusCells, Set<CellPos> done, int budget) {

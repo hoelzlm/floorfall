@@ -83,6 +83,13 @@ public final class Progression {
         gain(crawler, rules.achievementAward(tier));
     }
 
+    public void raiseTo(UUID crawler, int level) {
+        Progress progress = byCrawler.get(crawler);
+        while (progress != null && progress.level < Math.min(level, rules.maxLevel())) {
+            gain(crawler, rules.experienceToLeave(progress.level) - progress.experience);
+        }
+    }
+
     public void spendPoints(UUID crawler, String statKey, int points) {
         Progress progress = byCrawler.get(crawler);
         Optional<Stat> stat = Stat.fromKey(statKey);

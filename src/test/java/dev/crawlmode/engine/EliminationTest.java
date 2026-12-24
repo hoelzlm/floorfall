@@ -2,9 +2,11 @@ package dev.crawlmode.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class EliminationTest {
@@ -93,8 +95,8 @@ class EliminationTest {
 
         List<Effect> effects = engine.handle(new Event.FreshCrawlChosen(CARL));
 
-        assertEquals(List.of(new Effect.DiscardFloor(1), new Effect.DiscardFloor(2), new Effect.DiscardFloor(3),
-                new Effect.RestoreWorld(CARL)), effects);
+        assertEquals(Stream.concat(FloorSpec.ALL.stream().map(spec -> new Effect.DiscardFloor(spec.floor())),
+                Stream.of(new Effect.RestoreWorld(CARL))).toList(), effects);
         assertEquals(false, engine.apocalypseHappened());
         assertEquals(false, engine.isEliminated(CARL));
         assertEquals(List.of(new Effect.PullToFloor(CARL, 1),
@@ -112,7 +114,7 @@ class EliminationTest {
         List<Effect> effects = engine.handle(new Event.FreshCrawlChosen(CARL));
 
         assertEquals(true, effects.contains(new Effect.DeleteSafeRoom(DONUT)));
-        for (int floor = 1; floor <= CrawlEngine.FINAL_FLOOR; floor++) {
+        for (int floor = 1; floor <= FloorSpec.last().floor(); floor++) {
             assertEquals(true, effects.contains(new Effect.DiscardFloor(floor)));
         }
     }

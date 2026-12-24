@@ -10,9 +10,7 @@ import dev.crawlmode.engine.faction.GearSlot;
 import dev.crawlmode.engine.faction.MobDef;
 import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.faction.Rank;
-import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.space.Body;
-import java.io.StringReader;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -26,7 +24,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 
 final class FactionMobs {
-    static final String DATA_KIND = "factions";
     private static final int MOST_STEPS_UP = 3;
 
     private static Factions factions;
@@ -35,7 +32,7 @@ final class FactionMobs {
 
     static Factions factions() {
         if (factions == null) {
-            factions = Factions.load(new StringReader(FloorSpec.readFactionData(DATA_KIND)));
+            factions = Factions.shipped();
         }
         return factions;
     }
