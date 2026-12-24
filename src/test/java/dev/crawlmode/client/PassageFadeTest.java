@@ -1,6 +1,7 @@
 package dev.crawlmode.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,20 @@ class PassageFadeTest {
         PassageFade fade = new PassageFade();
         fade.begin(0xFFFFFF, 0);
 
+        assertEquals(1, fade.strength(0));
+    }
+
+    @Test
+    void theLightStaysForAsLongAsTheWorldIsStillLoading() {
+        PassageFade fade = new PassageFade();
+        fade.waitForTheWorld();
+        assertFalse(fade.isUnderWay());
+        fade.begin(0xFFD890, TICKS);
+        for (int tick = 0; tick < 100; tick++) {
+            fade.waitForTheWorld();
+            fade.tick();
+        }
+        assertTrue(fade.isUnderWay());
         assertEquals(1, fade.strength(0));
     }
 }

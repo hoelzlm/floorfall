@@ -18,6 +18,16 @@ final class PassageFade {
         age = Integer.MAX_VALUE;
     }
 
+    boolean isUnderWay() {
+        return age != Integer.MAX_VALUE;
+    }
+
+    void waitForTheWorld() {
+        if (isUnderWay()) {
+            age = comes;
+        }
+    }
+
     void tick() {
         if (age < comes + HOLDS + LIFTS) {
             age++;
@@ -31,7 +41,7 @@ final class PassageFade {
     }
 
     double strength(float partialTick) {
-        if (age == Integer.MAX_VALUE) {
+        if (!isUnderWay()) {
             return 0;
         }
         double at = age + partialTick;

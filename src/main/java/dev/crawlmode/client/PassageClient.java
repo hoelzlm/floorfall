@@ -7,6 +7,7 @@ import dev.crawlmode.stairwell.StairwellGates;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -15,6 +16,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 
@@ -42,7 +44,18 @@ public final class PassageClient {
 
     @SubscribeEvent
     static void onClientTick(ClientTickEvent.Post event) {
-        FADE.tick();
+        if (Minecraft.getInstance().gui.screen() instanceof LevelLoadingScreen) {
+            FADE.waitForTheWorld();
+        } else {
+            FADE.tick();
+        }
+    }
+
+    @SubscribeEvent
+    static void onScreenDrawn(ScreenEvent.Render.Post event) {
+        if (event.getScreen() instanceof LevelLoadingScreen && FADE.isUnderWay()) {
+            event.getGuiGraphics().fill(0, 0, event.getScreen().width, event.getScreen().height, Mesh.tint(FADE.colour(), 1));
+        }
     }
 
     @SubscribeEvent
