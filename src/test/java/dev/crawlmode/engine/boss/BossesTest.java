@@ -19,6 +19,8 @@ import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class BossesTest {
@@ -153,6 +155,15 @@ class BossesTest {
 
         assertEquals(List.of("crawlmode:cutting_remark"), bosses.of("sour_llamas").trophies());
         assertEquals(List.of(), bosses.of("marble_goblins").trophies());
+    }
+
+    @Test
+    void everyBossOfTheFirstThreeFloorsLeavesAWeaponNoOtherBossHas() {
+        List<String> trophies = Stream.of(1, 2, 3).flatMap(floor -> everyFaction().forFloor(floor).stream())
+                .map(faction -> everyBoss().of(faction.id()).trophies()).peek(own -> assertEquals(1, own.size()))
+                .flatMap(List::stream).toList();
+
+        assertEquals(9, Set.copyOf(trophies).size());
     }
 
     @Test

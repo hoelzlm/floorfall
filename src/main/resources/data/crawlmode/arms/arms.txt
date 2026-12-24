@@ -1,5 +1,6 @@
 # Signature Weapons, explosives, potions and the armour set. Format: docs/adr/0004.
 # Seconds, blocks and points of damage (2 points are one heart). power and reach belong to the ability.
+# Where a weapon is found: loot/tables.txt, or a trophy line in a boss file.
 
 weapon bellringer        ability=slam      attack=10 speed=0.9 durability=600 cooldown=8  power=10 reach=5
 weapon second_opinion    ability=lunge     attack=6  speed=2.0 durability=450 cooldown=5  power=9  reach=6
@@ -10,6 +11,30 @@ weapon cold_shoulder     ability=frost     attack=3  speed=1.6 durability=350 co
 weapon long_goodbye      ability=hook      attack=4  speed=1.4 durability=350 cooldown=5  power=6  reach=20
 weapon return_to_sender  ability=boomerang attack=5  speed=1.6 durability=400 cooldown=3  power=8  reach=14
 weapon small_change      ability=scatter   attack=2  speed=2.4 durability=300 cooldown=2  power=4  reach=12 pieces=6
+
+# Held: they work as long as the use key is down, seconds is the longest.
+weapon personal_space    ability=brace     attack=7  speed=1.1 durability=600 cooldown=6  power=7  reach=5.5 seconds=4 length=4.5
+weapon talk_to_the_hand  ability=parry     attack=5  speed=1.6 durability=500 cooldown=4  power=6  seconds=0.6 returns=2 most=24 stun=2
+weapon door_policy       ability=evict     attack=6  speed=1.0 durability=700 cooldown=6  power=5  reach=4 crash=10
+weapon limelight         ability=beam      attack=3  speed=1.6 durability=400 cooldown=8  power=2  reach=20 seconds=4 rise=0.4
+weapon ups_and_downs     ability=yoyo      attack=3  speed=1.8 durability=400 cooldown=5  power=5  reach=9 seconds=4
+
+# Done in one stroke.
+weapon dead_lift         ability=bowl      attack=11 speed=0.8 durability=700 cooldown=6  power=6  reach=4 pins=12
+weapon final_verdict     ability=verdict   attack=10 speed=0.9 durability=600 cooldown=10 power=9  reach=5 below=30
+weapon cutting_remark    ability=hush      attack=4  speed=1.8 durability=450 cooldown=4  power=6  reach=8 seconds=5
+weapon rain_check        ability=updraft   attack=5  speed=1.6 durability=400 cooldown=8  power=4  reach=4 seconds=4
+weapon trading_places    ability=swap      attack=5  speed=2.0 durability=400 cooldown=5  power=7  reach=18
+weapon loose_cannon      ability=recoil    attack=6  speed=1.0 durability=400 cooldown=6  power=16 reach=8 kick=1.1
+weapon power_chord       ability=chord     attack=8  speed=1.1 durability=600 cooldown=4  power=12 reach=6 beat=0.8 slack=0.25
+
+# What they do lasts for a while or waits for something.
+weapon cause             ability=mark      attack=5  speed=2.2 durability=450 cooldown=6  power=2  reach=10 seconds=8
+weapon effect            ability=settle    attack=5  speed=2.2 durability=450 cooldown=6  power=4  reach=16 marked=14
+weapon understudy        ability=perform   attack=7  speed=1.6 durability=600 cooldown=5  power=7  reach=5 heal=6
+weapon stage_left        ability=vanish    attack=5  speed=2.6 durability=450 cooldown=14 power=18 seconds=4
+weapon red_tape          ability=bind      attack=5  speed=1.6 durability=450 cooldown=12 reach=10 seconds=10 share=50 most=5
+weapon borrowed_time     ability=postpone  attack=8  speed=1.1 durability=600 cooldown=45 seconds=6 share=50 forgives=3
 
 explosive short_fuse        effect=blast   power=18 radius=4.5 self=0.5 fuse=2
 explosive firewater_jug     effect=burn    power=4  radius=3.5 self=0.5 seconds=6

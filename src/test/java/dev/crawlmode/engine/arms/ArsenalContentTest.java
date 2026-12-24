@@ -2,10 +2,19 @@ package dev.crawlmode.engine.arms;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import dev.crawlmode.engine.LootItem;
+import dev.crawlmode.engine.LootTables;
+import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.faction.Factions;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
@@ -48,9 +57,13 @@ class ArsenalContentTest {
     }
 
     @Test
-    void everyItemCanBeFoundInALootBox() {
-        String loot = resource("/data/crawlmode/loot/tables.txt");
+    void everyItemIsInALootBoxOrTheTrophyOfABoss() {
+        Bosses bosses = Bosses.load(new StringReader(FloorSpec.readFactionData("bosses")),
+                Factions.load(new StringReader(FloorSpec.readFactionData("factions"))));
+        LootTables loot = LootTables.load(new StringReader(resource("/data/crawlmode/loot/tables.txt")));
+        Set<String> found = Stream.concat(bosses.all().stream().flatMap(boss -> boss.trophies().stream()),
+                Stream.of(LootTier.values()).flatMap(tier -> loot.entries(tier).stream()).map(LootItem::id)).collect(Collectors.toSet());
 
-        assertEquals(List.of(), allItems().stream().filter(id -> !loot.contains(" gear crawlmode:" + id + " ")).toList());
+        assertEquals(List.of(), allItems().stream().filter(id -> !found.contains("crawlmode:" + id)).toList());
     }
 }

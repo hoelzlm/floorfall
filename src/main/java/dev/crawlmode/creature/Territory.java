@@ -42,6 +42,10 @@ public final class Territory {
         return lairOf(mob).map(lair -> lair.contains(at.x, at.z)).orElse(true) && !grounds.isVillage(mob.level(), at.x, at.z);
     }
 
+    public static boolean mayBePutAt(Mob mob, Vec3 at) {
+        return mob instanceof CrawlCreature creature ? creature.mayChase(at) : lairOf(mob).isEmpty();
+    }
+
     static Vec3 hold(Mob mob, Grounds grounds, Vec3 step) {
         Vec3 from = mob.position();
         if (step.horizontalDistanceSqr() == 0 || !mayStand(mob, grounds, from) || mayStand(mob, grounds, from.add(step))) {

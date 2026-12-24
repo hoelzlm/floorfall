@@ -4,7 +4,9 @@ import com.mojang.serialization.Codec;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.engine.arms.Arsenal;
 import dev.crawlmode.engine.arms.Draught;
+import dev.crawlmode.engine.arms.Role;
 import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -19,10 +21,12 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public final class Arms {
     static final Arsenal ARSENAL = Arsenal.shipped();
@@ -31,6 +35,8 @@ public final class Arms {
     private static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(CrawlMode.MOD_ID);
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, CrawlMode.MOD_ID);
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, CrawlMode.MOD_ID);
     private static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, CrawlMode.MOD_ID);
 
     public static final DeferredHolder<EntityType<?>, EntityType<ThrownExplosive>> THROWN_EXPLOSIVE =
@@ -39,12 +45,28 @@ public final class Arms {
     public static final DeferredHolder<EntityType<?>, EntityType<CoinProjectile>> COIN = thrown("coin", CoinProjectile::new);
     public static final DeferredHolder<EntityType<?>, EntityType<BoomerangProjectile>> BOOMERANG =
             thrown("boomerang", BoomerangProjectile::new);
+    public static final DeferredHolder<EntityType<?>, EntityType<YoYoProjectile>> YOYO = thrown("yoyo", YoYoProjectile::new);
+    public static final DeferredHolder<EntityType<?>, EntityType<SwapProjectile>> SWAP = thrown("swap", SwapProjectile::new);
 
     static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GRUDGES =
             COMPONENTS.registerComponentType("grudges",
                     builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    static final DeferredHolder<DataComponentType<?>, DataComponentType<Role>> ROLE =
+            COMPONENTS.registerComponentType("role", builder -> builder.persistent(Codec.STRING.xmap(Role::of, Role::key))
+                    .networkSynchronized(ByteBufCodecs.STRING_UTF8.map(Role::of, Role::key)));
+    static final Supplier<AttachmentType<HeldAbilities.Grip>> GRIP =
+            ATTACHMENTS.register("grip", () -> AttachmentType.builder(HeldAbilities.Grip::new).build());
+    static final Supplier<AttachmentType<Flung>> FLUNG = momentary("flung");
+    static final Supplier<AttachmentType<Bond>> BOND = momentary("bond");
+    static final Supplier<AttachmentType<Tricks.Beat>> BEAT = momentary("beat");
+    static final Supplier<AttachmentType<Loan>> LOAN = ATTACHMENTS.register("loan",
+            () -> AttachmentType.<Loan>builder(Arms::nothingByDefault).serialize(Loan.CODEC).build());
+    static final DeferredHolder<MobEffect, MobEffect> MARKED =
+            EFFECTS.register("marked", () -> new PlainEffect(MobEffectCategory.HARMFUL, 0xFF4A3D));
+    static final DeferredHolder<MobEffect, MobEffect> VANISHED =
+            EFFECTS.register("vanished", () -> new PlainEffect(MobEffectCategory.BENEFICIAL, 0x6A5A8C));
     static final DeferredHolder<MobEffect, MobEffect> SMOKE_BLIND =
-            EFFECTS.register("smoke_blind", () -> new SmokeBlindEffect(MobEffectCategory.HARMFUL, 0x4A4A52));
+            EFFECTS.register("smoke_blind", () -> new PlainEffect(MobEffectCategory.HARMFUL, 0x4A4A52));
 
     static final ResourceKey<DamageType> SIGNATURE_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, id("signature"));
     public static final ResourceKey<DamageType> BLAST_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, id("blast"));
@@ -53,6 +75,14 @@ public final class Arms {
 
     static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, path);
+    }
+
+    private static <T> Supplier<AttachmentType<T>> momentary(String name) {
+        return ATTACHMENTS.register(name, () -> AttachmentType.<T>builder(Arms::nothingByDefault).build());
+    }
+
+    private static <T> T nothingByDefault() {
+        throw new IllegalStateException("There only once something set it");
     }
 
     private static <T extends Entity> DeferredHolder<EntityType<?>, EntityType<T>> thrown(
@@ -72,11 +102,18 @@ public final class Arms {
             ITEMS.registerItem(ARSENAL.armour().id() + "_" + type.getName(), properties -> new StuntDouble.Piece(type, properties));
         }
         COMPONENTS.register(modBus);
+        ATTACHMENTS.register(modBus);
         EFFECTS.register(modBus);
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
         StuntDouble.register(hooks::rescue);
         LastingCooldowns.register();
+        HeldAbilities.register();
+        LastingAbilities.register();
+        Tricks.register();
+        Flung.register();
+        Bond.register();
+        Loan.register();
         NeoForge.EVENT_BUS.addListener(Arms::keepSmokedMonstersBlind);
     }
 
@@ -108,8 +145,8 @@ public final class Arms {
         };
     }
 
-    private static final class SmokeBlindEffect extends MobEffect {
-        SmokeBlindEffect(MobEffectCategory category, int colour) {
+    private static final class PlainEffect extends MobEffect {
+        PlainEffect(MobEffectCategory category, int colour) {
             super(category, colour);
         }
     }

@@ -43,6 +43,10 @@ final class AbilityDriver implements Surroundings {
         carryOut(level, routine.tick(this));
     }
 
+    void hush(int ticks) {
+        routine.hush(ticks);
+    }
+
     void carryOut(ServerLevel level, AbilityStep step) {
         switch (step) {
             case AbilityStep.Rest() -> {

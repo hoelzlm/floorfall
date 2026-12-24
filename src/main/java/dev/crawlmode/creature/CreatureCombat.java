@@ -108,6 +108,12 @@ public final class CreatureCombat {
         });
     }
 
+    public static boolean hush(Mob mob, int ticks) {
+        Optional<AbilityDriver> driver = mob.getExistingData(DRIVER);
+        driver.ifPresent(abilities -> abilities.hush(ticks));
+        return driver.isPresent();
+    }
+
     public static void showBar(ServerLevel level, Entity entity) {
         entity.getExistingData(BOSS).ifPresent(boss -> boss.showBar(level));
     }
