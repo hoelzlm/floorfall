@@ -1,13 +1,11 @@
 package dev.crawlmode.engine.faction;
 
-import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.space.Body;
-import java.io.StringReader;
 
 public final class Bodies {
     static final String OWN = "crawlmode:";
     private static final Body LARGEST_VANILLA_ONE = new Body(1.95, 2.9);
-    private static final Creatures CREATURES = Creatures.load(new StringReader(FloorSpec.readFactionData("creatures")));
+    private static final Creatures CREATURES = Creatures.shipped();
 
     private Bodies() {}
 

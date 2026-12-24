@@ -52,7 +52,7 @@ class AchievementTriggersTest {
     }
 
     private static Achievements achievements() {
-        return Achievements.load(shipped("achievement/achievements.txt"));
+        return Achievements.shipped();
     }
 
     private CrawlEngine crawl() {
@@ -66,8 +66,8 @@ class AchievementTriggersTest {
                 .withAudience(AudienceRules.load(shipped("audience/audience.txt")))
                 .withCallings(CallingRules.shipped())
                 .withPets(PetRules.shipped())
-                .withNpcs(new NpcService(npcs, Tips.load(DataFile.read(Tips.RESOURCE)),
-                        ShopRules.load(DataFile.read(ShopRules.RESOURCE), npcs)));
+                .withNpcs(new NpcService(npcs, Tips.shipped(),
+                        ShopRules.shipped(npcs)));
         started.handle(new Event.CrawlerJoined(ANA));
         started.handle(new Event.ApocalypseCommanded());
         return started;
@@ -106,8 +106,7 @@ class AchievementTriggersTest {
                 Map.entry(Feat.COINS_SPENT, (long) COINS_OF_A_WHOLE_CRAWL),
                 Map.entry(Feat.PETS_HATCHED, 1L),
                 Map.entry(Feat.PET_RESTS, (long) KILLS_OF_A_WHOLE_CRAWL),
-                Map.entry(Feat.BOSSES_KILLED, (long) Bosses.load(new StringReader(FloorSpec.readFactionData("bosses")),
-                        Factions.load(new StringReader(FloorSpec.readFactionData("factions")))).all().size()),
+                Map.entry(Feat.BOSSES_KILLED, (long) Bosses.shipped(Factions.shipped()).all().size()),
                 Map.entry(Feat.CALLINGS_BEGUN, 1L)));
         assertEquals(EnumSet.allOf(Feat.class), most.keySet());
 
@@ -253,6 +252,7 @@ class AchievementTriggersTest {
         descend();
         descend();
         assertTrue(won(engine.handle(new Event.CallingGranted(ANA, "party_popper")), "career-change"));
+        engine.handle(new Event.FloorChosen(ANA, FloorSpec.last().floor()));
         engine.handle(new Event.FloorSkipped(OptionalInt.empty()));
         engine.tick();
         assertTrue(won(engine.handle(new Event.StairwellUsed(ANA)), "roll-credits"));

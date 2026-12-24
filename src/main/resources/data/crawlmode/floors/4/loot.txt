@@ -1,0 +1,4 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+silver gear minecraft:diamond_leggings weight=2 enchant=minecraft:protection:2
+gold gear minecraft:diamond_sword weight=3 enchant=minecraft:sharpness:4

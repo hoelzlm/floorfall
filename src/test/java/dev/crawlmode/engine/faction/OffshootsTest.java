@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.content.DataFormatException;
-import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.StringReader;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -76,7 +75,7 @@ class OffshootsTest {
 
     @Test
     void theShippedOffshootsStayFew() {
-        Factions factions = Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
+        Factions factions = Factions.shipped();
         assertFalse(factions.offshoots().isEmpty());
         for (Faction faction : factions.all()) {
             for (MobDef mob : faction.mobs().values()) {

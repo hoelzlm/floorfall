@@ -131,7 +131,7 @@ The setting that makes the monsters of the **Crawl**, **Bosses** included, weake
 _Avoid_: Game mode, world difficulty (that is Minecraft's)
 
 **Level**:
-How far a **Crawler** has grown in this **Crawl**, from 1 to 30. Experience from kills, **Bosses**, descents and **Achievements** raises it, and every Level gives **Stat** points. It ends with the **Crawl** and is separate from vanilla experience levels.
+How far a **Crawler** has grown in this **Crawl**, from 1 to 60. Experience from kills, **Bosses**, descents and **Achievements** raises it, and every Level gives **Stat** points. It ends with the **Crawl** and is separate from vanilla experience levels.
 _Avoid_: Rank (that is a monster's), experience level
 
 **Stat**:
@@ -253,7 +253,7 @@ _Avoid_: Tutor, helper, tutorial
 
 **Trader**:
 An **NPC** that sells things for **Crawl Coins**. What it sells changes with the **Floor**, each **Crawler** has their own stock with it, and **Presence** lowers its prices. It buys nothing.
-_In-fiction names_: **Madam Pica** in the **Safe Room**, **Uncle Gullet** in the villages of Floor 3.
+_In-fiction names_: **Madam Pica** in the **Safe Room**, **Uncle Gullet** in the villages of some Floors.
 _Avoid_: Shop, merchant, vendor
 
 **Crawl Coin**:

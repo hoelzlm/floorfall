@@ -4,9 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -14,11 +11,7 @@ import org.junit.jupiter.api.Test;
 
 class StairwellTemplatesTest {
     private static TemplateLibrary library(FloorSpec spec) {
-        try (InputStream in = StairwellTemplatesTest.class.getResourceAsStream(spec.templatesResource())) {
-            return TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
+        return TemplateLibrary.shipped(spec);
     }
 
     private static boolean hasBlock(FloorTemplate t, String part) {

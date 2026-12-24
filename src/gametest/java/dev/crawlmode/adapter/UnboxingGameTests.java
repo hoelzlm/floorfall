@@ -1,6 +1,7 @@
 package dev.crawlmode.adapter;
 
 import dev.crawlmode.engine.DoorPos;
+import dev.crawlmode.engine.LootTables;
 import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.unboxing.Unboxings;
 import dev.crawlmode.gametest.CrawlGameTest;
@@ -27,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 final class UnboxingGameTests {
     private static final int LONGEST = 6000;
     private static final int NEAR = 16;
-    private static final int PRIZES = LootBoxAdapter.loadTables().rolls(LootTier.JACKPOT);
+    private static final int PRIZES = LootTables.shipped().rolls(LootTier.JACKPOT);
     private static final int WHOLE_SHOW = Unboxings.TICKS_TO_FIRST_PRIZE + PRIZES * Unboxings.TICKS_BETWEEN_PRIZES;
 
     private UnboxingGameTests() {}

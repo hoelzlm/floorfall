@@ -38,7 +38,7 @@ mob rust_wasps grunt entity=crawlmode:rust_wasp name="Rust Wasp" health=20 damag
 mob rust_wasps elite entity=crawlmode:hornet_matron name="Hornet Matron" health=56 damage=9 weight=28 ability=needle_fan ability=rusting_dive
 mob rust_wasps shaman entity=crawlmode:venom_caller name="Venom Caller" health=42 damage=5 weight=12 ability=rally ability=hungry_swarm
 
-# What the Bosses of Floor 2 do (floor2_bosses.txt says in which phase), and the helpers they call. An egg may hatch,
+# What the Bosses of Floor 2 do (bosses.txt says in which phase), and the helpers they call. An egg may hatch,
 # because the broodling takes its place.
 ability clutch clutch cooldown=200 windup=30 into=brood_egg count=3 radius=5 particle=minecraft:falling_honey sound=minecraft:entity.turtle.lay_egg
 ability belly_flop leap cooldown=130 windup=24 active=14 range=2.5-12 damage=14 radius=2.5 particle=minecraft:falling_honey sound=minecraft:entity.slime.jump

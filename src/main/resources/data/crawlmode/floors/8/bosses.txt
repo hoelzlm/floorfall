@@ -1,0 +1,13 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+boss mash_grubs_8 entity=crawlmode:brood_mother name="Brood Mother" health=2160 damage=5 tier=gold bar=white signature=clutch_8
+phase mash_grubs_8 from=100 ability=clutch_8 ability=belly_flop_8 ability=brood_vomit_8
+phase mash_grubs_8 from=50 ability=clutch_8 ability=belly_flop_8 ability=brood_vomit_8 pace=135
+
+boss dune_dingoes_8 entity=crawlmode:dingo_king name="Dingo King" health=2400 damage=7 tier=gold reveals=true bar=yellow signature=war_howl_8
+phase dune_dingoes_8 from=100 ability=war_howl_8 ability=royal_charge_8 ability=royal_geyser_8 guarded=true
+phase dune_dingoes_8 from=50 ability=royal_charge_8 ability=war_howl_8 ability=royal_stamp_8 ability=royal_geyser_8 guarded=true pace=125
+
+boss rust_wasps_8 entity=crawlmode:hive_queen name="Hive Queen" health=3450 damage=12 tier=jackpot bar=red signature=impale_8
+phase rust_wasps_8 from=100 ability=impale_8 ability=queen_fan_8
+phase rust_wasps_8 from=55 ability=impale_8 ability=queen_swarm_8 ability=queen_fan_8 summon=hive_drone_8 summon=hive_drone_8 pace=115

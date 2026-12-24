@@ -1,0 +1,3 @@
+# How many Floors the Crawl has. Each has a folder here, named after its number; the last one is the final Floor.
+
+floors | 9

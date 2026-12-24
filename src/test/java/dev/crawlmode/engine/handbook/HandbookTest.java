@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.crawlmode.engine.EliminationConfig;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.magic.SpellRules;
 import dev.crawlmode.engine.progression.ProgressionRules;
 import dev.crawlmode.engine.settings.CrawlSettings;
@@ -19,10 +20,20 @@ class HandbookTest {
     private static final CrawlSettings RESPAWN =
             new CrawlSettings(3, 45, EliminationConfig.Mode.RESPAWN, Difficulty.HARD);
 
+    private static DataFile pageOf(FloorSpec spec) {
+        return new DataFile("handbook.txt", spec.floor() == 2 ? "page | Second Floor\nMind the grubs." : "");
+    }
+
     private static List<HandbookPage> write(String text, CrawlSettings settings, boolean singlePlayer) {
-        return Handbook.load(new DataFile("pages.txt", text)).write(settings, singlePlayer,
+        return Handbook.load(new DataFile("pages.txt", text), HandbookTest::pageOf).write(settings, singlePlayer,
                 ProgressionRules.load(new StringReader(DataFile.read("/data/crawlmode/progression/progression.txt").text())),
                 SpellRules.shipped());
+    }
+
+    @Test
+    void thePagesOfTheFloorsStandWhereTheHandbookAsksForThem() {
+        assertEquals(List.of("Before", "Second Floor", "After"),
+                write("page | Before\nx\nfloor-pages\npage | After\nx", RESPAWN, true).stream().map(HandbookPage::title).toList());
     }
 
     private static List<String> titles(CrawlSettings settings, boolean singlePlayer) {
@@ -48,7 +59,7 @@ class HandbookTest {
     @Test
     void theNumbersAreThoseOfThisCrawl() {
         assertEquals(List.of(new HandbookPart.Words(
-                        "45 of 3, last 10, hard: monsters have 130% health and deal 120% damage, not final")),
+                        "45 of 9, last 10, hard: monsters have 130% health and deal 120% damage, not final")),
                 write("page | A\n{floor-minutes} of {floors}, last {window-minutes}, {difficulty}, {elimination}",
                         RESPAWN, false).getFirst().paragraphs().getFirst());
     }

@@ -2,10 +2,15 @@ package dev.crawlmode.engine.floorgen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import dev.crawlmode.engine.DataFileHostLineSource;
+import dev.crawlmode.engine.HostLineSource;
+import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.content.DataFormatException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -16,8 +21,74 @@ import org.junit.jupiter.api.Test;
 
 class FloorSpecTest {
     private static TemplateLibrary library(FloorSpec spec) throws Exception {
-        try (InputStream in = FloorSpecTest.class.getResourceAsStream(spec.templatesResource())) {
-            return TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        return TemplateLibrary.shipped(spec);
+    }
+
+    private static final String FLOOR = """
+            name | The Attic
+            areas | 4
+            stairwells | 2 | 3
+            levels | 5 | 9
+            experience | 1.5
+            coins | 2
+            audience | 3
+            least-box | silver
+            """;
+
+    private static String refusal(String text) {
+        return assertThrows(DataFormatException.class, () -> FloorSpec.load(7, new DataFile("floor.txt", text))).getMessage();
+    }
+
+    @Test
+    void aFloorIsReadFromItsFile() {
+        assertEquals(new FloorSpec(7, "The Attic", 4, 2, 3, 5, 9, 1.5, 2, 3, LootTier.SILVER, false),
+                FloorSpec.load(7, new DataFile("floor.txt", FLOOR)));
+        assertTrue(FloorSpec.load(7, new DataFile("floor.txt", FLOOR + "borrowed")).borrowed());
+    }
+
+    @Test
+    void aMistakeInAFloorFileNamesItsLine() {
+        assertEquals("floor.txt line 2: not a whole number of at least 1: 'four'", refusal(FLOOR.replace("areas | 4", "areas | four")));
+        assertEquals("floor.txt line 3: the first number must not be above the second", refusal(FLOOR.replace("2 | 3", "3 | 2")));
+        assertEquals("floor.txt line 5: not a number above 0: '0'", refusal(FLOOR.replace("1.5", "0")));
+        assertEquals("floor.txt line 8: unknown tier 'wooden'", refusal(FLOOR.replace("silver", "wooden")));
+        assertEquals("floor.txt line 9: 'areas' is already set", refusal(FLOOR + "areas | 3"));
+        assertEquals("floor.txt line 9: unknown key 'mood'", refusal(FLOOR + "mood | grim"));
+        assertEquals("floor.txt: missing 'coins'", refusal(FLOOR.replace("coins | 2\n", "")));
+    }
+
+    @Test
+    void theCrawlHasNineFloorsWithNamesOfTheirOwn() {
+        assertEquals(9, FloorSpec.ALL.size());
+        assertEquals(9, FloorSpec.last().floor());
+        assertEquals(9, FloorSpec.ALL.stream().map(FloorSpec::name).distinct().count());
+    }
+
+    @Test
+    void deeperFloorsPayAtLeastAsWellAsTheOnesAbove() {
+        for (int i = 1; i < FloorSpec.ALL.size(); i++) {
+            FloorSpec above = FloorSpec.ALL.get(i - 1);
+            FloorSpec here = FloorSpec.ALL.get(i);
+            assertTrue(here.experienceFactor() >= above.experienceFactor() && here.coinsFactor() >= above.coinsFactor()
+                    && here.audienceFactor() >= above.audienceFactor() && here.leastBox().compareTo(above.leastBox()) >= 0, here.name());
+        }
+    }
+
+    @Test
+    void everyFloorHasAllItsFilesAndItsOwnDimension() {
+        for (FloorSpec spec : FloorSpec.ALL) {
+            for (FloorFile file : FloorFile.values()) {
+                assertFalse(file.of(spec).text().isBlank(), file + " of Floor " + spec.floor());
+            }
+            assertNotNull(FloorSpecTest.class.getResource("/data/crawlmode/dimension/floor_" + spec.floor() + ".json"), spec.name());
+        }
+    }
+
+    @Test
+    void theHostGreetsEveryArrivalBelowTheFirstFloor() {
+        HostLineSource host = DataFileHostLineSource.shipped(bound -> 0);
+        for (FloorSpec spec : FloorSpec.ALL.subList(1, FloorSpec.ALL.size())) {
+            assertTrue(host.lineFor("arrival." + spec.floor()).isPresent(), spec.name());
         }
     }
 

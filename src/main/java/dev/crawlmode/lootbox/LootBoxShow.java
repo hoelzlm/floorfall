@@ -197,7 +197,7 @@ public final class LootBoxShow extends Entity {
         getEntityData().set(OPEN, true);
         int rank = tier().ordinal();
         sound(SoundEvents.CHEST_OPEN, 1, 1.2F);
-        sound(tier().isPaidByBosses() ? SoundEvents.FIREWORK_ROCKET_LARGE_BLAST : SoundEvents.FIREWORK_ROCKET_BLAST, 1, 1);
+        sound(tier().compareTo(LootTier.GOLD) >= 0 ? SoundEvents.FIREWORK_ROCKET_LARGE_BLAST : SoundEvents.FIREWORK_ROCKET_BLAST, 1, 1);
         if (tier().compareTo(LootTier.RADIANT) >= 0) {
             sound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1, 1);
         }

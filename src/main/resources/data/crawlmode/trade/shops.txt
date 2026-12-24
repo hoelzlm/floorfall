@@ -10,40 +10,4 @@ coins elite least=3 most=5
 coins shaman least=4 most=7
 coins boss least=24 most=36
 
-# floor <number> | factor on the coins dropped there
-floor 1 factor=1
-floor 2 factor=2
-floor 3 factor=3
-
-# stock <trader> | what is sold, its full price and how many each Crawler can buy on one Floor
-stock madam_pica item=crawlmode:red_rescue price=12 left=4 floors=1-1
-stock madam_pica item=crawlmode:blue_refill price=10 left=3 floors=1-1
-stock madam_pica item=crawlmode:short_fuse count=2 price=16 left=3 floors=1-1
-stock madam_pica item=minecraft:arrow count=16 price=8 left=4 floors=1-1
-stock madam_pica aid=fragment_map price=35 left=1 floors=1-1
-stock madam_pica item=minecraft:iron_chestplate price=70 left=1 floors=1-1 enchant=minecraft:protection:2
-stock madam_pica item=crawlmode:second_opinion price=110 left=1 floors=1-1
-
-stock madam_pica item=crawlmode:red_rescue count=2 price=28 left=4 floors=2-2
-stock madam_pica item=crawlmode:blue_refill count=2 price=24 left=3 floors=2-2
-stock madam_pica item=crawlmode:firewater_jug count=3 price=40 left=3 floors=2-2
-stock madam_pica item=minecraft:golden_carrot count=6 price=22 left=3 floors=2-2
-stock madam_pica aid=echo_chime price=80 left=1 floors=2-2
-stock madam_pica item=minecraft:diamond_helmet price=190 left=1 floors=2-2 enchant=crawlmode:house_lights:1 enchant=minecraft:protection:2
-stock madam_pica item=crawlmode:cold_shoulder price=280 left=1 floors=2-2
-
-stock madam_pica item=crawlmode:red_rescue count=3 price=60 left=4 floors=3-3
-stock madam_pica item=crawlmode:blue_refill count=3 price=50 left=3 floors=3-3
-stock madam_pica item=crawlmode:group_hug count=3 price=95 left=2 floors=3-3
-stock madam_pica item=minecraft:golden_apple count=2 price=80 left=2 floors=3-3
-stock madam_pica aid=revealing_lantern price=190 left=1 floors=3-3
-stock madam_pica item=minecraft:diamond_chestplate price=420 left=1 floors=3-3 enchant=crawlmode:plot_armour:2 enchant=minecraft:protection:3
-stock madam_pica item=crawlmode:grudgekeeper price=560 left=1 floors=3-3
-
-stock uncle_gullet item=minecraft:cooked_beef count=8 price=20 left=4 floors=3-3
-stock uncle_gullet item=minecraft:arrow count=32 price=24 left=4 floors=3-3
-stock uncle_gullet item=crawlmode:doorstep_surprise count=3 price=70 left=3 floors=3-3
-stock uncle_gullet item=crawlmode:chimney_bomb count=3 price=45 left=3 floors=3-3
-stock uncle_gullet aid=seekers_draught price=240 left=1 floors=3-3
-stock uncle_gullet item=minecraft:diamond_boots price=300 left=1 floors=3-3 enchant=crawlmode:exit_strategy:2 enchant=minecraft:protection:3
-stock uncle_gullet item=crawlmode:long_goodbye price=520 left=1 floors=3-3
+# What is sold stands in shops.txt of each Floor, and the factor on its coins in floor.txt.

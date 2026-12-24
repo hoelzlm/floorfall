@@ -209,8 +209,8 @@ class LootBoxTest {
         var tables = tables(VALID);
 
         assertEquals(List.of(new LootItem(LootItem.Kind.FOOD, "minecraft:bread", 4, Map.of())),
-                tables.open(LootTier.COPPER, bound -> 3));
-        assertEquals(4, tables.open(LootTier.RADIANT, bound -> 0).size());
+                tables.open(LootTier.COPPER, 1, bound -> 3));
+        assertEquals(4, tables.open(LootTier.RADIANT, 1, bound -> 0).size());
     }
 
     private static LootTier given(CrawlEngine engine, LootTier tier, LootSource source) {
@@ -329,8 +329,7 @@ class LootBoxTest {
 
     @Test
     void theShippedTablesLoadAndOnlyUseRealStairwellAids() {
-        var in = LootBoxTest.class.getResourceAsStream("/data/crawlmode/loot/tables.txt");
-        var t = LootTables.load(new InputStreamReader(in));
+        var t = LootTables.shipped();
         var aids = Set.of("seekers_draught", "echo_chime", "revealing_lantern", "fragment_map");
         for (LootTier tier : LootTier.values()) {
             assertTrue(t.entries(tier).size() > 0);

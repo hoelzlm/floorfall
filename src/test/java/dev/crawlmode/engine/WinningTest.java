@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,7 +16,7 @@ class WinningTest {
     private static final HostLineSource TOPIC_ECHO = topic -> Optional.of(new HostLine(topic, topic));
     private static final long MIN = 20 * 60;
     private static final long TIMER = 30 * MIN;
-    private static final long FLOOR_3_START = 2 * TIMER;
+    private static final long LAST_FLOOR_START = (FloorSpec.last().floor() - 1) * TIMER;
 
     private final FakeClock clock = new FakeClock();
     private CrawlEngine engine;
@@ -33,20 +34,20 @@ class WinningTest {
         return engine.tick();
     }
 
-    private void everyoneToFloor3(UUID... crawlers) {
-        for (long floorStart : new long[] {0, TIMER}) {
+    private void everyoneToTheLastFloor(UUID... crawlers) {
+        for (long floorStart = 0; floorStart < LAST_FLOOR_START; floorStart += TIMER) {
             tickTo(floorStart + 22 * MIN);
             for (UUID c : crawlers) {
                 engine.handle(new Event.StairwellUsed(c));
             }
         }
-        tickTo(FLOOR_3_START + 25 * MIN);
+        tickTo(LAST_FLOOR_START + 25 * MIN);
     }
 
     @Test
     void passingTheLastStairwellShowsTheWinScreenAndReturnsTheCrawlerToVanilla() {
         start(CARL);
-        everyoneToFloor3(CARL);
+        everyoneToTheLastFloor(CARL);
         assertEquals(
                 List.of(new Effect.HostSays(CARL, new HostLine("win", "win")),
                         new Effect.ShowWinScreen(CARL),
@@ -57,7 +58,7 @@ class WinningTest {
     @Test
     void onlyAWinnerMayTravelOutOfARunningCrawl() {
         start(CARL, DONUT);
-        everyoneToFloor3(CARL, DONUT);
+        everyoneToTheLastFloor(CARL, DONUT);
         engine.handle(new Event.StairwellUsed(CARL));
         assertTrue(engine.mayTravelOut(CARL));
         assertFalse(engine.mayTravelOut(DONUT));
@@ -66,25 +67,25 @@ class WinningTest {
     @Test
     void theLastStairwellIsStillSealedOutsideTheWindow() {
         start(CARL);
-        everyoneToFloor3(CARL);
-        tickTo(FLOOR_3_START + 5 * MIN);
+        everyoneToTheLastFloor(CARL);
+        tickTo(LAST_FLOOR_START + 5 * MIN);
         assertTrue(engine.handle(new Event.StairwellUsed(CARL)).get(0) instanceof Effect.StairwellSealed);
     }
 
     @Test
-    void aWinnerIsNotKilledByTheLaterCollapseOfFloor3() {
+    void aWinnerIsNotKilledByTheLaterCollapseOfTheLastFloor() {
         start(CARL, DONUT);
-        everyoneToFloor3(CARL, DONUT);
+        everyoneToTheLastFloor(CARL, DONUT);
         engine.handle(new Event.StairwellUsed(CARL));
-        List<Effect> collapse = tickTo(FLOOR_3_START + TIMER);
-        assertFalse(collapse.contains(new Effect.Collapse(CARL, 3)));
-        assertTrue(collapse.contains(new Effect.Collapse(DONUT, 3)));
+        List<Effect> collapse = tickTo(LAST_FLOOR_START + TIMER);
+        assertFalse(collapse.contains(new Effect.Collapse(CARL, FloorSpec.last().floor())));
+        assertTrue(collapse.contains(new Effect.Collapse(DONUT, FloorSpec.last().floor())));
     }
 
     @Test
     void aWinnerWhoRejoinsIsNotPulledBackIntoTheCrawl() {
         start(CARL);
-        everyoneToFloor3(CARL);
+        everyoneToTheLastFloor(CARL);
         engine.handle(new Event.StairwellUsed(CARL));
         engine.handle(new Event.CrawlerLeft(CARL));
         assertEquals(List.of(), engine.handle(new Event.CrawlerJoined(CARL)));
@@ -93,7 +94,7 @@ class WinningTest {
     @Test
     void aWinnerDyingLaterIsNotEliminated() {
         start(CARL);
-        everyoneToFloor3(CARL);
+        everyoneToTheLastFloor(CARL);
         engine.handle(new Event.StairwellUsed(CARL));
         assertEquals(List.of(), engine.handle(new Event.CrawlerDied(CARL)));
         assertFalse(engine.isEliminated(CARL));

@@ -1,0 +1,13 @@
+{
+  "type": "crawlmode:floor_4",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "crawlmode:floor_4",
+      "features": false,
+      "lakes": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}

@@ -7,6 +7,7 @@ import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.faction.OptionLine;
 import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.engine.floorgen.FloorFile;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.npc.Npc;
 import dev.crawlmode.engine.npc.Npcs;
@@ -16,31 +17,55 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
 import java.util.stream.Stream;
 
 public final class ShopRules {
     public static final String RESOURCE = "/data/crawlmode/trade/shops.txt";
     public static final int MOST_OFFERS = 7;
-    private static final String[] STOCK_OPTIONS = {"item", "aid", "count", "price", "left", "floors", "enchant"};
+    private static final String[] STOCK_OPTIONS = {"item", "aid", "count", "price", "left", "enchant"};
 
     private record Pay(int least, int most) {}
 
-    private final Map<String, List<Stock>> stock = new LinkedHashMap<>();
+    private final Map<Integer, Map<String, List<Stock>>> stock = new HashMap<>();
     private final Map<String, Pay> pay = new HashMap<>();
-    private final Map<Integer, Integer> factors = new HashMap<>();
     private double mostDiscount = -1;
 
     private ShopRules() {}
 
-    public static ShopRules load(DataFile file, Npcs npcs) {
+    public static ShopRules shipped(Npcs npcs) {
+        return load(DataFile.read(RESOURCE), FloorFile.SHOPS::of, npcs);
+    }
+
+    public static ShopRules load(DataFile file, Function<FloorSpec, DataFile> stockOf, Npcs npcs) {
         ShopRules rules = new ShopRules();
-        file.forEachLine(line -> rules.read(OptionLine.parse(line), npcs));
-        rules.requireComplete(file.path(), npcs);
+        file.forEachLine(line -> rules.read(OptionLine.parse(line)));
+        rules.requireComplete(file.path());
+        for (FloorSpec spec : FloorSpec.ALL) {
+            DataFile stocked = stockOf.apply(spec);
+            Map<String, List<Stock>> onFloor = new LinkedHashMap<>();
+            stocked.forEachLine(line -> readStock(OptionLine.parse(line), npcs, onFloor));
+            requireStock(stocked.path(), npcs, spec.floor(), onFloor);
+            rules.stock.put(spec.floor(), onFloor);
+        }
         return rules;
     }
 
-    private void read(OptionLine line, Npcs npcs) {
+    private static void readStock(OptionLine line, Npcs npcs, Map<String, List<Stock>> onFloor) {
+        if (!line.tokens().getFirst().equals("stock")) {
+            throw new DataFormatException("expected 'stock', not '" + line.tokens().getFirst() + "'");
+        }
+        String trader = second(line);
+        if (npcs.npc(trader).filter(npc -> npc.role() == Npc.Role.TRADER).isEmpty()) {
+            throw new DataFormatException("unknown trader '" + trader + "'");
+        }
+        OptionLine.Options options = options(line, 2, STOCK_OPTIONS);
+        onFloor.computeIfAbsent(trader, id -> new ArrayList<>())
+                .add(new Stock(goodsOf(options), options.count("price"), options.count("left")));
+    }
+
+    private void read(OptionLine line) {
         String kind = line.tokens().getFirst();
         switch (kind) {
             case "discount" -> {
@@ -59,19 +84,7 @@ public final class ShopRules {
                 requireKnown(payers(), kind, second(line));
                 requireFirst(pay.putIfAbsent(second(line), range) == null, kind + " " + second(line));
             }
-            case "floor" -> {
-                requireKnown(FloorSpec.ALL.stream().map(spec -> String.valueOf(spec.floor())).toList(), kind, second(line));
-                requireFirst(factors.putIfAbsent(Integer.valueOf(second(line)), options(line, 2, "factor").count("factor")) == null,
-                        kind + " " + second(line));
-            }
-            case "stock" -> {
-                String trader = second(line);
-                if (npcs.npc(trader).filter(npc -> npc.role() == Npc.Role.TRADER).isEmpty()) {
-                    throw new DataFormatException("unknown trader '" + trader + "'");
-                }
-                stock.computeIfAbsent(trader, id -> new ArrayList<>()).add(stockOf(options(line, 2, STOCK_OPTIONS)));
-            }
-            default -> throw new DataFormatException("expected 'discount', 'coins', 'floor' or 'stock', not '" + kind + "'");
+            default -> throw new DataFormatException("expected 'discount' or 'coins', not '" + kind + "'");
         }
     }
 
@@ -104,16 +117,6 @@ public final class ShopRules {
         return line.tokens().get(1);
     }
 
-    private static Stock stockOf(OptionLine.Options options) {
-        String[] floors = options.text("floors").split("-", 2);
-        int first = OptionLine.wholeNumber(floors[0], "floors");
-        int last = floors.length == 2 ? OptionLine.wholeNumber(floors[1], "floors") : first;
-        if (first > last) {
-            throw new DataFormatException("floors must run from the first to the last, like 1-3");
-        }
-        return new Stock(goodsOf(options), options.count("price"), options.count("left"), first, last);
-    }
-
     private static LootItem goodsOf(OptionLine.Options options) {
         int count = options.has("count") ? options.count("count") : 1;
         if (options.has("aid")) {
@@ -134,7 +137,7 @@ public final class ShopRules {
         return new LootItem(LootItem.Kind.GEAR, options.id("item"), count, Map.copyOf(enchants));
     }
 
-    private void requireComplete(String path, Npcs npcs) {
+    private void requireComplete(String path) {
         if (mostDiscount < 0) {
             throw new DataFormatException(path + ": missing 'discount'");
         }
@@ -143,33 +146,21 @@ public final class ShopRules {
                 throw new DataFormatException(path + ": missing 'coins " + payer + "'");
             }
         }
-        for (FloorSpec spec : FloorSpec.ALL) {
-            if (!factors.containsKey(spec.floor())) {
-                throw new DataFormatException(path + ": missing 'floor " + spec.floor() + "'");
-            }
-            requireStock(path, npcs.safeRoomTrader(), spec.floor());
-        }
-        for (Npc trader : npcs.villageTraders()) {
-            if (!stock.containsKey(trader.id())) {
-                throw new DataFormatException(path + ": " + trader.id() + " has nothing to sell");
-            }
-            FloorSpec.ALL.stream().filter(spec -> !stock(trader.id(), spec.floor()).isEmpty())
-                    .forEach(spec -> requireStock(path, trader, spec.floor()));
-        }
     }
 
-    private void requireStock(String path, Npc trader, int floor) {
-        int offers = stock(trader.id(), floor).size();
-        if (offers == 0) {
-            throw new DataFormatException(path + ": " + trader.id() + " has nothing to sell on Floor " + floor);
+    private static void requireStock(String path, Npcs npcs, int floor, Map<String, List<Stock>> onFloor) {
+        if (!onFloor.containsKey(npcs.safeRoomTrader().id())) {
+            throw new DataFormatException(path + ": " + npcs.safeRoomTrader().id() + " has nothing to sell on Floor " + floor);
         }
-        if (offers > MOST_OFFERS) {
-            throw new DataFormatException(path + ": " + trader.id() + " may sell at most " + MOST_OFFERS + " things on Floor " + floor);
-        }
+        onFloor.forEach((trader, offers) -> {
+            if (offers.size() > MOST_OFFERS) {
+                throw new DataFormatException(path + ": " + trader + " may sell at most " + MOST_OFFERS + " things on Floor " + floor);
+            }
+        });
     }
 
     List<Stock> stock(String trader, int floor) {
-        return stock.getOrDefault(trader, List.of()).stream().filter(s -> s.onFloor(floor)).toList();
+        return stock.getOrDefault(floor, Map.of()).getOrDefault(trader, List.of());
     }
 
     int price(int fullPrice, double discount) {
@@ -178,10 +169,10 @@ public final class ShopRules {
 
     public int coins(String rank, int floor, IntUnaryOperator pick) {
         Pay range = pay.get(rank);
-        return (range.least() + pick.applyAsInt(range.most() - range.least() + 1)) * factors.getOrDefault(floor, 1);
+        return (range.least() + pick.applyAsInt(range.most() - range.least() + 1)) * FloorSpec.nearest(floor).coinsFactor();
     }
 
     public List<LootItem> goods() {
-        return stock.values().stream().flatMap(List::stream).map(Stock::goods).toList();
+        return stock.values().stream().flatMap(onFloor -> onFloor.values().stream()).flatMap(List::stream).map(Stock::goods).toList();
     }
 }

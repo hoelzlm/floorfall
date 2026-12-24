@@ -1,7 +1,6 @@
 package dev.crawlmode.engine;
 
 import java.util.Locale;
-import java.util.stream.Stream;
 
 public enum LootTier {
     COPPER(0xF08A4B),
@@ -27,13 +26,5 @@ public enum LootTier {
 
     public String boxName() {
         return name().charAt(0) + key().substring(1) + " Loot Box";
-    }
-
-    public boolean isPaidByBosses() {
-        return compareTo(GOLD) >= 0;
-    }
-
-    public static Stream<LootTier> paidByBosses() {
-        return Stream.of(values()).filter(LootTier::isPaidByBosses);
     }
 }

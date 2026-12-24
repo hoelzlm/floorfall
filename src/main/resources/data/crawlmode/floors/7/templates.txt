@@ -1,0 +1,593 @@
+// Floor 1 templates (marble halls). Generated once from a script, then hand-tuned as plain text.
+// Format documented in FloorTemplate. Templates are separated by lines of "---".
+name hall_pillars
+role room
+height 8
+palette # minecraft:quartz_bricks
+palette F minecraft:polished_diorite
+palette C minecraft:smooth_quartz
+palette P minecraft:quartz_pillar
+palette L minecraft:verdant_froglight
+palette M minecraft:moss_block
+layer 0
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+layer 1-3
+######nnnn######
+#..............#
+#..............#
+#..............#
+#...P......P...#
+#..............#
+w..............e
+w..............e
+w..............e
+w..............e
+#..............#
+#...P......P...#
+#..............#
+#..............#
+#..............#
+######ssss######
+layer 4-6
+################
+#..............#
+#..............#
+#..............#
+#...P......P...#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#...P......P...#
+#..............#
+#..............#
+#..............#
+################
+layer 7
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCLCCCCLCCCLCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCLCCCCLCCCLCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCLCCCCLCCCLCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+---
+name hall_colonnade
+role room
+height 8
+palette # minecraft:quartz_bricks
+palette F minecraft:polished_diorite
+palette C minecraft:smooth_quartz
+palette P minecraft:quartz_pillar
+palette L minecraft:verdant_froglight
+palette M minecraft:moss_block
+layer 0
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+layer 1-3
+######nnnn######
+#..............#
+#..............#
+#..P........P..#
+#..............#
+#..............#
+w..P........P..e
+w..............e
+w..............e
+w..P........P..e
+#..............#
+#..............#
+#..P........P..#
+#..............#
+#..............#
+######ssss######
+layer 4-6
+################
+#..............#
+#..............#
+#..P........P..#
+#..............#
+#..............#
+#..P........P..#
+#..............#
+#..............#
+#..P........P..#
+#..............#
+#..............#
+#..P........P..#
+#..............#
+#..............#
+################
+layer 7
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCLCCCCCCC
+CCCLCCCCCCCCLCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCLCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCLCCCCCCCCLCCC
+CCCCCCCCLCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+---
+name hall_mossy
+role room
+height 8
+palette # minecraft:quartz_bricks
+palette F minecraft:polished_diorite
+palette C minecraft:smooth_quartz
+palette P minecraft:quartz_pillar
+palette L minecraft:verdant_froglight
+palette M minecraft:moss_block
+layer 0
+FFFFFFFFFFFFFFFF
+FMFFFFMFFFFMFFFF
+FFMFFFFMFFFFMFFF
+FFFMFFFFMFFFFMFF
+FFFFMFFFFMFFFFMF
+FFFFFMFFFFMFFFFF
+FMFFFFMFFFFMFFFF
+FFMFFFFMFFFFMFFF
+FFFMFFFFMFFFFMFF
+FFFFMFFFFMFFFFMF
+FFFFFMFFFFMFFFFF
+FMFFFFMFFFFMFFFF
+FFMFFFFMFFFFMFFF
+FFFMFFFFMFFFFMFF
+FFFFMFFFFMFFFFMF
+FFFFFFFFFFFFFFFF
+layer 1-3
+######nnnn######
+#..............#
+#..............#
+#..P........P..#
+#..............#
+#..............#
+w..............e
+w..............e
+w..............e
+w..............e
+#..............#
+#..............#
+#..P........P..#
+#..............#
+#..............#
+######ssss######
+layer 4-6
+################
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+################
+layer 7
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCLCCCCLCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCLCCCCLCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+---
+name hall_open
+role room
+height 8
+palette # minecraft:quartz_bricks
+palette F minecraft:polished_diorite
+palette C minecraft:smooth_quartz
+palette P minecraft:quartz_pillar
+palette L minecraft:verdant_froglight
+palette M minecraft:moss_block
+layer 0
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+layer 1-3
+######nnnn######
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+w..............e
+w..............e
+w..............e
+w..............e
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+######ssss######
+layer 4-6
+################
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+################
+layer 7
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCLCCCCCCLCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCLCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCLCCCCCCLCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+---
+name stairwell_hall
+role stairwell_room
+height 8
+palette # minecraft:quartz_bricks
+palette F minecraft:polished_diorite
+palette C minecraft:smooth_quartz
+palette P minecraft:quartz_pillar
+palette L minecraft:verdant_froglight
+palette A minecraft:polished_andesite
+palette B minecraft:stone_bricks
+palette G minecraft:mossy_stone_bricks
+palette R minecraft:cracked_stone_bricks
+palette H minecraft:chiseled_stone_bricks
+palette S minecraft:stone_brick_stairs[facing=south]
+palette v minecraft:quartz_stairs[facing=south]
+palette ^ minecraft:quartz_stairs[facing=north]
+palette > minecraft:quartz_stairs[facing=east]
+palette < minecraft:quartz_stairs[facing=west]
+palette T minecraft:lantern[hanging=true]
+palette % minecraft:mossy_cobblestone
+palette X minecraft:air
+layer 0
+FFFFFFFFFFFFFFFF
+FFFAFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+layer 1
+######nnnn######
+#FBXGFvvvvFFFFF#
+#FRSBFFFFFFFFFF#
+#FGFBFFFFFFFFFF#
+#FBFGFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+w>FFFFFFFFFFFF<e
+w>FFFFFFFFFFFF<e
+w>FFFFFFFFFFFF<e
+w>FFFFFFFFFFFF<e
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFF^^^^FFFFF#
+######ssss######
+layer 2
+######nnnn######
+#FB.BF....FFFFF#
+#FG.RFvvvvFFFFF#
+#FBSGFFFFFFFFFF#
+#FRFBFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+w.>FFFFFFFFFF<.e
+w.>FFFFFFFFFF<.e
+w.>FFFFFFFFFF<.e
+w.>FFFFFFFFFF<.e
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFF^^^^FFFFF#
+#FFFFF....FFFFF#
+######ssss######
+layer 3
+######nnnn######
+#.G.B..........#
+#.B.G..........#
+#.B.R..........#
+#.G%B......P...#
+#..............#
+w..............e
+w..............e
+w..............e
+w..............e
+#..............#
+#...P......P...#
+#..............#
+#..............#
+#..............#
+######ssss######
+layer 4
+################
+#.BTG..........#
+#.B.B..........#
+#.G.B..........#
+#.B%G......P...#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#...P......P...#
+#..............#
+#..............#
+#..............#
+################
+layer 5
+################
+#.BBB..........#
+#.BBB..........#
+#.BBB..........#
+#.BHB......P...#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#...P......P...#
+#..............#
+#..............#
+#..............#
+################
+layer 6
+################
+#..............#
+#..............#
+#..............#
+#..........P...#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#...P......P...#
+#..............#
+#..............#
+#..............#
+################
+layer 7
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCLCCCCCCCCCCCCC
+CCCCCCCCCCCCLCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCLCCLCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCLCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+---
+name corridor_plain
+role corridor
+height 6
+palette # minecraft:quartz_bricks
+palette F minecraft:polished_diorite
+palette C minecraft:smooth_quartz
+palette P minecraft:quartz_pillar
+palette L minecraft:verdant_froglight
+palette M minecraft:moss_block
+layer 0
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+layer 1-4
+######nnnn######
+######nnnn######
+######nnnn######
+######nnnn######
+######nnnn######
+######nnnn######
+wwwwww....eeeeee
+wwwwww....eeeeee
+wwwwww....eeeeee
+wwwwww....eeeeee
+######ssss######
+######ssss######
+######ssss######
+######ssss######
+######ssss######
+######ssss######
+layer 5
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCLCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCLCCCCLCCC
+CCCLCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCLCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+---
+name corridor_ribbed
+role corridor
+height 6
+palette # minecraft:quartz_bricks
+palette F minecraft:polished_diorite
+palette C minecraft:smooth_quartz
+palette P minecraft:quartz_pillar
+palette L minecraft:verdant_froglight
+palette M minecraft:moss_block
+layer 0
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+layer 1-4
+######nnnn######
+#####PnnnnP#####
+######nnnn######
+######nnnn######
+#####PnnnnP#####
+#P##P#nnnn#P##P#
+wwwwww....eeeeee
+wwwwww....eeeeee
+wwwwww....eeeeee
+wwwwww....eeeeee
+#P##P#ssss#P##P#
+#####PssssP#####
+######ssss######
+######ssss######
+#####PssssP#####
+######ssss######
+layer 5
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCLCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCLCCCCLCCC
+CCCLCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCLCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC

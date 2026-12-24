@@ -28,7 +28,7 @@ class UnboxingInTheCrawlTest {
     private static final DoorPos DOOR = new DoorPos(1, 0, 64, 0, DoorFacing.NORTH);
     private static final LootTables TABLES =
             LootTables.load(new StringReader(DataFile.read("/data/crawlmode/loot/tables.txt").text()));
-    private static final List<LootItem> PRIZES = TABLES.open(LootTier.GOLD, bound -> 0);
+    private static final List<LootItem> PRIZES = TABLES.open(LootTier.GOLD, 1, bound -> 0);
     private static final int LONG_AFTER = 400;
 
     private long now;

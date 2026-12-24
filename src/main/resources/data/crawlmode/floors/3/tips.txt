@@ -1,0 +1,4 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+always | There are villages down here, and nothing hostile sets foot in them. Uncle Gullet keeps a stall there. Count your fingers afterwards.
+always | Somebody will ask you what you want to become. It is a kind question with a short deadline. Say something before they do.

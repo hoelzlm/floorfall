@@ -1,0 +1,10 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+name | The Ruined Village
+areas | 4
+stairwells | 3 | 3
+levels | 19 | 28
+experience | 5
+coins | 3
+audience | 7
+least-box | copper

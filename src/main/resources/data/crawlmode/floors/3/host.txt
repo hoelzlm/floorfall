@@ -1,0 +1,19 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+arrival: Floor 3! Fresh air, market stalls, a charming ruined village! Do enjoy the stalls. The ruins enjoy YOU!
+
+boss.entrance.ghost_bandits: The Hollow King of Thieves! He is about to play a little shell game. Only the real one has a lit crown!
+boss.entrance.ghost_bandits: Hold on to your pockets, here is the Hollow King! Many kings, one glowing crown. Point at it with something sharp!
+boss.entrance.wild_beasts: The ground is shaking, so the Mother of Tusks is up! When she stamps, the ceiling joins in. Mind the marked spots!
+boss.entrance.wild_beasts: Mother of Tusks, everybody! She raised a hundred beasts and one landslide. Stand in the gaps, contestant!
+boss.entrance.ash_cult: Dim the lights for the Pale Prophet! No, really, he will. When it gets dark, run for the lamplight!
+boss.entrance.ash_cult: The Pale Prophet has one sermon and it ends in fire! The front row seats are the lit circles. Take one!
+boss.phase.ghost_bandits: He took off his face! Why did he take off his face? Keep filming!
+boss.phase.wild_beasts: Now she is bleeding, and the little ones saw it. Oh, you should not have let them see it!
+boss.phase.ash_cult: The Prophet has started page two! It is much hotter than page one!
+boss.reset.ghost_bandits: The Hollow King has stolen his health back! Technically it was his!
+boss.reset.wild_beasts: Mother of Tusks has slept it off! She is well rested, and she remembers you!
+boss.reset.ash_cult: The Prophet has relit every lamp you put out! He would like to start again from page one!
+boss.sendoff.ghost_bandits: You cannot kill a ghost, they said! And yet there is a very empty coat on my floor!
+boss.sendoff.wild_beasts: Timber! The Mother of Tusks is down, and the whole Floor just jumped an inch!
+boss.sendoff.ash_cult: Lights out, Prophet! He always said it would end like this. He was right once!

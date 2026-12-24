@@ -97,12 +97,15 @@ The eye in the corner counts your Viewers. Daring and silly deeds win them, stan
 Win enough and a Sponsor drops you a crate. Use it to open it. Nobody else can.
 
 page | Money
-Faction monsters drop Crawl Coins. {name entity.crawlmode.madam_pica} takes them in your Safe Room, {name entity.crawlmode.uncle_gullet} in the villages of Floor 3.
+Faction monsters drop Crawl Coins. {name entity.crawlmode.madam_pica} takes them in your Safe Room, {name entity.crawlmode.uncle_gullet} in the villages.
 New Floor, new stock. They buy nothing from you. They have seen where you keep it.
 
 page | A Small Friend
 Gold boxes and better may hold a {name item.crawlmode.pet_egg}. Use it, and a Boxling hatches.
 It follows, bites and grows with your Level. It never dies. Beaten, it shuts its lid and sulks for a minute.
+
+# floor-pages: here stand the pages of each Floor, from its handbook.txt.
+floor-pages
 
 page | If You Die | permanent alone
 Then this Crawl is over, and the chat gives you a choice: a fresh Crawl, or the way out.

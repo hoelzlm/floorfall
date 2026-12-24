@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.EliminationConfig;
 import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.faction.LanguageFiles;
 import dev.crawlmode.engine.magic.SpellRules;
 import dev.crawlmode.engine.progression.ProgressionRules;
 import dev.crawlmode.engine.settings.CrawlSettings;
@@ -42,7 +43,7 @@ class HandbookFitTest {
     }
 
     private static String named(String key) {
-        Matcher names = NAME.matcher(DataFile.read("/assets/crawlmode/lang/en_us.json").text());
+        Matcher names = NAME.matcher(LanguageFiles.text());
         while (names.find()) {
             if (names.group(1).equals(key)) {
                 return names.group(2);
@@ -113,7 +114,7 @@ class HandbookFitTest {
     void everyKeyOfTheModIsExplained() {
         List<String> explained = parts().flatMap(part -> part instanceof HandbookPart.Key key ? Stream.of(key.key()) : Stream.empty())
                 .toList();
-        Matcher names = NAME.matcher(DataFile.read("/assets/crawlmode/lang/en_us.json").text());
+        Matcher names = NAME.matcher(LanguageFiles.text());
         assertEquals(List.of(), names.results().map(found -> found.group(1)).filter(key -> key.startsWith("key.crawlmode."))
                 .filter(key -> !explained.contains(key)).toList());
     }
