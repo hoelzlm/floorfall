@@ -164,12 +164,12 @@ public final class SafeRoomDoorPlanner {
         return new DoorTerrain() {
             @Override
             public boolean solid(int x, int y, int z) {
-                return layout.blockAt(x, y, z).isPresent();
+                return layout.blockAt(x, y, z).isPresent() || layout.changes(x, y, z);
             }
 
             @Override
             public boolean wall(int x, int y, int z) {
-                return layout.isProtected(x, y, z);
+                return layout.isProtected(x, y, z) && !layout.changes(x, y, z);
             }
 
             @Override

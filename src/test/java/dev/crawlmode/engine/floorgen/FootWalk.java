@@ -7,11 +7,13 @@ import java.util.Optional;
 import java.util.Set;
 
 final class FootWalk {
+    private static final int DROP = 2;
+
     private FootWalk() {}
 
     static Set<List<Integer>> fromSpawn(FloorLayout layout) {
         SpawnPoint spawn = layout.spawn();
-        return from(layout, spawn.x(), spawn.y(), spawn.z());
+        return from(layout, spawn.x(), spawn.y(), spawn.z(), DROP);
     }
 
     static Set<List<Integer>> fromStartArea(FloorLayout layout) {
@@ -19,14 +21,18 @@ final class FootWalk {
         for (int z = 1; z < 15; z++) {
             for (int x = 1; x < 15; x++) {
                 if (standable(layout, x, spawn.y(), z)) {
-                    return from(layout, x, spawn.y(), z);
+                    return from(layout, x, spawn.y(), z, DROP);
                 }
             }
         }
         throw new IllegalStateException("no standable block in the start cell");
     }
 
-    private static Set<List<Integer>> from(FloorLayout layout, int startX, int startY, int startZ) {
+    static Set<List<Integer>> from(FloorLayout layout, List<Integer> start, int drop) {
+        return from(layout, start.get(0), start.get(1), start.get(2), drop);
+    }
+
+    private static Set<List<Integer>> from(FloorLayout layout, int startX, int startY, int startZ, int drop) {
         ArrayDeque<int[]> todo = new ArrayDeque<>();
         Set<List<Integer>> seen = new HashSet<>();
         todo.push(new int[] {startX, startY, startZ});
@@ -37,7 +43,7 @@ final class FootWalk {
             }
             int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
             for (int[] d : dirs) {
-                for (int dy = 1; dy >= -2; dy--) {
+                for (int dy = 1; dy >= -drop; dy--) {
                     int x = p[0] + d[0];
                     int y = p[1] + dy;
                     int z = p[2] + d[1];

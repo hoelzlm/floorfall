@@ -243,6 +243,11 @@ public final class FloorLayout {
     }
 
     public boolean isProtected(int x, int y, int z) {
-        return blockAt(x, y, z).map(b -> !b.secret()).orElse(false);
+        return blockAt(x, y, z).map(b -> !b.secret()).orElse(false) || changes(x, y, z);
+    }
+
+    public boolean changes(int x, int y, int z) {
+        Cell cell = cells.get(CellPos.containing(x, z));
+        return cell != null && cell.template().changes(Math.floorMod(x, FloorTemplate.SIZE), y - FLOOR_Y, Math.floorMod(z, FloorTemplate.SIZE));
     }
 }
