@@ -23,6 +23,8 @@ import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.map.Material;
 import dev.crawlmode.engine.npc.Npc;
 import dev.crawlmode.npc.NpcTypes;
+import dev.crawlmode.water.Aquarium;
+import dev.crawlmode.water.Tides;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -71,6 +73,7 @@ final class TemplateFloorAdapter {
         private final long seed;
         private final List<TraderSpot> traders;
         private final Set<BlockPos> placed = new HashSet<>();
+        private final Tides tides;
         private boolean stairwellsOpen;
 
         FloorState(FloorSpec spec, FloorLayout layout, FactionAreas areas, long seed) {
@@ -78,6 +81,7 @@ final class TemplateFloorAdapter {
             this.layout = layout;
             this.areas = areas;
             this.seed = seed;
+            this.tides = new Tides(layout);
             this.traders = TraderPlanner.plan(layout, NpcTypes.NPCS.villageTraders().stream().map(Npc::id).toList());
         }
 
@@ -99,6 +103,10 @@ final class TemplateFloorAdapter {
 
         List<TraderSpot> traders() {
             return traders;
+        }
+
+        Tides tides() {
+            return tides;
         }
 
         Set<BlockPos> placed() {
@@ -325,6 +333,7 @@ final class TemplateFloorAdapter {
             for (CellPos pos : GenerationPlanner.cellsToBuild(floor.layout(), players, RADIUS_CELLS, p -> built(level, p), CELLS_PER_TICK)) {
                 build(level, floor, pos);
             }
+            floor.tides().tick(level);
         }
         events.accept(new Event.LandingsScanned(standing));
     }
@@ -337,7 +346,7 @@ final class TemplateFloorAdapter {
         Cell cell = floor.layout().cell(pos).orElseThrow();
         FloorTemplate template = cell.template();
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        for (int y = 0; y < template.height(); y++) {
+        for (int y = -template.depth(); y < template.height(); y++) {
             for (int z = 0; z < FloorTemplate.SIZE; z++) {
                 for (int x = 0; x < FloorTemplate.SIZE; x++) {
                     var block = template.blockAt(x, y, z, cell.open());
@@ -349,6 +358,8 @@ final class TemplateFloorAdapter {
                 }
             }
         }
+        floor.tides().onCellBuilt(pos);
+        Aquarium.stock(level, cell);
         FactionMobs.spawnAll(level, SpawnPlanner.forCell(cell, floor.areas(), BossAdapter.bossCells(floor.spec().floor()),
                 FactionMobs::bodyOf, floor.seed()));
         BossAdapter.onCellBuilt(level, floor.spec().floor(), cell);

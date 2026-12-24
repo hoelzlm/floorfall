@@ -135,11 +135,25 @@ public final class SafeRoomDoorPlanner {
                 return false;
             }
         }
-        return !t.stairwell(d.x(), d.y(), d.z())
+        return isDry(t, d) && !t.stairwell(d.x(), d.y(), d.z())
                 && !t.stairwell(d.frontX(), d.y(), d.frontZ())
                 && t.solid(d.frontX(), d.y() - 1, d.frontZ())
                 && !t.solid(d.frontX(), d.y(), d.frontZ())
                 && !t.solid(d.frontX(), d.y() + 1, d.frontZ());
+    }
+
+    private static boolean isDry(DoorTerrain t, DoorPos d) {
+        for (int up = -1; up <= FRAME_HEIGHT; up++) {
+            for (int side = -1; side <= 1; side++) {
+                int x = d.sideX(side);
+                int z = d.sideZ(side);
+                if (t.wet(x, d.y() + up, z) || t.wet(x + d.facing().dx(), d.y() + up, z + d.facing().dz())
+                        || t.wet(x - d.facing().dx(), d.y() + up, z - d.facing().dz())) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private static boolean framed(DoorTerrain t, int x, int y, int z) {
@@ -161,6 +175,11 @@ public final class SafeRoomDoorPlanner {
             @Override
             public boolean gate(int x, int y, int z) {
                 return layout.isGate(x, y, z);
+            }
+
+            @Override
+            public boolean wet(int x, int y, int z) {
+                return layout.isWet(x, y, z);
             }
 
             @Override

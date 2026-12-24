@@ -1,1 +1,4 @@
-{}
+{
+  "tide.crawlmode.rising": "A bell rings. The water is coming in.",
+  "tide.crawlmode.falling": "A bell rings. The water is going out."
+}
