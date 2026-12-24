@@ -30,6 +30,7 @@ smitten | death.lightning | gold | Struck by LIGHTNING! The sky itself picked yo
 anvil-fan | death.anvil | silver | An ANVIL! From above! Classic! I did not even have to arrange it! Box!
 popsicle | death.freeze | copper | You froze to death. Chill out, contestant. Chilly box!
 berry-sad | death.berry-bush | copper | Killed by a berry bush! A BERRY BUSH! Berry, berry embarrassing! Here is a box!
+stood-in-the-timetable | death.train | silver | The Night Train ran on time, and you were standing in the timetable! Mind the gap you left, contestant! Box!
 wall-kisser | death.wall | copper | You kissed a wall and the wall won. Smooch! Here is a consolation box!
 chicken-chaser | kill.chicken | copper | You murdered a chicken! Cluck you too! The crowd is divided, but the box is real!
 sheep-sheerer | kill.sheep | copper | A sheep! Gone! Wool you accept this box? Wool you?

@@ -18,6 +18,10 @@ public enum Side {
         return values()[(ordinal() + 1) % 4];
     }
 
+    public float yaw() {
+        return (float) Math.toDegrees(Math.atan2(-dx, dz));
+    }
+
     public Side opposite() {
         return values()[(ordinal() + 2) % 4];
     }

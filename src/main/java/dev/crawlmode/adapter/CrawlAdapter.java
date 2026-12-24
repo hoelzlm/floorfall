@@ -45,6 +45,8 @@ import dev.crawlmode.npc.NpcTypes;
 import dev.crawlmode.passage.Passages;
 import dev.crawlmode.scenery.Scenery;
 import dev.crawlmode.stairwell.StairwellGates;
+import dev.crawlmode.train.NightTrain;
+import dev.crawlmode.train.Trains;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -101,6 +103,7 @@ public final class CrawlAdapter {
         DifficultyAdapter.register(() -> Optional.ofNullable(engine).map(CrawlEngine::difficulty));
         HandbookAdapter.register(modBus, CrawlAdapter::pass);
         CreatureTypes.register(modBus);
+        Trains.register(modBus);
         CreatureCombat.register(modBus, FactionMobs::factions, BossAdapter::loadBosses,
                 (level, x, z) -> TemplateFloorAdapter.layoutFor(level).filter(layout -> layout.isVillage(x, z)).isPresent(),
                 new BossStaging() {
@@ -481,6 +484,7 @@ public final class CrawlAdapter {
             PetAdapter.tick(server, engine::pet);
             BossAdapter.tick(server, e -> apply(engine.handle(e)));
             FloorMapAdapter.tick(server, e -> apply(engine.handle(e)));
+            TemplateFloorAdapter.callTrains(server, NightTrain::depart);
             save.tick();
         }
     }

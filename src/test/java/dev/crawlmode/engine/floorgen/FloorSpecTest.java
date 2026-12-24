@@ -175,8 +175,14 @@ class FloorSpecTest {
             all.addAll(lib.corridors());
             all.addAll(lib.stairwellRooms());
             for (FloorTemplate t : all) {
+                Set<Side> through = EnumSet.of(Side.NORTH, Side.SOUTH);
+                boolean leadsOneWay = lib.corridors().contains(t) && t.lyingAlong(through) != t;
                 Map<Side, int[]> doors = new EnumMap<>(Map.of(Side.NORTH, new int[] {7, 0}, Side.SOUTH, new int[] {7, 15}, Side.WEST, new int[] {0, 7},
                         Side.EAST, new int[] {15, 7}));
+                if (leadsOneWay) {
+                    assertTrue(reach(t.lyingAlong(through), 7, 0).contains(15 * 16 + 7), t.name() + " turned");
+                    doors.keySet().removeAll(through);
+                }
                 if (t.standsAtTheHead()) {
                     doors.remove(t.front().opposite());
                 }

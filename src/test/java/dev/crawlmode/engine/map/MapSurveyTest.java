@@ -136,7 +136,9 @@ class MapSurveyTest {
     void everyTemplateHasWayThroughEveryOpenSide() {
         for (FloorSpec spec : FloorSpec.ALL) {
             templates(spec.floor()).forEach(template -> {
-                List<String> map = draw(template, ALL_SIDES);
+                Set<Side> through = Set.of(Side.NORTH, Side.SOUTH);
+                boolean corridor = template.role() == FloorTemplate.Role.CORRIDOR;
+                List<String> map = corridor ? draw(template.lyingAlong(through), through) : draw(template, ALL_SIDES);
                 Map<Side, String> edges = new EnumMap<>(Map.of(Side.NORTH, map.get(0).substring(6, 10), Side.SOUTH, map.get(15).substring(6, 10)));
                 if (template.standsAtTheHead()) {
                     edges.remove(template.front().opposite());
