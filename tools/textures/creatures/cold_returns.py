@@ -34,19 +34,22 @@ def little_legs(shape, high, at, skin, wide=3):
 cold_snapping_parcel = Shape("cold_snapping_parcel", PALETTE, glow="eE")
 little_legs(cold_snapping_parcel, 4, (4.5, 4), DARK_CARD)
 body = cold_snapping_parcel.part("body", at=(0, 4, 0))
-body.box((-7, 0, -7), (14, 8, 14), CARD, art={"front": ["w.w.w.w.w.w.w.", "", "", ".wwwwwww", ".wkwkkww", ".wkwkkww", ".wwwwwww"], "left": ["......tt", "......tt", "......tt", "......tt", "......tt", "......tt", "......tt", "......tt"],
+body.box((-7, 0, -7), (14, 8, 14), CARD, art={"front": ["", "", "", ".wwwwwww", ".wkwkkww", ".wkwkkww", ".wwwwwww"], "left": ["......tt", "......tt", "......tt", "......tt", "......tt", "......tt", "......tt", "......tt"],
                                                "right": ["......tt", "......tt", ".rrr..tt", ".r.r..tt", ".rrr..tt", "......tt", "......tt", "......tt"], "back": ["", "..rrrrr", "..r.w.r", "..rrrrr"], "top": ["."]})
 body.box((-6, 7.2, -6), (12, 1, 12), INSIDE)
 tongue = body.part("tongue", at=(0, 8, 2), turn=(14, 0, 0))
 tongue.box((-2.5, 0, -12), (5, 1, 12), TONGUE)
 lid = body.part("cold_lid", at=(0, 8, 7), turn=(-38, 0, 0))
-lid.box((-7, 0, -14), (14, 4, 14), CARD, art={"front": ["......tt", "......tt", "......tt", "w.w.w.w.w.w.w."], "top": ["......tt"] * 14, "back": ["......tt"] * 4})
+lid.box((-7, 0, -14), (14, 4, 14), CARD, art={"front": ["......tt", "......tt", "......tt", "......tt"], "top": ["......tt"] * 14, "back": ["......tt"] * 4})
 lid.box((-6, -0.2, -13), (12, 1, 12), INSIDE)
+glare = lid.part("glare", at=(0, 0, -14))
 for x in (-5, 3):
-    lid.box((x, 1, -14.6), (2, 2, 1), PAPER, art={"front": ["eE", "ek"]})
+    glare.box((x, 1, -0.6), (2, 2, 1), PAPER, art={"front": ["eE", "ek"]})
+lower = body.part("lower_teeth", at=(0, 8, -6))
 for x in range(-6, 7, 3):
-    lid.box((x - 0.5, -2, -13.8), (1, 2, 1), PAPER)
-    body.box((x + 1, 8, -6.8), (1, 2, 1), PAPER) if x < 6 else None
+    glare.box((x - 0.5, -2, 0.2), (1, 2, 1), PAPER)
+    if x < 6:
+        lower.box((x + 1, 0, -0.8), (1, 2, 1), PAPER)
 flap = lid.part("flap", at=(7, 4, -7), turn=(0, 0, 40))
 flap.box((0, -0.5, -6), (5, 1, 12), DARK_CARD)
 

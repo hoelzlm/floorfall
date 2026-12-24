@@ -1,5 +1,6 @@
 package dev.crawlmode.creature;
 
+import dev.crawlmode.combat.Targets;
 import dev.crawlmode.engine.boss.Lane;
 import dev.crawlmode.engine.cold.Carving;
 import dev.crawlmode.engine.cold.CleaverFlight;
@@ -209,7 +210,7 @@ final class ColdActs {
         Vec3 at = new Vec3(lane.x() + lane.towardsX() * rolled, prop.getY(), lane.z() + lane.towardsZ() * rolled);
         prop.moveTo(at, size, lane.yaw());
         for (LivingEntity victim : AbilityStrikes.foesIn(level, mob, new AABB(at, at).inflate(size, 0, size).expandTowards(0, BALL_HEIGHT, 0))) {
-            if (Signature.isWithin(victim, at, size) && struck.add(victim.getUUID())
+            if (Signature.isWithin(victim, at, size) && Targets.isOpen(level, at.add(0, Math.max(size, 0.6), 0), victim) && struck.add(victim.getUUID())
                     && AbilityStrikes.hurt(level, mob, victim, level.damageSources().mobAttack(mob), ability, ball(ability).damage(rolled, ability.damage()))) {
                 RuinActs.fling(victim, new Vec3(lane.towardsX() * BALL_PUSH, 0.3, lane.towardsZ() * BALL_PUSH));
             }

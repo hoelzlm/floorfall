@@ -18,6 +18,8 @@ final class ColdPoses {
     private final ModelPart cleaver;
     private final ModelPart lid;
     private final ModelPart tongue;
+    private final ModelPart glare;
+    private final ModelPart lowerTeeth;
     private final ModelPart label;
     private final ModelPart snowball;
     private final ModelPart whip;
@@ -34,6 +36,8 @@ final class ColdPoses {
         cleaver = parts.apply("cleaver");
         lid = parts.apply("cold_lid");
         tongue = parts.apply("tongue");
+        glare = parts.apply("glare");
+        lowerTeeth = parts.apply("lower_teeth");
         label = parts.apply("label");
         snowball = parts.apply("snowball");
         whip = parts.apply("whip");
@@ -86,8 +90,11 @@ final class ColdPoses {
 
     private void parcels(CreatureRenderState state) {
         lid.xRot += state.closed * SHUT;
-        tongue.visible = state.closed < 0.5F;
-        legs.forEach(leg -> leg.visible = state.closed < 0.5F);
+        boolean open = state.closed < 0.5F;
+        glare.visible = open;
+        lowerTeeth.visible = open;
+        tongue.visible = open;
+        legs.forEach(leg -> leg.visible = open);
         float twitch = state.closed * Math.max(0, Mth.sin(state.ageInTicks * 0.06F) - 0.96F) * 5;
         lid.xRot -= twitch;
         body.y += state.closed * 4;

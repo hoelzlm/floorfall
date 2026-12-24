@@ -861,11 +861,12 @@ palette R minecraft:carved_pumpkin[facing=west]
 palette S minecraft:spruce_slab[type=bottom]
 palette T minecraft:blue_ice
 palette U minecraft:pink_terracotta
-palette V minecraft:iron_chain[axis=y]
-palette W minecraft:smooth_quartz
-palette Y minecraft:sea_lantern
-palette Z minecraft:iron_chain[axis=x]
-palette b minecraft:smooth_stone
+palette V minecraft:waxed_exposed_copper
+palette W minecraft:iron_chain[axis=y]
+palette Y minecraft:smooth_quartz
+palette Z minecraft:sea_lantern
+palette b minecraft:iron_chain[axis=x]
+palette h minecraft:smooth_stone
 layer 0
 AABABBAABABBABBB
 ACDCCAEABFACCDCA
@@ -936,19 +937,19 @@ w..............e
 ######ssss######
 layer 4
 AAAAAAAAAAAAAAAA
+A....EVFFVE....A
 A....E....E....A
 A....E....E....A
-A....E....E....A
-A....E....E....A
+A....EVFFVE....A
 AEEEEE....EEEEEA
-A..............A
-A..............A
-A..............A
-A..............A
-AEEEEE....EEEEEA
+AV..V..V..V..V.A
+AF..F.VFFVF..F.A
+AF..F..F..F..F.A
+AV..V..V..V..V.A
+AEEEEEVFFVEEEEEA
 A....E....E....A
 AP...E....E....A
-A....E....E....A
+A....EVFFVE....A
 AP...E....E....A
 AAAAAAAAAAAAAAAA
 layer 5
@@ -964,44 +965,44 @@ A..............A
 A..............A
 AFFFFF....FFFFFA
 A....F....F....A
-AV...F....F....A
+AW...F....F....A
 A....F....F....A
-AV...F....F....A
+AW...F....F....A
 AAAAAAAAAAAAAAAA
 layer 6
 AAAAAAAAAAAAAAAA
-AWWWW......WWWWA
-AWWWW......WWWWA
-AWWYW......WYWWA
-AWWWW......WWWWA
+AYYYY......YYYYA
+AYYYY......YYYYA
+AYYZY......YZYYA
+AYYYY......YYYYA
 A..............A
 A..............A
-A.....ZZZZ.....A
-A.....ZZZZ.....A
+A.....bbbb.....A
+A.....bbbb.....A
 A..............A
 A..............A
-AWWWW......WWWWA
-AWWYW......WYWWA
-AWWWW......WWWWA
-AWWWW......WWWWA
+AYYYY......YYYYA
+AYYZY......YZYYA
+AYYYY......YYYYA
+AYYYY......YYYYA
 AAAAAAAAAAAAAAAA
 layer 7
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbYYbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbYbbbbbbbbYbbb
-bbbYbbbbbbbbYbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbYYbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhZZhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhZhhhhhhhhZhhh
+hhhZhhhhhhhhZhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhZZhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
 ---
 name cold_compressor_plant
 role room

@@ -1,4 +1,4 @@
-"""What Cold Storage throws, rolls and drops: a crate, a snowball, a cleaver, the ice around a frozen monster, and two missiles."""
+"""What Cold Storage throws, rolls and drops: a crate, a snowball, a cleaver, the ice around a frozen monster, and four missiles."""
 
 from PIL import Image
 
@@ -32,6 +32,32 @@ LABEL = """
 .rwwwwwwwwr.
 .rrrrrrrrrr.
 ............"""
+RIB = """
+............
+.........ww.
+........wbbw
+.......wbbww
+......wbbw..
+..rr.wbbw...
+.rmmrbbw....
+rmffmrw.....
+rmfmmmr.....
+rmmmfmr.....
+.rmmmr......
+..rrr......."""
+CARGO = """
+..kkkkkkkk..
+.kwwwiwwwwk.
+kwoooiooookk
+kosootosoodk
+koootttoosdk
+kiiitttiiidk
+koootttooodk
+kosootoosodk
+kooootooosdk
+kosoitosoodk
+.kddddddddk.
+..kkkkkkkk.."""
 
 
 def crate():
@@ -91,3 +117,5 @@ def build():
     save(ice(150, "#6fb7e8"), "entity/cold_ice_thick")
     save(sprite(SALT.strip().split("\n"), {"d": "#8fa6b5", "l": "#cfdde6", "w": "#ffffff"}), "entity/missile/cold_salt")
     save(sprite(LABEL.strip().split("\n"), {"r": "#d8352b", "w": "#fbf6e6", "k": "#17120e"}), "entity/missile/cold_label")
+    save(sprite(RIB.strip().split("\n"), {"w": "#cfc7ae", "b": "#fbf6e6", "r": "#5c141a", "m": "#b3323a", "f": "#f0b8a8"}), "entity/missile/cold_rib")
+    save(sprite(CARGO.strip().split("\n"), {"k": "#3a2414", "w": "#ffffff", "o": "#b07a42", "s": "#c89458", "d": "#7d5730", "i": "#bdeeff", "t": "#d8352b"}), "entity/missile/cold_cargo")

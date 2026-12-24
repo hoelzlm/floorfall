@@ -1,5 +1,6 @@
 package dev.crawlmode.creature;
 
+import dev.crawlmode.combat.Targets;
 import dev.crawlmode.engine.cold.Misdelivery;
 import dev.crawlmode.engine.faction.Ability;
 import java.util.ArrayList;
@@ -79,7 +80,7 @@ final class WrongAddress extends Signature {
         drop.crate().discard();
         Vec3 at = drop.place();
         for (LivingEntity victim : foes(level)) {
-            if (isWithin(victim, at, ability.radius()) && hurt(level, victim)) {
+            if (isWithin(victim, at, ability.radius()) && Targets.isOpen(level, at.add(0, CRATE, 0), victim) && hurt(level, victim)) {
                 victim.knockback(PUSH, at.x - victim.getX(), at.z - victim.getZ(), level.damageSources().mobAttack(mob), (float) ability.damage());
             }
         }

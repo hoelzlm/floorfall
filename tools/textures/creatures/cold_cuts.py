@@ -17,7 +17,7 @@ MEAT = Skin("#b5414c", "marble")
 FAT = Skin("#efd9cc", "plain")
 SALT = Skin("#d9d2bd", "cloth")
 
-PALETTE = {"k": "#141a22", "e": "#8ff3ff", "E": "#f2ffff", "w": "#f6fafc", "r": "#b8303c", "R": "#7d1c28", "b": "#3c5068", "i": "#c9f3ff",
+PALETTE = {"k": "#141a22", "e": "#8ff3ff", "E": "#f2ffff", "w": "#f6fafc", "r": "#b8303c", "R": "#7d1c28", "b": "#3c5068", "i": "#d6f7ff", "I": "#86d9f2",
            "s": "#8fa0ae", "p": "#d98a8f", "g": "#e4bb4b", "d": "#2f3b4a", "n": "#4c3019", "o": "#ffb14a"}
 
 def stripes(width, rows, blood=()):
@@ -101,7 +101,7 @@ for side, sign in (("right", -1), ("left", 1)):
     knife.box((-0.5, 4, -2), (1, 22, 4), STEEL, art={"left": ["w..."] * 22, "right": ["...w"] * 22})
     knife.box((-0.5, 26, -1), (1, 3, 3), STEEL)
 
-cold_curer = Shape("cold_curer", PALETTE, glow="eEoi")
+cold_curer = Shape("cold_curer", PALETTE, glow="eEoiI")
 robe = cold_curer.part("body", at=(0, 12, 0), turn=(5, 0, 0))
 robe.box((-5, -10, -4), (10, 14, 8), SALT, art={"front": [""] * 10 + ["n..n..n..n", ".nn.nn.nn."], "sides": [""] * 11 + ["n..n..n."]})
 robe.box((-4, 4, -3), (8, 11, 6), SALT, art={"front": ["", "..bbbb..", ".b....b.", ".b.ii.b.", ".b.ii.b.", ".b....b.", "..bbbb.."]})
@@ -121,7 +121,7 @@ for sign in (-1, 1):
     claw = tongs.part("tong_" + ("a" if sign < 0 else "b"), at=(sign * 0.5, 4, 0), turn=(0, 0, -sign * 24))
     claw.box((-0.5, 0, -0.5), (1, 9, 1), IRON)
     claw.box((-0.5 - (sign > 0) * 3, 8, -0.5), (4, 1, 1), IRON)
-tongs.box((-3, 11, -3), (6, 6, 6), ICE, art={"sides": ["iiiiii", "i....i", "i.w..i", "i....i", "i....i", "iiiiii"]})
+tongs.box((-3, 11, -3), (6, 6, 6), ICE, art={"sides": ["iiiiii", "iIIIIi", "iIiIIi", "iIIiIi", "iIIIIi", "iiiiii"], "top": ["iiiiii", "iIIIIi", "iIiIIi", "iIIiIi", "iIIIIi", "iiiiii"]})
 arm = robe.part("left_arm", at=(5.5, 13, 0), turn=(-30, 0, -10))
 arm.box((-1, -10, -2), (4, 12, 4), SALT)
 arm.box((-0.5, -13, -1.5), (3, 3, 3), HIDE)

@@ -34,7 +34,7 @@ mob cold_haul shaman entity=crawlmode:cold_sledge_driver name="Sledge Driver" he
 # What the Bosses do (bosses.txt says in which phase), and the helpers they call.
 ability cold_chopping cold_chopping_board cooldown=170 windup=32 active=132 damage=36 count=6 stun=70 particle=minecraft:crit sound=minecraft:entity.ravager.roar
 ability cold_long_slice cold_carve cooldown=80 windup=26 active=39 range=0-7 damage=22 radius=8 count=3 particle=minecraft:sweep_attack sound=minecraft:block.grindstone.use
-ability cold_spare_ribs volley cooldown=70 windup=20 range=4-18 damage=15 speed=0.9 count=3 look=knife particle=minecraft:crit sound=minecraft:item.trident.throw
+ability cold_spare_ribs volley cooldown=70 windup=20 range=4-18 damage=15 speed=0.9 count=3 look=cold_rib particle=minecraft:crit sound=minecraft:item.trident.throw
 ability cold_tenderise ripple cooldown=100 windup=24 active=30 range=0-9 damage=19 radius=10 particle=minecraft:snowflake sound=minecraft:entity.iron_golem.damage
 offshoot cold_apprentice entity=crawlmode:cold_block_hand name="Butcher's Apprentice" health=46 damage=8 ability=cold_flying_cleaver
 
@@ -47,5 +47,5 @@ offshoot cold_complaint entity=crawlmode:cold_snapping_parcel name="Open Complai
 ability cold_whiteout cold_avalanche cooldown=170 windup=36 active=130 damage=40 radius=1.7 speed=0.72 stun=80 particle=minecraft:snowflake sound=minecraft:entity.ravager.roar
 ability cold_stamp ripple cooldown=90 windup=24 active=30 range=0-9 damage=20 radius=10 particle=minecraft:snowflake sound=minecraft:entity.iron_golem.damage
 ability cold_right_of_way charge cooldown=100 windup=26 active=16 range=4-15 damage=27 speed=0.8 particle=minecraft:cloud sound=minecraft:entity.goat.prepare_ram
-ability cold_falling_cargo lob cooldown=80 windup=22 range=4-18 damage=18 radius=3 speed=0.62 look=boulder particle=minecraft:snowflake sound=minecraft:entity.hoglin.angry
+ability cold_falling_cargo lob cooldown=80 windup=22 range=4-18 damage=18 radius=3 speed=0.62 look=cold_cargo particle=minecraft:snowflake sound=minecraft:entity.hoglin.angry
 offshoot cold_lead_dog entity=crawlmode:cold_sledge_hound name="Lead Dog" health=44 damage=8 ability=cold_from_behind
