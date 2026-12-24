@@ -47,6 +47,7 @@ public final class CreatureCombat {
     public static void register(IEventBus modBus, Supplier<Factions> factions, Supplier<Bosses> bosses, Grounds grounds, BossStaging staging) {
         Hatchery hatchery = new Hatchery(factions);
         ATTACHMENTS.register(modBus);
+        Footsteps.register(modBus);
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent event) -> {
             if (event.loadedFromDisk() && event.getEntity().entityTags().contains(BossDriver.TAG_DECOY)) {
                 event.setCanceled(true);
@@ -95,6 +96,10 @@ public final class CreatureCombat {
         NeoForge.EVENT_BUS.addListener((LivingIncomingDamageEvent event) -> {
             Entity attacker = event.getSource().getEntity();
             if (attacker != null && attacker != event.getEntity() && Allegiance.sameFaction(attacker, event.getEntity())) {
+                event.setCanceled(true);
+            }
+            if (event.getEntity() instanceof CrawlCreature creature && creature.stopsWithItsDoor(event.getSource())) {
+                creature.playSound(SoundEvents.SHIELD_BLOCK.value(), 1, 0.7F);
                 event.setCanceled(true);
             }
             if (event.getEntity() instanceof Mob mob && mob.getExistingData(BOSS).filter(boss -> boss.shrugsOff(event.getSource())).isPresent()) {

@@ -1,19 +1,26 @@
-# See "How to fill a Floor" in docs/adr/0004.
+# What the Host says on The Night Line. See "How to fill a Floor" in docs/adr/0004.
 
-arrival: Floor 4! Mind the gap, contestants! The trains stopped years ago. Whatever still runs down here is not a train!
+arrival: Floor 4! Mind the gap, contestants! This line closed a hundred years ago, and nobody has told the staff, the wildlife or the trains!
+arrival: All change! Welcome to The Night Line. If the rails start to glow, you are standing in the timetable!
 
-boss.entrance.marble_goblins_4: The Goblin Warlord! That marble column was holding up my dressing room! When he lifts it, contestant, step ASIDE, never back!
-boss.entrance.marble_goblins_4: Make way for the Goblin Warlord! He stole a pillar and swings it straight down. Be somewhere to the left of that!
-boss.entrance.brass_constructs_4: Gears, steam and no warranty! The Clockwork Colossus! If it starts winding itself up, hit it hard, or be elsewhere!
-boss.entrance.brass_constructs_4: The Clockwork Colossus is on its feet! Somebody has to jam that spring before it pops, and I nominate YOU!
-boss.entrance.sour_llamas_4: The Llama Overlord, contestants! He never brakes and he hates walls. I wonder what you could do with that!
-boss.entrance.sour_llamas_4: Out of the hay and into the spotlight, the Llama Overlord! Stand in front of something solid, then do not!
-boss.phase.marble_goblins_4: You made a Warlord angry! He is calling for backup and lifting with his back!
-boss.phase.brass_constructs_4: Something fell off the Colossus, and it runs FASTER without it! Engineering is a mystery!
-boss.phase.sour_llamas_4: The Overlord whistles for his gang! They are late, as always, and in a mood!
-boss.reset.marble_goblins_4: You left the Warlord on his own, so he had a nap and a snack! Good as new!
-boss.reset.brass_constructs_4: The Colossus has wound itself back up while you were gone! From the top, please!
-boss.reset.sour_llamas_4: The Overlord is chewing calmly again! All that hard work, contestant, digested!
-boss.sendoff.marble_goblins_4: Down goes the Warlord, and down goes my pillar! The Marble Goblins are hiring, contestant!
-boss.sendoff.brass_constructs_4: Ding! The Colossus has struck its last hour! Mind the loose cogs on your way out!
-boss.sendoff.sour_llamas_4: The Overlord has spat his last! The gang is already dividing up his hay!
+boss.entrance.night_shift: The Stationmaster! He has never been late, and he has never once looked before waving a train through! Read the floor, then leave that part of it!
+boss.entrance.night_shift: Please rise for the Stationmaster! Four tracks, one paddle, no brakes! When he raises it, count the lanes and pick another!
+boss.entrance.night_shift: The Stationmaster is on duty! Six expresses, no stops, and you are holding a platform ticket!
+boss.entrance.night_burrowers: Grandmother Gravel! She cannot see you, darling, but she heard you brush your teeth this morning! When she dives, keep moving!
+boss.entrance.night_burrowers: Hush! That is Grandmother Gravel, and she always comes up under the loudest guest! Be loud HERE, then be over THERE!
+boss.entrance.night_burrowers: She carries the old line on her back and grudges in her heart: Grandmother Gravel! Three knocks from below, contestant, and none of them polite!
+boss.entrance.night_couplers: Big Shunt! He wears a carriage and he is not good at sharing the aisle! When the arms go out, walk with them or hop over!
+boss.entrance.night_couplers: Doors opening on Big Shunt! He turns like a turntable, so stay close to the middle, where the ride is slower!
+boss.entrance.night_couplers: He was too big for third class, so he took the whole carriage! Big Shunt, contestants! Skipping rope champion, and you are the one skipping!
+boss.phase.night_shift: The Stationmaster has found your ticket, and it is not valid! Penalty fares for everyone!
+boss.phase.night_shift: He blows the whistle twice! That means trainees, and trainees mean paperwork!
+boss.phase.night_burrowers: Now Grandmother has called the grandchildren, and there is no pudding left!
+boss.phase.night_burrowers: The floor is giving way! She calls it housekeeping!
+boss.phase.night_couplers: Big Shunt has uncoupled his temper! Watch your ankles, the stowaways brought hardware!
+boss.phase.night_couplers: Next stop: worse! The rear carriage is emptying out to help him!
+boss.reset.night_shift: You left the station, so the Stationmaster tidied up! He is fresh, pressed and perfectly on time!
+boss.reset.night_burrowers: Grandmother Gravel has had forty winks and a bucket of worms! All better, start again!
+boss.reset.night_couplers: Big Shunt hammered out every dent while you were away! He calls it scheduled maintenance!
+boss.sendoff.night_shift: The Stationmaster has left the platform! This service terminates here, and so does he!
+boss.sendoff.night_burrowers: Grandmother Gravel has gone to ground for good! Softly, contestant, somebody has to tell the grandchildren!
+boss.sendoff.night_couplers: Big Shunt is out of service! Please take your belongings, and his!

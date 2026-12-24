@@ -111,12 +111,13 @@ class CreaturesTest {
     }
 
     @Test
-    void everyMissileLookHasATexture() {
-        Set<String> looks = Factions.shipped().abilities().stream()
-                .map(Ability::look).filter(look -> !look.isEmpty()).collect(Collectors.toSet());
-        assertFalse(looks.isEmpty());
-        for (String look : looks) {
-            assertNotNull(CreaturesTest.class.getResource("/assets/crawlmode/textures/entity/missile/" + look + ".png"), look);
+    void everyMissileAndPuddleLookHasATexture() {
+        Set<AbilityKind> lying = Set.of(AbilityKind.RAIL_TRAP, AbilityKind.RAIL_SINKHOLE);
+        Set<String> textures = Factions.shipped().abilities().stream().filter(ability -> !ability.look().isEmpty())
+                .map(ability -> (lying.contains(ability.kind()) ? "puddle/" : "missile/") + ability.look()).collect(Collectors.toSet());
+        assertFalse(textures.isEmpty());
+        for (String texture : textures) {
+            assertNotNull(CreaturesTest.class.getResource("/assets/crawlmode/textures/entity/" + texture + ".png"), texture);
         }
     }
 

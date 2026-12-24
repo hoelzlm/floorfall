@@ -8,4 +8,3 @@ experience | 5.5
 coins | 4
 audience | 10
 least-box | silver
-borrowed
