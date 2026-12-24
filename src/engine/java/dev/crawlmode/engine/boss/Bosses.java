@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 public final class Bosses {
     public static final String MOB_TAG = "crawlmode_boss:";
@@ -55,7 +56,7 @@ public final class Bosses {
 
     private static void parseLine(OptionLine line, Factions factions, Map<String, BossDef> defs) {
         if (line.tokens().size() < 2) {
-            throw new DataFormatException("expected 'boss <faction> ...' or 'phase <faction> ...'");
+            throw new DataFormatException("expected 'boss', 'phase' or 'trophy' and a faction");
         }
         String factionId = line.tokens().get(1);
         if (factions.faction(factionId) == null) {
@@ -73,6 +74,13 @@ public final class Bosses {
                     throw new DataFormatException("a phase of '" + factionId + "' needs its 'boss' line above");
                 }
                 defs.put(factionId, withPhase(boss, parsePhase(line, factions)));
+            }
+            case "trophy" -> {
+                BossDef boss = defs.get(factionId);
+                if (boss == null) {
+                    throw new DataFormatException("a trophy of '" + factionId + "' needs its 'boss' line above");
+                }
+                defs.put(factionId, withTrophy(boss, line.tokens()));
             }
             default -> throw new DataFormatException("unknown line type '" + line.tokens().getFirst() + "'");
         }
@@ -103,7 +111,7 @@ public final class Bosses {
         }
         return new BossDef(factionId, options.id("entity"), options.text("name"), options.count("health"), options.count("damage"),
                 tier, options.has("reveals") && options.flag("reveals"), BossBar.parse(options.text("bar")), signature, List.of(),
-                Map.copyOf(gear));
+                Map.copyOf(gear), List.of());
     }
 
     private static BossPhase parsePhase(OptionLine line, Factions factions) {
@@ -134,7 +142,20 @@ public final class Bosses {
         List<BossPhase> phases = new ArrayList<>(boss.phases());
         phases.add(phase);
         return new BossDef(boss.factionId(), boss.entity(), boss.name(), boss.health(), boss.damage(), boss.tier(),
-                boss.revealsStairwell(), boss.bar(), boss.signature(), List.copyOf(phases), boss.gear());
+                boss.revealsStairwell(), boss.bar(), boss.signature(), List.copyOf(phases), boss.gear(), boss.trophies());
+    }
+
+    private static BossDef withTrophy(BossDef boss, List<String> tokens) {
+        if (tokens.size() != 3) {
+            throw new DataFormatException("expected 'trophy <faction> <item>'");
+        }
+        String item = tokens.get(2);
+        if (boss.trophies().contains(item)) {
+            throw new DataFormatException("'" + item + "' is a trophy already");
+        }
+        List<String> trophies = Stream.concat(boss.trophies().stream(), Stream.of(item)).toList();
+        return new BossDef(boss.factionId(), boss.entity(), boss.name(), boss.health(), boss.damage(), boss.tier(),
+                boss.revealsStairwell(), boss.bar(), boss.signature(), boss.phases(), boss.gear(), trophies);
     }
 
     private static void requirePhases(BossDef boss) {

@@ -15,3 +15,8 @@ phase brass_constructs from=50 ability=overload ability=colossus_steam ability=c
 boss sour_llamas entity=crawlmode:llama_overlord name="Llama Overlord" health=800 damage=3 tier=gold bar=pink signature=rampage
 phase sour_llamas from=100 ability=rampage ability=overlord_spit
 phase sour_llamas from=55 ability=rampage ability=overlord_batch ability=overlord_spit summon=overlord_lackey summon=overlord_lackey pace=120
+
+# The weapon each Boss leaves to its killer. Those of Floors 1 to 3 are in no Loot Box.
+trophy marble_goblins crawlmode:dead_lift
+trophy brass_constructs crawlmode:borrowed_time
+trophy sour_llamas crawlmode:cutting_remark

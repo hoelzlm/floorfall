@@ -19,6 +19,7 @@ public final class AbilityRoutine {
     private long now;
     private long metACrawlerAt = NEVER;
     private long breatherUntil;
+    private long hushedUntil;
     private Ability current;
     private int elapsed;
     private int last = NONE;
@@ -52,8 +53,15 @@ public final class AbilityRoutine {
         finish();
     }
 
+    public void hush(int ticks) {
+        hushedUntil = now + ticks;
+    }
+
     public AbilityStep tick(Surroundings surroundings) {
         now++;
+        if (now <= hushedUntil && (current == null || isWindingUp())) {
+            return finish();
+        }
         if (metACrawlerAt == NEVER && surroundings.hasTarget()) {
             metACrawlerAt = now;
         }

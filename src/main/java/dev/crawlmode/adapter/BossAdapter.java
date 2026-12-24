@@ -220,6 +220,7 @@ final class BossAdapter {
                 level.players().stream().collect(Collectors.toMap(ServerPlayer::getUUID,
                         player -> new MapCell(player.getBlockX(), player.getBlockZ()))), level.getRandom().nextLong())));
         kill.loot().ifPresent(lootGranted);
+        kill.trophy().ifPresent(lootGranted);
         killer.ifPresent(crawler -> lootGranted.accept(new Event.Triggered(crawler.getUUID(), Triggers.BOSS_KILL)));
     }
 }

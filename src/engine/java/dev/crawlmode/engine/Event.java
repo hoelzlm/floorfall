@@ -67,6 +67,8 @@ public sealed interface Event {
 
     record BossKilled(UUID crawler, LootTier tier, int x, int z, List<MapRect> area) implements Event {}
 
+    record TrophyWon(UUID crawler, LootTier tier, List<String> items) implements Event {}
+
     record BossStaged(String factionId, BossMoment moment, Set<UUID> crawlers) implements Event {}
 
     record StairwellRevealed(Stairwell stairwell, Map<UUID, MapCell> crawlers, long salt) implements Event {}

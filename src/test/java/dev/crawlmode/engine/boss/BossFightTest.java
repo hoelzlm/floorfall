@@ -88,7 +88,7 @@ class BossFightTest {
 
     private static BossFight fight(BossPhase... phases) {
         return new BossFight(new BossDef("a", "minecraft:ravager", "A", 200, 5, LootTier.GOLD, false, BossBar.RED,
-                phases[0].attacks().getFirst(), List.of(phases), Map.of()), bound -> 0);
+                phases[0].attacks().getFirst(), List.of(phases), Map.of(), List.of()), bound -> 0);
     }
 
     private BossStep tick(BossFight fight) {

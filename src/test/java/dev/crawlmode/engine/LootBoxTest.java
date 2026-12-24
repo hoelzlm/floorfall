@@ -81,6 +81,15 @@ class LootBoxTest {
     }
 
     @Test
+    void aTrophyIsHandedOverAtOnceAndNotInABox() {
+        List<Effect> effects = hostEngine(tables(VALID), 0)
+                .handle(new Event.TrophyWon(CARL, LootTier.GOLD, List.of("crawlmode:dead_lift")));
+
+        assertEquals(List.of(new Effect.GrantLoot(CARL, LootTier.GOLD,
+                List.of(new LootItem(LootItem.Kind.GEAR, "crawlmode:dead_lift", 1, Map.of())))), effects);
+    }
+
+    @Test
     void openingAnimatesThenTheHostSpeaksThenTheLootIsGranted() {
         var engine = hostEngine(tables(VALID), 0);
 
@@ -229,8 +238,7 @@ class LootBoxTest {
 
     @Test
     void theShippedTablesLoadAndOnlyUseRealStairwellAids() {
-        var in = LootBoxTest.class.getResourceAsStream("/data/crawlmode/loot/tables.txt");
-        var t = LootTables.load(new InputStreamReader(in));
+        var t = LootTables.shipped();
         var aids = Set.of("seekers_draught", "echo_chime", "revealing_lantern", "fragment_map");
         for (LootTier tier : LootTier.values()) {
             assertTrue(t.entries(tier).size() > 0);

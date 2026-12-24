@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.LootSource;
+import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.faction.Bodies;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
@@ -38,7 +39,8 @@ class BossEncounterTest {
     }
 
     private static Bosses bosses() {
-        return Bosses.load(new StringReader(FloorFile.BOSSES.of(FloorSpec.ALL.getFirst()).text()), FACTIONS);
+        return Bosses.load(new StringReader(FloorFile.BOSSES.of(FloorSpec.ALL.getFirst()).text()
+                + "\ntrophy marble_goblins crawlmode:bellringer\n"), FACTIONS);
     }
 
     private static TemplateLibrary library() {
@@ -138,6 +140,18 @@ class BossEncounterTest {
             }
             assertEquals(new Event.LootBoxGranted(CRAWLER, p.def().tier(), LootSource.BOSS_KILL), kill.get().loot().orElseThrow());
         }
+    }
+
+    @Test
+    void theKillerGetsTheTrophiesOfTheBoss() {
+        Setup s = setup(3);
+        BossEncounter e = new BossEncounter(s.layout(), s.areas(), s.plan());
+        BossDef warlord = s.plan().of("marble_goblins").orElseThrow().def();
+
+        assertTrue(warlord.trophies().contains("crawlmode:bellringer"));
+        assertEquals(Optional.of(new Event.TrophyWon(CRAWLER, LootTier.GOLD, warlord.trophies())),
+                e.onBossKilled("marble_goblins", CRAWLER).orElseThrow().trophy());
+        assertEquals(Optional.empty(), e.onBossKilled("sour_llamas", Optional.empty()).orElseThrow().trophy());
     }
 
     @Test
