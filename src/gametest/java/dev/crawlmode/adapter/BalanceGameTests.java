@@ -41,7 +41,7 @@ final class BalanceGameTests {
     private static final int MAX_TICKS = SparringBout.TIME_LIMIT * 4;
     private static final int APART = 32;
     private static final int PER_ROW = 8;
-    private static final int RINGS = 40;
+    private static final int RINGS = 80;
     private static final BlockPos FIRST = new BlockPos(1000, 120, 1000);
     private static final double CAREFUL = 0.75;
     private static final double CARELESS = 0;
@@ -107,7 +107,7 @@ final class BalanceGameTests {
             }
             Match match = new Match(gear + (attention == CARELESS ? " careless" : "") + " vs " + String.join(" + ", opponents), rounds);
             matches.add(match);
-            waiting.addAll(rounds);
+            rounds.forEach(Stream.of(opponents).anyMatch(name -> name.endsWith(Bosses.RANK_KEY)) ? waiting::addFirst : waiting::addLast);
             return match;
         }
 

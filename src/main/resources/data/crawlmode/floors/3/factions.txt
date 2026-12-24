@@ -29,7 +29,7 @@ mob ash_cult grunt entity=crawlmode:ashen_acolyte name="Ashen Acolyte" health=32
 mob ash_cult elite entity=crawlmode:lamp_zealot name="Lamp Zealot" health=86 damage=12 weight=28 ability=lantern_whirl
 mob ash_cult shaman entity=crawlmode:lamp_oracle name="Lamp Oracle" health=60 damage=5 weight=12 ability=heal_allies ability=lamp_ripple ability=fireball
 
-# What the Bosses of Floor 3 do (floor3_bosses.txt says in which phase), and the helpers they call.
+# What the Bosses of Floor 3 do (bosses.txt says in which phase), and the helpers they call.
 ability shell_game decoys cooldown=220 windup=26 active=110 damage=20 speed=0.9 count=3 look=knife breaks=1 stun=80 particle=minecraft:soul sound=minecraft:entity.illusioner.mirror_move
 ability kings_hand grasp cooldown=80 windup=22 range=4-18 damage=10 speed=0.36 look=hand particle=minecraft:soul_fire_flame sound=minecraft:entity.vex.charge
 ability kings_coins scatter cooldown=70 windup=22 active=6 range=0-12 damage=5 speed=1.1 look=coin particle=minecraft:wax_on sound=minecraft:entity.firework_rocket.large_blast

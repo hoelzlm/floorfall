@@ -245,7 +245,7 @@ _Avoid_: Tutor, helper, tutorial
 
 **Trader**:
 An **NPC** that sells things for **Crawl Coins**. What it sells changes with the **Floor**, each **Crawler** has their own stock with it, and **Presence** lowers its prices. It buys nothing.
-_In-fiction names_: **Madam Pica** in the **Safe Room**, **Uncle Gullet** in the villages of Floor 3.
+_In-fiction names_: **Madam Pica** in the **Safe Room**, **Uncle Gullet** in the villages of some Floors.
 _Avoid_: Shop, merchant, vendor
 
 **Crawl Coin**:

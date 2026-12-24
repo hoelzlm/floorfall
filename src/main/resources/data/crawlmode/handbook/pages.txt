@@ -97,7 +97,7 @@ The eye in the corner counts your Viewers. Daring and silly deeds win them, stan
 Win enough and a Sponsor drops you a crate. Use it to open it. Nobody else can.
 
 page | Money
-Faction monsters drop Crawl Coins. {name entity.crawlmode.madam_pica} takes them in your Safe Room, {name entity.crawlmode.uncle_gullet} in the villages of Floor 3.
+Faction monsters drop Crawl Coins. {name entity.crawlmode.madam_pica} takes them in your Safe Room, {name entity.crawlmode.uncle_gullet} in the villages.
 New Floor, new stock. They buy nothing from you. They have seen where you keep it.
 
 page | A Small Friend
