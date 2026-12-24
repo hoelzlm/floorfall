@@ -19,6 +19,7 @@ public final class LootTables {
 
     private static final class Table {
         int rolls;
+        int fromFloor = 1;
         final List<Entry> entries = new ArrayList<>();
     }
 
@@ -35,6 +36,7 @@ public final class LootTables {
         }
         DataFile.of("tables.txt", reader).forEachLine(line -> parseLine(line, tables));
         int previous = 0;
+        int earliest = 1;
         for (LootTier tier : LootTier.values()) {
             Table table = tables.get(tier);
             if (table.rolls < 1) {
@@ -47,6 +49,10 @@ public final class LootTables {
                 throw new DataFormatException(tier.key() + ": rolls must not drop below the tier before it");
             }
             previous = table.rolls;
+            if (table.fromFloor < earliest) {
+                throw new DataFormatException(tier.key() + ": must not come on an earlier Floor than the tier before it");
+            }
+            earliest = table.fromFloor;
         }
         return new LootTables(tables);
     }
@@ -68,6 +74,10 @@ public final class LootTables {
         Table table = tables.get(tier);
         if (parts[1].equals("rolls")) {
             table.rolls = positive(parts[2], "rolls");
+            return;
+        }
+        if (parts[1].equals("from-floor")) {
+            table.fromFloor = positive(parts[2], "from-floor");
             return;
         }
         LootItem.Kind kind = switch (parts[1]) {
@@ -120,6 +130,20 @@ public final class LootTables {
 
     public int rolls(LootTier tier) {
         return tables.get(tier).rolls;
+    }
+
+    public int fromFloor(LootTier tier) {
+        return tables.get(tier).fromFloor;
+    }
+
+    LootTier mostOn(int floor, LootTier wanted) {
+        LootTier most = LootTier.COPPER;
+        for (LootTier tier : LootTier.values()) {
+            if (tier.compareTo(wanted) <= 0 && fromFloor(tier) <= floor) {
+                most = tier;
+            }
+        }
+        return most;
     }
 
     public List<LootItem> entries(LootTier tier) {

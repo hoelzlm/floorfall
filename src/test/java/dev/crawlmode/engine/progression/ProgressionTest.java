@@ -32,11 +32,15 @@ class ProgressionTest {
             award | kill.shaman | 30
             award | boss.gold | 100
             award | boss.radiant | 200
+            award | boss.midnight | 300
+            award | boss.jackpot | 400
             award | descent | 80
             award | achievement.copper | 1
             award | achievement.silver | 2
             award | achievement.gold | 3
             award | achievement.radiant | 5000
+            award | achievement.midnight | 6000
+            award | achievement.jackpot | 7000
             floor | 1 | 1
             floor | 2 | 2
             floor | 3 | 4

@@ -78,8 +78,8 @@ public final class Bosses {
         } catch (IllegalArgumentException e) {
             throw new DataFormatException("unknown tier '" + options.text("tier") + "'");
         }
-        if (tier != LootTier.GOLD && tier != LootTier.RADIANT) {
-            throw new DataFormatException("a boss rewards a gold or radiant Loot Box");
+        if (!tier.isPaidByBosses()) {
+            throw new DataFormatException("a boss rewards a gold Loot Box or a better one");
         }
         Map<GearSlot, String> gear = new EnumMap<>(GearSlot.class);
         for (GearSlot slot : GearSlot.values()) {

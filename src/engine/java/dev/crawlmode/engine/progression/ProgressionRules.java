@@ -36,7 +36,8 @@ public final class ProgressionRules {
     }
 
     private static List<String> awards() {
-        List<String> awards = new ArrayList<>(List.of(DESCENT, boss(LootTier.GOLD), boss(LootTier.RADIANT)));
+        List<String> awards = new ArrayList<>(List.of(DESCENT));
+        LootTier.paidByBosses().forEach(tier -> awards.add(boss(tier)));
         for (Rank rank : Rank.values()) {
             awards.add(kill(rank));
         }

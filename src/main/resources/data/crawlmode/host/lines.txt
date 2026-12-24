@@ -5,14 +5,19 @@ apocalypse: Congratulations, contestant! The world is closed, the dungeon is ope
 apocalypse: Surprise! Everything you knew is gone. A Loot Box opened outside a Safe Room simply poofs, so do be tidy about it!
 apocalypse: Welcome to the Crawl! Do try to die entertainingly. And remember, a Loot Box will only open in a Safe Room!
 
-lootbox.first: Your very first Loot Box, contestant, safely in your inventory! Find a Safe Room before you open it, because out here it pops like a sad balloon!
+lootbox.first: Your very first Loot Box, contestant! A {box}, safely in your inventory! Find a Safe Room before you open it, because out here it pops like a sad balloon!
 saferoom.welcome: Welcome to your Safe Room! Chests for your clutter, a bottomless snack bar, and the only place a Loot Box will open. Nothing can hurt you in here, but the Floor Timer keeps ticking!
 
 lootbox.copper: A copper box! Truly, the participation trophy of the dungeon!
 lootbox.silver: Silver! Someone is being almost competent. Open wide!
 lootbox.gold: Gold! The audience is on its feet! Do not trip over the loot!
 lootbox.radiant: A RADIANT box! Savor it, contestant. It may be the last nice thing that happens to you!
-lootbox.granted: A new Loot Box is in your inventory! Find a Safe Room to open it, or watch it pop!
+lootbox.midnight: Midnight! It has horns, it has teeth and it has been asking about you! Fingers clear of the lid, contestant!
+lootbox.midnight: The Midnight box! Our lawyers asked us not to open it, so you are doing it! Smile back, it hates that!
+lootbox.jackpot: JACKPOT! JACKPOT! Ring the bells, wake the monsters, somebody hold my cards! I am crying, and this is not even my box!
+lootbox.jackpot: Three sevens! The machine has not paid out since the last contestant with your haircut! Take EVERYTHING!
+# {box} becomes the name of the Loot Box, such as: Copper Loot Box.
+lootbox.granted: A new {box} is in your inventory! Find a Safe Room to open it, or watch it pop!
 apocalypse-start: Welcome, contestant! The end of the world is already in the schedule. Do enjoy the brief remainder of your freedom!
 apocalypse-start: Ooh, a fresh face! Pack a snack. Soon you will not be leaving this planet, or what remains of it!
 apocalypse-soon: Five minutes, contestants! Say goodbye to the sun. It never really liked you anyway!

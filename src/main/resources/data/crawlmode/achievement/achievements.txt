@@ -1,4 +1,5 @@
-# Achievements. Format: id | trigger | tier | Host line   (tier: copper, silver, gold, radiant)
+# Achievements. Format: id | trigger | tier | Host line   (tier: copper, silver, gold, radiant, midnight, jackpot;
+# a tier the Floor does not know yet is paid with the best it knows, see from-floor in loot/tables.txt)
 # Add an entry here to add an Achievement; no code needed for existing triggers.
 # Triggers: kill.grunt, kill.elite, kill.shaman, kill.boss, reach.stairwell,
 #           Silly triggers (death.*, kill.*, eat.*, jump.N, kill.any.N) come from SillyTriggers.
@@ -52,7 +53,7 @@ wasted-box | lootbox.poof | copper | You right-clicked a Loot Box in the open! I
 boss-hat-trick | kill.boss.3 | silver | THREE Bosses! Somewhere a very large vacancy has just been advertised! Three, in fact! Box!
 clean-sweep | kill.boss.9 | radiant | ALL NINE BOSSES! There is nobody left to manage this dungeon, contestant! I had to answer the phone myself!
 career-change | calling.begun.1 | copper | You have a Calling! Your mother can finally tell the neighbours what you do! Perhaps not in detail! Box!
-roll-credits | crawl.won | radiant | You WON the Crawl! Here is the last box. It opens in a Safe Room only, and yours is gone. Frame it!
+roll-credits | crawl.won | jackpot | You WON the Crawl! Here is the last box. It opens in a Safe Room only, and yours is gone. Frame it!
 
 # --- Levels ---
 
@@ -70,6 +71,7 @@ encore | spells.rank.5 | gold | A Spell at its highest rank! You did one thing o
 
 brand-loyalty | kill.signature.1 | copper | A kill with a Signature Weapon! It has a name, it has a temper, and now it has a victim!
 arms-collector | kill.signature.3 | silver | Kills with three different Signature Weapons! Commitment issues have never looked this good!
+whole-armoury | kill.signature.9 | midnight | Nine Signature Weapons, and you have killed with every one! The armoury has filed a restraining order! It bites, this box!
 
 # --- Explosives ---
 

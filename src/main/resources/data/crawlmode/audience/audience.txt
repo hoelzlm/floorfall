@@ -44,6 +44,8 @@ milestone | 400000 | gold
 milestone | 700000 | gold
 milestone | 1200000 | radiant
 milestone | 2000000 | radiant
+milestone | 8000000 | midnight
+milestone | 20000000 | jackpot
 
 # sponsor | id | brand | colour | moments it loves, separated by spaces | what it adds to the Loot Box | count
 # The sponsor whose moments won the most viewers since its last gift sends the next one.
