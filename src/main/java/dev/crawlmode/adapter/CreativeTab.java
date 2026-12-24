@@ -18,7 +18,7 @@ final class CreativeTab {
     static void register(IEventBus modBus) {
         TABS.register("crawl", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup." + CrawlMode.MOD_ID))
-                .icon(() -> LootBoxAdapter.stack(LootTier.RADIANT))
+                .icon(() -> LootBoxAdapter.stack(LootTier.JACKPOT))
                 .displayItems((parameters, output) -> BuiltInRegistries.ITEM.stream()
                         .filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(CrawlMode.MOD_ID))
                         .forEach(output::accept))

@@ -2,6 +2,7 @@ package dev.crawlmode.adapter;
 
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.engine.HostLine;
+import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.network.HostLinePayload;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,6 +30,14 @@ final class HostChat {
     }
 
     static Component say(String text) {
+        for (LootTier tier : LootTier.values()) {
+            String name = tier.boxName();
+            int at = text.indexOf(name);
+            if (at >= 0) {
+                return Component.literal(PREFIX + text.substring(0, at)).append(Component.literal(name).withColor(tier.colour()))
+                        .append(text.substring(at + name.length()));
+            }
+        }
         return Component.literal(PREFIX + text);
     }
 }
