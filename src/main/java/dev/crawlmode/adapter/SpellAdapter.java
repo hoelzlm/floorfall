@@ -2,6 +2,7 @@ package dev.crawlmode.adapter;
 
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.arms.Sips;
+import dev.crawlmode.calling.Donations;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.magic.SpellDef;
@@ -35,7 +36,7 @@ final class SpellAdapter {
                 .playToClient(SpellbookPayload.TYPE, SpellbookPayload.CODEC)
                 .playToServer(CastSpellPayload.TYPE, CastSpellPayload.CODEC, (payload, context) -> context.enqueueWork(() -> {
                     if (context.player().isAlive() && !context.player().isSpectator() && !Sips.isStatue(context.player())) {
-                        sink.accept(new Event.SpellCastAsked(context.player().getUUID()));
+                        sink.accept(new Event.SpellCastAsked(context.player().getUUID(), Donations.spendable(context.player())));
                     }
                 }))
                 .playToServer(ChooseSpellPayload.TYPE, ChooseSpellPayload.CODEC, (payload, context) -> context.enqueueWork(

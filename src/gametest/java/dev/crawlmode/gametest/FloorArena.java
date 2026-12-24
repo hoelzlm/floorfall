@@ -1,9 +1,11 @@
 package dev.crawlmode.gametest;
 
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.locks.LockSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +25,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 record FloorArena(GameTestHelper helper, ServerPlayer crawler, ServerLevel level, BlockPos origin) {
+    private static final Duration TIME_TO_LOAD_CHUNKS = Duration.ofMillis(5);
     private static final int HEIGHT = 150;
     private static final int SIZE = 14;
     private static final int TALL = 7;
@@ -49,7 +52,11 @@ record FloorArena(GameTestHelper helper, ServerPlayer crawler, ServerLevel level
     }
 
     boolean isAwake() {
-        return level.isPositionEntityTicking(origin) && level.isPositionEntityTicking(origin.offset(SIZE, 0, SIZE));
+        boolean awake = level.isPositionEntityTicking(origin) && level.isPositionEntityTicking(origin.offset(SIZE, 0, SIZE));
+        if (!awake) {
+            LockSupport.parkNanos(TIME_TO_LOAD_CHUNKS.toNanos());
+        }
+        return awake;
     }
 
     void requireAwake() {

@@ -82,6 +82,16 @@ calling.chosen: Say hello to the {calling}! Your family will tell the neighbours
 calling.host-picked: Time is up, and I love deciding things for people! You are the {calling} now, since {reason}!
 calling.host-picked: Too slow! The audience voted, I ignored them, and you are the {calling}!
 
+# {improvement} becomes the name of the improvement that was chosen for the {calling}.
+calling.grows: Six Floors, and the {calling} has potential! Two ways to grow, one minute, no way back! The monsters are waiting politely!
+calling.grows: Performance review for the {calling}! We offer two promotions and you may have one! One minute, contestant!
+calling.grows: The producers feel the {calling} is getting predictable! Pick one of two improvements, and pick it within a minute!
+calling.grown: {improvement}! Bold choice! The other one was a trap! No it was not! You will never know!
+calling.grown: The {calling} goes with {improvement}! Update the posters, burn the old ones!
+calling.grown: {improvement} it is! No refunds, no second thoughts, and definitely no apologies to the monsters!
+calling.host-grew: You think, I decide! The {calling} gets {improvement}, and I get my lunch break!
+calling.host-grew: Silence means yes! {improvement} it is, whatever that does!
+
 # The Audience. These wait behind every other line and keep their distance (chatter in audience/audience.txt).
 # audience.<moment> is said of a big moment; plain kills get none. {viewers} and {sponsor} work in audience.milestone.
 audience.new-weapon: New toy, new trick! Variety, contestant, is why they have not changed the channel!
