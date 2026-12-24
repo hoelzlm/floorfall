@@ -26,6 +26,10 @@ copper gear crawlmode:red_rescue weight=3
 copper gear crawlmode:blue_refill weight=2
 copper gear crawlmode:plus_one weight=1 count=2
 copper gear crawlmode:flash_photography weight=1 count=2
+copper gear crawlmode:short_drink weight=1
+copper gear crawlmode:wallflower weight=1
+copper gear crawlmode:magnetic_personality weight=1
+copper gear crawlmode:squeaky_toy weight=1
 
 silver rolls 3
 silver gear minecraft:iron_sword weight=3 enchant=minecraft:sharpness:2
@@ -68,6 +72,14 @@ silver gear crawlmode:rolling_stock weight=1 count=3
 silver gear crawlmode:extended_family weight=1 count=2
 silver gear crawlmode:group_therapy weight=1 count=3
 silver gear crawlmode:eager_intern weight=1 count=3
+silver gear crawlmode:liquid_courage weight=1 count=2
+silver gear crawlmode:spicy_regret weight=1 count=2
+silver gear crawlmode:triple_espresso weight=1 count=2
+silver gear crawlmode:magnetic_personality weight=1
+silver gear crawlmode:catchers_mitt weight=1
+silver gear crawlmode:banana_stand weight=1
+silver gear crawlmode:extended_warranty weight=1
+silver gear crawlmode:squeaky_toy weight=1
 
 gold rolls 4
 gold gear minecraft:diamond_sword weight=3 enchant=minecraft:sharpness:3
@@ -112,6 +124,14 @@ gold gear crawlmode:prop_department weight=1 count=4
 gold gear crawlmode:tip_jar weight=1 count=4
 gold gear crawlmode:gas_leak weight=1 count=4
 gold gear crawlmode:extended_family weight=1 count=5
+gold gear crawlmode:stone_cold_sober weight=1 count=3
+gold gear crawlmode:wallflower weight=1 count=3
+gold gear crawlmode:rear_view_mirror weight=1
+gold gear crawlmode:treat_pouch weight=1
+gold gear crawlmode:crazy_straw weight=1
+gold gear crawlmode:overtime_card weight=1
+gold gear crawlmode:insurance_policy weight=1
+gold gear crawlmode:pogo_spring weight=1
 
 radiant rolls 5
 radiant gear minecraft:netherite_sword weight=3 enchant=minecraft:sharpness:5 enchant=crawlmode:blazing:2
@@ -149,3 +169,8 @@ radiant gear crawlmode:stunt_double_leggings weight=2 enchant=minecraft:protecti
 radiant gear crawlmode:gas_leak weight=1 count=8
 radiant gear crawlmode:on_my_cue weight=1 count=8
 radiant gear crawlmode:eager_intern weight=1 count=8
+radiant gear crawlmode:perfect_record weight=1
+radiant gear crawlmode:overtime_card weight=1
+radiant gear crawlmode:insurance_policy weight=1
+radiant gear crawlmode:pogo_spring weight=1
+radiant gear crawlmode:rear_view_mirror weight=1

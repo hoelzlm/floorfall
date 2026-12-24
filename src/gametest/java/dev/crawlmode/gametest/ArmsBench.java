@@ -4,11 +4,14 @@ import dev.crawlmode.CrawlMode;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
@@ -20,6 +23,9 @@ import net.minecraft.world.phys.Vec3;
 final class ArmsBench {
     private static final int WALL_X = 8;
     private static final int TOUGH = 200;
+    private static final float BLOW = 10;
+    private static final ResourceKey<DamageType> SPELL =
+            ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "spell"));
 
     private ArmsBench() {}
 
@@ -62,6 +68,19 @@ final class ArmsBench {
         crawler.hurtServer(crawler.level(), crawler.damageSources().mobAttack(monster), damage);
     }
 
+    static float blow(ServerPlayer crawler, Mob victim) {
+        float before = victim.getHealth();
+        victim.damageCooldownTime = 0;
+        victim.hurtServer(crawler.level(), crawler.damageSources().playerAttack(crawler), BLOW);
+        return before - victim.getHealth();
+    }
+
+    static float spell(ServerPlayer crawler, Mob victim, float damage) {
+        float before = victim.getHealth();
+        victim.hurtServer(crawler.level(), crawler.damageSources().source(SPELL, crawler), damage);
+        return before - victim.getHealth();
+    }
+
     static Mob tough(Mob monster) {
         monster.getAttribute(Attributes.MAX_HEALTH).setBaseValue(TOUGH);
         monster.setHealth(TOUGH);
@@ -85,10 +104,14 @@ final class ArmsBench {
     }
 
     static void wearStuntDouble(ServerPlayer crawler) {
-        crawler.setItemSlot(EquipmentSlot.HEAD, stack("stunt_double_helmet"));
-        crawler.setItemSlot(EquipmentSlot.CHEST, stack("stunt_double_chestplate"));
-        crawler.setItemSlot(EquipmentSlot.LEGS, stack("stunt_double_leggings"));
-        crawler.setItemSlot(EquipmentSlot.FEET, stack("stunt_double_boots"));
+        wear(crawler, "stunt_double");
+    }
+
+    static void wear(ServerPlayer crawler, String set) {
+        crawler.setItemSlot(EquipmentSlot.HEAD, stack(set + "_helmet"));
+        crawler.setItemSlot(EquipmentSlot.CHEST, stack(set + "_chestplate"));
+        crawler.setItemSlot(EquipmentSlot.LEGS, stack(set + "_leggings"));
+        crawler.setItemSlot(EquipmentSlot.FEET, stack(set + "_boots"));
     }
 
     static void assertHurt(GameTestHelper helper, List<Mob> monsters) {

@@ -2,7 +2,6 @@ package dev.crawlmode.engine.arms;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.content.DataFormatException;
 import java.io.StringReader;
@@ -16,9 +15,9 @@ class ArsenalTest {
             weapon hammer ability=slam attack=9 speed=0.9 durability=420 cooldown=8 power=10 reach=5
             explosive stick effect=blast power=16 radius=4 fuse=2 self=0.5
 
-            potion red restores=health percent=50
+            potion red gives=health percent=50
             potions cooldown=45
-            armour stunt helmet=2 chestplate=6 leggings=5 boots=2 durability=20 self_blast=0.25 rescue_cooldown=300
+            armour stunt helmet=2 chestplate=6 leggings=5 boots=2 durability=20 gives=rescue self_blast=0.25 cooldown=300
             """;
 
     private static Arsenal load(String text) {
@@ -44,13 +43,13 @@ class ArsenalTest {
     void everyPotionSharesTheOneCooldown() {
         Arsenal arsenal = load(VALID);
 
-        assertEquals(List.of(new Draught("red", Draught.Restores.HEALTH, 50)), arsenal.draughts());
+        assertEquals(List.of(new Draught("red", new Sip.Health(50))), arsenal.draughts());
         assertEquals(45, arsenal.draughtCooldownSeconds());
     }
 
     @Test
     void theArmourLineGivesTheSetEffect() {
-        assertEquals(new ArmourSet("stunt", 2, 6, 5, 2, 20, 0.25, 300), load(VALID).armour());
+        assertEquals(List.of(new ArmourSet("stunt", 2, 6, 5, 2, 20, new SetPower.Rescue(0.25, 300))), load(VALID).armour());
     }
 
     @Test
@@ -86,7 +85,7 @@ class ArsenalTest {
     void aFileWithoutArmourOrPotionCooldownIsRejected() {
         assertEquals("missing 'armour'", errorOf("potions cooldown=45"));
         assertEquals("missing 'potions'",
-                errorOf("armour stunt helmet=2 chestplate=6 leggings=5 boots=2 durability=20 self_blast=0.25 rescue_cooldown=300"));
+                errorOf("armour stunt helmet=2 chestplate=6 leggings=5 boots=2 durability=20 gives=rescue self_blast=0.25 cooldown=300"));
     }
 
     @Test
@@ -97,7 +96,24 @@ class ArsenalTest {
         assertEquals(27, arsenal.weapons().size());
         assertEquals(15, arsenal.explosives().stream().map(e -> e.payload().getClass()).collect(Collectors.toSet()).size());
         assertEquals(15, arsenal.explosives().size());
-        assertTrue(arsenal.draughts().stream().map(Draught::restores).collect(Collectors.toSet())
-                .containsAll(List.of(Draught.Restores.values())));
+        assertEquals(8, arsenal.draughts().stream().map(d -> d.sip().getClass()).collect(Collectors.toSet()).size());
+        assertEquals(8, arsenal.draughts().size());
+    }
+
+    @Test
+    void whatAPotionGivesEndsBeforeTheNextOneCanBeDrunk() {
+        assertEquals("'mocha' lasts longer than the cooldown of the potions",
+                errorOf(VALID + "potion mocha gives=rush seconds=40 swings=40 steps=30 crash=5"));
+    }
+
+    @Test
+    void noStatueTakesNoDamageAtAll() {
+        assertEquals("arms.txt line 1: 'softer' must be a share below 100 percent",
+                errorOf("potion rock gives=statue seconds=6 softer=100"));
+    }
+
+    @Test
+    void theShippedArsenalHasFiveSetsThatEachGiveSomethingElse() {
+        assertEquals(5, Arsenal.shipped().armour().stream().map(set -> set.power().getClass()).collect(Collectors.toSet()).size());
     }
 }

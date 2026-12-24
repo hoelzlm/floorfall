@@ -18,6 +18,7 @@ import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.LootTables;
 import dev.crawlmode.engine.SafeRoomRules;
 import dev.crawlmode.engine.arms.Arsenal;
+import dev.crawlmode.engine.arms.SetPower;
 import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.boss.BossMoment;
 import dev.crawlmode.engine.boss.Bosses;
@@ -141,6 +142,7 @@ public final class CrawlAdapter {
                 pass(new Event.ManaRestored(crawler, amount));
             }
         });
+        TrinketAdapter.register(modBus);
         CallingAdapter.register(modBus, new CallingHooks() {
             @Override
             public Optional<Passive> passive(UUID crawler) {
@@ -345,7 +347,7 @@ public final class CrawlAdapter {
                 .withSpells(SpellAdapter.rules())
                 .withAudience(audienceRules)
                 .withCallings(CallingAdapter.rules())
-                .withArmourSet(arsenal.armour())
+                .withRescue(arsenal.power(SetPower.Rescue.class))
                 .withFeats(new FeatLog(arsenal))
                 .withDifficulty(settings.difficulty())
                 .withHandbook(Handbook.shipped().write(settings, server.isSingleplayer(), progressionRules, SpellAdapter.rules()))

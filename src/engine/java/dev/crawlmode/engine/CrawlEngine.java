@@ -3,8 +3,8 @@ package dev.crawlmode.engine;
 import dev.crawlmode.engine.aids.Area;
 import dev.crawlmode.engine.aids.Compass;
 import dev.crawlmode.engine.aids.StairwellAids;
-import dev.crawlmode.engine.arms.ArmourSet;
 import dev.crawlmode.engine.arms.Rescues;
+import dev.crawlmode.engine.arms.SetPower;
 import dev.crawlmode.engine.audience.Audience;
 import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.audience.Stage;
@@ -554,8 +554,8 @@ public final class CrawlEngine {
         return this;
     }
 
-    public CrawlEngine withArmourSet(ArmourSet armourSet) {
-        this.rescues = new Rescues(armourSet);
+    public CrawlEngine withRescue(SetPower.Rescue rescue) {
+        this.rescues = new Rescues(rescue);
         return this;
     }
 

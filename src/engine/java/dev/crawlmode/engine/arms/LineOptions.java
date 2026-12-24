@@ -47,6 +47,14 @@ final class LineOptions {
         return number(name);
     }
 
+    double share(String name) {
+        double percent = number(name);
+        if (percent >= 100) {
+            throw new DataFormatException("'" + name + "' must be a share below 100 percent");
+        }
+        return percent;
+    }
+
     int whole(String name) {
         double number = number(name);
         if (number != Math.rint(number) || number > Integer.MAX_VALUE) {

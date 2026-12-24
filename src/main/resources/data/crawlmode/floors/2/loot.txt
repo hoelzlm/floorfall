@@ -1,1 +1,14 @@
 # See "How to fill a Floor" in docs/adr/0004.
+
+silver gear crawlmode:couch_potato_helmet weight=1
+silver gear crawlmode:couch_potato_chestplate weight=1
+silver gear crawlmode:couch_potato_leggings weight=1
+silver gear crawlmode:couch_potato_boots weight=1
+gold gear crawlmode:couch_potato_helmet weight=2
+gold gear crawlmode:couch_potato_chestplate weight=2
+gold gear crawlmode:couch_potato_leggings weight=2
+gold gear crawlmode:couch_potato_boots weight=2
+radiant gear crawlmode:couch_potato_helmet weight=1 enchant=minecraft:protection:3
+radiant gear crawlmode:couch_potato_chestplate weight=1 enchant=minecraft:protection:3
+radiant gear crawlmode:couch_potato_leggings weight=1 enchant=minecraft:protection:3
+radiant gear crawlmode:couch_potato_boots weight=1 enchant=minecraft:protection:3

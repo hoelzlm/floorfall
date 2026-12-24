@@ -449,7 +449,7 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
     private void finish() {
         tally.out--;
         if (tally.out == 0 && !tally.struck && getOwner() instanceof ServerPlayer owner && bomb != null) {
-            Arms.wasted(owner, new ItemStack(thrown.isEmpty() ? getItem().getItem() : thrown.getItem()));
+            Charms.backUnderWarranty(owner, new ItemStack(thrown.isEmpty() ? getItem().getItem() : thrown.getItem()));
         }
         discard();
     }
@@ -535,7 +535,7 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
             Casualty casualty = Targets.casualty(victim, getOwner());
             double damage = bomb.damageTo(casualty, Targets.distance(victim, centre), ServerExplosion.getSeenPercent(centre, victim));
             if (casualty == Casualty.THROWER) {
-                damage = StuntDouble.ownBlast(victim, damage);
+                damage = ArmourSets.ownBlast(victim, damage);
             }
             if (casualty == Casualty.MONSTER && isPiece()) {
                 victim.damageCooldownTime = 0;

@@ -1,1 +1,14 @@
 # See "How to fill a Floor" in docs/adr/0004.
+
+silver gear crawlmode:marching_band_helmet weight=1
+silver gear crawlmode:marching_band_chestplate weight=1
+silver gear crawlmode:marching_band_leggings weight=1
+silver gear crawlmode:marching_band_boots weight=1
+gold gear crawlmode:marching_band_helmet weight=2
+gold gear crawlmode:marching_band_chestplate weight=2
+gold gear crawlmode:marching_band_leggings weight=2
+gold gear crawlmode:marching_band_boots weight=2
+radiant gear crawlmode:marching_band_helmet weight=1 enchant=minecraft:protection:3
+radiant gear crawlmode:marching_band_chestplate weight=1 enchant=minecraft:protection:3
+radiant gear crawlmode:marching_band_leggings weight=1 enchant=minecraft:protection:3
+radiant gear crawlmode:marching_band_boots weight=1 enchant=minecraft:protection:3

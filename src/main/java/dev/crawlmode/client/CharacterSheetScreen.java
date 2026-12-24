@@ -1,12 +1,14 @@
 package dev.crawlmode.client;
 
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.arms.TrinketSlot;
 import dev.crawlmode.engine.audience.AudienceView;
 import dev.crawlmode.engine.calling.Calling;
 import dev.crawlmode.engine.progression.Bonus;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.Stat;
 import dev.crawlmode.network.SpendStatPointsPayload;
+import dev.crawlmode.network.TakeOffTrinketPayload;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.Duration;
@@ -19,10 +21,12 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 final class CharacterSheetScreen extends Screen {
@@ -47,6 +51,7 @@ final class CharacterSheetScreen extends Screen {
     private static final int BUTTON_SIZE = 17;
     private static final int CALLING_REACH = 40;
     private static final int CALLING_TOOLTIP_WIDTH = 180;
+    private static final int TRINKET_GAP = 3;
     private static final int MANY_POINTS = 5;
     private static final Duration TOOLTIP_DELAY = Duration.ofMillis(700);
     private static final int TEXT = 0xFFFFFFFF;
@@ -119,6 +124,16 @@ final class CharacterSheetScreen extends Screen {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PANEL, left(), top(), PANEL_WIDTH, PANEL_HEIGHT);
         CharacterSheetClient.sheet().ifPresent(sheet -> drawSheet(graphics, sheet));
+        ItemStack trinket = TrinketSlot.worn(minecraft.player);
+        TrinketClient.drawSlot(graphics, font, trinket, trinketLeft(), trinketTop());
+        if (isOverTrinket(mouseX, mouseY)) {
+            if (trinket.isEmpty()) {
+                graphics.setTooltipForNextFrame(font.split(Component.translatable("screen.crawlmode.character_sheet.no_trinket"),
+                        CALLING_TOOLTIP_WIDTH), mouseX, mouseY);
+            } else {
+                graphics.setTooltipForNextFrame(font, trinket, mouseX, mouseY);
+            }
+        }
         CallingClient.calling().filter(calling -> isOverCalling(mouseX, mouseY)).ifPresent(calling ->
                 graphics.setTooltipForNextFrame(font.split(Component.literal(calling.text()), CALLING_TOOLTIP_WIDTH), mouseX, mouseY));
         AudienceClient.view().map(AudienceView::backers).filter(backers -> !backers.isEmpty() && isOverSponsors(mouseX, mouseY))
@@ -126,6 +141,28 @@ final class CharacterSheetScreen extends Screen {
                         .<Component>map(backer -> Component.translatable("screen.crawlmode.character_sheet.gifts",
                                 Component.literal(backer.brand()).withColor(backer.colour()), backer.gifts())).toList(),
                         mouseX, mouseY));
+    }
+
+    private int trinketLeft() {
+        return left() + PANEL_WIDTH + TRINKET_GAP;
+    }
+
+    private int trinketTop() {
+        return top() + ROWS_TOP;
+    }
+
+    private boolean isOverTrinket(double mouseX, double mouseY) {
+        return mouseX >= trinketLeft() && mouseX < trinketLeft() + TrinketClient.SLOT
+                && mouseY >= trinketTop() && mouseY < trinketTop() + TrinketClient.SLOT;
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (isOverTrinket(event.x(), event.y()) && !TrinketSlot.worn(minecraft.player).isEmpty()) {
+            ClientPacketDistributor.sendToServer(new TakeOffTrinketPayload());
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
     }
 
     private void drawSheet(GuiGraphicsExtractor graphics, CharacterSheet sheet) {

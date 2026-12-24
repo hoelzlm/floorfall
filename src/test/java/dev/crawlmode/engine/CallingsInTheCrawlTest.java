@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.arms.Arsenal;
+import dev.crawlmode.engine.arms.SetPower;
 import dev.crawlmode.engine.audience.KillStyle;
 import dev.crawlmode.engine.calling.CallingOffer;
 import dev.crawlmode.engine.calling.CallingRules;
@@ -207,7 +208,7 @@ class CallingsInTheCrawlTest {
 
     @Test
     void aRescueIsACloseCallToo() {
-        CrawlEngine engine = crawl().withArmourSet(Arsenal.shipped().armour());
+        CrawlEngine engine = crawl().withRescue(Arsenal.shipped().power(SetPower.Rescue.class));
         assertTrue(engine.rescue(ANA, 4));
         assertFalse(engine.rescue(ANA, 4));
         clock.advance(10 * SECOND);
