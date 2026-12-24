@@ -26,8 +26,8 @@ stock madam_pica item=crawlmode:second_opinion price=110 left=1 floors=1-1
 
 stock madam_pica item=crawlmode:red_rescue count=2 price=28 left=4 floors=2-2
 stock madam_pica item=crawlmode:blue_refill count=2 price=24 left=3 floors=2-2
-stock madam_pica item=crawlmode:firewater_jug count=3 price=40 left=3 floors=2-2
 stock madam_pica item=crawlmode:open_season_tome price=150 left=1 floors=2-2
+stock madam_pica item=minecraft:golden_carrot count=6 price=22 left=3 floors=2-2
 stock madam_pica aid=echo_chime price=80 left=1 floors=2-2
 stock madam_pica item=minecraft:diamond_helmet price=190 left=1 floors=2-2 enchant=crawlmode:house_lights:1 enchant=minecraft:protection:2
 stock madam_pica item=crawlmode:cold_shoulder price=280 left=1 floors=2-2
@@ -40,10 +40,10 @@ stock madam_pica aid=revealing_lantern price=190 left=1 floors=3-3
 stock madam_pica item=minecraft:diamond_chestplate price=420 left=1 floors=3-3 enchant=crawlmode:plot_armour:2 enchant=minecraft:protection:3
 stock madam_pica item=crawlmode:grudgekeeper price=560 left=1 floors=3-3
 
-stock uncle_gullet item=crawlmode:cardboard_colleague_tome price=260 left=1 floors=3-3
+stock uncle_gullet item=minecraft:cooked_beef count=8 price=20 left=4 floors=3-3
 stock uncle_gullet item=minecraft:arrow count=32 price=24 left=4 floors=3-3
 stock uncle_gullet item=crawlmode:doorstep_surprise count=3 price=70 left=3 floors=3-3
-stock uncle_gullet item=crawlmode:chimney_bomb count=3 price=45 left=3 floors=3-3
+stock uncle_gullet item=crawlmode:cardboard_colleague_tome price=260 left=1 floors=3-3
 stock uncle_gullet aid=seekers_draught price=240 left=1 floors=3-3
 stock uncle_gullet item=minecraft:diamond_boots price=300 left=1 floors=3-3 enchant=crawlmode:exit_strategy:2 enchant=minecraft:protection:3
 stock uncle_gullet item=crawlmode:long_goodbye price=520 left=1 floors=3-3
