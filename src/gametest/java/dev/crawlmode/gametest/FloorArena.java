@@ -62,6 +62,18 @@ record FloorArena(GameTestHelper helper, ServerPlayer crawler, ServerLevel level
         return companion;
     }
 
+    ServerPlayer caster(String spell) {
+        ServerPlayer caster = companion(START.x, START.z);
+        SpellGameTests.read(caster, spell);
+        return caster;
+    }
+
+    void look(ServerPlayer player, float yaw, float pitch) {
+        player.setYRot(yaw);
+        player.setYHeadRot(yaw);
+        player.setXRot(pitch);
+    }
+
     private void place(ServerPlayer player, Vec3 at) {
         Vec3 spot = Vec3.atLowerCornerOf(origin).add(at);
         player.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), EAST, 0, false);
@@ -83,6 +95,18 @@ record FloorArena(GameTestHelper helper, ServerPlayer crawler, ServerLevel level
         return found;
     }
 
+    <T extends Mob> T place(T mob, double x, double z) {
+        mob.setPos(Vec3.atLowerCornerOf(origin).add(x, 1, z));
+        level.addFreshEntity(mob);
+        return mob;
+    }
+
+    Mob boss(double x, double z) {
+        Mob boss = dummy(x, z);
+        boss.addTag(SpellGameTests.ANY_BOSS);
+        return boss;
+    }
+
     Mob monster(double x, double z) {
         return spawn(EntityTypes.HUSK, x, z);
     }
@@ -101,10 +125,7 @@ record FloorArena(GameTestHelper helper, ServerPlayer crawler, ServerLevel level
     }
 
     private <T extends Mob> T spawn(EntityType<T> type, double x, double z) {
-        T mob = type.create(level, EntitySpawnReason.COMMAND);
-        mob.setPos(Vec3.atLowerCornerOf(origin).add(x, 1, z));
-        level.addFreshEntity(mob);
-        return mob;
+        return place(type.create(level, EntitySpawnReason.COMMAND), x, z);
     }
 
     Mob dummy(double x, double z) {

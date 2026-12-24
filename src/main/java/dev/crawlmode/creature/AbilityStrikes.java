@@ -2,6 +2,7 @@ package dev.crawlmode.creature;
 
 import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.AppliedEffect;
+import dev.crawlmode.magic.Hexes;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -82,7 +83,8 @@ final class AbilityStrikes {
 
     static List<LivingEntity> foesIn(ServerLevel level, LivingEntity owner, AABB box) {
         return level.getEntitiesOfClass(LivingEntity.class, box,
-                foe -> foe != owner && foe.isAlive() && !foe.isSpectator() && !Allegiance.sameFaction(owner, foe));
+                foe -> foe != owner && foe.isAlive() && !foe.isSpectator() && !Allegiance.sameFaction(owner, foe)
+                        && Hexes.mayHarm(owner, foe));
     }
 
     static void particles(ServerLevel level, Ability ability, Vec3 at, int count, double spread, double speed) {

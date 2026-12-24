@@ -5,6 +5,7 @@ import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.boss.Lair;
 import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.Factions;
+import dev.crawlmode.magic.Hexes;
 import java.io.Reader;
 import java.util.List;
 import java.util.Optional;
@@ -66,7 +67,7 @@ public final class CreatureCombat {
         });
         NeoForge.EVENT_BUS.addListener((EntityTickEvent.Post event) -> {
             if (event.getEntity() instanceof Mob mob && mob.level() instanceof ServerLevel level && mob.isAlive()
-                    && !mob.isNoAi() && !(mob instanceof CrawlCreature creature && creature.isHelpless())) {
+                    && !mob.isNoAi() && !Hexes.isHarmless(mob) && !(mob instanceof CrawlCreature creature && creature.isHelpless())) {
                 mob.getExistingData(DRIVER).ifPresent(driver -> driver.tick(level));
             }
             if (event.getEntity() instanceof Mob mob && mob.level() instanceof ServerLevel level && mob.isAlive() && !mob.isNoAi()) {

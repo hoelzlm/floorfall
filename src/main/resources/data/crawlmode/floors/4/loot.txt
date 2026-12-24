@@ -2,3 +2,8 @@
 
 silver gear minecraft:diamond_leggings weight=2 enchant=minecraft:protection:2
 gold gear minecraft:diamond_sword weight=3 enchant=minecraft:sharpness:4
+
+silver gear crawlmode:spotless_record_tome weight=1
+gold gear crawlmode:elevator_pitch_tome weight=1
+gold gear crawlmode:group_rate_tome weight=1
+radiant gear crawlmode:career_change_tome weight=1

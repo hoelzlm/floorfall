@@ -68,6 +68,7 @@ living-legend | level.50 | radiant | Level 50! We had to order a bigger poster! 
 
 first-page | spells.known.1 | copper | You read a book and now you can break physics! School never mentioned that part! Box!
 small-library | spells.known.3 | silver | Three Spells! That is nearly a library, and nobody has asked you to be quiet!
+whole-shelf | spells.known.12 | gold | Twelve Spells! Hold the key and look at that wheel! Our lawyer is looking at it too!
 encore | spells.rank.5 | gold | A Spell at its highest rank! You did one thing over and over until it was art! Gold!
 
 # --- Signature Weapons ---

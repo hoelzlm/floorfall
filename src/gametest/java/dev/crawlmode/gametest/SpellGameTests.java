@@ -38,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
 
 final class SpellGameTests {
     private static final long VIEWERS_FOR_A_SPELL_KILL = 3500;
-    private static final String ANY_BOSS = Bosses.MOB_TAG + "test";
+    static final String ANY_BOSS = Bosses.MOB_TAG + "test";
 
     private SpellGameTests() {}
 
@@ -46,7 +46,7 @@ final class SpellGameTests {
         return MockCrawlers.received(crawler, AudiencePayload.class).getLast().view().orElseThrow().viewers();
     }
 
-    private static FloorArena arena(GameTestHelper helper, String... spells) {
+    static FloorArena arena(GameTestHelper helper, String... spells) {
         FloorArena arena = FloorArena.enter(helper);
         for (String spell : spells) {
             read(arena.crawler(), spell);
@@ -54,44 +54,44 @@ final class SpellGameTests {
         return arena;
     }
 
-    private static ItemStack read(ServerPlayer crawler, String spell) {
+    static ItemStack read(ServerPlayer crawler, String spell) {
         ItemStack tome = new ItemStack(Magic.tome(spell));
         crawler.setItemInHand(InteractionHand.MAIN_HAND, tome);
         tome.use(crawler.level(), crawler, InteractionHand.MAIN_HAND);
         return crawler.getItemInHand(InteractionHand.MAIN_HAND);
     }
 
-    private static void cast(ServerPlayer crawler) {
+    static void cast(ServerPlayer crawler) {
         crawler.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new CastSpellPayload()));
     }
 
-    private static GameTestSequence cast(GameTestHelper helper, FloorArena arena) {
+    static GameTestSequence cast(GameTestHelper helper, FloorArena arena) {
         return helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(arena.isAwake(), "the Floor does not tick yet"))
                 .thenExecute(() -> cast(arena.crawler()));
     }
 
-    private static Spellbook book(ServerPlayer crawler) {
+    static Spellbook book(ServerPlayer crawler) {
         return MockCrawlers.received(crawler, SpellbookPayload.class).getLast().book().orElseThrow();
     }
 
-    private static KnownSpell selected(ServerPlayer crawler) {
+    static KnownSpell selected(ServerPlayer crawler) {
         return book(crawler).selected().orElseThrow();
     }
 
-    private static CharacterSheet sheet(ServerPlayer crawler) {
+    static CharacterSheet sheet(ServerPlayer crawler) {
         return MockCrawlers.received(crawler, CharacterSheetPayload.class).getLast().sheet().orElseThrow();
     }
 
-    private static void assertHurt(GameTestHelper helper, LivingEntity monster) {
+    static void assertHurt(GameTestHelper helper, LivingEntity monster) {
         helper.assertTrue(monster.getHealth() < monster.getMaxHealth(), "the monster is unhurt");
     }
 
-    private static void assertUnhurt(GameTestHelper helper, LivingEntity bystander) {
+    static void assertUnhurt(GameTestHelper helper, LivingEntity bystander) {
         helper.assertValueEqual(bystander.getHealth(), bystander.getMaxHealth(), "health of " + bystander.getName().getString());
     }
 
-    private static double distance(Entity one, Entity other) {
+    static double distance(Entity one, Entity other) {
         return one.position().subtract(other.position()).horizontalDistance();
     }
 
@@ -391,7 +391,7 @@ final class SpellGameTests {
         theMothsLightGoesOutWhenItsCasterIsGone(helper, MockCrawlers::leave);
     }
 
-    private static void wall(FloorArena arena, int x) {
+    static void wall(FloorArena arena, int x) {
         for (int y = 1; y <= 7; y++) {
             for (int z = 0; z <= 14; z++) {
                 arena.set(x, y, z, Blocks.STONE);

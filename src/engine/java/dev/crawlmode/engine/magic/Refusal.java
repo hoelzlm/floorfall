@@ -5,6 +5,7 @@ import java.util.Locale;
 public enum Refusal {
     NO_SPELL,
     SAFE_ROOM,
+    TRUCE,
     COOLING_DOWN,
     NOT_ENOUGH_MANA,
     NOTHING_TO_DO;

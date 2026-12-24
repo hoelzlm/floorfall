@@ -9,6 +9,7 @@ from pathlib import Path
 
 from PIL import Image
 
+import more_spells
 from drawing import ASSETS, CLEAR, mix, save, solid, sprite
 
 RESOURCES = Path(__file__).resolve().parents[2] / "src/main/resources"
@@ -298,8 +299,23 @@ def spells():
             yield fields[1], tuple(int(fields[4][i:i + 2], 16) for i in (0, 2, 4))
 
 
+def outlined(image, ink):
+    """Puts a dark texel wherever a clear one touches the drawing."""
+    around = image.copy()
+    for y in range(image.height):
+        for x in range(image.width):
+            beside = [(x + dx, y + dy) for dx, dy in ((0, 1), (1, 0), (0, -1), (-1, 0))]
+            if image.getpixel((x, y))[3] == 0 and any(
+                    0 <= i < image.width and 0 <= j < image.height and image.getpixel((i, j))[3] > 0 for i, j in beside):
+                around.putpixel((x, y), solid(ink))
+    return around
+
+
 def icon(spell, colour):
-    return drawn(ICONS[spell], {**EXTRAS, **tones(colour)})
+    palette = {**EXTRAS, **tones(colour)}
+    if spell in ICONS:
+        return drawn(ICONS[spell], palette)
+    return outlined(drawn(more_spells.ICONS[spell], palette), palette["o"])
 
 
 def tome(spell, colour):
@@ -313,7 +329,7 @@ def tome(spell, colour):
             if BOOK.strip("\n").split("\n")[y][x] == "C":
                 image.putpixel((x, y), solid(mix(cover, GLOW, max(0.0, 0.16 - 0.018 * y) + 0.05 * rnd.random())))
     bright, soft = mix(colour, GLOW, 0.66), mix(colour, GLOW, 0.25)
-    for y, row in enumerate(EMBLEMS[spell]):
+    for y, row in enumerate({**EMBLEMS, **more_spells.EMBLEMS}[spell]):
         for x, key in enumerate(row):
             if key == "#":
                 image.putpixel((x + 5, y + 4), solid(bright if y < 3 else soft if y > 4 else mix(bright, soft, 0.5)))
@@ -523,6 +539,156 @@ def hound():
     return image
 
 
+SIGNS = {
+    "target": more_spells.ICONS["open_season"],
+    "clock": more_spells.ICONS["smoke_break"],
+    "cough": more_spells.ICONS["office_cold"],
+    "chain": more_spells.ICONS["group_rate"],
+    "handshake": more_spells.ICONS["hostile_takeover"],
+}
+SIGN_SPELLS = {"target": "open_season", "clock": "smoke_break", "cough": "office_cold", "chain": "group_rate", "handshake": "hostile_takeover"}
+
+
+def signs():
+    """The signs over monsters, one below the other in the order of the enum Sign."""
+    colours = dict(spells())
+    image = Image.new("RGBA", (16, 16 * len(SIGNS)), CLEAR)
+    for i, (name, rows) in enumerate(SIGNS.items()):
+        image.paste(outlined(drawn(rows, {**EXTRAS, **tones(colours[SIGN_SPELLS[name]])}), INK), (0, 16 * i))
+    return image
+
+
+def critic():
+    """A ball that wears the eye on its front quarter: wraps around like a globe, 64x32."""
+    skin = dict(spells())["rented_critic"]
+    image = Image.new("RGBA", (64, 32), CLEAR)
+    rnd = random.Random("critic")
+    for y in range(32):
+        for x in range(64):
+            r = math.hypot((x + 0.5 - 32) * 1.0, y + 0.5 - 16)
+            lid = mix(mix(skin, INK, 0.12 + 0.35 * y / 32), GLOW, 0.1 * rnd.random())
+            tone = (24, 14, 20) if r < 2.6 else mix(skin, (190, 60, 20), 0.4) if r < 5 else mix(skin, INK, 0.45) if r < 6 \
+                else (250, 246, 236) if r < 11 else mix(skin, INK, 0.6) if r < 12.4 else lid
+            if (x, y) in ((30, 13), (31, 13), (30, 14)):
+                tone = (255, 255, 255)
+            image.putpixel((x, y), solid(tone))
+    return image
+
+
+def gum():
+    pink = dict(spells())["chewing_gum"]
+
+    def reach(angle):
+        return 0.74 + 0.12 * math.sin(3 * angle + 0.6) + 0.09 * math.sin(7 * angle + 2)
+    image = Image.new("RGBA", (64, 64), CLEAR)
+    for y in range(64):
+        for x in range(64):
+            dx, dy = (x + 0.5) / 32 - 1, (y + 0.5) / 32 - 1
+            r, edge = math.hypot(dx, dy), reach(math.atan2(dy, dx))
+            if r < edge:
+                blob = 0.5 + 0.5 * math.sin(9 * dx + 2) * math.cos(8 * dy - 1)
+                tone = mix(pink, INK, 0.4) if r > edge - 0.05 else mix(pink, INK, 0.14) if r > edge - 0.12 else mix(pink, GLOW, 0.45 * blob)
+                if math.hypot(dx + 0.25, dy + 0.3) < 0.09 or math.hypot(dx - 0.3, dy - 0.12) < 0.05:
+                    tone = GLOW
+                image.putpixel((x, y), veiled(tone, 235))
+    return image
+
+
+def print_():
+    """Tiny writing in rings around a signature line, seen from above."""
+    ink = dict(spells())["fine_print"]
+    rnd = random.Random("print")
+    image = Image.new("RGBA", (48, 48), CLEAR)
+    for y in range(48):
+        for x in range(48):
+            edge = min(x, y, 47 - x, 47 - y)
+            if edge < 3 or (edge < 6 and rnd.random() < 0.12):
+                continue
+            tone = mix(PAPER, ink, 0.45 if edge < 5 else 0.12 + 0.06 * rnd.random())
+            if edge >= 7 and (y - 9) % 4 == 0 and y < 34 and rnd.random() < 0.78:
+                tone = mix(INK, ink, 0.25)
+            if y == 40 and 9 <= x <= 32:
+                tone = (150, 30, 40)
+            if math.hypot(x - 37, y - 38) < 4.2:
+                tone = (196, 40, 52) if math.hypot(x - 37, y - 38) < 3 else (130, 20, 36)
+            image.putpixel((x, y), veiled(tone, 240))
+    return image
+
+
+def paper():
+    return outlined(drawn("""
+................
+..wwwwwwwwwww...
+..wwwwwwwwwwpp..
+..wwkkkkkkwwppp.
+..wwwwwwwwwwwww.
+..wkkkkkkkkkkww.
+..wwwwwwwwwwwww.
+..wkkkkkkkwwwww.
+..wwwwwwwwwwwww.
+..wkkkkkkkkkkww.
+..wwwwwwwwwwwww.
+..wkkkkkwwrrwww.
+..wwwwwwwrrrrww.
+..wwwwwwwwrrwww.
+..ppppppppppppp.
+................
+""", {**EXTRAS, "k": (120, 124, 140)}), (92, 92, 108))
+
+
+def looking_glass():
+    glass = dict(spells())["no_refunds"]
+    image = Image.new("RGBA", (16, 24), CLEAR)
+    for y in range(24):
+        for x in range(16):
+            edge = min(x, 15 - x, y, 23 - y)
+            corner = min(x, 15 - x) + min(y, 23 - y) < 2
+            if not corner:
+                shine = (x + y) % 11 in (0, 1, 2, 5)
+                tone = mix(GOLD, INK, 0.4) if edge == 0 else mix(GOLD, GLOW, 0.35 * (x + y < 18)) if edge == 1 \
+                    else mix(glass, GLOW, 0.75) if shine else mix(glass, (70, 120, 150), 0.3 * y / 24)
+                image.putpixel((x, y), veiled(tone, 255 if edge < 2 else 190))
+    return image
+
+
+def thought():
+    return outlined(drawn(more_spells.ICONS["stray_thought"], {**EXTRAS, **tones(dict(spells())["stray_thought"])}), INK)
+
+
+def colleague():
+    """Front (left) and back (right) of the cut-out, each 16x32."""
+    board = dict(spells())["cardboard_colleague"]
+    rnd = random.Random("colleague")
+    image = Image.new("RGBA", (32, 32), CLEAR)
+
+    def inside(x, y):
+        return 4 <= x < 12 and y < 8 or 8 <= y < 20 or 4 <= x < 12 and y >= 20
+    skin, hair, shirt, trousers = (224, 172, 132), (92, 58, 36), (54, 150, 160), (60, 62, 120)
+    for y in range(32):
+        for x in range(16):
+            if not inside(x, y):
+                continue
+            rim = any(not (0 <= i < 16 and 0 <= j < 32 and inside(i, j)) for i, j in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
+            grain = 0.08 * rnd.random()
+            front = hair if y < 2 or y < 4 and x in (4, 11) else skin if y < 8 else shirt if y < 12 or 4 <= x < 12 and y < 20 \
+                else skin if y < 20 else trousers if y < 29 else (70, 66, 74)
+            if y == 4 and x in (5, 10):
+                front = GLOW
+            if y == 4 and x in (6, 9):
+                front = (40, 40, 90)
+            if y == 6 and 6 <= x <= 9:
+                front = (150, 60, 60)
+            if y >= 20 and x == 8 or 8 <= y < 20 and x in (4, 11):
+                front = mix(front, INK, 0.3)
+            image.putpixel((x, y), solid(mix(board, GLOW, 0.35) if rim else mix(front, INK, grain)))
+            flute = 0.18 if x % 3 == 0 else 0
+            back = mix(board, INK, 0.35 if rim else flute + grain)
+            if 6 <= x <= 9 and y >= 10 and not rim and (x in (6, 9) or y == 22):
+                back = mix(board, INK, 0.5)
+            image.putpixel((16 + x, y), solid(back))
+    return image
+
+
 STAGE_FRIGHT = """
 ..................
 .....oooooooo.....
@@ -555,12 +721,14 @@ def build():
         save(mote(step), "particle/mote_" + str(step))
     for draw in (seal, bubble, vortex, bolt, moth, spike, rock, curtain, hound):
         save(draw(), "entity/spell/" + draw.__name__)
+    for draw in (signs, critic, gum, print_, paper, looking_glass, thought, colleague):
+        save(draw(), "entity/spell/" + draw.__name__.strip("_"))
     save(drawn(STAGE_FRIGHT, {**EXTRAS, **tones(dict(spells())["stage_fright"]), "b": (150, 214, 255), "a": GLOW}), "mob_effect/stage_fright")
 
 
 def preview(path):
     names = [spell for spell, _ in spells()]
-    sheet = Image.new("RGBA", (12 * 100, 760), (58, 58, 66, 255))
+    sheet = Image.new("RGBA", (12 * 100, 1720), (58, 58, 66, 255))
 
     def place(name, x, y, zoom):
         image = Image.open(TEXTURES / (name + ".png")).convert("RGBA")
@@ -568,8 +736,9 @@ def preview(path):
         sheet.alpha_composite(image, (x, y))
 
     for i, spell in enumerate(names):
-        place("gui/sprites/spell/" + spell, i * 100 + 2, 4, 6)
-        place("item/" + spell + "_tome", i * 100 + 2, 104, 6)
+        top = 0 if i < 12 else 560 + 200 * (i // 12)
+        place("gui/sprites/spell/" + spell, i % 12 * 100 + 2, top + 4, 6)
+        place("item/" + spell + "_tome", i % 12 * 100 + 2, top + 104, 6)
     for i in range(6):
         place("particle/rune_" + str(i), i * 50, 210, 6)
     for i in range(4):
@@ -578,6 +747,10 @@ def preview(path):
     for name, x, y, zoom in (("seal", 4, 330, 3), ("bubble", 400, 330, 2), ("vortex", 740, 330, 3), ("bolt", 400, 480, 8), ("moth", 540, 480, 8),
                              ("spike", 680, 530, 7), ("rock", 800, 540, 8), ("curtain", 950, 330, 2), ("hound", 1010, 330, 3)):
         place("entity/spell/" + name, x, y, zoom)
+    for name, x, zoom in (("signs", 4, 6), ("critic", 120, 5), ("gum", 460, 5), ("print", 800, 6)):
+        place("entity/spell/" + name, x, 1190, zoom)
+    for name, x, zoom in (("paper", 130, 9), ("looking_glass", 290, 8), ("thought", 440, 9), ("colleague", 620, 6)):
+        place("entity/spell/" + name, x, 1530, zoom)
     sheet.save(path)
 
 

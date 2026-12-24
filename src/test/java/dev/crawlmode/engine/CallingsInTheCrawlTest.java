@@ -15,6 +15,7 @@ import dev.crawlmode.engine.calling.Punch;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.magic.KnownSpell;
+import dev.crawlmode.engine.magic.Refusal;
 import dev.crawlmode.engine.magic.SpellRules;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.ProgressionRules;
@@ -94,6 +95,16 @@ class CallingsInTheCrawlTest {
         descend(engine, ANA);
         collapse(engine);
         return descend(engine, ANA);
+    }
+
+    @Test
+    void nobodyCastsWhileChoosingACalling() {
+        CrawlEngine engine = crawl();
+        engine.handle(new Event.SpellTomeRead(ANA, "zap"));
+        walkToFloorThree(engine);
+        assertEquals(Refusal.TRUCE, last(engine.handle(new Event.SpellCastAsked(ANA)), Effect.SpellRefused.class).orElseThrow().reason());
+        engine.handle(new Event.CallingChosen(ANA, "fists"));
+        assertTrue(last(engine.handle(new Event.SpellCastAsked(ANA)), Effect.CastSpell.class).isPresent());
     }
 
     private static Optional<CallingView> view(List<Effect> effects, UUID crawler) {
