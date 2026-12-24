@@ -2910,7 +2910,7 @@ palette O minecraft:water
 palette % minecraft:cracked_stone_bricks
 palette P minecraft:waxed_oxidized_copper_bars
 palette Q minecraft:waxed_weathered_copper_lantern[hanging=true]
-palette R minecraft:waxed_weathered_copper_block
+palette R minecraft:waxed_weathered_copper
 palette S minecraft:waxed_oxidized_copper_chain
 palette T minecraft:waxed_oxidized_copper_grate
 palette U minecraft:waxed_oxidized_copper_bulb[lit=true]
