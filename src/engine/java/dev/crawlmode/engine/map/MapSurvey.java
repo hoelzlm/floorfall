@@ -5,7 +5,7 @@ import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.engine.floorgen.Side;
 import dev.crawlmode.engine.floorgen.TemplateBlock;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
 import java.util.function.Function;
@@ -126,28 +126,11 @@ public final class MapSurvey {
     }
 
     private void hideStairwell(Terrain[] terrain) {
-        cell.template().stairwellMarker().ifPresent(marker -> {
-            boolean[][] seen = new boolean[SIZE][SIZE];
-            List<int[]> shaft = new ArrayList<>(List.of(new int[] {marker.x(), marker.z()}));
-            seen[marker.z()][marker.x()] = true;
-            for (int i = 0; i < shaft.size(); i++) {
-                for (Side side : Side.values()) {
-                    int x = shaft.get(i)[0] + side.dx;
-                    int z = shaft.get(i)[1] + side.dz;
-                    if (inside(x, z) && !seen[z][x] && !isReached(x, z) && opensSomewhere(x, z)) {
-                        seen[z][x] = true;
-                        shaft.add(new int[] {x, z});
-                    }
-                }
+        if (cell.template().stairwellMarker().isPresent()) {
+            for (int z = 1; z < SIZE - 1; z++) {
+                Arrays.fill(terrain, z * SIZE + 1, z * SIZE + SIZE - 1, Terrain.FLOOR);
             }
-            for (int[] column : shaft) {
-                for (int z = Math.max(1, column[1] - 1); z <= Math.min(SIZE - 2, column[1] + 1); z++) {
-                    for (int x = Math.max(1, column[0] - 1); x <= Math.min(SIZE - 2, column[0] + 1); x++) {
-                        terrain[z * SIZE + x] = Terrain.FLOOR;
-                    }
-                }
-            }
-        });
+        }
     }
 
     private boolean opensSomewhere(int x, int z) {

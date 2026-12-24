@@ -14,6 +14,10 @@ public enum Side {
         this.dz = dz;
     }
 
+    Side clockwise() {
+        return values()[(ordinal() + 1) % 4];
+    }
+
     public Side opposite() {
         return values()[(ordinal() + 2) % 4];
     }

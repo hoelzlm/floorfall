@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "crawlmode:block/awning"
+    },
+    "facing=west": {
+      "model": "crawlmode:block/awning",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "crawlmode:block/awning",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "crawlmode:block/awning",
+      "y": 270
+    }
+  }
+}

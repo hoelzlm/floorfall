@@ -1,0 +1,23 @@
+# The blocks of the Stairwells and Safe Room Doors on this Floor, see "Style" in docs/adr/0004.
+
+wall | minecraft:cobblestone minecraft:mossy_cobblestone minecraft:stone_bricks minecraft:cobblestone
+base | minecraft:mossy_stone_bricks minecraft:stone_bricks
+floor | minecraft:cobblestone minecraft:andesite minecraft:gravel minecraft:cobblestone
+ceiling | minecraft:dark_oak_planks
+beam | minecraft:stripped_dark_oak_log
+pillar | minecraft:dark_oak_log
+lamp | minecraft:ochre_froglight
+step | minecraft:stone_brick_stairs
+runner | minecraft:mossy_stone_brick_stairs
+shaft | minecraft:stone_bricks minecraft:mossy_stone_bricks minecraft:cracked_stone_bricks
+frame | minecraft:deepslate_bricks minecraft:cracked_deepslate_bricks minecraft:deepslate_bricks
+rail | minecraft:cobblestone_wall
+post | minecraft:dark_oak_log
+deep | minecraft:pearlescent_froglight
+gate | oak | parts | B9A6FF | tunnel
+
+house | minecraft:white_terracotta
+timber | minecraft:stripped_dark_oak_log
+footing | minecraft:cobblestone
+plant | minecraft:potted_dandelion
+lantern | minecraft:lantern

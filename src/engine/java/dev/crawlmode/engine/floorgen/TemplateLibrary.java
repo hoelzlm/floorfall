@@ -2,6 +2,7 @@ package dev.crawlmode.engine.floorgen;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 public final class TemplateLibrary {
     private final List<FloorTemplate> rooms = new ArrayList<>();
@@ -12,7 +13,13 @@ public final class TemplateLibrary {
     private TemplateLibrary() {}
 
     public static TemplateLibrary shipped(FloorSpec spec) {
-        return parse(FloorFile.TEMPLATES.of(spec).text());
+        TemplateLibrary library = parse(FloorFile.TEMPLATES.of(spec).text());
+        if (!library.stairwellRooms.isEmpty()) {
+            throw new FloorTemplateFormatException("Stairwells are shared by all Floors (" + StairwellRooms.RESOURCE + "), take out "
+                    + library.stairwellRooms.getFirst().name());
+        }
+        library.stairwellRooms.addAll(StairwellRooms.in(FloorStyle.shipped(spec)));
+        return library;
     }
 
     public static TemplateLibrary parse(String text) {
@@ -23,7 +30,7 @@ public final class TemplateLibrary {
                 case ROOM -> lib.rooms.add(t);
                 case CORRIDOR -> lib.corridors.add(t);
                 case VILLAGE -> lib.villages.add(t);
-                case STAIRWELL_ROOM -> lib.stairwellRooms.add(t);
+                case STAIRWELL_ROOM -> Stream.of(Side.values()).map(t::facing).forEach(lib.stairwellRooms::add);
                 case SAFE_ROOM -> throw new FloorTemplateFormatException("A Safe Room template does not belong in a Floor library: " + t.name());
             }
         }

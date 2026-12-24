@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "crawlmode:block/doormat"
+    },
+    "facing=west": {
+      "model": "crawlmode:block/doormat",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "crawlmode:block/doormat",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "crawlmode:block/doormat",
+      "y": 270
+    }
+  }
+}

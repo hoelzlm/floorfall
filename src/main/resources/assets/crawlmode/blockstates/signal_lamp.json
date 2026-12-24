@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "crawlmode:block/signal_lamp_closed"
+    },
+    "open=true": {
+      "model": "crawlmode:block/signal_lamp_open"
+    }
+  }
+}

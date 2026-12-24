@@ -1,0 +1,67 @@
+{
+  "textures": {
+    "particle": "crawlmode:block/doormat",
+    "mat": "crawlmode:block/doormat"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        1,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#mat",
+          "uv": [
+            0,
+            2,
+            16,
+            14
+          ]
+        },
+        "north": {
+          "texture": "#mat",
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#mat",
+          "uv": [
+            0,
+            13,
+            16,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#mat",
+          "uv": [
+            0,
+            2,
+            12,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#mat",
+          "uv": [
+            0,
+            2,
+            12,
+            3
+          ]
+        }
+      }
+    }
+  ]
+}
