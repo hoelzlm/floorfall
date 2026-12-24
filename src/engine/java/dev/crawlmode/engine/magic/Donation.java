@@ -1,7 +1,7 @@
 package dev.crawlmode.engine.magic;
 
-public record Donation(double healthPerMana, double healthToSpare, double stronger) {
-    public static final Donation NONE = new Donation(0, 0, 0);
+public record Donation(double healthPerMana, double healthToSpare, double stronger, double seconds) {
+    public static final Donation NONE = new Donation(0, 0, 0, 0);
 
     double priceOf(int mana) {
         return healthPerMana * mana;

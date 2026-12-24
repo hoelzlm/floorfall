@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -201,6 +202,10 @@ public final class Spells {
 
     private static boolean frighten(ServerLevel level, ServerPlayer caster, int colour, SpellStrength strength) {
         return spotlight(level, caster, colour, strength.radius(), strength.powerTicks(), strength.bossShare());
+    }
+
+    public static void hire(ServerPlayer employer, Mob worker, int colour, int ticks, int most) {
+        HexSpells.hire(employer.level(), employer, worker, colour, ticks, most);
     }
 
     public static boolean spotlight(ServerLevel level, ServerPlayer caster, int colour, double radius, int fullTicks,

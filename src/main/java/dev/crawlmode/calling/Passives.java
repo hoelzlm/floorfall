@@ -10,6 +10,7 @@ import dev.crawlmode.creature.Allegiance;
 import dev.crawlmode.enchanting.Enchanting;
 import dev.crawlmode.engine.calling.Calling;
 import dev.crawlmode.engine.calling.CallingRules;
+import dev.crawlmode.engine.calling.Deed;
 import dev.crawlmode.engine.calling.Passive;
 import dev.crawlmode.engine.calling.Punch;
 import dev.crawlmode.engine.homing.Homing;
@@ -19,6 +20,8 @@ import dev.crawlmode.magic.Spells;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.function.BiConsumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -87,7 +90,7 @@ public final class Passives {
         this.flights = crew.memory(Flight::new);
     }
 
-    public static void register(CallingHooks hooks) {
+    public static void register(CallingHooks hooks, BiConsumer<UUID, Deed> film) {
         Truce.register(hooks);
         Crew crew = new Crew(hooks);
         Passives passives = new Passives(crew);
@@ -102,6 +105,27 @@ public final class Passives {
         NeoForge.EVENT_BUS.addListener(passives::keepAppetite);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, passives::rage);
         NeoForge.EVENT_BUS.addListener(passives::beForgotten);
+        Wildfire.register(crew);
+        Swoop.register(crew);
+        Bulwark.register(crew);
+        Variety.register(crew);
+        Bottles.register(crew);
+        Tether.register(crew);
+        Frost.register(crew);
+        Grudges.register(crew);
+        Employer.register(crew);
+        Costumes.register(crew);
+        Parcels.register(crew);
+        Gathering.register(crew);
+        Donations.register(crew);
+        Fans.register(crew);
+        Sidesteps.register(crew);
+        PetBond.register(crew);
+        Lectures.register(crew);
+        FallingScenery.register(crew);
+        Litter.register(crew);
+        WetFloor.register(crew);
+        Filming.register(film);
     }
 
     public static CallingRules rules() {

@@ -33,7 +33,7 @@ public final class Spellcasting {
         }
     }
 
-    private record Pending(Practice practice, int mana, double health) {}
+    private record Pending(Practice practice, int mana, double health, double seconds) {}
 
     private static final class Studies {
         private final List<Practice> known = new ArrayList<>();
@@ -150,7 +150,7 @@ public final class Spellcasting {
             return refused(crawler, Refusal.NOT_ENOUGH_MANA);
         }
         practice.readyAt = now + practice.spell.cooldownTicks(practice.rank);
-        studies.pending = new Pending(practice, mana, around.donation().priceOf(cost - mana));
+        studies.pending = new Pending(practice, mana, around.donation().priceOf(cost - mana), around.donation().seconds());
         studies.changed = true;
         double applause = practice.spell.shape().isForTheCrowd() ? SpellEffects.applause(around.viewers()) : 1;
         double blood = donates ? 1 + around.donation().stronger() : 1;
@@ -169,7 +169,7 @@ public final class Spellcasting {
             cast.practice().casts++;
             List<Effect> effects = new ArrayList<>(practise(crawler, studies, cast.practice(), 1));
             if (cast.health() > 0) {
-                effects.add(new Effect.PayInBlood(crawler, cast.health()));
+                effects.add(new Effect.PayInBlood(crawler, cast.health(), cast.seconds()));
             }
             return effects;
         }

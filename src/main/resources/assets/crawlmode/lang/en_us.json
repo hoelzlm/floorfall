@@ -575,6 +575,14 @@
   "message.crawlmode.calling.defiance": "You refuse to die!",
   "message.crawlmode.calling.encore": "Encore!",
   "message.crawlmode.calling.showtime": "The spotlight is yours!",
+  "message.crawlmode.calling.saved": "Shield savings: %s",
+  "message.crawlmode.calling.changes": "Changed weapons %s times in a row",
+  "message.crawlmode.calling.bottles": "Three empty bottles, ready to use",
+  "message.crawlmode.calling.hired": "Hired! It starts immediately",
+  "message.crawlmode.calling.no_coins": "You cannot afford this employee",
+  "message.crawlmode.calling.costume": "They think you are one of them",
+  "message.crawlmode.calling.sidestep": "Missed you!",
+  "message.crawlmode.calling.fury": "Nobody touches your pet!",
   "death.attack.crawlmode.calling": "%1$s got in the way of a Calling",
   "death.attack.crawlmode.calling.player": "%1$s got in the way of what %2$s does for a living"
 }

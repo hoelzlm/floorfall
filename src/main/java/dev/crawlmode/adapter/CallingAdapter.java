@@ -2,6 +2,7 @@ package dev.crawlmode.adapter;
 
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.calling.CallingHooks;
+import dev.crawlmode.calling.Donations;
 import dev.crawlmode.calling.Passives;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
@@ -24,7 +25,7 @@ final class CallingAdapter {
                 .playToClient(CallingPayload.TYPE, CallingPayload.CODEC)
                 .playToServer(ChooseCallingPayload.TYPE, ChooseCallingPayload.CODEC, (payload, context) -> context.enqueueWork(
                         () -> sink.accept(new Event.CallingChosen(context.player().getUUID(), payload.calling())))));
-        Passives.register(hooks);
+        Passives.register(hooks, (crawler, deed) -> sink.accept(new Event.Filmed(crawler, deed)));
     }
 
     static CallingRules rules() {
@@ -52,6 +53,10 @@ final class CallingAdapter {
 
     static void grow(MinecraftServer server, Effect.CallingGrows grows) {
         withCrawler(server, grows.crawler(), player -> Passives.begin(player, grows.calling()));
+    }
+
+    static void payInBlood(MinecraftServer server, Effect.PayInBlood pay) {
+        withCrawler(server, pay.crawler(), player -> Donations.pay(player, pay.health(), pay.seconds()));
     }
 
     static void strike(MinecraftServer server, Effect.PassiveStrikes strikes) {

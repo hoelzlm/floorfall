@@ -145,7 +145,7 @@ public sealed interface Effect {
 
     record PassiveStrikes(UUID crawler, Calling calling, Passive.RewardsKills passive) implements Effect {}
 
-    record PayInBlood(UUID crawler, double health) implements Effect {}
+    record PayInBlood(UUID crawler, double health, double seconds) implements Effect {}
 
     record ShowAudience(UUID crawler, AudienceView view) implements Effect {}
 

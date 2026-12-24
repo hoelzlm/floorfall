@@ -517,7 +517,7 @@ public final class CrawlEngine {
     private Circumstances circumstancesOf(Event.SpellCastAsked asked) {
         UUID crawler = asked.crawler();
         Donation donation = passive(crawler).orElse(null) instanceof Passive.Donor donor
-                ? new Donation(donor.per(), asked.health() - donor.least(), donor.stronger()) : Donation.NONE;
+                ? new Donation(donor.per(), asked.health() - donor.least(), donor.stronger(), donor.over()) : Donation.NONE;
         return new Circumstances(isInSafeRoom(crawler), isChoosingCalling(crawler),
                 viewers(crawler), donation);
     }

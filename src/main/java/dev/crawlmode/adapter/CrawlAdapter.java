@@ -514,6 +514,7 @@ public final class CrawlAdapter {
                 case Effect.ShowCalling show -> CallingAdapter.show(server, show);
                 case Effect.CallingBegins begins -> CallingAdapter.begin(server, begins);
                 case Effect.CallingGrows grows -> CallingAdapter.grow(server, grows);
+                case Effect.PayInBlood pay -> CallingAdapter.payInBlood(server, pay);
                 case Effect.PassiveStrikes strikes -> CallingAdapter.strike(server, strikes);
                 case Effect.ShowAudience show -> AudienceAdapter.show(server, show);
                 case Effect.ClearAudience clear -> AudienceAdapter.clear(server, clear);

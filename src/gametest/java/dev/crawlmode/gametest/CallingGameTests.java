@@ -34,7 +34,7 @@ final class CallingGameTests {
 
     private CallingGameTests() {}
 
-    private static FloorArena called(GameTestHelper helper, String calling) {
+    static FloorArena called(GameTestHelper helper, String calling) {
         FloorArena arena = FloorArena.enter(helper);
         MinecraftServer server = helper.getLevel().getServer();
         server.getCommands().performPrefixedCommand(
@@ -44,12 +44,21 @@ final class CallingGameTests {
         return arena;
     }
 
-    private static GameTestSequence awake(GameTestHelper helper, FloorArena arena) {
+    static FloorArena grown(GameTestHelper helper, String calling, String improvement) {
+        FloorArena arena = called(helper, calling);
+        MinecraftServer server = helper.getLevel().getServer();
+        server.getCommands().performPrefixedCommand(
+                server.createCommandSourceStack().withEntity(arena.crawler()), "crawl calling " + improvement);
+        helper.assertValueEqual(view(arena.crawler()), new CallingView.Grown(calling, improvement), "improved Calling");
+        return arena;
+    }
+
+    static GameTestSequence awake(GameTestHelper helper, FloorArena arena) {
         return helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(arena.isAwake(), "the Floor does not tick yet"));
     }
 
-    private static CallingView view(ServerPlayer crawler) {
+    static CallingView view(ServerPlayer crawler) {
         List<CallingPayload> shown = MockCrawlers.received(crawler, CallingPayload.class);
         return shown.isEmpty() ? new CallingView.None() : shown.getLast().view();
     }
@@ -59,21 +68,21 @@ final class CallingGameTests {
         return ((CallingView.Choosing) view(crawler)).offers();
     }
 
-    private static boolean strike(ServerPlayer crawler, LivingEntity monster, float damage) {
+    static boolean strike(ServerPlayer crawler, LivingEntity monster, float damage) {
         return monster.hurtServer(crawler.level(), crawler.damageSources().playerAttack(crawler), damage);
     }
 
-    private static Mob sturdy(Mob monster) {
+    static Mob sturdy(Mob monster) {
         monster.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400);
         monster.setHealth(400);
         return monster;
     }
 
-    private static double lost(LivingEntity hurt) {
+    static double lost(LivingEntity hurt) {
         return hurt.getMaxHealth() - hurt.getHealth();
     }
 
-    private static void assertHurt(GameTestHelper helper, LivingEntity monster) {
+    static void assertHurt(GameTestHelper helper, LivingEntity monster) {
         helper.assertTrue(lost(monster) > 0, "the monster is unhurt");
     }
 
