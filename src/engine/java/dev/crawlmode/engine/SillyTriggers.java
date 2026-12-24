@@ -18,6 +18,7 @@ public final class SillyTriggers {
             Map.entry("minecraft:explosion", "death.explosion"),
             Map.entry("minecraft:player_explosion", "death.explosion"),
             Map.entry(ModId.of("blast"), "death.explosion"),
+            Map.entry(ModId.of("night_train"), "death.train"),
             Map.entry("minecraft:starve", "death.starve"),
             Map.entry("minecraft:out_of_world", "death.void"),
             Map.entry("minecraft:lightning_bolt", "death.lightning"),

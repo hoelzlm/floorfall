@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 class TimetableTest {
     private static final double WALKING = 0.2;
+    private static final int NOTICE = 100;
     private static final TrainLine LINE = line(0);
 
     private static TrainLine line(int z) {
@@ -48,9 +49,9 @@ class TimetableTest {
     void aTrainIsAnnouncedLongEnoughToWalkOffTheTrackTwice() {
         double widest = 2 * LINE.halfWidth() + 1;
 
-        assertTrue(TrainRun.NOTICE * WALKING >= 2 * widest);
+        assertTrue(NOTICE * WALKING >= 2 * widest);
         TrainRun run = new TrainRun(LINE, true);
-        for (int tick = 0; tick < TrainRun.NOTICE; tick++) {
+        for (int tick = 0; tick < NOTICE; tick++) {
             assertTrue(run.isAnnounced(tick));
             assertFalse(run.strikes(tick, 1, 8, 0.3), "struck at " + tick);
         }
@@ -62,7 +63,7 @@ class TimetableTest {
         int first = firstStrike(run, 5);
         int later = firstStrike(run, 60);
 
-        assertTrue(first >= TrainRun.NOTICE && later > first);
+        assertTrue(first >= NOTICE && later > first);
         for (int tick = 0; tick <= run.lastTick(); tick++) {
             assertFalse(run.strikes(tick, 30, 11, 0.3));
         }

@@ -3,6 +3,7 @@
     "crawlmode:signature",
     "crawlmode:blast",
     "crawlmode:spell",
-    "crawlmode:calling"
+    "crawlmode:calling",
+    "crawlmode:night_train"
   ]
 }

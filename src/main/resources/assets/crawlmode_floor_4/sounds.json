@@ -21,5 +21,33 @@
         "pitch": 0.6
       }
     ]
+  },
+  "train_bell": {
+    "subtitle": "crawlmode.floor_4.subtitle.bell",
+    "sounds": [
+      {
+        "name": "minecraft:block/bell/bell_use01",
+        "pitch": 1.5,
+        "volume": 0.8
+      }
+    ]
+  },
+  "train_rumble": {
+    "subtitle": "crawlmode.floor_4.subtitle.rumble",
+    "sounds": [
+      {
+        "name": "minecraft:minecart/base",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "train_horn": {
+    "subtitle": "crawlmode.floor_4.subtitle.horn",
+    "sounds": [
+      {
+        "name": "minecraft:item/goat_horn/call6",
+        "pitch": 0.6
+      }
+    ]
   }
 }
