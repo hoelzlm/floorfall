@@ -2,7 +2,7 @@
 
 wall | minecraft:cobblestone minecraft:mossy_cobblestone minecraft:stone_bricks minecraft:cobblestone
 base | minecraft:mossy_stone_bricks minecraft:stone_bricks
-floor | minecraft:cobblestone minecraft:andesite minecraft:gravel minecraft:cobblestone
+floor | minecraft:cobblestone minecraft:andesite minecraft:tuff minecraft:cobblestone
 ceiling | minecraft:dark_oak_planks
 beam | minecraft:stripped_dark_oak_log
 pillar | minecraft:dark_oak_log

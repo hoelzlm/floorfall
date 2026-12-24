@@ -51,6 +51,7 @@ class FloorStyleTest {
         assertRefused(WHOLE + "roof | minecraft:stone\n", "unknown part 'roof'");
         assertRefused(WHOLE + "wall | minecraft:stone\n", "'wall' is already set");
         assertRefused(without("wall") + "wall | Stone\n", "not a block: 'Stone'");
+        assertRefused(without("floor") + "floor | minecraft:stone minecraft:gravel\n", "would fall: 'minecraft:gravel'");
         assertRefused(without("gate") + "gate | oak | melts | B9A6FF | tunnel\n", "melts");
         assertRefused(without("gate") + "gate | oak | parts | violet | tunnel\n", "violet");
     }

@@ -19,6 +19,7 @@ public final class FloorStyle {
             "frame", "rail", "post", "deep", "house", "timber", "footing", "plant", "lantern");
     private static final Pattern MENTION = Pattern.compile("@([a-z]+)(?:\\[([^]]*)])?");
     private static final Pattern BLOCK = Pattern.compile("[a-z0-9_]+:[a-z0-9_/]+(\\[[a-z0-9_=,]+])?");
+    private static final Pattern FALLING = Pattern.compile("[a-z0-9_]+:((red_)?sand|gravel|suspicious_.*|.*_concrete_powder|.*anvil|scaffolding|pointed_dripstone)(\\[.*)?");
     private static final Pattern COLOUR = Pattern.compile("[0-9A-F]{6}");
     private static final int HEX = 16;
 
@@ -50,6 +51,7 @@ public final class FloorStyle {
             require(values.size() == 1, "expected blocks after '" + role + "'");
             List<String> mix = List.of(values.getFirst().split("\\s+"));
             mix.forEach(block -> require(BLOCK.matcher(block).matches(), "not a block: '" + block + "'"));
+            mix.forEach(block -> require(!FALLING.matcher(block).matches(), "would fall: '" + block + "'"));
             require(blocks.putIfAbsent(role, mix) == null, "'" + role + "' is already set");
         });
         Stream.concat(PARTS.stream().filter(part -> !blocks.containsKey(part)).sorted(), Stream.of(GATE).filter(part -> gate[0] == null))
