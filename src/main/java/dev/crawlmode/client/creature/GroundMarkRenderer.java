@@ -100,11 +100,13 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
         float high = state.length * (1 - behind * 0.35F);
         float curl = 0.7F;
         float repeats = Math.max(1, Math.round(wide * 2 / high));
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(CREST), (pose, buffer) -> {
-            foam(buffer, pose, state, -wide, 0, -behind, 0, 1);
-            foam(buffer, pose, state, -wide, high, curl - behind, 0, 0);
-            foam(buffer, pose, state, wide, high, curl - behind, repeats, 0);
-            foam(buffer, pose, state, wide, 0, -behind, repeats, 1);
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(CREST), (pose, buffer) -> {
+            for (int side : new int[] {1, -1}) {
+                foam(buffer, pose, state, side * wide, 0, -behind, repeats, 1);
+                foam(buffer, pose, state, side * wide, high, curl - behind, repeats, 0);
+                foam(buffer, pose, state, -side * wide, high, curl - behind, 0, 0);
+                foam(buffer, pose, state, -side * wide, 0, -behind, 0, 1);
+            }
         });
     }
 

@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 final class Carousel extends Signature {
     private static final double PUSH = 1.4;
     private static final double REACH = 0.3;
+    private static final double LANES_APART = 0.012;
     private static final double SKIMS_AT = 0.05;
 
     private final Set<UUID> struck = new HashSet<>();
@@ -31,7 +32,10 @@ final class Carousel extends Signature {
             Vec3 at = aim();
             Lane first = Lane.towards(mob.getX(), mob.getZ(), at.x, at.z, ability.speed() * ability.active(), mob.getBbWidth() / 2 + REACH);
             carom = Carom.slide((x, z) -> isInside(bodyAt(x, z)) && level.noCollision(mob, bodyAt(x, z)), first, ability.specials().count());
-            carom.lanes().forEach(lane -> mark(GroundMark.lane(level, lane, boss.floorHeight(), ability.windup() + ability.active())));
+            for (Lane lane : carom.lanes()) {
+                double above = boss.floorHeight() + LANES_APART * carom.lanes().indexOf(lane);
+                mark(GroundMark.lane(level, lane, above, ability.windup() + ability.active()));
+            }
         }
         if (!carom.lanes().isEmpty()) {
             boss.face(carom.lanes().getFirst().yaw());

@@ -68,8 +68,10 @@ def bubble():
             away = math.hypot(x - 7.5, y - 7.5)
             if away > 7.8:
                 continue
-            tint = "#c9fff9" if away > 6.6 else "#6fd9e0"
-            image.putpixel((x, y), (*rgb(tint), 255 if away > 6.6 else 90))
+            if away > 6.6:
+                image.putpixel((x, y), (*rgb("#c9fff9"), 255))
+            elif away > 5.4 and x + y > 13:
+                image.putpixel((x, y), (*rgb("#6fd9e0"), 255))
     for x, y in ((4, 3), (5, 3), (3, 4), (4, 4), (3, 5), (10, 11), (11, 10)):
         image.putpixel((x, y), (255, 255, 255, 255))
     save(image, "entity/missile/bubble")
