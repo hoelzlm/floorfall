@@ -1,11 +1,20 @@
 package dev.crawlmode.engine.arms;
 
 import dev.crawlmode.engine.Clock;
+import dev.crawlmode.engine.save.Saved;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public final class Rescues {
+public final class Rescues implements Saved<Rescues.Snapshot> {
+    public record Snapshot(Map<UUID, Long> readyAt) {
+        public static final Snapshot NONE = new Snapshot(Map.of());
+
+        public Snapshot {
+            readyAt = Map.copyOf(readyAt);
+        }
+    }
+
     private final ArmourSet set;
     private final Map<UUID, Long> readyAt = new HashMap<>();
 
@@ -23,5 +32,16 @@ public final class Rescues {
 
     public void forgetAll() {
         readyAt.clear();
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        return new Snapshot(readyAt);
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        readyAt.clear();
+        readyAt.putAll(snapshot.readyAt());
     }
 }

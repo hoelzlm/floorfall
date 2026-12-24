@@ -3,6 +3,7 @@ package dev.crawlmode.engine.map;
 import dev.crawlmode.engine.aids.Area;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
+import dev.crawlmode.engine.save.Saved;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -11,7 +12,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public final class FloorMap {
+public final class FloorMap implements Saved<FloorMap.Snapshot> {
+    public record Snapshot(int floor, List<MapSpan> revealed, List<Area> painted, Set<MapCell> shownDoors, Set<CellPos> shownTiles) {
+        public Snapshot {
+            shownDoors = Set.copyOf(shownDoors);
+            shownTiles = Set.copyOf(shownTiles);
+        }
+    }
+
     private final int floor;
     private final Set<MapCell> revealed = new HashSet<>();
     private final List<Area> painted = new ArrayList<>();
@@ -162,5 +170,22 @@ public final class FloorMap {
             spans.add(new MapSpan(first.z(), first.x(), last));
         }
         return spans;
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        return new Snapshot(floor, spans(), painted(), shownDoors, shownTiles);
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        revealed.clear();
+        snapshot.revealed().forEach(span -> revealRect(new MapRect(span.fromX(), span.z(), span.toX(), span.z())));
+        painted.clear();
+        painted.addAll(snapshot.painted());
+        shownDoors.clear();
+        shownDoors.addAll(snapshot.shownDoors());
+        shownTiles.clear();
+        shownTiles.addAll(snapshot.shownTiles());
     }
 }

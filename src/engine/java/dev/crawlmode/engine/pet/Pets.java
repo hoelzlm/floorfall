@@ -2,7 +2,9 @@ package dev.crawlmode.engine.pet;
 
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.HostLineSource;
+import dev.crawlmode.engine.save.Saved;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -12,8 +14,18 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.ToIntFunction;
 
-public final class Pets {
+public final class Pets implements Saved<Pets.Snapshot> {
     private static final long WELL = -1;
+
+    private record SavedPet(long restsUntil) {}
+
+    public record Snapshot(Map<UUID, SavedPet> byCrawler) {
+        public static final Snapshot NONE = new Snapshot(Map.of());
+
+        public Snapshot {
+            byCrawler = Map.copyOf(byCrawler);
+        }
+    }
 
     private static final class Pet {
         private long restsUntil = WELL;
@@ -94,5 +106,22 @@ public final class Pets {
 
     private void say(UUID crawler, String topic, HostLineSource host) {
         host.lineFor(topic).ifPresent(line -> pending.add(new Effect.HostSays(crawler, line)));
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        Map<UUID, SavedPet> pets = new HashMap<>();
+        byCrawler.forEach((crawler, pet) -> pets.put(crawler, new SavedPet(pet.restsUntil)));
+        return new Snapshot(pets);
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        byCrawler.clear();
+        snapshot.byCrawler().forEach((crawler, saved) -> {
+            Pet pet = new Pet();
+            pet.restsUntil = saved.restsUntil();
+            byCrawler.put(crawler, pet);
+        });
     }
 }

@@ -11,9 +11,11 @@ import dev.crawlmode.engine.audience.KillStyle;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.magic.Spellcasting;
 import dev.crawlmode.engine.progression.Progression;
+import dev.crawlmode.engine.save.Saved;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -23,7 +25,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.IntUnaryOperator;
 
-public final class Callings {
+public final class Callings implements Saved<Callings.Snapshot> {
     private static final String OFFER_TOPIC = "calling.offer";
     private static final String CHOSEN_TOPIC = "calling.chosen";
     private static final String HOST_PICKED_TOPIC = "calling.host-picked";
@@ -36,6 +38,18 @@ public final class Callings {
         record Choosing(List<CallingOffer> offers, int ticksLeft) implements Stage {}
 
         record Called(Calling calling) implements Stage {}
+    }
+
+    private record SavedStage(List<CallingOffer> offers, int ticksLeft, String calling) {}
+
+    private record SavedCareer(Footage.Snapshot footage, SavedStage stage, List<Long> kills, int punches, long lastPunch) {}
+
+    public record Snapshot(Map<UUID, SavedCareer> byCrawler, long lastTick) {
+        public static final Snapshot NONE = new Snapshot(Map.of(), 0);
+
+        public Snapshot {
+            byCrawler = Map.copyOf(byCrawler);
+        }
     }
 
     private static final class Career {
@@ -308,5 +322,44 @@ public final class Callings {
             case Stage.Choosing choosing -> new CallingView.Choosing(choosing.offers(), choosing.ticksLeft());
             case Stage.Called called -> new CallingView.Called(called.calling().id());
         };
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        Map<UUID, SavedCareer> careers = new HashMap<>();
+        byCrawler.forEach((crawler, career) -> careers.put(crawler, new SavedCareer(career.footage.snapshot(), saved(career.stage),
+                List.copyOf(career.kills), career.punches, career.lastPunch)));
+        return new Snapshot(careers, lastTick);
+    }
+
+    private static SavedStage saved(Stage stage) {
+        return switch (stage) {
+            case Stage.Filming ignored -> new SavedStage(List.of(), 0, "");
+            case Stage.Choosing choosing -> new SavedStage(choosing.offers(), choosing.ticksLeft(), "");
+            case Stage.Called called -> new SavedStage(List.of(), 0, called.calling().id());
+        };
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        lastTick = snapshot.lastTick();
+        byCrawler.clear();
+        snapshot.byCrawler().forEach((crawler, saved) -> {
+            Career career = new Career();
+            career.footage.restore(saved.footage());
+            career.stage = stageOf(saved.stage());
+            career.kills.addAll(saved.kills());
+            career.punches = saved.punches();
+            career.lastPunch = saved.lastPunch();
+            byCrawler.put(crawler, career);
+        });
+    }
+
+    private Stage stageOf(SavedStage saved) {
+        if (!saved.calling().isEmpty()) {
+            return new Stage.Called(rules.find(saved.calling()).orElseThrow());
+        }
+        saved.offers().forEach(offer -> rules.find(offer.calling()).orElseThrow());
+        return saved.offers().isEmpty() ? new Stage.Filming() : new Stage.Choosing(saved.offers(), saved.ticksLeft());
     }
 }

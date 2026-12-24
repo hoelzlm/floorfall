@@ -3,6 +3,7 @@ package dev.crawlmode.engine;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.floorgen.FloorFile;
+import dev.crawlmode.engine.save.Saved;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -16,8 +17,17 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-public final class Achievements {
+public final class Achievements implements Saved<Achievements.Snapshot> {
     private static final String RESOURCE = "/data/crawlmode/achievement/achievements.txt";
+
+    public record Snapshot(Map<UUID, Set<String>> unlocked) {
+        static final Snapshot NONE = new Snapshot(Map.of());
+
+        public Snapshot {
+            unlocked = Map.copyOf(unlocked);
+        }
+    }
+
     private final Map<String, Achievement> byId;
     private final Map<UUID, Set<String>> unlocked = new HashMap<>();
 
@@ -83,5 +93,18 @@ public final class Achievements {
             }
         }
         return fresh;
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        Map<UUID, Set<String>> copy = new HashMap<>();
+        unlocked.forEach((crawler, ids) -> copy.put(crawler, Set.copyOf(ids)));
+        return new Snapshot(copy);
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        unlocked.clear();
+        snapshot.unlocked().forEach((crawler, ids) -> unlocked.put(crawler, new HashSet<>(ids)));
     }
 }
