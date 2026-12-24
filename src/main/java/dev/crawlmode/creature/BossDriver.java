@@ -311,7 +311,7 @@ final class BossDriver implements BossScene {
 
     float admit(DamageSource source, float damage) {
         return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) ? damage
-                : (float) fight.admit(damage, mob.getHealth(), mob.getMaxHealth(), helpers);
+                : (float) fight.admit(ordinary.admit(source, damage), mob.getHealth(), mob.getMaxHealth(), helpers);
     }
 
     void stagger(int ticks) {

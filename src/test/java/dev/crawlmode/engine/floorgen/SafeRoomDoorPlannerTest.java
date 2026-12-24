@@ -160,10 +160,14 @@ class SafeRoomDoorPlannerTest {
     @Test
     void twoFrontsInOneRoomBothKeepTheirBlocks() {
         FloorSpec spec = FloorSpec.forFloor(1).orElseThrow();
-        List<Entrance> entrances = floor(spec, 87).entrances();
-        assertTrue(entrances.stream().map(entrance -> entrance.door().cell()).distinct().count() < entrances.size(), "a Floor with two doors in one room");
-        FloorLayout built = floor(spec, 87).layout().with(entrances, FloorStyle.shipped(spec));
-        for (DoorPos d : doors(entrances)) {
+        FloorLayout layout = floor(spec, 0).layout();
+        CellPos cell = layout.cells().getFirst().pos();
+        Front front = Front.ALL.getLast();
+        List<DoorPos> pair = List.of(
+                new DoorPos(1, cell.originX() + 3, FloorLayout.FLOOR_Y + 1, cell.originZ() + 1, DoorFacing.SOUTH),
+                new DoorPos(1, cell.originX() + 12, FloorLayout.FLOOR_Y + 1, cell.originZ() + 14, DoorFacing.NORTH));
+        FloorLayout built = layout.with(pair.stream().map(door -> new Entrance(door, front)).toList(), FloorStyle.shipped(spec));
+        for (DoorPos d : pair) {
             assertTrue(built.blockAt(d.x(), d.y(), d.z()).orElseThrow().blockId().contains("_door["), d + " has its door");
             assertTrue(built.blockAt(d.frontX(), d.y(), d.frontZ()).orElseThrow().blockId().contains("doormat"), d + " has its mat");
         }

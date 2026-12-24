@@ -43,6 +43,7 @@ import dev.crawlmode.engine.progression.ProgressionRules;
 import dev.crawlmode.engine.save.SaveFormat;
 import dev.crawlmode.engine.settings.CrawlSettings;
 import dev.crawlmode.engine.trade.ShopRules;
+import dev.crawlmode.hothouse.SpringLeaves;
 import dev.crawlmode.npc.NpcTypes;
 import dev.crawlmode.passage.Passages;
 import dev.crawlmode.scenery.Scenery;
@@ -199,6 +200,7 @@ public final class CrawlAdapter {
         BossAdapter.register(CrawlAdapter::pass);
         TemplateFloorAdapter.register(CrawlAdapter::pass);
         SafeRoomAdapter.register(CrawlAdapter::pass);
+        SpringLeaves.register(level -> Floors.numberOf(level).isPresent());
         SafeRoomAdapter.registerRules(crawler -> engine != null && engine.isInSafeRoom(crawler));
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent e) -> {
             if (engine != null) {
