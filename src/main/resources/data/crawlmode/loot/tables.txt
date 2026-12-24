@@ -92,7 +92,6 @@ gold gear crawlmode:cause weight=1
 gold gear crawlmode:effect weight=1
 gold gear crawlmode:talk_to_the_hand weight=1
 gold gear crawlmode:door_policy weight=2
-gold gear crawlmode:red_tape weight=2
 gold gear crawlmode:doorstep_surprise weight=1 count=5
 gold gear crawlmode:group_hug weight=2 count=3
 gold gear crawlmode:red_rescue weight=2 count=3
@@ -126,7 +125,6 @@ radiant gear crawlmode:overdue_notice weight=3
 radiant gear crawlmode:party_line weight=3
 radiant gear crawlmode:final_verdict weight=3
 radiant gear crawlmode:understudy weight=3
-radiant gear crawlmode:red_tape weight=2
 radiant gear crawlmode:door_policy weight=2 enchant=minecraft:unbreaking:3
 radiant gear crawlmode:bellringer weight=2 enchant=minecraft:unbreaking:3
 radiant gear crawlmode:grudgekeeper weight=2 enchant=minecraft:sharpness:3

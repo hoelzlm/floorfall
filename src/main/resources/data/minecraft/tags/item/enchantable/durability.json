@@ -13,6 +13,8 @@
     "crawlmode:rain_check",
     "crawlmode:trading_places",
     "crawlmode:loose_cannon",
-    "crawlmode:red_tape"
+    "crawlmode:red_tape",
+    "crawlmode:right_of_way",
+    "crawlmode:sinking_feeling"
   ]
 }

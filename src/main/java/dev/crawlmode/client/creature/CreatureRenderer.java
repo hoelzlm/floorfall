@@ -19,6 +19,7 @@ import org.jspecify.annotations.Nullable;
 public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureRenderState, CreatureModel> {
     private static final float SHADOW_SHARE = 0.55F;
     private static final float SWELLING = 0.25F;
+    private static final float SINKS = 1.25F;
 
     private final Identifier texture;
 
@@ -49,6 +50,7 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureRend
             state.airborne = creature.isNoGravity();
             state.actProgress = creature.actProgress(partialTicks);
             state.opacity = creature.opacity(partialTicks);
+            state.depth = creature.depth(partialTicks);
             state.boss = creature.isBoss();
             state.look = creature.bossLook();
             state.moodTicks = creature.moodTicks(partialTicks);
@@ -68,6 +70,9 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureRend
     @Override
     protected @Nullable RenderType getRenderType(CreatureRenderState state, boolean isBodyVisible, boolean forceTransparent,
             boolean appearGlowing) {
+        if (state.depth >= 1) {
+            return null;
+        }
         return isBodyVisible && state.opacity < 1 ? RenderTypes.entityTranslucentCull(texture)
                 : super.getRenderType(state, isBodyVisible, forceTransparent, appearGlowing);
     }
@@ -81,6 +86,7 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureRend
     protected void scale(CreatureRenderState state, PoseStack poseStack) {
         float size = 1 + SWELLING * state.windup(AbilityKind.DETONATE);
         poseStack.scale(size, size, size);
+        poseStack.translate(0, state.depth * SINKS * state.boundingBoxHeight, 0);
     }
 
     @Override
@@ -99,7 +105,7 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureRend
 
         @Override
         public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, CreatureRenderState state, float yRot, float xRot) {
-            if (!state.look.decoy()) {
+            if (!state.look.decoy() && state.depth < 1) {
                 super.submit(poseStack, collector, light, state, yRot, xRot);
             }
         }
