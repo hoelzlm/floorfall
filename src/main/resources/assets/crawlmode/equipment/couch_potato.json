@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crawlmode:couch_potato"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crawlmode:couch_potato"
+      }
+    ]
+  }
+}

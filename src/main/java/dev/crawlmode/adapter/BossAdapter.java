@@ -156,6 +156,16 @@ final class BossAdapter {
         FLOORS.clear();
     }
 
+    static BossEncounter.Snapshot snapshot(int floor) {
+        return FLOORS.get(floor).encounter().snapshot();
+    }
+
+    static void restore(int floor, BossEncounter.Snapshot saved) {
+        FloorBosses bosses = FLOORS.get(floor);
+        bosses.encounter().restore(saved);
+        saved.dead().forEach(bosses::lose);
+    }
+
     static void discard(int floor) {
         FLOORS.remove(floor);
     }

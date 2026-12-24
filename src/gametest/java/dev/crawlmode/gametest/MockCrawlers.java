@@ -3,6 +3,7 @@ package dev.crawlmode.gametest;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -41,8 +42,9 @@ public final class MockCrawlers {
         return keepTicking(helper, join(helper.getLevel(), crawler.getGameProfile()));
     }
 
-    static ServerPlayer comeBackWhereTheyLeft(GameTestHelper helper, ServerPlayer crawler) {
-        ServerLevel level = crawler.level().getServer().getLevel(crawler.level().dimension());
+    public static ServerPlayer comeBackWhereTheyLeft(GameTestHelper helper, ServerPlayer crawler) {
+        MinecraftServer server = crawler.level().getServer();
+        ServerLevel level = Objects.requireNonNullElseGet(server.getLevel(crawler.level().dimension()), server::overworld);
         return keepTicking(helper, enter(level, crawler.getGameProfile()));
     }
 

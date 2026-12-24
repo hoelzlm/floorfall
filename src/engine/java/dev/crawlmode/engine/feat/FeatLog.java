@@ -4,6 +4,7 @@ import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.ModId;
 import dev.crawlmode.engine.arms.Arsenal;
 import dev.crawlmode.engine.audience.KillStyle;
+import dev.crawlmode.engine.save.Saved;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -14,8 +15,18 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public final class FeatLog {
+public final class FeatLog implements Saved<FeatLog.Snapshot> {
     public record Reached(UUID crawler, Feat feat, long amount) {}
+
+    private record SavedRecord(Map<Feat, Long> totals, Set<String> weapons) {}
+
+    public record Snapshot(Map<UUID, SavedRecord> byCrawler) {
+        public static final Snapshot NONE = new Snapshot(Map.of());
+
+        public Snapshot {
+            byCrawler = Map.copyOf(byCrawler);
+        }
+    }
 
     private static final class Record {
         private final Map<Feat, Long> totals = new EnumMap<>(Feat.class);
@@ -79,5 +90,23 @@ public final class FeatLog {
 
     private Record recordOf(UUID crawler) {
         return byCrawler.computeIfAbsent(crawler, id -> new Record());
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        Map<UUID, SavedRecord> records = new HashMap<>();
+        byCrawler.forEach((crawler, record) ->
+                records.put(crawler, new SavedRecord(Map.copyOf(record.totals), Set.copyOf(record.weapons))));
+        return new Snapshot(records);
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        byCrawler.clear();
+        snapshot.byCrawler().forEach((crawler, saved) -> {
+            Record record = recordOf(crawler);
+            record.totals.putAll(saved.totals());
+            record.weapons.addAll(saved.weapons());
+        });
     }
 }

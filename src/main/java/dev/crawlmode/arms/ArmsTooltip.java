@@ -14,9 +14,16 @@ final class ArmsTooltip {
     private ArmsTooltip() {}
 
     static void describe(Item item, List<Double> figures, Consumer<Component> lines) {
-        String key = item.getDescriptionId();
-        lines.accept(Component.translatable(key + ".flavour").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
-        wrapped(Component.translatable(key + ".effect", figures.stream().map(ArmsTooltip::plain).toArray()).getString())
+        lines.accept(flavour(item));
+        effect(item.getDescriptionId() + ".effect", figures, lines);
+    }
+
+    private static Component flavour(Item item) {
+        return Component.translatable(item.getDescriptionId() + ".flavour").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC);
+    }
+
+    private static void effect(String key, List<Double> figures, Consumer<Component> lines) {
+        wrapped(Component.translatable(key, figures.stream().map(ArmsTooltip::plain).toArray()).getString())
                 .forEach(line -> lines.accept(Component.literal(line).withStyle(ChatFormatting.GOLD)));
     }
 
@@ -39,12 +46,8 @@ final class ArmsTooltip {
     }
 
     static void set(Item piece, ArmourSet set, Consumer<Component> lines) {
-        lines.accept(Component.translatable(piece.getDescriptionId() + ".flavour").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
-        lines.accept(Component.translatable("tooltip.crawlmode.set." + set.id()).withStyle(ChatFormatting.GOLD));
-        lines.accept(Component.translatable("tooltip.crawlmode.set.own_blast", Math.round(100 * (1 - set.selfBlastShare())))
-                .withStyle(ChatFormatting.GOLD));
-        lines.accept(Component.translatable("tooltip.crawlmode.set.rescue", set.rescueCooldownSeconds() / 60)
-                .withStyle(ChatFormatting.GOLD));
+        lines.accept(flavour(piece));
+        effect("tooltip.crawlmode.set." + set.id(), set.power().figures(), lines);
     }
 
     private static String plain(double figure) {

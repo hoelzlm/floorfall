@@ -1,9 +1,11 @@
 package dev.crawlmode.arms;
 
 import dev.crawlmode.combat.Show;
+import dev.crawlmode.combat.Targets;
 import dev.crawlmode.engine.Clock;
+import dev.crawlmode.engine.arms.Charm;
 import dev.crawlmode.engine.arms.Draught;
-import java.util.List;
+import dev.crawlmode.engine.arms.Sip;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
@@ -23,6 +25,7 @@ import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.UseCooldown;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 final class DraughtItem extends Item {
     private static final int STACK = 8;
@@ -30,49 +33,46 @@ final class DraughtItem extends Item {
 
     private final Draught draught;
     private final int cooldownSeconds;
-    private final Pool pool;
+    private final CrawlHooks hooks;
 
-    interface Pool {
-        double current(ServerPlayer crawler);
-
-        double most(ServerPlayer crawler);
-
-        void add(ServerPlayer crawler, double amount);
-    }
-
-    static final Pool HEALTH = new Pool() {
-        @Override
-        public double current(ServerPlayer crawler) {
-            return crawler.getHealth();
-        }
-
-        @Override
-        public double most(ServerPlayer crawler) {
-            return crawler.getMaxHealth();
-        }
-
-        @Override
-        public void add(ServerPlayer crawler, double amount) {
-            crawler.heal((float) amount);
-        }
-    };
-
-    DraughtItem(Draught draught, int cooldownSeconds, Pool pool, Item.Properties properties) {
+    DraughtItem(Draught draught, int cooldownSeconds, CrawlHooks hooks, Item.Properties properties) {
         super(properties.stacksTo(STACK)
                 .component(DataComponents.CONSUMABLE, Consumables.defaultDrink().consumeSeconds(DRINK_SECONDS).build())
                 .component(DataComponents.USE_COOLDOWN, new UseCooldown(cooldownSeconds, Optional.of(Arms.id("draughts")))));
         this.draught = draught;
         this.cooldownSeconds = cooldownSeconds;
-        this.pool = pool;
+        this.hooks = hooks;
     }
 
-    private double amount(ServerPlayer crawler) {
-        return draught.amount(pool.current(crawler), pool.most(crawler));
+    private double restored(ServerPlayer crawler) {
+        return switch (draught.sip()) {
+            case Sip.Health health -> Sip.restored(health.percent(), crawler.getHealth(), crawler.getMaxHealth());
+            case Sip.Mana mana -> Sip.restored(mana.percent(), hooks.mana(crawler.getUUID()), hooks.maxMana(crawler.getUUID()));
+            case Sip.Lasting ignored -> 0;
+        };
+    }
+
+    private void workOn(ServerPlayer crawler) {
+        switch (draught.sip()) {
+            case Sip.Health ignored -> crawler.heal((float) restored(crawler));
+            case Sip.Mana ignored -> hooks.restoreMana(crawler.getUUID(), restored(crawler));
+            case Sip.Lasting lasting -> Sips.begin(crawler, lasting);
+        }
+        Show.puff(crawler.level(), draught.sip() instanceof Sip.Health ? ParticleTypes.HEART : ParticleTypes.ENCHANT,
+                crawler.getBoundingBox().getCenter(), 14, 0.5, 0.1);
+        Show.sound(crawler, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.2F);
+    }
+
+    private void share(ServerPlayer crawler, Charm.Straw straw) {
+        Vec3 middle = Targets.middle(crawler);
+        crawler.level().players().stream().filter(friend -> friend != crawler && friend.isAlive() && !friend.isSpectator()
+                && Targets.distance(friend, middle) <= straw.reach() && Targets.isOpen(crawler.level(), middle, friend)
+                && restored(friend) > 0).forEach(this::workOn);
     }
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (player instanceof ServerPlayer crawler && amount(crawler) <= 0) {
+        if (player instanceof ServerPlayer crawler && !(draught.sip() instanceof Sip.Lasting) && restored(crawler) <= 0) {
             crawler.sendOverlayMessage(Component.translatable("message.crawlmode.already_full"));
             return InteractionResult.FAIL;
         }
@@ -82,11 +82,11 @@ final class DraughtItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (entity instanceof ServerPlayer crawler) {
-            pool.add(crawler, amount(crawler));
+            workOn(crawler);
+            if (!(draught.sip() instanceof Sip.Lasting)) {
+                TrinketSlot.charm(crawler, Charm.Straw.class).ifPresent(straw -> share(crawler, straw));
+            }
             LastingCooldowns.remember(crawler, stack, Clock.ticks(cooldownSeconds));
-            Show.puff(crawler.level(), draught.restores() == Draught.Restores.HEALTH ? ParticleTypes.HEART : ParticleTypes.ENCHANT,
-                    crawler.getBoundingBox().getCenter(), 14, 0.5, 0.1);
-            Show.sound(crawler, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.2F);
         }
         return super.finishUsingItem(stack, level, entity);
     }
@@ -94,7 +94,7 @@ final class DraughtItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
             Consumer<Component> lines, TooltipFlag flag) {
-        ArmsTooltip.describe(this, List.of((double) draught.percent()), lines);
+        ArmsTooltip.describe(this, draught.sip().figures(), lines);
         lines.accept(Component.translatable("tooltip.crawlmode.shared_cooldown", cooldownSeconds)
                 .withStyle(ChatFormatting.BLUE));
     }

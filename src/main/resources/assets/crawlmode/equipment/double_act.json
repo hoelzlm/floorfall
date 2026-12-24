@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crawlmode:double_act"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crawlmode:double_act"
+      }
+    ]
+  }
+}
