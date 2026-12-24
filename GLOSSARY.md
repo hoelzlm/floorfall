@@ -9,8 +9,16 @@ The moment the vanilla world is sealed off and every **Crawler**, including anyo
 _Avoid_: Start, intro, opt-in trigger
 
 **Crawl**:
-The whole forced descent through a stack of **Floors**, from the first **Floor** down as far as a **Crawler** survives. It is over when the last **Floor** collapses or nobody is left in it; whoever joins then stays in the overworld.
+The whole forced descent through a stack of **Floors**, from the first **Floor** down as far as a **Crawler** survives. It is over when the last **Floor** collapses or nobody is left in it; whoever joins then stays in the overworld. It survives a restart of the server.
 _Avoid_: Run, campaign, dungeon
+
+**Save Point**:
+A moment at which the **Crawl**, what every **Crawler** carries and all Safe Rooms are saved together. A restart goes on from the last one, and a crash loses what came after it.
+_Avoid_: Checkpoint, autosave
+
+**Fallen**:
+The monsters of a **Floor** that have died. They stay dead when a restart builds the **Floor** again, as dead **Bosses** do.
+_Avoid_: Kill list
 
 **Crawler**:
 A player participating in the **Crawl**, keeping whatever they owned at the **Apocalypse**.

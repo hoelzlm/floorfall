@@ -1614,7 +1614,7 @@ palette K minecraft:polished_basalt[axis=x]
 palette L minecraft:red_terracotta
 palette M minecraft:waxed_copper_grate
 palette N minecraft:yellow_wool
-palette O minecraft:red_carpet
+palette O minecraft:red_wool
 palette P minecraft:black_concrete
 palette Q minecraft:lime_concrete
 palette R minecraft:light_blue_concrete
@@ -1651,7 +1651,7 @@ AABBCABBBCAAAABC
 AABCCCCCBBBBBBBA
 ABACBBBCAABCACAB
 ABBBBBCABABBAABB
-BABCBABCBBABBAAB
+BABCBABCBBABOOAB
 CAABBCBCABCBABCB
 BAACCBCABBBCCCCC
 BBBAABBBABACCABB
@@ -1668,7 +1668,7 @@ w..............e
 w..............e
 #....M.....NENE#
 #..JH..........#
-#...J.......OO.#
+#...J..........#
 #.PP...........#
 #..........NENE#
 ######ssss######
@@ -1685,7 +1685,7 @@ w..............e
 w..............e
 #....Z.........#
 #..........NENE#
-S...b........h.S
+S...b..........S
 #.P........NENE#
 #..............#
 ###Q##ssss#Q#i##
@@ -1702,7 +1702,7 @@ w..............e
 w..............e
 #....l.........#
 #..............#
-Q..........NENEQ
+Q..........NZNEQ
 S.m............R
 #..............#
 ##QVS#ssss#VS###
