@@ -1,14 +1,19 @@
-# See "How to fill a Floor" in docs/adr/0004.
+# The Bosses of Floor 6. See "How to fill a Floor" in docs/adr/0004.
 
-boss ghost_bandits_6 entity=crawlmode:hollow_king name="The Hollow King of Thieves" health=2400 damage=7 tier=gold reveals=true bar=blue signature=shell_game_6
-phase ghost_bandits_6 from=100 ability=shell_game_6 ability=kings_hand_6 ability=kings_coins_6
-phase ghost_bandits_6 from=50 ability=shell_game_6 ability=kings_flourish_6 ability=kings_hand_6 ability=kings_coins_6 pace=125
+boss hothouse_hungry_beds entity=crawlmode:hothouse_prize_specimen name="The Prize Specimen" health=2400 damage=7 tier=gold reveals=true bar=green signature=hothouse_prize_roots
+phase hothouse_hungry_beds from=100 ability=hothouse_prize_roots ability=hothouse_prize_bite ability=hothouse_prize_seeds
+phase hothouse_hungry_beds from=60 ability=hothouse_prize_roots ability=hothouse_prize_bite ability=hothouse_prize_seeds ability=hothouse_prize_nectar summon=hothouse_cutting summon=hothouse_cutting pace=115
+phase hothouse_hungry_beds from=30 ability=hothouse_prize_roots ability=hothouse_prize_bite ability=hothouse_prize_nectar pace=135
 
-boss wild_beasts_6 entity=crawlmode:mother_of_tusks name="Mother of Tusks" health=2250 damage=6 tier=gold bar=green signature=rockfall_6
-phase wild_beasts_6 from=100 ability=rockfall_6 ability=tusk_upheaval_6 ability=trample_down_6 ability=boulder_fling_6
-phase wild_beasts_6 from=50 ability=rockfall_6 ability=trample_down_6 ability=tusk_upheaval_6 ability=boulder_fling_6 summon=tusk_cub_6 summon=tusk_cub_6 pace=125
+boss hothouse_damp_order entity=crawlmode:hothouse_his_dampness name="His Dampness" health=2300 damage=7 tier=gold bar=purple signature=hothouse_deep_breath
+phase hothouse_damp_order from=100 ability=hothouse_deep_breath ability=hothouse_damp_ring ability=hothouse_damp_blessing
+phase hothouse_damp_order from=50 ability=hothouse_deep_breath ability=hothouse_damp_toll ability=hothouse_damp_ring ability=hothouse_damp_blessing summon=hothouse_altar_boy summon=hothouse_altar_boy pace=125
 
-boss ash_cult_6 entity=crawlmode:pale_prophet name="The Pale Prophet" health=1875 damage=11 tier=midnight bar=purple signature=last_light_6
-phase ash_cult_6 from=100 ability=prophets_embers_6 ability=last_light_6 ability=prophets_ash_6
-phase ash_cult_6 from=60 ability=last_light_6 ability=prophets_toll_6 ability=prophets_ash_6 ability=prophets_embers_6 summon=prophets_wick_6 summon=prophets_wick_6 pace=115
-phase ash_cult_6 from=25 ability=last_light_6 ability=prophets_toll_6 ability=prophets_ash_6 ability=prophets_embers_6 pace=130
+boss hothouse_glass_keepers entity=crawlmode:hothouse_grand_collector name="The Grand Collector" health=2000 damage=9 tier=midnight bar=yellow signature=hothouse_under_glass
+phase hothouse_glass_keepers from=100 ability=hothouse_under_glass ability=hothouse_pinning ability=hothouse_net_sweep
+phase hothouse_glass_keepers from=60 ability=hothouse_under_glass ability=hothouse_pinning ability=hothouse_net_sweep ability=hothouse_net_leap summon=hothouse_exhibit summon=hothouse_exhibit pace=115
+phase hothouse_glass_keepers from=25 ability=hothouse_under_glass ability=hothouse_pinning ability=hothouse_net_leap ability=hothouse_net_sweep pace=130
+
+trophy hothouse_hungry_beds crawlmode:grassroots_movement
+trophy hothouse_damp_order crawlmode:final_verdict
+trophy hothouse_glass_keepers crawlmode:glass_ceiling

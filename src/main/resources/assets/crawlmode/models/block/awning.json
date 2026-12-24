@@ -1,0 +1,101 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "crawlmode:block/awning",
+    "cloth": "crawlmode:block/awning",
+    "hem": "crawlmode:block/valance"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        8,
+        0
+      ],
+      "to": [
+        16,
+        9,
+        16
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          0
+        ],
+        "axis": "x",
+        "angle": 22.5
+      },
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        -2.5,
+        14.9
+      ],
+      "to": [
+        16,
+        2.5,
+        14.9
+      ],
+      "faces": {
+        "south": {
+          "texture": "#hem",
+          "uv": [
+            0,
+            0,
+            16,
+            5
+          ]
+        },
+        "north": {
+          "texture": "#hem",
+          "uv": [
+            0,
+            0,
+            16,
+            5
+          ]
+        }
+      }
+    }
+  ]
+}

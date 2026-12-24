@@ -1,308 +1,560 @@
-// Floor 3 templates: villages (open, no hostile spawns, decorative shops) and ruins (crumbling walls,
-// open to the sky) joined by ruined roads. Generated once from a script, now hand-editable data.
-name village_square
+// The Hothouse: glasshouses left to themselves. slime_block is a spring leaf, cave_vines are ropes of berries to climb.
+name hothouse_palm_court
 role village
-height 6
-palette # minecraft:cobblestone
-palette G minecraft:grass_block
-palette P minecraft:dirt_path
-palette O minecraft:oak_planks
-palette S minecraft:spruce_planks
-palette f minecraft:oak_fence
-palette R minecraft:red_wool
-palette B minecraft:blue_wool
-palette Y minecraft:yellow_wool
-palette W minecraft:white_wool
-palette H minecraft:hay_block
-palette L minecraft:lantern
-palette g minecraft:glass_pane
-palette l minecraft:oak_log
-palette p minecraft:potted_poppy
-palette m minecraft:melon
-palette u minecraft:pumpkin
-palette c minecraft:cobblestone
-palette a minecraft:oak_slab
-palette r minecraft:poppy
-palette d minecraft:dandelion
+height 12
+walls 6
+palette # minecraft:mossy_stone_bricks
+palette A minecraft:smooth_stone
+palette B minecraft:polished_andesite
+palette C minecraft:polished_diorite
+palette D minecraft:moss_block
+palette E minecraft:chiseled_stone_bricks
+palette F minecraft:decorated_pot
+palette G minecraft:bookshelf
+palette H minecraft:spruce_planks
+palette I minecraft:terracotta
+palette J minecraft:podzol
+palette K minecraft:mossy_stone_brick_slab[type=top]
+palette L minecraft:spruce_stairs[facing=south]
+palette M minecraft:white_concrete
+palette N minecraft:fern
+palette O minecraft:stripped_jungle_log[axis=y]
+palette P minecraft:potted_fern
+palette Q minecraft:potted_pink_tulip
+palette R minecraft:spruce_slab[type=bottom]
+palette S minecraft:jungle_leaves[persistent=true,distance=1]
+palette T minecraft:lantern[hanging=true]
+palette U minecraft:glass
+palette V minecraft:iron_chain[axis=y]
+palette W minecraft:flowering_azalea_leaves[persistent=true,distance=1]
 layer 0
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-PPPPPPPPPPPPPPPP
-PPPPPPPPPPPPPPPP
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
+AABCABCBBCAACBAC
+BBBBCBCBBACCABAC
+AACBCAABBBAACBBA
+CCCBABCBBAABCBAA
+AABAABADDCAABBBB
+BAAACBCBBBCCAACC
+ABCACAABBAAAAABA
+BBBBDBBBBDBBBBDB
+BBBBDBBBBDBBBBDB
+BCABCABDDABCABBA
+AABBBCBBBAAAACAC
+CBABBAABBACBAAAA
+ACCBCCBBBBACAABC
+BACBCABBBBAABAAC
+ABABBCADDACBBABA
+CBAABCABBACAAACC
 layer 1
+E..............E
+..........FGHH..
+..III...........
+..IJI......t....
+..III....BKKKKB.
 ................
 ................
-..........lOOOl.
-...ccc....O...O.
-...c.c....O...O.
-...ccc....lO.Ol.
-......f.....a...
 ................
 ................
-....a....f.t....
-..lO.l.....rrd..
-..O..O..........
-..O..O..........
-..lOOl..........
 ................
 ................
+..III......III..
+..IJI......IJI..
+..IIIL....LIII..
+................
+E..............E
 layer 2
+M..............M
+..........FGGG..
+..N.............
+...O............
+....N.....P..Q..
 ................
 ................
-..........lOOgl.
-...f.f....O...O.
-..........O...g.
-...f.f....lO.gl.
-......f.........
 ................
 ................
-.........f......
-..lO.l..........
-..O..O..........
-..O..O..........
-..lOOl..........
 ................
 ................
+..N........N....
+...O........O...
+....N........N..
+................
+M..............M
 layer 3
+M..............M
+..........RRRR..
+..........RRRR..
+...O............
 ................
 ................
-..........lOOOl.
-...f.f....O...O.
-..........O...O.
-...f.f....lOOOl.
-......f.........
 ................
 ................
-.........f......
-..lOOl..........
-..O..O..........
-..O..O..........
-..lOOl..........
 ................
 ................
+................
+................
+...O........O...
+................
+................
+M..............M
 layer 4
+M..............M
 ................
 ................
-..........SSSSS.
-...aaa....SSSSS.
-...aaa....SSSSS.
-...aaa....SSSSS.
-......L.........
+...O............
 ................
 ................
-.........L......
-..SSSS..........
-..SSSS..........
-..SSSS..........
-..SSSS..........
+................
+................
+................
+................
+................
+................
+...O........O...
+................
+................
+M..............M
+layer 5
+M..............M
+................
+................
+...O............
+................
+................
+................
+................
+................
+...S........S...
+.S...S....S...S.
+................
+S..O..S..S..O..S
+................
+.S...S....S...S.
+M..S........S..M
+layer 6
+E..S...........E
+.S...S..........
+................
+S..O..S.T.......
+................
+.S...S..........
+...S............
+................
+....T.......T...
+................
+...S........S...
+..SSS......SSS..
+.SSSSS..T.SSSSS.
+..SSS......SSS..
+...S........S...
+E..............E
+layer 7
+MUUSSMUUUUMUUUUM
+M..SS..........M
+M.SSS..........M
+MSSSSS..V......M
+M.SSS..........M
+M..S..........SS
+M..............M
+M..............M
+M...V.......V..M
+M..............M
+M..............M
+M..............M
+W.......V......M
+SS.............M
+SS.............M
+MSUUUMUUUUMUUUUM
+layer 8
+................
+MUSUUMUUUUMUUUUM
+MUSUUMUUUUMUUUUM
+U..............U
+U......S......SS
+U..............U
+U..............U
+U..............U
+U..............U
+U..............U
+U..............U
+U..............U
+SS.............U
+MUUUUMUUUUMUUUUM
+MUUUUMUUUUMUUUUM
+................
+layer 9
+................
+................
+................
+MUUUUMUUUUMUUUUM
+MUUUUMUSUUMUUUUM
+U..............U
+U..............U
+U..............U
+U..............U
+U..............U
+U..............U
+MUUUUMUUUUMUUUUM
+MSSUUMUUUUMUUUUM
+................
+................
+................
+layer 10
+................
+................
+................
+................
+................
+MUUUUMUUSUMUUUUM
+MSUUUMUUUUMUUUUM
+U..............U
+U..............U
+MUUUUMUUUUMUUUUM
+MUUUUMUUUUMUUUUM
+................
+................
+................
+................
+................
+layer 11
+................
+................
+................
+................
+................
+................
+................
+MMMMMMMMMMSMMMMM
+MSSMMMMMMMMMMMMM
+................
+................
+................
+................
+................
 ................
 ................
 ---
-name village_market
+name hothouse_potting_market
 role village
-height 6
-palette # minecraft:cobblestone
-palette G minecraft:grass_block
-palette P minecraft:dirt_path
-palette O minecraft:oak_planks
-palette S minecraft:spruce_planks
-palette f minecraft:oak_fence
-palette R minecraft:red_wool
-palette B minecraft:blue_wool
-palette Y minecraft:yellow_wool
-palette W minecraft:white_wool
+height 12
+walls 6
+palette # minecraft:mossy_stone_bricks
+palette A minecraft:smooth_stone
+palette B minecraft:polished_andesite
+palette C minecraft:polished_diorite
+palette D minecraft:moss_block
+palette E minecraft:chiseled_stone_bricks
+palette F minecraft:spruce_planks
+palette G minecraft:stripped_spruce_wood
 palette H minecraft:hay_block
-palette L minecraft:lantern
-palette g minecraft:glass_pane
-palette l minecraft:oak_log
-palette p minecraft:potted_poppy
-palette m minecraft:melon
-palette u minecraft:pumpkin
-palette c minecraft:cobblestone
-palette a minecraft:oak_slab
-palette r minecraft:poppy
-palette d minecraft:dandelion
+palette I minecraft:coarse_dirt
+palette J minecraft:terracotta
+palette K minecraft:white_concrete
+palette L minecraft:stripped_spruce_log[axis=y]
+palette M minecraft:spruce_fence
+palette N minecraft:decorated_pot
+palette O minecraft:potted_cactus
+palette P minecraft:potted_red_tulip
+palette Q minecraft:pumpkin
+palette R minecraft:melon
+palette S minecraft:carved_pumpkin[facing=south]
+palette T minecraft:potted_blue_orchid
+palette U minecraft:potted_allium
+palette V minecraft:potted_azalea_bush
+palette W minecraft:potted_bamboo
+palette Y minecraft:potted_fern
+palette Z minecraft:lime_wool
+palette b minecraft:white_wool
+palette h minecraft:yellow_wool
+palette i minecraft:pink_wool
+palette j minecraft:lantern[hanging=true]
+palette l minecraft:glass
+palette m minecraft:iron_chain[axis=y]
+palette o minecraft:azalea_leaves[persistent=true,distance=1]
 layer 0
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-PPPPPPPPPPPPPPPP
-PPPPPPPPPPPPPPPP
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
+AABCABCBBCAACBAC
+BBBBCBCBBACCABAC
+AACBCAABBBAACBBA
+CCCBABCBBAABCBAA
+AABAABADDCAABBBB
+BAAACBCBBBCCAACC
+ABCACAABBAAAAABA
+BBBBDBBBBDBBBBDB
+BBBBDBBBBDBBBBDB
+BCABCABDDABCABBA
+AABBBCBBBAAAACAC
+CBABBAABBACBAAAA
+ACCBCCBBBBACAABC
+BACBCABBBBAABAAC
+ABABBCADDACBBABA
+CBAABCABBACAAACC
 layer 1
+E..............E
+................
+.FFFFF....FFFFF.
+................
+.FGFGF....GFGFG.
 ................
 ................
 ................
 ................
-.f..f.....f..f..
-.OOOO.....OOOO..
-......f..f.t....
 ................
 ................
-......f..f......
-.OOOO.....OOOO..
-.f..f.....f..f..
-................
-................
-................
-................
+.FGFGF....FFFFF.
+............t...
+.FFFFF........H.
+..........IJIIJ.
+E..............E
 layer 2
+K..............K
+................
+.L...L....L...L.
+................
+.MNOPM....MQRSM.
 ................
 ................
 ................
 ................
-.f..f.....f..f..
-.Hump.....umpH..
-......f..f......
 ................
 ................
-......f..f......
-.pHum.....Hupm..
-.f..f.....f..f..
+.MTUVM....N...W.
 ................
-................
-................
-................
+.L...L..........
+...........NJNH.
+K..............K
 layer 3
+K..............K
+................
+.L...L....L...L.
+................
+.M...M....M...M.
 ................
 ................
 ................
 ................
-.f..f.....f..f..
+................
+................
+.M...M..........
+................
+.L...L..........
+.............Y..
+K..............K
+layer 4
+K..............K
+................
+.ZbZbZ....bhbhb.
+.ZbZbZ....bhbhb.
+.ZbZbZ....bhbhb.
+................
+................
+................
+................
+................
+................
+.ibibi..........
+.ibibi..........
+.ibibi..........
+................
+K..............K
+layer 5
+K..............K
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+K..............K
+layer 6
+E..............E
+................
+........j.......
+................
+................
+................
+................
+............j...
+...j............
+................
+................
+................
+................
+........j.......
+................
+E..............E
+layer 7
+KKKKKKKKKKKKKKKK
+l..............l
+l.......m......l
+l..............l
+l..............l
+K..............K
+l..............o
+l...........m..l
+l..m...........l
+l..............l
+K..............K
+l..............l
+l..............l
+l.......m......l
+l..............l
+KKKKKKKKKKKKKKKK
+layer 8
+.KKllllllllllKK.
+.ll..........ol.
+.ll.....m....ll.
+.ll..........ll.
+.ll..........ll.
+.KK..........KK.
+.ll..........ll.
+.ll..........ll.
+.ll..........ll.
+.ll..........ll.
+.KK..........KK.
+.ll..........ll.
+.ll..........lo.
+.ll.....m....ll.
+.ll.....o....ll.
+.KKlllloollllKK.
+layer 9
+...KKllllllKK...
+...ll......ll...
+...ll...m..ll...
+...ll.o....ll...
+...ll......ll...
+...KK......KK...
+...ll......ll...
+...ll......ll...
+...ll......ll...
+...ll......ll...
+...KK......KK...
+...ll......ll...
+...ll.....oll...
+...ll...m..ll...
+...ll......ll...
+...KKllllllKK...
+layer 10
+.....KKllKK.....
+.....ll..ll.....
+.....ll.mll.....
+.....lo..ll.....
+.....ll..ll.....
+.....KK..KK.....
+.....ll..ll.....
+.....ll..ll.....
+.....ll..ll.....
+.....ol..ll.....
+.....KK..KK.....
+.....ll..ll.....
+.....ll..lo.....
+.....ll.mll.....
+.....ll..ll.....
+.....KKllKK.....
+layer 11
+.......KK.......
+.......KK.......
+.......KK.......
+.......Ko.......
+.......KK.......
+.......KK.......
+.......KK.......
+.......KK.......
+.......KK.......
+.......KK.......
+.......KK.......
+.......KK.......
+.......oK.......
+.......oK.......
+.......KK.......
+.......KK.......
+---
+name hothouse_orangery
+role village
+height 12
+walls 6
+palette # minecraft:mossy_stone_bricks
+palette A minecraft:white_terracotta
+palette B minecraft:polished_andesite
+palette C minecraft:moss_block
+palette D minecraft:chiseled_stone_bricks
+palette E minecraft:hay_block
+palette F minecraft:orange_glazed_terracotta
+palette G minecraft:potted_orange_tulip
+palette H minecraft:spruce_stairs[facing=west]
+palette I minecraft:spruce_stairs[facing=east]
+palette J minecraft:orange_terracotta
+palette K minecraft:white_concrete
+palette L minecraft:oak_log[axis=y]
+palette M minecraft:honey_block
+palette N minecraft:cake
+palette O minecraft:oak_leaves[persistent=true,distance=1]
+palette P minecraft:lantern[hanging=true]
+palette Q minecraft:honeycomb_block
+palette R minecraft:iron_chain[axis=y]
+palette S minecraft:glass
+palette T minecraft:flowering_azalea_leaves[persistent=true,distance=1]
+layer 0
+ABABABABBBABABAB
+BABABABBBABABABA
+ABABABABBBABABAB
+BABABABBBABABABA
+ABABABACCBABABAB
+BABABABBBABABABA
+ABABABABBBABABAB
+BBBBCBBBBCBBBBCB
+BBBBCBBBBCBBBBCB
+BABABABCCABABABA
+ABABABABBBABABAB
+BABABABBBABABABA
+ABABABABBBABABAB
+BABABABBBABABABA
+ABABABACCBABABAB
+BABABABBBABABABA
+layer 1
+D..............D
+..............E.
+..............E.
+...F.G......F...
+.H............I.
+.H.G........t.I.
+..........AJAJA.
+................
+................
+................
+.H..........G.I.
+.H............I.
+...F......G.F...
+................
+................
+D..............D
+layer 2
+K..............K
+..............E.
+..............E.
 ...L........L...
-......f..f......
 ................
 ................
-......f..f......
+..........G..MN.
+................
+................
+................
+................
+................
 ...L........L...
-.f..f.....f..f..
 ................
 ................
-................
-................
-layer 4
-................
-................
-................
-................
-.RWRW.....RWRW..
-.RWRW.....RWRW..
-......L..L......
-................
-................
-......L..L......
-.RWRW.....RWRW..
-.RWRW.....RWRW..
-................
-................
-................
-................
----
-name village_farmstead
-role village
-height 6
-palette # minecraft:cobblestone
-palette G minecraft:grass_block
-palette P minecraft:dirt_path
-palette O minecraft:oak_planks
-palette S minecraft:spruce_planks
-palette f minecraft:oak_fence
-palette R minecraft:red_wool
-palette B minecraft:blue_wool
-palette Y minecraft:yellow_wool
-palette W minecraft:white_wool
-palette H minecraft:hay_block
-palette L minecraft:lantern
-palette g minecraft:glass_pane
-palette l minecraft:oak_log
-palette p minecraft:potted_poppy
-palette m minecraft:melon
-palette u minecraft:pumpkin
-palette c minecraft:cobblestone
-palette a minecraft:oak_slab
-palette r minecraft:poppy
-palette d minecraft:dandelion
-layer 0
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-PPPPPPPPPPPPPPPP
-PPPPPPPPPPPPPPPP
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-layer 1
-................
-.lOOOl..........
-.O...O..........
-.O...O....fHHfH.
-.lO.Ol....OOOO..
-...a.......t....
-......f.........
-................
-................
-................
-..........ff.ff.
-..........fmH.f.
-..........fH.uf.
-..........f.umf.
-..........fffff.
-................
-layer 2
-................
-.lgOOl..........
-.g...O..........
-.O...O....f..f..
-.lg.Ol....uHmu..
-................
-......f.........
-................
-................
-................
-................
-................
-................
-................
-................
-................
+K..............K
 layer 3
+K..............K
 ................
-.lOOOl..........
-.O...O..........
-.O...O....f..f..
-.lOOOl......L...
 ................
-......f.........
+...L........L...
 ................
 ................
 ................
@@ -311,17 +563,139 @@ layer 3
 ................
 ................
 ................
+...L........L...
 ................
+................
+K..............K
 layer 4
-................
-.SSSSS..........
-.SSSSS..........
-.SSSSS....RWRW..
-.SSSSS....RWRW..
-................
-......L.........
+K..............K
 ................
 ................
+...O........O...
+................
+................
+................
+................
+................
+................
+................
+................
+...O........O...
+................
+................
+K..............K
+layer 5
+K..............K
+................
+...O....P...O...
+..OQO......OQO..
+...O........O...
+................
+................
+................
+....P......P....
+................
+................
+...O........O...
+..OQO......OQO..
+...O....P...O...
+................
+K..............K
+layer 6
+D..............D
+................
+........R.......
+...O........O...
+................
+................
+................
+................
+....R......R....
+................
+................
+................
+...O........O...
+........R.......
+................
+D..............D
+layer 7
+KSSSSKSSSSKSSSSK
+O..............K
+OO......R......K
+K..............K
+K..............K
+K..............K
+K..............K
+K..............K
+K...R......R...K
+T..............K
+K..............K
+K..............K
+K..............K
+K.......R......K
+K..O...........K
+KSSOSTSSSSKSSSSK
+layer 8
+................
+KSSSSKSSSSKSSSSK
+KSSSSKSSSSKSSSSK
+S.............OS
+S..............S
+S..............S
+S..............S
+S..............S
+S..............S
+S..............S
+S..............S
+O..............S
+S..............S
+KSSSSKSSSSKSSSSK
+KSSSSKSSOSKSSSSK
+................
+layer 9
+................
+................
+................
+KSSSSKSSSSKSSSOO
+KSSSSKSSSSKSSSOK
+S.............OS
+SO.............O
+S..............S
+S..............S
+S..............S
+S..............S
+KSSSSKSSSSKSOSST
+KSSSSKSSSSKSSSSK
+................
+................
+................
+layer 10
+................
+................
+................
+................
+................
+KSSSSKSSSSKSSSOK
+KOSSSKSSSSKSSSSK
+S.O............S
+O..............S
+KSSSSKSSSSKSSSSK
+KSSSSKSSSSKSSSSK
+................
+................
+................
+................
+................
+layer 11
+................
+................
+................
+................
+................
+................
+................
+KOOKKKKKKKKKKKKO
+KKOKKKKKKKKKKKKK
 ................
 ................
 ................
@@ -330,250 +704,1042 @@ layer 4
 ................
 ................
 ---
-name village_lanes
+name hothouse_tea_lawn
 role village
-height 6
-palette # minecraft:cobblestone
-palette G minecraft:grass_block
-palette P minecraft:dirt_path
-palette O minecraft:oak_planks
-palette S minecraft:spruce_planks
-palette f minecraft:oak_fence
-palette R minecraft:red_wool
-palette B minecraft:blue_wool
-palette Y minecraft:yellow_wool
-palette W minecraft:white_wool
-palette H minecraft:hay_block
-palette L minecraft:lantern
-palette g minecraft:glass_pane
-palette l minecraft:oak_log
-palette p minecraft:potted_poppy
-palette m minecraft:melon
-palette u minecraft:pumpkin
-palette c minecraft:cobblestone
-palette a minecraft:oak_slab
-palette r minecraft:poppy
-palette d minecraft:dandelion
+height 12
+walls 6
+palette # minecraft:mossy_stone_bricks
+palette A minecraft:moss_block
+palette B minecraft:grass_block
+palette C minecraft:polished_andesite
+palette D minecraft:chiseled_stone_bricks
+palette E minecraft:pink_petals[flower_amount=4]
+palette F minecraft:azalea_leaves[persistent=true,distance=1]
+palette G minecraft:flowering_azalea_leaves[persistent=true,distance=1]
+palette H minecraft:spruce_slab[type=bottom]
+palette I minecraft:decorated_pot
+palette J minecraft:spruce_stairs[facing=west]
+palette K minecraft:spruce_fence
+palette L minecraft:spruce_stairs[facing=east]
+palette M minecraft:cherry_log[axis=y]
+palette N minecraft:white_concrete
+palette O minecraft:white_carpet
+palette P minecraft:cherry_leaves[persistent=true,distance=1]
+palette Q minecraft:lantern[hanging=true]
+palette R minecraft:glass
+palette S minecraft:iron_chain[axis=y]
 layer 0
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-PPPPPPPPPPPPPPPP
-PPPPPPPPPPPPPPPP
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
-GGGGGGGPPGGGGGGG
+ABAABAACCBAAAAAA
+AAAABBBCCBABAAAA
+BAABBBBCCAAAABAA
+ABABAAACCBAAAABB
+AAAABAAAAAAABAAB
+AAAABBBCCBBAAAAB
+AABBBAACCABBBBAA
+CCCCACCCCACCCCAC
+CCCCACCCCACCCCAC
+BBBAAAAAABAAAABA
+AABABAACCAABAAAA
+BAAAABBCCAAAABAB
+AAABABACCABABABB
+BABABAACCBABAABA
+ABBABAAAABBAAAAA
+AABAAABCCBBBBBBB
 layer 1
+D..............D
+.E...E....F..FG.
+...........H.I..
+............t...
+..JKL.....F...G.
+..........G..GF.
+.E..............
 ................
-.lOOOl....lOOOl.
-.O...O....O...O.
-.O...O....O...O.
-.O...O....lO.Ol.
-.lO.Ol......a...
-...a..f.........
 ................
 ................
-.........f......
-..t.........a...
-.OOOO.....lO.Ol.
-.f..f...r.O...O.
-........r.O...O.
-..........lOOOl.
-................
+.F.FFG..........
+...........JKL..
+.F.M.F..........
+.F.E.G..........
+.G.FGF........E.
+D..............D
 layer 2
-................
-.lgOOl....lgOOl.
-.g...O....g...O.
-.O...O....O...O.
-.O...g....lg.Ol.
-.lO.gl..........
-......f.........
+N..............N
 ................
 ................
-.........f......
 ................
-.pHmp.....lO.gl.
-.f..f.....O...O.
-..........O...g.
-..........lOOgl.
+...O............
 ................
+................
+................
+................
+................
+................
+............O...
+...M............
+................
+................
+N..............N
 layer 3
-................
-.lOOOl....lOOOl.
-.O...O....O...O.
-.O...O....O...O.
-.O...O....lOOOl.
-.lOOOl..........
-......f.........
+N..............N
 ................
 ................
-.........f......
 ................
-...L......lOOOl.
-.f..f.....O...O.
-..........O...O.
-..........lOOOl.
 ................
+................
+................
+................
+................
+................
+................
+...PP...........
+..PM............
+..P.P...........
+................
+N..............N
 layer 4
-................
-.SSSSS....SSSSS.
-.SSSSS....SSSSS.
-.SSSSS....SSSSS.
-.SSSSS....SSSSS.
-.SSSSS..........
-......L.........
+N..............N
 ................
 ................
-.........L......
 ................
-.RWRW.....SSSSS.
-.RWRW.....SSSSS.
-..........SSSSS.
-..........SSSSS.
 ................
+................
+................
+................
+................
+................
+...PP...........
+..PPPP..........
+.PPPPP..........
+.PPPP...........
+..PP............
+N..............N
+layer 5
+N..............N
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+..P.P...........
+...PP...........
+..PP............
+................
+N..............N
+layer 6
+D..............D
+................
+................
+........Q.......
+................
+................
+................
+................
+....Q.......Q...
+................
+................
+................
+........Q.......
+................
+................
+D..............D
+layer 7
+NNNNNNNNNNNPNNNN
+R..........P...R
+PP.............R
+R.......S......R
+R.............PP
+N..............N
+R..............R
+R..............R
+R...S.......S..R
+R..............R
+N..............N
+R..............R
+R.......S......R
+PP.............R
+R.....P.......PR
+NNNNNNPNNNNNNNPN
+layer 8
+.NNRRRRRRRRPRNN.
+.RR..........RR.
+.RRP.........RR.
+.RR.....S....RR.
+.RR..........RR.
+.NN..........NN.
+.RR..........RR.
+.RR..........RR.
+.RR..........RR.
+.RR..........RR.
+.NN..........NN.
+.RR..........RR.
+.RR.....S....RR.
+.RR..........RR.
+.RR..........RR.
+.PPRRRRRRRRRRGP.
+layer 9
+...NNRRRRRPPN...
+...PR.....PRR...
+...PP......RR...
+...RR...S..RR...
+...RR......RR...
+...NN......NN...
+...RR......RR...
+...RR......RR...
+...RR......RR...
+...RR......RR...
+...NN......NN...
+...RR......RR...
+...RR...S..RR...
+...RR......RR...
+...RR.PP...RR...
+...NNRPPRRRNN...
+layer 10
+.....NNRRNN.....
+.....RR..RR.....
+.....RR..RR.....
+.....RR.SRR.....
+.....RR..RR.....
+.....NN..NN.....
+.....RR..RR.....
+.....RR..RR.....
+.....RR..RR.....
+.....RR..RR.....
+.....NN..NN.....
+.....RR..RR.....
+.....RR.SRR.....
+.....RR..RR.....
+.....RR..RR.....
+.....NNPRNN.....
+layer 11
+.......NN.......
+.......NN.......
+.......NP.......
+.......NN.......
+.......NN.......
+.......NN.......
+.......NN.......
+.......NN.......
+.......NN.......
+.......NN.......
+.......NN.......
+.......NN.......
+.......NN.......
+.......NN.......
+.......NN.......
+.......NN.......
 ---
-name ruin_chapel
+name hothouse_jungle_bed
 role room
-height 8
-palette # minecraft:stone_bricks
-palette M minecraft:mossy_stone_bricks
-palette C minecraft:cracked_stone_bricks
-palette F minecraft:cobblestone
+height 15
+palette # minecraft:bricks
+palette A minecraft:smooth_stone
+palette B minecraft:polished_andesite
+palette C minecraft:andesite
+palette D minecraft:lime_terracotta
+palette E minecraft:slime_block
+palette F minecraft:white_concrete
 palette G minecraft:mossy_cobblestone
-palette D minecraft:coarse_dirt
-palette P minecraft:polished_andesite
-palette R minecraft:cobblestone
-palette V minecraft:cobweb
-palette B minecraft:stone_brick_slab
+palette H minecraft:moss_block
+palette I minecraft:podzol
+palette J minecraft:rooted_dirt
+palette K minecraft:mossy_stone_bricks
+palette L minecraft:mud_bricks
+palette M minecraft:water
+palette N minecraft:large_fern[half=lower]
+palette O minecraft:fern
+palette P minecraft:azalea
+palette Q minecraft:tall_grass[half=lower]
+palette R minecraft:jungle_leaves[persistent=true,distance=1]
+palette S minecraft:jungle_log[axis=y]
+palette T minecraft:cave_vines[age=25,berries=true]
+palette U minecraft:glass
+palette V minecraft:large_fern[half=upper]
+palette W minecraft:tall_grass[half=upper]
+palette Y minecraft:cave_vines_plant[berries=true]
+palette Z minecraft:lantern[hanging=true]
+palette b minecraft:cave_vines_plant[berries=false]
+palette h minecraft:iron_trapdoor[half=top]
+palette i minecraft:flowering_azalea_leaves[persistent=true,distance=1]
+palette j minecraft:decorated_pot
+palette l minecraft:iron_bars[north=false,south=true,east=false,west=false]
+palette m minecraft:iron_bars[north=true,south=true,east=false,west=false]
+palette o minecraft:iron_bars[north=true,south=false,east=false,west=false]
+palette p minecraft:iron_chain[axis=y]
 layer 0
-GFDFFGDGGFDGGFDG
-GGFDDFFGFGGFDGDD
-GFFGDFFFFFFFDFFD
-FFGFFFFGDFGGGFDF
-FFDDDGFFFFFFFFGF
-FFFDDGGGGFGGGFGF
-FGGGFFDFFGDGDFDF
-GDGGFDFGDFGFGGGF
-GGGGFGFFFFFDFGFG
-FDFGGFDFGDGFDDDF
-FGFFGFGFFFFGFFDF
-GGGDFFFGFFFGFFGF
-GFDFFFFDGFFDFFGF
-GFFGFDFFFGGGFFFG
-FFFFFGGFFGGGGFDD
-FFFFFFFFFDFFFGFG
+AAAAABACBAAABAAC
+AACCBCAAACACACAB
+BABCABBCABACABAA
+BCAABAABCACCCBAB
+BABAAABABAAAAACC
+AABACAAAAAAAABAC
+AACAAACAACAABAAA
+ABABBAAABABAAAAA
+AABBCAACADBACAAB
+AACABAABDEDABAAA
+ACAACAAABDABAAAC
+CAAAAAABACABBBAB
+CABAAABAABABBAAA
+AABAABAAABABCABC
+AACCAAAAAAABACBB
+AAAABCABCCAABACC
 layer 1
-C#C#C#nnnn##M##M
-#P............P#
-C..............#
-M...R....R.R...C
-#.R.P......P...#
-C...R.....R....M
-w.........R.R..e
+F#G##FnnnnF#G##F
+GHHIJK.....KJFH#
+#IHHJK.....KIHHL
+LHHHHK.....KHHHL
+#JHHHKK....KKKK#
+FKKKK........F.F
+w...K..........e
 w..............e
+w..............e
+w..........K.F.e
+F..........KKKKF
+LKKKKKKK.KKJHIHL
+GJIJKKMK..KHJIJL
+LHHHKKKK..KIIJH#
+GHHIK.....KHHIIL
+F####FssssF##G#F
+layer 2
+F####FnnnnF###GF
+GNOPO.......OFOL
+#PQOR.......RNO#
+LNNSN.......NNNG
+#P.OO..........#
+F............F.F
+w.........T....e
+w..............e
+w..............e
+w............F.e
+F..............F
+G..........NNNNG
+#P.O.......OSNR#
+LNSP.......PONO#
+#POO.......O.NQL
+F##G#FssssFL#L#F
+layer 3
+FUUFUFnnnnFUFUUF
+UV...........F.U
+U.W..........V.U
+FVVSV.......VVVF
+U..............U
+F............F.F
+w.........Y....e
+w..............e
+w..............e
+w............F.e
+F..............F
+U..........VVVVU
+F...........SV.F
+UVS..........V.U
+U............VWU
+FUUFUFssssFUFUUF
+layer 4
+FRRFRFFFFFFUFUUF
+RRR.R........F.R
+RR............RR
+RR.S........Z..F
+RR.............U
+F............F.F
+F.....T...b....F
+F...........Z..F
+F..............F
+F............F.F
+F..............F
+U..............U
+F.RR........S..F
+URS............U
+URRR...........U
+FURFUFFFFFFRFUUF
+layer 5
+FRRFRFUUUURUFUUF
+RR.........hhh.R
+R..........hhhRR
+F..S.......hhh.F
+U..........hhh.U
+R..........hhh.F
+U.....Y...Yhhh.U
+U..........hhh.U
+R....T.....hhh.U
+U..........hhh.U
+F..............F
+U.RR...........U
+RRRRR.......S..F
+URRRR..........U
+URRR..R...RR...U
+FURRUFRiRRRRFUUF
+layer 6
+FUURRFUUUUFUFUUF
+U..RR........j.R
+U..........l..RR
+RR.S....Z..m...F
+R..........m..RR
+F..........m...F
+U.....b...hm...U
+U..........m...U
+U..Z.Y.....o...U
+RR.............U
+R..............F
+R..............U
+FR.R....Z...S.RR
+U.RR...........U
+URR............i
+FUUFUFRRRUFURRUF
+layer 7
+FRUiURUUUUFUFUUF
+URRRRR........RR
+URRRR.........RR
+iRRSRR..p......F
+RRRRRR.........R
+RR.RR..........F
+U.....Y........U
+U..............U
+U..p.b.........U
+RR.............U
+R..............F
+R..............U
+RR......p...S.RR
+U..............U
+U.....Rii.....RU
+FUUFUFRiiUFURRRF
+layer 8
+FRFRRRFFFFFFFFFF
+FRRRRR........RR
+FRRRRRR........R
+FRRRRR..p......F
+RRRRRRR........F
+RRRRRR.........F
+F.R.R.b........F
+F..............F
+F..p.Y.........F
+RR.............F
+ii........RRRRRF
+R.........RRRR.F
+F.......p.RRSRRF
+F.........RRRRRF
+F.....R.R.R.RR.F
+FFFFFFRRRFFFRFFF
+layer 9
+FFFiRFFFFFFFFFFF
+F.RR.R......R..F
+FRRRRR........RF
+FRRRRR..p......F
+F.RRRR........RR
+FRRRRR.........F
+RR....R.......RR
+R..............F
+RR.p.R........RR
+R..........R.R.F
+RR........RRRR.F
+RR.......RRRRRRF
+F.......p.RRRRRF
+F........RRRRRRF
+F...RR.....RRRRF
+FFFiRRFFFFFFRFFF
+layer 10
+................
+FUUUUFUUUUFURRUF
+FUUUUFUUUUFURRRF
+U.RR....p....RRU
+U..............U
+U..............U
+R..............U
+R.............RR
+R..............U
+R..............U
+RR.........RR.RU
+R.........RRRRRU
+U.......p.RRRRRU
+FUUUUFUUUUFURRUF
+FUUUUFUUUUFURRRF
+................
+layer 11
+................
+................
+................
+FURUUFUUUUFUURRF
+FUU..FUUUUFURURR
+UR.............U
+U..............U
+RR............RR
+ii.............i
+RR.....R.......U
+R....R.........U
+RUURRRUUUUR..UUF
+FUUUUFUUUUFURUUF
+................
+................
+................
+layer 12
+................
+................
+................
+........p.......
+................
+FRU.UFUUUUFURURF
+FUUUUFUUUUFUUUUF
+U........R.....U
+RR.............U
+FRRUURURUUFUUUUF
+FUURURUUUUF.UUUF
+................
+........p.......
+................
+................
+................
+layer 13
+................
+................
+................
+................
+................
+................
+................
+RFFFFFFFFRRFFFFF
+FFFFFFFFFFFFFFFF
+................
+................
+................
+................
+................
+................
+................
+---
+name hothouse_lily_pond
+role room
+height 14
+palette # minecraft:bricks
+palette A minecraft:mossy_cobblestone
+palette B minecraft:polished_andesite
+palette C minecraft:smooth_stone
+palette D minecraft:clay
+palette E minecraft:moss_block
+palette F minecraft:sea_lantern
+palette G minecraft:white_concrete
+palette H minecraft:podzol
+palette I minecraft:rooted_dirt
+palette J minecraft:mud_bricks
+palette K minecraft:stone_brick_stairs[facing=south]
+palette L minecraft:stone_bricks
+palette M minecraft:mossy_stone_bricks
+palette N minecraft:water
+palette O minecraft:big_dripleaf_stem[facing=south,waterlogged=true]
+palette P minecraft:stone_brick_stairs[facing=east]
+palette Q minecraft:chiseled_stone_bricks
+palette R minecraft:big_dripleaf_stem[facing=west,waterlogged=true]
+palette S minecraft:stone_brick_stairs[facing=west]
+palette T minecraft:big_dripleaf_stem[facing=east,waterlogged=true]
+palette U minecraft:big_dripleaf_stem[facing=north,waterlogged=true]
+palette V minecraft:stone_brick_stairs[facing=north]
+palette W minecraft:mangrove_log[axis=y]
+palette Y minecraft:fern
+palette Z minecraft:blue_orchid
+palette b minecraft:large_fern[half=lower]
+palette h minecraft:big_dripleaf[facing=south,tilt=none]
+palette i minecraft:lily_pad
+palette j minecraft:mossy_stone_brick_wall
+palette l minecraft:big_dripleaf[facing=west,tilt=none]
+palette m minecraft:big_dripleaf[facing=east,tilt=none]
+palette o minecraft:big_dripleaf[facing=north,tilt=none]
+palette p minecraft:azalea
+palette q minecraft:glass
+palette r minecraft:large_fern[half=upper]
+palette u minecraft:cave_vines[age=25,berries=true]
+palette v minecraft:verdant_froglight
+palette x minecraft:cave_vines_plant[berries=false]
+palette z minecraft:mangrove_leaves[persistent=true,distance=1]
+palette 0 minecraft:mossy_stone_brick_slab[type=bottom]
+palette 1 minecraft:cave_vines_plant[berries=true]
+palette 2 minecraft:flowering_azalea_leaves[persistent=true,distance=1]
+palette 3 minecraft:lantern[hanging=true]
+palette 4 minecraft:iron_chain[axis=y]
+layer 0
+ABCCBCCBACBACCAC
+CCCCCCCACBCCACAC
+BBCCCBBACCBBCCCB
+CCCCBCCBCAACCCAB
+AACABCBBCCAACCCC
+CABACCDEEDCCABCC
+BCCACDDDDFDBBBCB
+CCAACEDEEDECBBCC
+AAACBEDEEDEACCAB
+CCBCCDFDDDDCBCCB
+BBCCCCDEEDBBBCBC
+CCACCBBBCACCABAB
+ACCCCCCACCACAACC
+CBCCCBCCCCBBCBAC
+BCBCCCACCBCCCACA
+CCAACCACAACAABCC
+layer 1
+G#A##GnnnnG#A##G
+AEEH........IEE#
+#H............EJ
+JE.....KK.....EJ
+#....LLLMLL....#
+G...LLNONNLM...G
+w...LNNNNNNL...e
+w..PLNNQQNRLS..e
+w..PMTNQQNNLS..e
+w...LNNNNNNM...e
+G...LLNNUNML...G
+J....MLLLML....J
+AI.....VV.....IJ
+JE............E#
+AEEH........EHHJ
+G####GssssG##A#G
+layer 2
+G####GnnnnG###AG
+AWYZ........YZYJ
+#Z............b#
+JZ............ZA
+#..............#
+G......hi......G
+w....ii..i.....e
+w......j..l....e
+w....m.........e
+w........i.....e
+G.......o......G
+A..............A
+#Z............p#
+JZ............Y#
+#ZbY........pZWJ
+G##A#GssssGJ#J#G
+layer 3
+GqqGqGnnnnGqGqqG
+qW.............q
+q.............rq
+G...........u..G
+q..............q
+G..............G
+w..............e
+w......v.......e
+w..............e
+w..............e
+G..............G
+q..............q
+G..u...........G
+q..............q
+q.r...........Wq
+GqqGqGssssGqGqqG
+layer 4
+GqqGqGGGGGGqGqqG
+qW.............q
+q..............q
+G...........x..G
+zz.............z
+G..............G
+G..............G
+G......0.......G
+G..............G
+G..............G
+G..............G
+zz.............q
+G..1...........G
+q..............q
+q.............Wq
+GqqGqGGGGGGqzqzG
+layer 5
+GqqGqGqqqz2qGqqG
+qWz......z.....q
+qz.............q
+zz..........1..z
+z..............q
+z.............zz
+q..............2
+q..............z
+q.............zz
+z..............q
+G..............G
+q..............q
+G..x...........G
+q..............q
+q...........z.Wq
+GqqGqGqqqqGqzzzG
+layer 6
+GqqGqGqqqqGqGqqG
+zzzz...........z
+qzzz..........zz
+zzz.........x..G
+q...3..........q
+G..............G
+z..............q
+z..............q
+q..............q
+z..............q
+z..............G
+zz.........3...q
+zz.1...........G
+zz...........zzq
+z............zWq
+GqqGqGqqqqGqGqqG
+layer 7
+GGGGGGGGGGGGGGGG
+zzz...........zz
+Gzz............G
+G...........1..G
+G...4..........G
+zz.............G
+G..............G
+G..............G
+G..............G
+z..............G
+G..............G
+zz.........4...G
+zz.x.........zzG
+G...........zzzG
+z...........zzzG
+GGGGGGGGGGGzG2GG
+layer 8
+GGGGGGGGGGGGGGGG
+Gz.............2
+zzz...........zz
+22..........z..G
+zz..4..........G
+G..............G
+z..............G
+zz.............G
+zz.............G
+zz...........z.G
+G..............G
+z..........4...G
+G..z...........G
+z.............zG
+G...........zzzG
+GGGGGGGGGzGGzGGG
+layer 9
+.GGqqqqqqqqqqGG.
+.zq..........qq.
+.qzz.........qq.
+.qq..........qz.
+.qq.4........qq.
+.GGz.........GG.
+.qq..........qq.
+.qq..........qq.
+.qq..........qq.
+.qq..........zq.
+.GG..........GG.
+.qq........4.qq.
+.qq..........qq.
+.qq..........qq.
+.qq.....z....qq.
+.GGqqqzqzqqqqGG.
+layer 10
+...GzqqqqqqGG...
+...qq......qq...
+...zz......qq...
+...qq......qq...
+...qz......zq...
+...zG.....zzG...
+...zq....z.zq...
+...zq......qq...
+...qq......qq...
+...qq......qq...
+...GG......GG...
+...qq.....zqq...
+...qq......qq...
+...qq......qq...
+...qq..z...qq...
+...GGqqzzqqGG...
+layer 11
+.....GGqqGG.....
+.....qq..qq.....
+.....qq..qq.....
+.....zq..zq.....
+.....qq..qq.....
+.....GG..zz.....
+.....qz..zq.....
+.....q...qq.....
+.....q...qq.....
+.....qq..qq.....
+.....GG..GG.....
+.....qq..qz.....
+.....qz..qq.....
+.....qq..qq.....
+.....qzzzqq.....
+.....G2zzGG.....
+layer 12
+.......GG.......
+.......GG.......
+.......GG.......
+.......GG.......
+.......GG.......
+.......GG.......
+.......GG.......
+........z.......
+.......z........
+........G.......
+.......GG.......
+.......GG.......
+.......GG.......
+.......GG.......
+.......zG.......
+.......GG.......
+---
+name hothouse_giant_pots
+role room
+height 15
+palette # minecraft:bricks
+palette A minecraft:coarse_dirt
+palette B minecraft:packed_mud
+palette C minecraft:smooth_stone
+palette D minecraft:lime_terracotta
+palette E minecraft:slime_block
+palette F minecraft:white_concrete
+palette G minecraft:terracotta
+palette H minecraft:moss_carpet
+palette I minecraft:orange_terracotta
+palette J minecraft:podzol
+palette K minecraft:red_terracotta
+palette L minecraft:mossy_stone_bricks
+palette M minecraft:potted_cactus
+palette N minecraft:water
+palette O minecraft:decorated_pot
+palette P minecraft:potted_fern
+palette Q minecraft:fern
+palette R minecraft:cave_vines[age=25,berries=true]
+palette S minecraft:potted_red_tulip
+palette T minecraft:glass
+palette U minecraft:cave_vines_plant[berries=false]
+palette V minecraft:brown_terracotta
+palette W minecraft:moss_block
+palette Y minecraft:rooted_dirt
+palette Z minecraft:acacia_leaves[persistent=true,distance=1]
+palette b minecraft:flowering_azalea_leaves[persistent=true,distance=1]
+palette h minecraft:cave_vines_plant[berries=true]
+palette i minecraft:rose_bush[half=lower]
+palette j minecraft:allium
+palette l minecraft:sunflower[half=lower]
+palette m minecraft:lantern[hanging=true]
+palette o minecraft:rose_bush[half=upper]
+palette p minecraft:sunflower[half=upper]
+palette q minecraft:acacia_log[axis=y]
+palette r minecraft:iron_chain[axis=y]
+layer 0
+ABABBCAACBABCAAA
+BBAACAAAAABAAABC
+CBCABCCAACBAACBA
+CAAACBBCABAAACBC
+CBCABBDBCBBAAAAA
+BBCBABEDBBAABCAA
+BBABAADBBAAACAAB
+BCBCCBBBCBCBBABA
+ABCCABBABBCBAABC
+ABAACBACBAABCBAB
+AABBABBACCACBBAA
+ABABABBCBAACCCBC
+ABCBBBCAACACCABA
+BACBBCBAACBCABCA
+BBAABABBAABCBACC
+BBAACABCAAABCBAA
+layer 1
+FGG##FnnnnF#GG#F
+G.GGG...H.IGGGG#
+#GGGGG...H...JGG
+GGGGGG...J..AJGG
+GGGGGG....IGGGGG
+F.GGG..........F
+w..............e
+w..............e
+w..............e
+w..............e
+FGG.......KKKKKF
+GGG....LLLKKKKKG
+G..M...LNLKKKKKG
+GO.....LLLKKKKK#
+GGO.P.....KKKKKG
+FG###FssssFGGGGF
+layer 2
+FG#GGFnnnnFG#GGF
+G.GGG.....IGGGGG
+GGGGGG.......JG#
+GGGGGG.......QGG
+#GGGGG....IGGGG#
+F.GGG..........F
 w..R...........e
 w..............e
-#......R.....R.#
-#...PR..R..P...#
-M..............C
-#..........R...C
-#P............PM
-##CCCMssss###MM#
-layer 2
-###MCCnnnnCCM#M#
-#P............P#
-M.V............M
-C..............#
-#...P......P...M
-#..............M
 w..............e
 w..............e
-w..............e
-w..............e
-M..............M
-#...P..........#
-#..............#
-#.V..........V.#
-MP............P#
-M##CC#ssss###C#M
+FG........KKKKKF
+G.........KKKKKG
+#.........KKKKKG
+G........PKKKKK#
+GS........KKKKKG
+F#GGGFssssFGGGGF
 layer 3
-C####Mnnnn#C####
-MP............PC
-C..............M
-M..............M
-C..............M
-M..............C
+FTTFTFnnnnFTFTTF
+TGGGGG....IGGGGT
+TGGGGG........GT
+FGGGGG........GF
+TGGGGG....IGGGGT
+FGGGGG.........F
+w..U...........e
 w..............e
 w..............e
 w..............e
-w..............e
-#..............M
-M..............#
-C..............C
-#..............M
-#P............P#
-#M#CM#ssss##MMM#
+F.........VVVVVF
+T.........VWWWVT
+F.........VWJYVF
+T.........VWWYVT
+T.........VVVVVT
+FTTFTFssssFTFTTF
 layer 4
-M..#C.M##.MC#CC#
-CP............P#
-#...............
-C...............
-...............M
-C..............#
-C...............
-#..............#
-#..............#
-M...............
-C...............
-...............C
-M...............
-#..............M
-...............#
-##.##C#M###.C###
+FTTFTFFFFFFTFTTF
+ZGGGGG.........T
+bGGGGG....IGGGGT
+FGGGGG....IGGGGF
+TGGGGG.........T
+FGGGGG.........F
+F..h...........F
+F..............F
+F..............F
+F..............F
+F..............F
+T...........ij.Z
+F..........l...F
+T..........Q.l.T
+T..............T
+FTTFTFFFFFFTFTTF
 layer 5
-.#C...##...##..#
-.P..............
-#...............
-................
-#..............#
-#...............
-...............M
-#...............
-M...............
-#..............M
-................
-................
-................
-#..............#
-C...............
-#.CM#.M#M#.#....
+FTTFTFbTbTZbFTTF
+ZIIIII..b..b...T
+TIJJJI.........T
+FIJJJI.........F
+TIJJJI.........T
+FIIIII.........F
+T..U...........b
+T..........m...T
+T...m..........T
+T..............T
+F..............F
+T...........o.bb
+F..........p...Z
+T............p.T
+T..............Z
+FTTFTFTTTTFTFTTF
 layer 6
-.........#......
-................
-...............#
-................
-................
-C...............
-................
-................
-................
-................
-#...............
-...............#
-...............M
-...............#
-................
-......#.#...M...
+FTTFTFTTTTFTFTTF
+T..............T
+T.Q............T
+F..qQ..........F
+T..Q...........T
+F..............F
+T..h...........T
+ZZ.........r...T
+ZZ..r...m......T
+T..............T
+F..............F
+T..............T
+F..............F
+T..............T
+T..............T
+FTTFTFTTTTFTFTTF
 layer 7
-..#.............
+FTTFTFTTTTFTFTTF
+T..............T
+T..............T
+F..q...........F
+T..............T
+F..............F
+Z..b...........T
+ZZ.........r...T
+T...r...r......T
+T..............T
+F..............F
+T..............T
+F..............F
+T..............T
+T..............T
+FTTFTFTTTTFTFTTF
+layer 8
+FFFFFFFFFFFFFFFF
+F..............F
+F..bb..........F
+F.bq...........F
+F.b.b..........F
+F..............F
+F..............F
+b..........r...F
+Z...r...r......F
+F..............F
+F..............F
+F..............F
+F..............F
+F..............F
+F.Z............F
+FFZFFFFFFFFFFFFF
+layer 9
+FFFFFFFFFFFFFZZF
+F..bb........ZZF
+F.bbbbZ........F
+Fbbbbb.........F
+Fbbbb..........F
+F.bb...........F
+F..............F
+F..........r...F
+F...r...r......F
+F..............F
+F..............F
+F..............F
+F..............F
+F..............F
+F..ZZ..........F
+FFFZZZFFFFFFFFFF
+layer 10
+................
+FTTZTFZTZTFTTTTF
+FTTTTFZTZZFTTTTF
+TZ.bb..........T
+T.bb...........T
+T..............T
+T..............T
+T..........r...T
+T...r...r......T
+T..............T
+T..............T
+T..............T
+T..............T
+FTTTTFTTTTFTTTTF
+FTTTTFTTTTFTTTTF
+................
+layer 11
+................
+................
+................
+FZTTTFTTTTFTTTTF
+FTTTTFTTTTFT..TF
+T..............T
+T..............T
+T..........r...T
+T...r...r......T
+T..............T
+T..............T
+FTTTTFTTTTFTTTTF
+FTTTTFTTTTFTTTTF
+................
+................
+................
+layer 12
+................
+................
+................
+................
+................
+FTTTTFTTTTFT.TTF
+FTTZTFTTTTFTTTTZ
+T..........r..ZZ
+T...r...r.Z...ZZ
+FTTTTFTTTTFTTTTF
+FTTTTFTTTTFTTTTZ
+................
+................
+................
+................
+................
+layer 13
 ................
 ................
 ................
@@ -581,818 +1747,1979 @@ layer 7
 ................
 ................
 ................
+FFFFFFFFFFFZFFFZ
+FFFFFFFFFFZFFFFZ
 ................
 ................
 ................
-...............#
 ................
-M...............
 ................
-......#.........
+................
+................
 ---
-name ruin_courtyard
+name hothouse_broken_dome
 role room
-height 8
-palette # minecraft:stone_bricks
-palette M minecraft:mossy_stone_bricks
-palette C minecraft:cracked_stone_bricks
-palette F minecraft:cobblestone
+height 16
+palette # minecraft:bricks
+palette A minecraft:smooth_stone
+palette B minecraft:polished_andesite
+palette C minecraft:andesite
+palette D minecraft:white_terracotta
+palette E minecraft:moss_block
+palette F minecraft:white_concrete
 palette G minecraft:mossy_cobblestone
-palette D minecraft:coarse_dirt
-palette P minecraft:polished_andesite
-palette R minecraft:cobblestone
-palette V minecraft:cobweb
-palette B minecraft:stone_brick_slab
+palette H minecraft:podzol
+palette I minecraft:mud_bricks
+palette J minecraft:glass
+palette K minecraft:quartz_pillar
+palette L minecraft:water
+palette M minecraft:rooted_dirt
+palette N minecraft:large_fern[half=lower]
+palette O minecraft:fern
+palette P minecraft:allium
+palette Q minecraft:firefly_bush
+palette R minecraft:short_grass
+palette S minecraft:oak_log[axis=y]
+palette T minecraft:blue_orchid
+palette U minecraft:pink_tulip
+palette V minecraft:pink_petals[flower_amount=3]
+palette W minecraft:birch_log[axis=y]
+palette Y minecraft:large_fern[half=upper]
+palette Z minecraft:iron_bars
+palette b minecraft:oak_leaves[persistent=true,distance=1]
+palette h minecraft:lantern
+palette i minecraft:birch_leaves[persistent=true,distance=1]
+palette j minecraft:flowering_azalea_leaves[persistent=true,distance=1]
+palette l minecraft:lantern[hanging=true]
+palette m minecraft:iron_chain[axis=y]
 layer 0
-FDGDDFDFGFGGGGGF
-DGGFFGGDFGFFGGFF
-FGDGDGGGFFGDGFFF
-FGGFDGFFFFGFDGGF
-DFDFFGGFFDFGFFDG
-FGGFFDFFFFFFGFFF
-GGGGGDDDFDFDGGGF
-GGFDFFDFGFFGGGFG
-FFFFGFFFFDFFDFFD
-GFGFDDGFFGFDGFGF
-FGDFFGDFFGGGGFGF
-DFGGGFGGFGFGGFFF
-FFFGGGGFGGGGFFFF
-FDFGFFFDFDFFGFGF
-DFGGGFFFDGGFFFDF
-GFFDFFGGGGFGDDDF
+AAAAABACBAAABAAC
+AACCBCAAACACACAB
+BABCABBCABACABAA
+BCAABAABCACCCBAB
+BABAAADDDDAAAACC
+AABACDEEEEDAABAC
+AACADEEEEEEDBAAA
+ABABDEEEEEEDAAAA
+AABBDEEEEEEDCAAB
+AACADEEEEEEDBAAA
+ACAACDEEEEDBAAAC
+CAAAAADDDDABBBAB
+CABAAABAABABBAAA
+AABAABAAABABCABC
+AACCAAAAAAABACBB
+AAAABCABCCAABACC
 layer 1
-MM####nnnn###CMM
-#P.............M
-#..............C
-#..............M
-#...#.#.M#.#...#
-M...#......M...M
+F#G##FnnnnF#G##F
+GEEH#........GG#
+#HEE#........GGI
+IEEE#....F.....I
+#####.....E.J..#
+F....K...EFE...F
+w....DDD...EJ..e
+w....DLD.......e
+w....DDD.......e
 w..............e
-w...M......M...e
-w...#.PPPPPM...e
-w...C......#...e
-M...M..........#
-#....M##.CC#...C
-#..............M
-M..............#
-#.............PM
-###CC#ssssM###C#
+F....K....K....F
+I####......####I
+GMHM#......#MHMI
+IEEE#......#HME#
+GEEH#......#EHHI
+F####FssssF##G#F
 layer 2
-M###C#nnnn#C##CC
-MP.............#
-C..............#
+F####FnnnnF###GF
+GNOP.........QGI
+#RST...........#
+I.UO...........G
 #..............#
-#........#.....#
-M..........#...M
+F....K...VFO...F
 w..............e
-w..........M...e
-w...#..P.......e
 w..............e
-#...#..........#
-C....#.........#
-#..............#
-#..............C
-C.............PC
-##M#C#ssss#MMMM#
+w..............e
+w..............e
+F....K....K....F
+G..............G
+#NOP........NOP#
+IRWT........RST#
+#.UO.........UOI
+F##G#FssssFI#I#F
 layer 3
-##M#M#nnnn##C#M#
-#P.............C
-#..............#
-#..............C
-C..............C
-#..............C
+FJJFJFnnnnFJFJJF
+JY.............J
+J.S............J
+F..............F
+J..............J
+F....K....Z....F
 w..............e
 w..............e
 w..............e
 w..............e
-#..............C
-M..............#
-#..............M
-#..............#
-#.............PC
-MMM#C#ssssMCM##C
+F....K....K....F
+J..............J
+FY..........Y..F
+J.W..........S.J
+J..............J
+FJJFJFssssFJFJJF
 layer 4
-.M##M.#M##..##M#
-MP.............M
-................
-...............M
-#..............#
-...............M
-...............#
-#...............
-#...............
-#..............#
-#..............C
-...............#
-#..............#
-#..............#
-#.............P#
-#####M.###CM#..#
+FJJFJFFFFFFJFbJF
+J............b.J
+J.S............J
+F..............F
+J..............J
+F....h.........F
+F..............F
+F..............F
+F..............F
+F..............F
+F....h....h....F
+J..............J
+F.ii...........F
+JiW..........S.J
+Jibi...........J
+FbbFbFFFFFFJFJJF
 layer 5
-.#.#.#.#.#M..#.M
-CP..............
-#..............C
-................
-................
-................
-...............C
-................
-...............#
-................
-................
-...............#
-................
-...............#
-#.............P.
-###.MM....#....#
+FJJFJFbbbJFJFJJF
+Jbb...bbb......J
+bbSb...........J
+b.bb...........F
+J..............J
+F..............F
+J..............J
+J..............J
+J..............J
+J..............J
+F..............F
+J.ii...........J
+Fiiii..........F
+Jiiii........S.J
+Jiiib..........J
+FbbbbFJJJJFJFJJF
 layer 6
-..#C.#.#C.......
-................
-................
-...............M
-................
-...............#
-................
-................
-................
-#..............C
-...............#
-...............M
-...............#
-...............#
-................
-#..##....M......
+FJJbJFbJJJFJFjJF
+Jbbbb........j.J
+Jbbb....l......J
+bbbbb..........F
+bb.b...........J
+b..............F
+bb.............J
+b..............J
+bbl............J
+b.............bb
+bb............bb
+b.............bb
+ji.i........j.jj
+jjii.........SjJ
+bii....bb...jj.b
+FJJFJFbbbJFJFJJF
 layer 7
-.......#........
+FFFFFFFFFFFFFFFF
+F.bb...........F
+Fbb.....m......F
+bb.b...........F
+bb.............F
+b..............F
+b..............F
+bb.............F
+bbm............F
+F..............b
+bb............bb
+b...........j.jb
+bb.........jjjjF
+b...........jjjF
+bb....bbb..jjjjb
+FFFFFFbbbFFFFFFF
+layer 8
+FFFFFFF..FFFFjFF
+FFFF........bFbF
+FFF.....m....FbF
+jF............bF
+b..............F
+bb.............F
+bb.............F
+................
+..m.............
+bb.............b
+bb............bb
+F..............j
+jb..........jjFF
+jbb.........jbbF
+bbbF..b.....FbFF
+FFFFFFb..FFFFFFF
+layer 9
+.....FbFbbF.....
+...FF......Fb...
+..F.b...m....F..
+.F............b.
+.F............F.
+bb............bb
+F..............F
+F..............F
+Fb.............F
+F.............bb
+F.............bb
+.F............F.
+.b............F.
+..b..........b..
+...FF......FF...
+.....FFFFFF.....
+layer 10
+.......bF.......
+....FFJJJJFF....
+...bb...m..JJ...
+..J..........J..
+.Fb..........JF.
+.F...........bb.
+.J............J.
+FJ............JF
+Fb............JF
+.J............J.
+.F............F.
+.FJ..........JF.
+..J..........J..
+...JJ......JJ...
+....FFJJJJFF....
+.......FF.......
+layer 11
+................
+.....FJJJJF.....
+...bbFJJJJFJJ...
+..JJJ......JJJ..
+..bJ........bJ..
+.FF..........bb.
+.Jb..........JJ.
+.Jb..........JJ.
+.bb..........JJ.
+.JJ..........JJ.
+.FF..........FF.
+..JJ........JJ..
+..JJJ......JJJ..
+...JJFJJJJFJJ...
+.....FJJJJF.....
+................
+layer 12
+................
+................
+.....FJJJJF.....
+...JJFJJJJbJJ...
+...JJF......b...
+..FFF.......bb..
+..bJ........JJ..
+..bJ........JJ..
+..bJ........JJ..
+..JJ........JJ..
+..FFF......FFF..
+...JJF....FJJ...
+...JJFJJJJFJJ...
+.....FJJJJF.....
+................
+................
+layer 13
+................
+................
+................
+.....FJJJJb.....
+....JFJ.........
+...FF.......b...
+...JJ.......J...
+...J........J...
+...J........J...
+...JJ......JJ...
+...FF......FF...
+....JFJ..JFJ....
+.....FJJJJF.....
+................
+................
+................
+layer 14
 ................
 ................
 ................
 ................
 ................
-................
-................
-................
-C...............
-................
-................
+.....FF.........
+.....FJ.........
+....JFJ.........
+....JFJ.........
+.....FJJJJF.....
+.....FFFFFF.....
+.......JJ.......
 ................
 ................
 ................
 ................
 ---
-name ruin_barracks
+name hothouse_mushroom_cellar
 role room
-height 8
-palette # minecraft:stone_bricks
-palette M minecraft:mossy_stone_bricks
-palette C minecraft:cracked_stone_bricks
-palette F minecraft:cobblestone
-palette G minecraft:mossy_cobblestone
-palette D minecraft:coarse_dirt
-palette P minecraft:polished_andesite
-palette R minecraft:cobblestone
-palette V minecraft:cobweb
-palette B minecraft:stone_brick_slab
+height 11
+palette # minecraft:mossy_stone_bricks
+palette A minecraft:mycelium
+palette B minecraft:podzol
+palette C minecraft:mossy_cobblestone
+palette D minecraft:packed_mud
+palette E minecraft:shroomlight
+palette F minecraft:stripped_dark_oak_log[axis=y]
+palette G minecraft:stone_bricks
+palette H minecraft:mushroom_stem
+palette I minecraft:moss_carpet
+palette J minecraft:dark_oak_log[axis=x]
+palette K minecraft:red_mushroom
+palette L minecraft:brown_mushroom
+palette M minecraft:brown_mushroom_block
+palette N minecraft:cave_vines[age=25,berries=true]
+palette O minecraft:red_mushroom_block
+palette P minecraft:cave_vines_plant[berries=true]
+palette Q minecraft:cave_vines_plant[berries=false]
+palette R minecraft:hanging_roots
+palette S minecraft:lantern[hanging=true]
+palette T minecraft:rooted_dirt
+palette U minecraft:iron_chain[axis=y]
+palette V minecraft:dark_oak_planks
+palette W minecraft:stripped_dark_oak_wood
 layer 0
-FGFFGDDGGDFGFGFF
-DGGGFGFFGFGFFGGG
-FFFDDFFFDGDGFFGF
-FFFFGDFFFFFDGGFG
-FGGFFFFDFDFFFDFD
-DFFDFFFGGFFFFFGG
-DFGFFGGDDFGFGDGF
-GFDDFGFFDFGGGGFF
-DFFFFFGGGFDFFGGG
-GGFFFGFGFFGFGDFG
-FFGGGGFFFGFDFFFG
-FFGFFFDFGGGFGGFF
-FDDFFDDGFGFFDFFG
-GFDFGGGDFFGFDGFF
-FGFGFFGFDFFGDGFG
-DFFFFFFGFFFFFFGG
+ABACCDABDBACDAAB
+CBBBDBAAABCBABCD
+DBDBCEDBADCBADBA
+DBAADCBDBCBBBDCD
+DBDACBDBDBCAAABB
+BCDBBCBACBAACDAB
+BCBBAABCCBAADAAB
+BDCDDBBEDBDBBABA
+ABDDBCBBEBDBBABD
+ACBADCADCAABDCAB
+ABBBBBCADDADBBAB
+BCACACBDBBADDDBD
+BCDCCBDAADADDABA
+CADCCDBAADEDBBDB
+CBBBBACCAACDCBDD
+CCAADBCDBBACDCBB
 layer 1
-C##C#Mnnnn####C#
-##............M#
-M.B..........B.C
-#..............M
-M..............#
-M##M#M....MMM#MM
-w..............e
-w..............e
-w..............e
-w..............e
-#MM#.#....M#M###
-M..............C
-M..............C
-C.B..........B.M
-#M............MC
-CC#MC#ssss#M##C#
-layer 2
-###M##nnnn###C##
-##............MM
-M.V..........V.#
-#..............#
-M..............C
-###.......MM.##M
-w..............e
-w..............e
-w..............e
-w..............e
-M#.#.M.....####M
-#..............#
-M..............#
-#.V..........V.#
-C#............M#
-##MC##ssss#C##M#
-layer 3
-##C###nnnn#M##MC
-##............MM
-#..............#
-M..............#
-#..............#
-#..............#
-w..............e
-w..............e
-w..............e
-w..............e
-#..............#
-M..............M
-#..............#
-#..............#
-M#............MC
-#M#M#CssssM##M#M
-layer 4
-....###M##CM..#M
-.#............MM
-#...............
-................
-#...............
-#..............#
+F#CG#FnnnnFG##CF
 C..............#
-...............M
-M...............
+C..............#
+#..H..I.....H..#
+G..............#
+FJJ..........JJF
+w..............e
+w..............e
+w..............e
+w..............e
+FJJ..........JJF
+#..............#
+C..H..I..I..H..#
+C..............G
+#..............#
+FGCCCFssssFGG#GF
+layer 2
+F##GGFnnnnF#CG#F
+#..............#
+G..............#
+#..H........E..C
+G..............G
+FK............LF
+w..............e
+w..............e
+w..............e
+w..............e
+F.L..........K.F
+C..............#
+C..H........H..G
+C..............#
+#..............#
+FCGC#FssssF##C#F
+layer 3
+F#G##FnnnnF#G#GF
+G..........MMM.G
+C.........MMMMM#
+G..H......MMMMM#
+C.........MMMMMC
+F..........MMM.F
+w..............e
+w..............e
+w..............e
+w..............e
+F..............F
+G..............C
+#..E........H..#
+C..............G
 #..............C
-M..............#
-M...............
+F#G##FssssFGC##F
+layer 4
+F#C#CFFFFFFC#G#F
+#..............G
+G..............#
+#..H...........G
+C..............#
+F..............F
+F..............F
+F.........N....F
+F....N.........F
+F..............F
+F.OOO..........F
+#OOOOO.........#
+#OOOOO......H..G
+GOOOOO.........#
+G.OOO..........C
+F##GGFFFFFF##CCF
+layer 5
+FGG##FCC#CF#GG#F
+C..O...........#
+#..............G
+CO.E.O.........G
+#..............#
+F..O...........F
+#..............#
+C.........P....#
+#....Q.........C
+#..............C
+F..............F
+#..............#
+C...........H..#
+#..............G
+G..............G
+FGCGCFCGG#F###GF
+layer 6
+F#GC#FG##GFC##CF
+#.OOO..........#
+COOOOO.........G
+COOOOO.........#
+#OOOOO.........#
+F.OOO....R.....F
+C..............#
+G.........Q....#
+G....P.........#
+#..............#
+F.....R.....M..F
+G..............#
+C.......S.M.E.MG
+C..............#
+#...........M..G
+FCCC#F##GGFGCCCF
+layer 7
+FC#CGFGGG#F##CCF
+#..............#
+#.......R......G
+C..............G
+C..............G
+F........T.....F
+#.....R........G
+C.........P....#
+#....Q.........C
+#..............C
+F.....T....MMM.F
+G.........MMMMMC
+C.......U.MMMMM#
+#......R..MMMMMG
+#..........MMM.C
+FCG##FG#CGF#C##F
+layer 8
+FG#G#F#CGCFCG##F
+C..............G
+C.......T......G
+C..............#
+C..............#
+F........T.....F
+G.....T........G
+G.........Q....#
+G....P.........#
+#.........R....#
+F.....T........F
+C..............#
+C.......U......G
+C......T.......#
 C..............C
-M..............M
-.#............##
-CM#C##M#..CM.###
-layer 5
-##M.#M..#.#.#M..
-...............M
-C..............#
-...............M
-M...............
-...............M
-...............#
-................
-................
-...............#
-C...............
-#..............#
-................
-M..............C
-................
-#.#...##..M.#.CM
-layer 6
-.........#.....#
-................
-................
-...............#
-................
-...............#
-................
-................
-................
-................
-#...............
-...............#
-#...............
-................
-................
-#M.....C....M.##
-layer 7
-.....C..........
-................
-................
-................
-................
-................
-................
-................
-................
-................
-................
-................
-................
-................
-................
-................
+F##G#FCCCCFG##GF
+layer 9
+################
+#VVVVWVVVVWVVVV#
+#VVVVWVVVVWVVVV#
+#VVVVWVVVVWVVVV#
+#VVVVWVVVVWVVVV#
+#WWWWWWWWWWWWWW#
+#VVVVWVVVVWVVVV#
+#VVVVWVVVVWVVVV#
+#VVVVWVVVVWVVVV#
+#VVVVWVVVVWVVVV#
+#WWWWWWWWWWWWWW#
+#VVVVWVVVVWVVVV#
+#VVVVWVVVVWVVVV#
+#VVVVWVVVVWVVVV#
+#VVVVWVVVVWVVVV#
+################
 ---
-name ruin_watch
+name hothouse_iron_gallery
 role room
-height 8
-palette # minecraft:stone_bricks
-palette M minecraft:mossy_stone_bricks
-palette C minecraft:cracked_stone_bricks
-palette F minecraft:cobblestone
-palette G minecraft:mossy_cobblestone
-palette D minecraft:coarse_dirt
-palette P minecraft:polished_andesite
-palette R minecraft:cobblestone
-palette V minecraft:cobweb
-palette B minecraft:stone_brick_slab
-layer 0
-FGFDFGGFGGFFFFGF
-FGFGDDGGDDGDFGGG
-FDFFFFDGFGGFGGGF
-FFFFFFGGGDGFGFGF
-GFDFDFFFGGFFGFFF
-GDGGGGDGFFDFFDGF
-FDGGDGGGFFFGDFFF
-DGGFGFGFFFFFFGGF
-FDFGFFFFDDGFFFFG
-FGGFFFGGFFFFFFFG
-FFDDFGFGGDFGFGDG
-FFGGGFFFFDFGFGDD
-DDFFFFGFFGGGGGFF
-GFFFFFGGGGGGGDFD
-GFFFDDFGGGGDDFGG
-DDDFGFDFFFGFFGFF
-layer 1
-C#M#C#nnnn#M#M#C
-#.........#M#MC#
-#.........#...##
-#.........#...#M
-#.........M#MMC#
-M..............#
-w....R....R....e
-w..............e
-w...R......R...e
-w...R.....RR...e
-#.R.......R....M
-#..............C
-#.R..RR......R.M
-#........R.R...#
-#PP............M
-CCM###ssss#M#C#C
-layer 2
-####M#nnnnCMMMC#
-#.........M#####
-C.............##
-#.............MM
-M.............CM
-#..............#
-w..............e
-w..............e
-w..............e
-w..............e
-#..............#
-#..............#
-#..............#
-M..V...........#
-#PP............#
-C#C###ssss####MC
-layer 3
-#M####nnnn#MCMC#
-M.........#M####
-C.............M#
-M.............#M
-M.............#C
-#..............M
-w..............e
-w..............e
-w..............e
-w..............e
-#..............#
-#..............#
-#..............#
-C..............M
-CPP............M
-#MM##MssssMMC#M#
-layer 4
-##M##M####.#M.M#
-M.........#M##C#
-..............C#
-#.............##
-..............#M
-#...............
-M..............#
-M..............#
-#...............
-...............M
-M..............#
-#..............M
-M..............#
-M..............C
-M...............
-CC#M##.#.#C##MC#
-layer 5
-####M.#..#.C..M#
-C..........C#M#.
-..............#.
-M...............
-..............M#
-M...............
-#..............M
-#..............C
-M...............
-M..............C
-...............C
-#..............M
-M..............#
-C...............
-#...............
-MC..##.#.#...#..
-layer 6
-.#...#.........#
-............#MM.
-................
-...............#
-................
-................
-................
-#...............
-................
-M..............#
-................
-................
-C...............
-#...............
-................
-....##.....M..#.
-layer 7
-.....M..........
-................
-................
-................
-................
-M...............
-................
-#...............
-................
-................
-................
-................
-................
-#...............
-................
-........#......#
----
-name ruin_crypt
-role stairwell_room
-height 8
-palette # minecraft:stone_bricks
-palette F minecraft:cobblestone
-palette C minecraft:cracked_stone_bricks
-palette P minecraft:polished_andesite
-palette L minecraft:lantern
-palette M minecraft:mossy_stone_bricks
+height 15
+palette # minecraft:bricks
 palette A minecraft:polished_andesite
-palette B minecraft:stone_bricks
-palette G minecraft:mossy_stone_bricks
-palette R minecraft:cracked_stone_bricks
-palette H minecraft:chiseled_stone_bricks
-palette S minecraft:stone_brick_stairs[facing=south]
-palette v minecraft:cobblestone_stairs[facing=south]
-palette ^ minecraft:cobblestone_stairs[facing=north]
-palette > minecraft:cobblestone_stairs[facing=east]
-palette < minecraft:cobblestone_stairs[facing=west]
+palette B minecraft:smooth_stone
+palette C minecraft:lime_terracotta
+palette D minecraft:slime_block
+palette E minecraft:moss_block
+palette F minecraft:white_concrete
+palette G minecraft:mossy_cobblestone
+palette H minecraft:mud_bricks
+palette I minecraft:spruce_planks
+palette J minecraft:birch_log[axis=y]
+palette K minecraft:rooted_dirt
+palette L minecraft:stone_brick_stairs[facing=east]
+palette M minecraft:stone_bricks
+palette N minecraft:iron_bars[east=true,west=true]
+palette O minecraft:potted_fern
+palette P minecraft:potted_azalea_bush
+palette Q minecraft:potted_red_tulip
+palette R minecraft:decorated_pot
+palette S minecraft:fern
+palette T minecraft:cave_vines[age=25,berries=true]
+palette U minecraft:glass
+palette V minecraft:cave_vines_plant[berries=true]
+palette W minecraft:azalea_leaves[persistent=true,distance=1]
 palette Y minecraft:lantern[hanging=true]
-palette % minecraft:mossy_cobblestone
-palette X minecraft:air
+palette Z minecraft:cave_vines_plant[berries=false]
+palette b minecraft:iron_trapdoor[half=top]
+palette h minecraft:potted_flowering_azalea_bush
+palette i minecraft:iron_bars[north=false,south=true,east=true,west=false]
+palette j minecraft:iron_bars[north=false,south=false,east=true,west=true]
+palette l minecraft:iron_bars[north=false,south=true,east=false,west=true]
+palette m minecraft:iron_bars[north=true,south=true,east=false,west=false]
+palette o minecraft:cherry_leaves[persistent=true,distance=1]
+palette p minecraft:iron_bars[north=true,south=false,east=true,west=false]
+palette q minecraft:iron_bars[north=true,south=false,east=false,west=true]
+palette r minecraft:iron_chain[axis=y]
 layer 0
-FFFFFFFFFFFFFFFF
-FFFAFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABCDCBABABABABA
+ABABCBABABABABAB
+BABABABABABABABA
+ABABABEEEEABABAB
+BABABAEABEBABABA
+ABABABEBAEABABAB
+BABABAEEEEBABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
 layer 1
-######nnnn######
-#FBXGFvvvvFFFFF#
-#FRSBFFFFFFFFFF#
-#FGFBFFFFFFFFFF#
-#FBFGFFFFFFFFFF#
-#FFFFFFFFFFFFFF#
-w>FFFFFFFFFFFF<e
-w>FFFFFFFFFFFF<e
-w>FFFFFFFFFFFF<e
-w>FFFFFFFFFFFF<e
-#FFFFFFFFFFFFFF#
-#FFFFFFFFFFFFFF#
-#FFFFFFFFFFFFFF#
-#FFFFFFFFFFFFFF#
-#FFFFF^^^^FFFFF#
-######ssss######
+F#G##FnnnnF#G##F
+G..............#
+#.F..F....F..F.H
+H..............H
+#..............#
+F.F.I......I.F.F
+w...I......I...e
+w......JE......e
+w......EK......e
+w..............e
+F.F..........F.F
+H....LMNNN.....H
+G..............H
+H.F..F....F..F.#
+G..............H
+F####FssssF##G#F
 layer 2
-######nnnn######
-#FB.BF....FFFFF#
-#FG.RFvvvvFFFFF#
-#FBSGFFFFFFFFFF#
-#FRFBFFFFFFFFFF#
-#FFFFFFFFFFFFFF#
-w.>FFFFFFFFFF<.e
-w.>FFFFFFFFFF<.e
-w.>FFFFFFFFFF<.e
-w.>FFFFFFFFFF<.e
-#FFFFFFFFFFFFFF#
-#FFFFFFFFFFFFFF#
-#FFFFFFFFFFFFFF#
-#FFFFF^^^^FFFFF#
-#FFFFF....FFFFF#
-######ssss######
+F####FnnnnF###GF
+G..............H
+#.F..F....F..F.#
+H..............G
+#..............#
+F.F.O......P.F.F
+w...Q......R...e
+w......JS......e
+w......SS...T..e
+w..............e
+F.F..........F.F
+G.....LMNN.....G
+#..............#
+H.F..F....F..F.#
+#..............H
+F##G#FssssFH#H#F
 layer 3
-######nnnn######
-#.G.B..........#
-#.B.G..........#
-#.B.R..........#
-#.G%B......P...#
-#..............#
+FUUFUFnnnnFUFUUF
+U..............U
+U.F..F....F..F.U
+F..............F
+U..............U
+F.F..........F.F
 w..............e
+w......J.......e
+w...........V..e
 w..............e
-w..............e
-w..............e
-#..............#
-#...P......P...#
-#..............#
-#..............#
-#..............#
-######ssss######
+F.F..........F.F
+U......LMN.....U
+F..............F
+U.F..F....F..F.U
+U..............U
+FUUFUFssssFUFUUF
 layer 4
-################
-#.BYG..........#
-#.B.B..........#
-#.G.B..........#
-#.B%G......P...#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#...P......P...#
-#..............#
-#..............#
-#..............#
-################
+FUWWUFFFFFFUFUWF
+U..W....Y.....WU
+U.F..F....F..F.W
+F..............F
+U..............U
+F.F..........F.F
+F..............F
+F......J......YF
+FY..........Z..F
+F..............F
+F.F..........F.F
+U.......LM.....U
+F..............F
+U.F..F....F..F.U
+U......Y....W..U
+FUUFUFFFFFFUWUWF
 layer 5
-################
-#.BBB..........#
-#.BBB..........#
-#.BBB..........#
-#.BHB......P...#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#...P......P...#
-#..............#
-#..............#
-#..............#
-################
+FUWFUFUUUUFUFUWF
+UbbbbbbbbbbbbbbW
+UbbbbbbbbbbbbbbW
+Fbb..........bbF
+Ubb..........bbU
+Fbb..........bbF
+Ubb..........bbW
+Ubb....J.....bbW
+Ubb.........EbbW
+Ubb..........bbU
+Fbb..........bbF
+Ubb......Lb..bbU
+Wbb.......b..bbF
+UbbbbbbbbbbbbbbU
+UbbbbbbbbbbbbbbU
+FUUFUFWWWUFUFUUF
 layer 6
-################
-#..............#
-#..............#
-#..............#
-#..........P...#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#...P......P...#
-#..............#
-#..............#
-#..............#
-################
+FUUFUFUUUUFUFUUF
+U.....O....h...U
+U.ij.jjjjjjjjl.U
+F.m..........m.F
+U.m..........mOU
+F.m..........m.F
+Uhm...o.o....m.U
+WWm....Jo....m.U
+WWm...oo.....m.U
+U.m..........mWW
+F.m..........m.F
+Uhm..........mOU
+F.m..........m.F
+WWpjjjjjjj.jjq.U
+WW..O.WW...h...W
+FUUFUFWWUUFWFUUF
 layer 7
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCLCCCCCCCCCCCCC
-CCCCCCCCCCCCLCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCLCCLCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCLCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
+FUUFUFUUUUFUFUUF
+U..............U
+U..............U
+F..............F
+U..........Y...U
+F.....o.o......F
+W....oooo......U
+U.....oooo.....U
+U...Yooooo.....U
+U......oo......U
+F..............F
+U..............U
+F..............F
+U.............WW
+U.....W.......WW
+FUUFUFWUUUFUFUUF
+layer 8
+FFoFFFFWFFFFFFFF
+F.o............F
+F..............F
+F..............F
+F..........r...F
+F..............F
+F.....oo.......F
+WW....ooo......F
+F...r..oo......F
+F..............F
+F..............W
+F..............F
+F..............W
+F..............F
+F.............WW
+FFFFFFFFFFFFFFFF
+layer 9
+FFFFFFFFFFFFFFFF
+F.............WW
+F..............F
+F..............F
+WW.........r...F
+F.W............F
+F............W.F
+F..............F
+F...r..........F
+F..............F
+WW.............F
+WW.............F
+F..............F
+F..............F
+F..............F
+FFFFFFFFFFFFFFFF
+layer 10
+.FFUUUUUUUUUUFF.
+.UU..........UU.
+.UU..........UU.
+.UU..........UU.
+.UU........r.UU.
+.FWW.........FF.
+.UU.........WWU.
+.UU..........WU.
+.UU.r........UU.
+.UU..........UU.
+.FF..........FF.
+.UU..........UU.
+.UU..........UU.
+.UU..........UU.
+.UU..........UU.
+.FFUUUUUUUUUUFW.
+layer 11
+...FFUUUUUUFF...
+...UU....W.WU...
+...UU......UU...
+...UU......UU...
+...UU......UU...
+...WW......FF...
+...UU......UW...
+...UU......UU...
+...UU......UW...
+...U.......UU...
+...F.......FF...
+...UU......UU...
+...UU......UU...
+...UU......UU...
+...UU......UU...
+...FFUUUUUUFF...
+layer 12
+.....FFUUFF.....
+.....UU..WU.....
+.....UU..UU.....
+.....UU..UU.....
+.....UU..UU.....
+.....FF..FF.....
+.....UU..UU.....
+.....UU..UU.....
+.....UU..UU.....
+.....UU..UU.....
+......F..FF.....
+.....UU..UU.....
+.....UU..UU.....
+.....UU..UU.....
+.....UU..UU.....
+.....FFUUFF.....
+layer 13
+.......FF.......
+.......FF.......
+.......WW.......
+.......FF.......
+.......FF.......
+.......FF.......
+.......FF.......
+.......FF.......
+.......FF.......
+.......FF.......
+.......FF.......
+.......FF.......
+.......FF.......
+.......FF.......
+.......FF.......
+.......WF.......
 ---
-name ruin_road
-role corridor
-height 6
-palette # minecraft:stone_bricks
-palette M minecraft:mossy_stone_bricks
-palette C minecraft:cracked_stone_bricks
-palette F minecraft:cobblestone
-palette G minecraft:mossy_cobblestone
-palette D minecraft:coarse_dirt
-palette P minecraft:polished_andesite
-palette R minecraft:cobblestone
-palette V minecraft:cobweb
-palette B minecraft:stone_brick_slab
+name hothouse_insectarium
+role room
+height 12
+palette # minecraft:dark_oak_planks
+palette A minecraft:polished_blackstone
+palette B minecraft:polished_andesite
+palette C minecraft:honeycomb_block
+palette D minecraft:stripped_spruce_log[axis=y]
+palette E minecraft:spruce_planks
+palette F minecraft:moss_block
+palette G minecraft:polished_blackstone_bricks
+palette H minecraft:water
+palette I minecraft:glass
+palette J minecraft:lantern
+palette K minecraft:fern
+palette L minecraft:bee_nest[facing=south]
+palette M minecraft:azalea
+palette N minecraft:resin_block
+palette O minecraft:sculk
+palette P minecraft:warped_roots
+palette Q minecraft:lily_pad
+palette R minecraft:dead_bush
+palette S minecraft:cobweb
+palette T minecraft:bone_block[axis=x]
+palette U minecraft:stripped_dark_oak_wood
+palette V minecraft:white_wall_banner[facing=west]
+palette W minecraft:white_wall_banner[facing=north]
+palette Y minecraft:ochre_froglight
+palette Z minecraft:lantern[hanging=true]
+palette b minecraft:dark_oak_leaves[persistent=true,distance=1]
+palette h minecraft:iron_chain[axis=y]
 layer 0
-FFDDDFDDDFFGFDGD
-DFDDFDFDDFFGGFDG
-DFGFFFFDDDDDFDFF
-FDDDGDFDDDGFFDGF
-DFFDFFDGDFFGDDDG
-GGFFFGDDGDDFFDFD
-DFFDDDGGDDGDDFFF
-GDFFDFFDFDFFDFGD
-DGDGDDDDGFFFDFFF
-FFFDDDGDFDDDFFDF
-FFDDFGGFFDFFDFDF
-DGDFGDDFFDFDFFDF
-FFDDFFFFDGDFDDGD
-GDDDDDGGDDFFGFGD
-DFGDFFFFDFFDFGFD
-GDFFFDDFFDFDFDDF
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABCCABABABA
+ABABABACCBABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
 layer 1
-M##MC#nnnnC###C#
-M#M#C#....#M####
-CMC#M#....#M#C#M
-##C#M#....M#MMCM
-###M#M....M#C##C
-MCMM##....#MMMM#
+D####DnnnnD####D
+#####....EE....#
+##FF#.......####
+##FF#.......#F##
+#####.......#F##
+D...........###D
 w..............e
 w..............e
 w..............e
 w..............e
-M#MMMM....#M#MM#
-M####M....M##CC#
-###M##....#MM#MM
-#####M....#####M
-##CMMM....C#CM#M
-MCM###ssss#C#M##
+D.###..........D
+#.#F#GGGG..#####
+#.#F#GHHG..#FF##
+#.###GGGG..#FF##
+#..........#####
+D####DssssD####D
 layer 2
-#M#C##nnnn#####M
-##MMM#....#C####
-##M##M....##C###
-#M##M#....M#M##M
-M#M##M....####MC
-####MM....CMC#M#
+D####DnnnnD####D
+#IIII.....J....#
+#IKCI.......III#
+#ILMI.......INI#
+#IIII.......INI#
+D...........IIID
 w..............e
 w..............e
 w..............e
 w..............e
-#####M....M##MMC
-##C###....##C#C#
-MC###M....###MCM
-M##M#M....MM#C##
-##CM##....M##MMM
-##M#CMssss#M####
+D.III..........D
+#.IOI......IIII#
+#.IPI.Q....IRSI#
+#.III......ISTI#
+#..........IIII#
+D####DssssD####D
 layer 3
-#M##C#nnnn###MM#
-##C#C#....M#MMM#
-MM#M#M....#C#MMM
-#M#M##....#M##M#
-#M#M#C....#M####
-MM##M#....CC##M#
+DUUUUDnnnnDUUUUD
+UIIII.........VU
+UI.LI.......IIIU
+UI..I.......I.IU
+UIIII.......I.IU
+D...........IIID
 w..............e
 w..............e
 w..............e
 w..............e
-M#####....##MMC#
-CM##MC....MMMM##
-C#MM#M....####MM
-###CM#....M#####
-M#M#M#....M#M#M#
-#C#CC#ssss###M#C
+D.III..........D
+U.I.I......IIIIU
+U.I.I......I..IU
+U.III......I.SIU
+UWWWW......IIIIU
+DUUUUDssssDUUUUD
 layer 4
-#C#C##nnnnMCC#MM
-##C###....#C#M##
-#M##MM....###M#M
-C#MC##....#####M
-####CM....##CMM#
-##MM##....MM##MC
-w..............e
-w..............e
-w..............e
-w..............e
-M#####....#M####
-###C##....#CMC##
-##CM##....##C#M#
-#MC##C....M####C
-M#####....M#M##M
-CMMM##ssss#M##CM
+D####DDDDDD####D
+#IIII..........#
+#I..I.......UUU#
+#I..I.......UYU#
+#IIII.......UUU#
+D...........UUUD
+D..............D
+D..............D
+D..............D
+D..............D
+D.UUU..........D
+#.UYU......IIII#
+#.UUU......I..I#
+#.UUU......I..I#
+#..........IIII#
+D####DDDDDD####D
+layer 5
+D####D####D####D
+#UUUU..........#
+#UYUU..........#
+#UUUU...Z......#
+#UUUU..........#
+D..............D
+#..............#
+#..............#
+#..Z........Z..#
+#..............#
+D..............D
+#..........UUUU#
+#.......Z..UYUU#
+#..........UUUU#
+#..........UUUU#
+D#b##D####D####D
+layer 6
+DUUUUDUUUUDUbbUD
+U............b.U
+U..............U
+U.......h......U
+U..............U
+D..............D
+U..............U
+U..............U
+U..h........h..U
+U..............U
+D..............D
+U..............U
+U.......h......U
+U..............U
+U........b.b...U
+DUbbbDUUUbDbbUbD
+layer 7
+UUUUUUUUUUUUUbbU
+U............b.U
+U..............U
+U.......h......U
+U..............U
+U..............U
+U..............U
+U..............U
+U..h........h..U
+b..............U
+bb.............U
+U..............U
+U.......h......U
+U..............U
+U....b....b....U
+UUUbbbUUUbbUUbbU
+layer 8
+................
+UIIIbUbIIbUIbIIU
+UIIIIUbIIbUIIIIU
+I.......h......I
+I.....b........I
+I..............I
+I..............I
+I..............I
+I..............I
+I..............I
+I..............I
+b..............I
+I.......h......I
+UIIIIUIIIIUIIIIU
+UIIIIUIIIIUIIIIU
+................
+layer 9
+................
+................
+................
+UIIIIUIIIIUIIIIU
+UIIIIUbIIIU..IIU
+I..............I
+I.............bb
+I..............I
+I..............I
+bb.............I
+I..............I
+UIIIIUIIIIUIIIIU
+UIIIIUIIIIUIIIIU
+................
+................
+................
+layer 10
+................
+................
+................
+........h.......
+................
+UIIIIUIIIIUIIIIU
+UIIIIUIIIIUIIIIU
+I..............I
+I..............I
+UIIIIUIIIIUIIIIU
+UIIIIUIIIIUIIIIU
+................
+........h.......
+................
+................
+................
+layer 11
+................
+................
+................
+................
+................
+................
+................
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+................
+................
+................
+................
+................
+................
+................
 ---
-name ruin_lane
-role corridor
-height 6
-palette # minecraft:stone_bricks
-palette M minecraft:mossy_stone_bricks
-palette C minecraft:cracked_stone_bricks
-palette F minecraft:cobblestone
-palette G minecraft:mossy_cobblestone
-palette D minecraft:coarse_dirt
-palette P minecraft:polished_andesite
-palette R minecraft:cobblestone
-palette V minecraft:cobweb
-palette B minecraft:stone_brick_slab
+name hothouse_seed_store
+role room
+height 10
+palette # minecraft:bricks
+palette A minecraft:spruce_planks
+palette B minecraft:stripped_spruce_wood
+palette C minecraft:stripped_spruce_log[axis=y]
+palette D minecraft:mossy_cobblestone
+palette E minecraft:pumpkin
+palette F minecraft:melon
+palette G minecraft:brown_wool
+palette H minecraft:hay_block
+palette I minecraft:mud_bricks
+palette J minecraft:chiseled_bookshelf[facing=south]
+palette K minecraft:barrel[facing=north]
+palette L minecraft:bookshelf
+palette M minecraft:barrel[facing=south]
+palette N minecraft:chiseled_stone_bricks
+palette O minecraft:spruce_slab[type=bottom]
+palette P minecraft:lantern[hanging=true]
+palette Q minecraft:potted_fern
+palette R minecraft:decorated_pot
+palette S minecraft:iron_chain[axis=y]
+palette T minecraft:pale_hanging_moss[tip=true]
+palette U minecraft:hanging_roots
+palette V minecraft:glass
 layer 0
-FFFFDDGDFDFDGFDD
-DGFFDGFFDFDFDDGF
-DGFGFFFFFFDGDDGD
-FFFFDFFFDDDGDDFF
-FDDDGGDGFDDDGDDD
-FDFDDFDGDFFFGGDF
-FFDFFDFGFFDGDFFD
-FFFDFGFDDGFDDDDG
-FGFGDGDDGGFFGDDF
-GFDDFDDFDFDFFDDD
-FGDDFDGDDFFFGFDF
-DFFFFDGGDGDGGDDD
-FDFGDFFFDGFDFDFF
-FDDFFDGFDDGDDDDF
-DFDGDFDDGFFDFFFD
-DDFGDFFFGDGDGDDF
+ABAABAAAABAAAAAA
+AAAABBBAABABAAAA
+BAABBBBABAAAABAA
+ABABAAAABBAAAABB
+AAAABAABBAAABAAB
+AAAABBBBABBAAAAB
+AABBBAAABABBBBAA
+BAABABABBAAABAAA
+AABBAAAAAAABABAA
+BBBAAAAAABAAAABA
+AABABAABAAABAAAA
+BAAAABBAAAAAABAB
+AAABABABAABABABB
+BABABAAABBABAABA
+ABBABAABABBAAAAA
+AABAAABAABBBBBBB
 layer 1
-###M#MnnnnM##M#M
-#M###M....###M##
-C#CM##....##MM##
-CM###M....CC###M
-MCM###....CM#M##
-C#MM##....CCM###
+C#D##CnnnnC#D##C
+D....EF......GH#
+#..............I
+I.JKLM.E..MHJK.I
+#..............#
+CGH............C
+wH..N......N...e
 w..............e
 w..............e
-w..............e
-w..............e
-#M#M#C....#MMMC#
-MC##M#....##M#MM
-##C###....MMC#CM
-#M#M##....###M##
-##CM#M....M###CC
-M#C#CMssss#C####
+w...N......N..He
+C............HGC
+I..............I
+D.MHJK..E.KLMH.I
+I..............#
+DHG......F.....I
+C####CssssC##D#C
 layer 2
-CM#M##nnnn###M##
-M##M#M....#C####
-MCMCM#....C#MCC#
-CMMM#M....#MMMMM
-M#M#M#....##MM##
-##MMC#....##M##M
+C####CnnnnC###DC
+D.............HI
+#..............#
+I.HJKL....LMHJ.D
+#..............#
+CG.............C
+w...C......C...e
 w..............e
 w..............e
-w..............e
-w..............e
-MMC##C....#M####
-####C#....#M#MMM
-#M####....#####C
-#CMM##....##C#MC
-#CC###....##MCC#
-#M#MCCssssM##MM#
+w...C......C...e
+C.............GC
+D..............D
+#.LMHJ....JKLM.#
+I..............#
+#H.............I
+C##D#CssssCI#I#C
 layer 3
-#C#M##nnnn#M#MC#
-MM#MM#....######
-###MM#....MMCMCM
-M##M#M....#C#MM#
-MMC###....##M#MC
-C#CM#M....M#####
+CD#D#CnnnnCI###C
+#..............#
+D..............I
+#.MHJK....KLMH.#
+I..............I
+C..............C
+w...C......C...e
 w..............e
 w..............e
-w..............e
-w..............e
-M###CM....C###M#
-#C####....MMCM##
-MMCCMM....######
-#M####....C#MMM#
-#MMM##....C#MC#M
-#CM#MMssssMM#MMM
+w...C......C...e
+C..............C
+#..............I
+#.KLMH....HJKL.#
+I..............#
+#..............#
+C##I#CssssC#I#DC
 layer 4
-M#M###nnnnM####M
-######....##M##C
-M#####....######
-MMMC#M....#C#CMC
-#M####....C#MM##
-MCM###....M#####
+C###DCCCCCCD###C
+#..............#
+#..............#
+#.OOOO....OOOO.#
+#..............I
+C..............C
+C...C......C...C
+C..............C
+C..............C
+C...C......C...C
+C..............C
+#..............#
+#.OOOO....OOOO.#
+#..............#
+#..............#
+C####CCCCCC#I##C
+layer 5
+C####CII#DC###IC
+#..............#
+I.......P......#
+D.Q..R....Q..R.#
+I..............#
+C..............C
+#...C......C...I
+D............P.D
+#.P.....P......I
+#...C......C...D
+C..............C
+#..............#
+I.Q..R....Q..R.#
+#......P.......#
+#..............#
+C#I#ICI##IC####C
+layer 6
+CI###C##D#CD###C
+I..............#
+#.......S......#
+I..............#
+D..............#
+C..............C
+I...C......C...I
+#............S.#
+#.S.....S......#
+#...C......C...#
+C..............C
+#..............D
+#..............#
+D......S.......#
+#..............#
+CD#I#C####C#DIIC
+layer 7
+C#I##C####C##IDC
+#..............#
+#.......S......#
+#..............#
+I..............#
+C..T..U..T..U..C
+#...C......C...#
+#............S.#
+#.S.....S......D
+#...C......C...#
+C..T..U..T..U..C
+#..............#
+I..............#
+#......S.......#
+I..............I
+CD#I#C#D##C####C
+layer 8
+################
+#AAAABAAAABAAAA#
+#AAAABAAAABAAAA#
+#AAAABAAAABAAAA#
+#AAAABAAAABAAAA#
+#AAAABAAAABAAAA#
+#AVVVBVVVVBVVVA#
+#AVVVBVVVVBVVVA#
+#AVVVBVVVVBVVVA#
+#AVVVBVVVVBVVVA#
+#AAAABAAAABAAAA#
+#AAAABAAAABAAAA#
+#AAAABAAAABAAAA#
+#AAAABAAAABAAAA#
+#AAAABAAAABAAAA#
+################
+---
+name hothouse_compost_yard
+role room
+height 14
+palette # minecraft:bricks
+palette A minecraft:coarse_dirt
+palette B minecraft:podzol
+palette C minecraft:moss_block
+palette D minecraft:packed_mud
+palette E minecraft:rooted_dirt
+palette F minecraft:white_concrete
+palette G minecraft:mossy_cobblestone
+palette H minecraft:mossy_stone_bricks
+palette I minecraft:muddy_mangrove_roots
+palette J minecraft:polished_diorite
+palette K minecraft:chiseled_quartz_block
+palette L minecraft:smooth_quartz
+palette M minecraft:composter[level=7]
+palette N minecraft:water
+palette O minecraft:composter[level=8]
+palette P minecraft:mangrove_log[axis=y]
+palette Q minecraft:moss_carpet
+palette R minecraft:fern
+palette S minecraft:quartz_stairs[facing=west]
+palette T minecraft:azalea
+palette U minecraft:glass
+palette V minecraft:jungle_leaves[persistent=true,distance=1]
+palette W minecraft:azalea_leaves[persistent=true,distance=1]
+palette Y minecraft:firefly_bush
+palette Z minecraft:lantern[hanging=true]
+palette b minecraft:iron_chain[axis=y]
+layer 0
+ABACCDAEDBACDAAE
+CBEEDEAAAECEAECD
+DBDECDDEADCEADBA
+DEAADCBDECEEEDCD
+DBDACBDBDBCAAAEE
+BCDBECBACBAACDAE
+BCEBAAECCEAADAAB
+BDCDDBBBDBDBBABA
+ABDDECBEBBDBEABD
+ACEADCADCAABDCAB
+AEBBEBCADDADBBAE
+ECACACBDBEADDDBD
+ECDCCBDAADADDABA
+CADCCDBAADCDEBDE
+CBEEBACCAACDCEDD
+CCAADECDEEACDCEE
+layer 1
+FGG##FnnnnF#GH#F
+GEBACA.........#
+#ABICA.....JJJ.H
+HBBBEA.....JJJ.H
+GCIEE....K.....H
+FEAB..........LF
+wM.............e
+w.GGG..........e
+w.GNG..........e
+wOGGG.......CBBe
+FO.........ABACF
+H.B..P....ECEAIH
+GCAC..Q...AICACH
+HEIBE.QQ..AAACI#
+GBIA.......IIAAH
+FH###FssssFHHGHF
+layer 2
+FG#HGFnnnnFG#GGF
+GCEII..........H
+GBCER......L...#
+HECEA.......QS.G
+#ACB.....R.....#
+F..............F
 w..............e
 w..............e
 w..............e
 w..............e
-#MC#C#....#M##M#
-MC##M#....###MMM
-#CC###....CCCMM#
-C###M#....MMM#C#
-##C#M#....MMM###
-CC##M#ssss#MC#M#
+FT..........AAEF
+G....P.....CICIG
+#..........AACAH
+H.E........CAEE#
+H...........EEAH
+F#HGGFssssFHGHGF
+layer 3
+FUUFUFnnnnFUFUUF
+UEIB...........U
+UCCB.......L...U
+FCBA...........F
+U..............U
+F..............F
+w..............e
+w..............e
+w..............e
+w..............e
+F..............F
+U....P......BBBU
+F...........ACBF
+U...........BCEU
+U..............U
+FUUFUFssssFUFUUF
+layer 4
+FUUFUFFFFFFUVUVF
+U...........V.VU
+U.C............U
+F..............F
+U..............U
+F..............F
+F..............F
+F..............F
+F..............F
+F..............F
+F...VV.........F
+U...VPV......E.U
+V....VV.....CCCF
+VV...........A.U
+U..............U
+FUUFUFFFFFFVFUUF
+layer 5
+FUUFVFUUUUVUFVWF
+U............V.U
+U.Y............U
+F..............F
+U..............U
+F..............F
+U...Z..........U
+U..............U
+U..........Z...U
+U...VV.........U
+F..VVVVV.......F
+U..VVVV........U
+F...VVVV.....B.F
+U...V.V........U
+W..............U
+FUUFUFUUUUFUFUUF
+layer 6
+FUUVVVUUUUFUFUUF
+V..V...........U
+U..............U
+F..............F
+U..............U
+F..............F
+U...b..........U
+U..............U
+U.......Z..b...U
+VV.............U
+VV...VV........V
+U...VV.........U
+F...V.V......Y.F
+U..............U
+U..............U
+FUUFUFUUUUFUFUUF
+layer 7
+FFFVFVFFFFFFFFFF
+F..V...........F
+F..............F
+F..............F
+VV.............F
+F..............F
+F...b..........F
+F..............F
+F.......b..b...F
+WW.............F
+VV.............F
+F..............V
+F..............F
+F..............F
+F.............WF
+FFFFFFFFFFFFFFWF
+layer 8
+FFFVVVFFFFFFFFFF
+F...VV.........F
+F..............F
+F..............F
+F..............F
+F..............F
+F...b..........F
+F..............F
+F.......b..b...F
+W..............F
+V..............F
+F..............F
+F..............F
+F..............F
+F.............WF
+FFFFFFFFFFFFFFWF
+layer 9
+................
+FUUUUFUUUUFUUUUF
+FUUUUFUUUUFU.UUF
+U..............U
+U..............U
+U..............U
+U...b..........W
+U..............V
+U.......b..b...U
+U..............U
+U..............U
+U...V..........U
+U..............U
+FUUUUVUUUUFUUUUF
+FUUUUFUUUUFUUUUF
+................
+layer 10
+................
+................
+................
+FUUUUFUUUUFU.UUF
+FUUUUFUUUUFUUUUF
+U..............U
+U...b.........VV
+U..............V
+U.......b..b...U
+U..V...........U
+U..V...........U
+FU..VVUUUUFUUUUF
+FUU.VFUUUUFUUUUV
+................
+................
+................
+layer 11
+................
+................
+................
+................
+................
+FUUUUFUUUUFUUUUF
+FUUUUFUUUUFUUUUV
+U..............U
+U.......b..b...V
+FUUVVFUUUUFUUUUF
+FUUVUVUUUUFUUUUF
+................
+................
+................
+................
+................
+layer 12
+................
+................
+................
+................
+................
+................
+................
+FFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFF
+................
+................
+................
+................
+................
+................
+................
+---
+name hothouse_pane_walk
+role corridor
+height 9
+turns
+palette # minecraft:bricks
+palette A minecraft:moss_block
+palette B minecraft:podzol
+palette C minecraft:rooted_dirt
+palette D minecraft:smooth_stone
+palette E minecraft:andesite
+palette F minecraft:polished_andesite
+palette G minecraft:white_concrete
+palette H minecraft:mossy_cobblestone
+palette I minecraft:fern
+palette J minecraft:short_grass
+palette K minecraft:pink_tulip
+palette L minecraft:azalea
+palette M minecraft:oak_log[axis=y]
+palette N minecraft:mud_bricks
+palette O minecraft:mossy_stone_brick_wall
+palette P minecraft:azalea_leaves[persistent=true,distance=1]
+palette Q minecraft:glass
+palette R minecraft:flowering_azalea_leaves[persistent=true,distance=1]
+palette S minecraft:lantern[hanging=true]
+layer 0
+ABAAACDEFDAACAAA
+ABAACADDDEAAAAAC
+CBCAACFEDFAAACBA
+CAAACADFEDAAACAC
+CBCAABFDFDAAAAAA
+BACBAADDDDAAACAA
+DDEDDDEDDEDDFDDD
+DFDFFDDDFDFDDDDD
+DDFFEDDEDDFDEDDF
+DDEDFDDFDDDDFDDD
+AABBABDDFFACBBAA
+AAAAAADFDEACCCBC
+AACAABFDDFACCABA
+AACAACDDDFACABCA
+ABAABADDDDACAACC
+AAAACADFEEAACAAA
+layer 1
+G#H##GnnnnG#H##G
+HI.JK.....LJ.I.#
+#.M.J......L.MIN
+N.KI.J....K.L.KN
+#L.K.L....J.IL.#
+GOPOPO....POPOPG
+w..............e
+w..............e
+w..............e
+w..............e
+GOPOPO....POPOPG
+NJ.I.J....K.LJ.N
+HLJ.I......K.L.N
+N.M.KI.....JKML#
+HK.L.K....I.J.IN
+G####GssssG##H#G
+layer 2-3
+GQQGQGnnnnGQGQQG
+Q..............Q
+Q.M..........M.Q
+G..............G
+Q..............Q
+G..............G
+w..............e
+w..............e
+w..............e
+w..............e
+G..............G
+Q..............Q
+G..............G
+Q.M..........M.Q
+Q..............Q
+GQQGQGssssGQGQQG
+layer 4
+GQQGQGGGGGGQGQQG
+Q............R.Q
+Q.RR........RRRQ
+G.R..........R.G
+Q..............Q
+G..............G
+G..............G
+G..............G
+G..............G
+G..............G
+G..............G
+Q..............Q
+G.R..........R.G
+PRRR........RR.Q
+PPR............Q
+GQQGQGGGGGGQGQQG
+layer 5
+GGGGGGGGGGGGGGGG
+GQQQQGQQQQGQQQQG
+GQQQQGQQQQGQQQQG
+G......S.......G
+G..............G
+G..............G
+G..............G
+G....S.........G
+G.........S....G
+G..............G
+G..............G
+G..............G
+P.......S......G
+GQQQQGQQQQGQQQQG
+PQQQQGQQQQGQQQQG
+GGGGGPGPGGGGGGGG
+layer 6
+................
+................
+................
+GQQQQGQQQQGQQQQG
+GQQQQGQQQQGQQQQG
+GQQQQGQQQQGQQQQP
+GQQQQGQQQQGQQQQG
+Q..............Q
+Q..............Q
+GQQQQGQQQQGQQQQP
+GQQQQGQQQQGQQQQG
+PQQQQGQQQQGQQQQG
+GQQQQGQQQQGQQQQG
+................
+................
+................
+layer 7
+................
+................
+................
+................
+................
+................
+................
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+................
+................
+................
+................
+................
+................
+................
+---
+name hothouse_root_tunnel
+role corridor
+height 8
+palette # minecraft:mossy_cobblestone
+palette A minecraft:rooted_dirt
+palette B minecraft:packed_mud
+palette C minecraft:podzol
+palette D minecraft:moss_block
+palette E minecraft:shroomlight
+palette F minecraft:ochre_froglight
+palette G minecraft:muddy_mangrove_roots
+palette H minecraft:coarse_dirt
+palette I minecraft:mangrove_log[axis=y]
+palette J minecraft:mangrove_roots
+palette K minecraft:cave_vines[age=25,berries=true]
+palette L minecraft:hanging_roots
+palette M minecraft:cave_vines_plant[berries=true]
+palette N minecraft:cave_vines_plant[berries=false]
+layer 0
+ABCDBCDBADBADCAD
+CCCCDCDADBDDACAD
+BBDCDBBEDCBBDCCB
+DDDCBCDBDAACDCAB
+AACABCBBDDAACCCC
+CABADCDCACDDABDD
+BCDADBBAAABBBBCB
+DDAACCBFAACCBFDD
+AAFDBDCBADDACCAB
+CDBCDBCCBBCDBCCB
+BBCCCDCDBBBBBDBD
+DCACCBBBDADCABAB
+ADDCDDCADCADAACD
+CBDCDBCCECBBCBAD
+BCBCCDADDBDCCACA
+DCAACDADAADAABDD
+layer 1
+GHDAAHnnnnAHDAHG
+DDAHGH....AAGDAA
+AHAAGH....GHHDDA
+DAAAD......DAADA
+GGADIJ....JIHDGD
+ADH.J......J.AGH
+w..............e
+w..............e
+w..............e
+w..............e
+AHD.J......J.HGD
+AAAAIJ....JIDHAH
+GGHGA......AGHGA
+ADAADA....HHHGAA
+DAAHDH....AAAHHA
+HGAAGAssssGAAADG
+layer 2
+AGAAGDnnnnAHHAAG
+AGDAAA....ADADAA
+GAGDAA....HHHADH
+HDGDH......DAAAA
+DHGAI......IHAHA
+GAA..........ADG
+w..............e
+w..............e
+w..............e
+w..............e
+GAH..........HDG
+AGADI......IAGAG
+DAAAD......HHGHD
+HADGGG....HGHDDA
+DDDAHD....DADDHA
+AAGDHDssssHAHAAG
+layer 3
+HHHGAAnnnnDAADHA
+HDAAAA....ADDHHA
+HGGAAH....ADADGG
+AGAHA......AGHGH
+HGGHI......IDGGG
+DHA..........DAA
+w..............e
+w..............e
+w..............e
+w..............e
+AAG..........AAG
+AAAAI......IAAAA
+DADDG......AHGAG
+ADAGDG....GDAGDH
+HDDHHA....GDAAGG
+DDAHAGssssGHAHHD
+layer 4
+HAAHAAHGAAHDAHGD
+HDAHHA....HAGDAH
+AAGHDD....AAHGAA
+AGAHA......HHDHD
+AHGGI......IAHAH
+GHG.....K....HDD
+G..............G
+H....K.........A
+H.........K....A
+A..............H
+DHG....K.....GDA
+GAHDI......IDDDD
+HADAG......AGGGH
+ADHHAG....HHGHAA
+AAAGHA....AGDAAH
+DAAHAGHAGDADDDAA
+layer 5
+DADDADAGDGAHGAAG
+HAAHGA....AAGDAA
+AGAADA.L..GHHDDA
+GADHAH....DDADAA
+GGDDI......IGGDG
+HGGD....M...HAGG
+A..............G
+H..L.N.........G
+A.........M.L..A
+G..............G
+AGGA...N....HADH
+DHAGI......IAAAH
+HDHDHD....HAGAGA
+AGAAHG..L.HAADGA
+DAAHGH....ADADAA
+GHAAHHDGAADAAAGD
+layer 6
+AGHAHAAHADHHHHDD
+ADGAHDDHHADAAHHA
+GHGDHDGHGAHGGGAA
+AAGAHAGAGAGDADHD
+GHHHHAGAAAHHGAGA
+GAHHDA....GHAHDD
+AGHAD......AGHAA
+DHAAA......HGGGG
+GGAAG..F...HGDHH
+ADAAD......AAAGG
+HHADDH....AGGHDG
+ADADAHAGGGDAAAAH
+GGAHAHAGAGAGGHGH
+GADGAADAAGGHHDDA
+AGDAHAGHGGDADAAH
+AAGGAADGDDGAHAAG
+layer 7
+DAHHAGGAGHAADAHG
+ADDHAADAADDDAHHA
+HDHHAHAHAAADADGH
+AGAHHDDHAHDAAADA
+AGGGDHHAAADDAHAH
+AAADGGAADAAAHAAH
+AAADAAHHDGHAGHAD
+GAGAHGAAGAHHHDAG
+GADGHAGAAGHGHDDA
+GADDHADAGDAHHHAA
+GHHDAHHGDAAHGDAA
+GHDAADDHHGHGHAAA
+GAHAGAHAGAHHHHHA
+ADHHDGDAAADGDDGG
+HDAHAAHHHGDGAAGD
+ADHADGAGGAAADGHA
+---
+name hothouse_iron_walk
+role corridor
+height 12
+palette # minecraft:bricks
+palette A minecraft:smooth_stone
+palette B minecraft:polished_andesite
+palette C minecraft:white_concrete
+palette D minecraft:mossy_cobblestone
+palette E minecraft:moss_block
+palette F minecraft:podzol
+palette G minecraft:rooted_dirt
+palette H minecraft:mossy_stone_bricks
+palette I minecraft:mud_bricks
+palette J minecraft:large_fern[half=lower]
+palette K minecraft:fern
+palette L minecraft:azalea
+palette M minecraft:tall_grass[half=lower]
+palette N minecraft:jungle_leaves[persistent=true,distance=1]
+palette O minecraft:jungle_log[axis=y]
+palette P minecraft:glass
+palette Q minecraft:large_fern[half=upper]
+palette R minecraft:tall_grass[half=upper]
+palette S minecraft:flowering_azalea_leaves[persistent=true,distance=1]
+palette T minecraft:hanging_roots
+palette U minecraft:cave_vines[age=25,berries=true]
+palette V minecraft:iron_trapdoor[half=top]
+palette W minecraft:lantern[hanging=true]
+palette Y minecraft:iron_chain[axis=y]
+layer 0
+AABBABBAABAABBAB
+BBBBBBBABABBABAB
+AABBBAAABBAABBBA
+BBBBABBABAABBBAA
+AABAABAABBAABBBB
+BAAABBBBABBBAABB
+ABBABAAAAAAAAABA
+BBAABBAAAABBAABB
+AAABABBAABBABBAA
+BBABBABBAABBABBA
+AABBBBBBAAAAABAB
+BBABBAAABABBAAAA
+ABBBBBBABBABAABB
+BABBBABBBBAABAAB
+ABABBBABBABBBABA
+BBAABBABAABAAABB
+layer 1
+C#D##CnnnnC#D##C
+DEEFGH....HEGEE#
+#FEEGH....HFFEEI
+IEEEEH....HEEEEI
+#GEEEH....HEFEG#
+CHHHHH....HHHHHC
+w..............e
+w..............e
+w..............e
+w..............e
+CHHHHH....HHHHHC
+IEEEEH....HGEFEI
+DGFGEH....HEGFGI
+IEEEEH....HFFGE#
+DEEFEH....HEEFFI
+C####CssssC##D#C
+layer 2
+C####CnnnnC###DC
+DJKLK......LKJKI
+#LMKN......KNJK#
+IJJOJ......JOJJD
+#L.KK......KKJN#
+C....C....C....C
+w..............e
+w..............e
+w..............e
+w..............e
+C....C....C....C
+DJJJJ......JJJJD
+#L.OK......KOJN#
+IJKLK......LKJK#
+#LKK.......K.JMI
+C##D#CssssCI#I#C
+layer 3
+CPPCPCnnnnCPCPPC
+PQ...........Q.P
+P.R..........Q.P
+CQQOQ......QOQQC
+P............Q.P
+C....C....C....C
+w..............e
+w..............e
+w..............e
+w..............e
+C....C....C....C
+PQQQQ......QQQQP
+C..O........OQ.C
+PQ...........Q.P
+P............QRP
+CPPCPCssssCPCPPC
+layer 4
+CPPCPCCCCCCSCPPC
+P..........S...P
+P....T....T.NN.P
+C..O.......NO..C
+P..........N.N.P
+C.U..CU..UC..U.C
+C....T....T....C
+C..............C
+C..............C
+C....T....T....C
+C.U..CU..UC..U.C
+P..NN..........P
+C.NO........O..C
+P.N.NT....T....N
+PN.............P
+CNPCPCCCCCCPCPPC
+layer 5
+CPPCPCPNNNSNCNSC
+P....V..N.V.NNSP
+P..NNV....VNNNNP
+N.NO.V....NNNNNC
+P.N.NV....NNNN.P
+NVVVVCVWVVCNNVVC
+N....V....V....N
+P....V....W...NN
+N....W....V....P
+NN...V....V....P
+SVVNNCVVWVCVVVVC
+N.NNNN....V....P
+CNNNNN....V.O..C
+PNNNNV....V....P
+P.NN.V....V...SS
+CNPCPCPPPPCPCPPC
+layer 6
+CNCNCCCCCCCCCCCC
+CN.NN..........C
+C.NNNN.....N.N.C
+CNNNNN......NN.C
+CNNNN......NN..C
+NNNN.C.Y..C....C
+C..............C
+C.........Y....C
+C....Y.........C
+C..............C
+C....C..Y.C....C
+C.N.N.......NN.C
+C..NN......NO.NN
+NNNN.......N.NNN
+NN.............N
+CCCCCCNNNCCCCCCC
+layer 7
+CCCCNNCCCCCCSNCC
+C...N..........C
+C.N.N..........C
+C..NN..........C
+C.NN...........C
+N......Y.......C
+C..............C
+C.........Y....C
+C....Y.........C
+C..............C
+C.......Y...NN.C
+C..........NNNNC
+C.........NNNNNS
+N.........NNNN.N
+C.......N..NN.NN
+CCCCCCNNNCCCCCCC
+layer 8
+.CNPPPPPPPPPPCC.
+.PP..........NN.
+.PP..........NN.
+.PP..........PP.
+.PP........N.PP.
+.CC..........CC.
+.PP..........PP.
+.PP..........PP.
+.PP........N.PP.
+.PP..........PP.
+.CC..........CC.
+.PP........N.PP.
+.PN.........NPP.
+.PN........NNPP.
+.PP....SN....PP.
+.CCPPPNSNPPPPCC.
+layer 9
+...CCSPPPPPCC...
+...PP......PN...
+...PP......PN...
+...PP......PP...
+...P.......NP...
+...C.......CC...
+...PP.....NPP...
+...PP.....NPP...
+...PP......NP...
+...PP......PP...
+...CC.....N.C...
+...PP......NP...
+...PP......PP...
+...PP......PP...
+...PP..N...PP...
+...CCPPNPPNCN...
+layer 10
+.....CCNNCC.....
+.....PPN.PP.....
+.....PP..PP.....
+.....PP..NP.....
+.....PP..PP.....
+.....CC..CC.....
+.....PP..PN.....
+.....PP..PN.....
+.....PP..PP.....
+.....PP..PN.....
+.....CC..NN.....
+.....PP..PN.....
+.....PP..PP.....
+.....PN..PP.....
+.....PPN.PP.....
+.....CCNPCC.....
+layer 11
+.......CC.......
+.......CC.......
+.......CC.......
+.......CC.......
+.......CC.......
+.......CC.......
+.......NC.......
+.......NC.......
+.......CC.......
+.......CC.......
+.......CC.......
+.......CC.......
+.......CN.......
+.......CC.......
+.......CC.......
+.......NN.......

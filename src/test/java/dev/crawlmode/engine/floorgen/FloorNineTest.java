@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.DoorPos;
+import dev.crawlmode.engine.boss.BossEncounter;
 import dev.crawlmode.engine.boss.BossPlacement;
 import dev.crawlmode.engine.boss.BossPlan;
 import dev.crawlmode.engine.boss.Bosses;
@@ -13,8 +14,10 @@ import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.faction.SpawnPlanner;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -38,7 +41,6 @@ class FloorNineTest {
         assertTrue(LIBRARY.villages().size() >= 3);
         assertTrue(LIBRARY.rooms().size() >= 6);
         assertTrue(LIBRARY.corridors().size() >= 3);
-        assertTrue(LIBRARY.stairwellRooms().size() >= 2);
     }
 
     @Test
@@ -136,7 +138,7 @@ class FloorNineTest {
             }
             Set<CellPos> bosses = plan.placements().stream().map((BossPlacement at) -> CellPos.containing(at.x(), at.z()))
                     .collect(Collectors.toSet());
-            for (DoorPos door : SafeRoomDoorPlanner.plan(9, layout, bosses)) {
+            for (DoorPos door : SafeRoomDoorPlanner.plan(9, layout, bosses).stream().map(Entrance::door).toList()) {
                 if (!reached.contains(List.of(door.frontX(), door.y(), door.frontZ()))) {
                     unreached.add(where + door + " in " + layout.cellAt(door.x(), door.z()).orElseThrow().template().name());
                 }
@@ -149,5 +151,44 @@ class FloorNineTest {
             }
         }
         assertEquals(List.of(), unreached.stream().limit(20).toList());
+    }
+
+    @Test
+    void everyBossGateOpensInTurnAndOneBossRevealsAStairwell() {
+        for (long seed = 0; seed < SEEDS; seed++) {
+            FloorLayout layout = FloorLayout.generate(seed, LIBRARY, SPEC);
+            FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(SPEC.floor()), layout.areaCount());
+            BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(SPEC.floor()), BOSSES, Bodies::of, seed);
+            assertEquals(3, plan.placements().size());
+            BossEncounter encounter = new BossEncounter(layout, areas, plan);
+            Set<String> killed = new HashSet<>();
+            for (int turn = 0; turn < 3; turn++) {
+                plan.placements().stream().map(BossPlacement::def).filter(def -> !killed.contains(def.factionId()))
+                        .filter(def -> encounter.reachableAreas().contains(plan.of(def.factionId()).orElseThrow().area()))
+                        .findFirst().ifPresent(def -> {
+                            encounter.onBossKilled(def.factionId(), UUID.randomUUID());
+                            killed.add(def.factionId());
+                        });
+            }
+            assertEquals(3, killed.size(), "seed " + seed);
+            assertTrue(layout.gates().stream().noneMatch(encounter::isGateClosed));
+            assertEquals(1, plan.placements().stream().filter(placement -> placement.reveals().isPresent()).count());
+        }
+    }
+
+    @Test
+    void everyRoomHoldsItsMonstersAndTheTradersPlacesHoldNone() {
+        for (long seed = 0; seed < SEEDS; seed++) {
+            FloorLayout layout = FloorLayout.generate(seed, LIBRARY, SPEC);
+            FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(SPEC.floor()), layout.areaCount());
+            for (Cell cell : layout.cells()) {
+                int spawns = SpawnPlanner.forCell(cell, areas, Bodies::of, seed).size();
+                if (cell.template().role() == FloorTemplate.Role.VILLAGE) {
+                    assertEquals(0, spawns, cell.template().name());
+                } else if (cell.template().role() == FloorTemplate.Role.ROOM) {
+                    assertEquals(SpawnPlanner.MOBS_PER_ROOM, spawns, cell.template().name());
+                }
+            }
+        }
     }
 }

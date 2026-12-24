@@ -1,18 +1,22 @@
 package dev.crawlmode.creature;
 
 import dev.crawlmode.engine.faction.Ability;
+import dev.crawlmode.engine.faction.AbilityKind;
 import dev.crawlmode.engine.faction.AbilityRoutine;
 import dev.crawlmode.engine.faction.AbilityStep;
 import dev.crawlmode.engine.faction.Surroundings;
 import dev.crawlmode.engine.faction.Throw;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
@@ -32,11 +36,13 @@ final class AbilityDriver implements Surroundings {
     private final Set<UUID> rammed = new HashSet<>();
     private final Maneuvers maneuvers;
     private final Hatchery hatchery;
+    private final GardenActs gardenActs;
     private Vec3 heading = Vec3.ZERO;
 
     AbilityDriver(Mob mob, List<Ability> abilities, Hatchery hatchery) {
         this.mob = mob;
         this.ruinActs = new RuinActs(mob);
+        this.gardenActs = new GardenActs(mob, this::cutShort);
         this.arcadeActs = new ArcadeActs(mob);
         this.railActs = new RailActs(mob);
         this.maneuvers = new Maneuvers(mob);
@@ -49,8 +55,10 @@ final class AbilityDriver implements Surroundings {
     }
 
     void press(double damage) {
-        if (routine.press(damage)) {
+        Optional<Ability> pressed = routine.current();
+        if (routine.press(damage) && mob.level() instanceof ServerLevel level) {
             mob.playSound(SoundEvents.SHIELD_BREAK.value(), 1, 0.7F);
+            pressed.ifPresent(ability -> gardenActs.breakOpen(level, ability));
         }
     }
 
@@ -58,9 +66,41 @@ final class AbilityDriver implements Surroundings {
         routine.hush(ticks);
     }
 
+    private void cutShort() {
+        routine.interrupt();
+        if (mob.level() instanceof ServerLevel level) {
+            gardenActs.letGo(level);
+        }
+    }
+
+    private Optional<AbilityKind> doing() {
+        return routine.isWindingUp() ? Optional.empty() : routine.current().map(Ability::kind);
+    }
+
+    boolean wardsOff(DamageSource source) {
+        return !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && gardenActs.share(source, doing()) == 0;
+    }
+
+    double admit(DamageSource source, double damage) {
+        return damage * gardenActs.share(source, doing());
+    }
+
+    boolean ridesOn(LivingEntity crawler) {
+        return gardenActs.ridesOn(crawler);
+    }
+
+    void shake() {
+        gardenActs.shake();
+    }
+
+    void letGo(ServerLevel level) {
+        gardenActs.letGo(level);
+    }
+
     void carryOut(ServerLevel level, AbilityStep step) {
         switch (step) {
             case AbilityStep.Rest() -> {
+                gardenActs.rest(level);
                 if (mob instanceof CrawlCreature creature) {
                     creature.showRest();
                 }
@@ -94,10 +134,12 @@ final class AbilityDriver implements Surroundings {
         return switch (ability.kind()) {
             case CHARGE, DETONATE, LOB, FADE, POUNCE, ERUPT, WHIRL, HEAL, RALLY, HATCH, BROOD, LEAP, DIVE, PUDDLE,
                     RAIL_PENALTY, RAIL_HALT, RAIL_REGROUP, RAIL_BURROW, RAIL_SINKHOLE, RAIL_TRAP, RAIL_GUARD, RAIL_WIRE,
-                    DRAG, GUARD, CONDUCT, LURE -> true;
+                    DRAG, GUARD, CONDUCT, LURE,
+                    HOTHOUSE_CLAMP, HOTHOUSE_SWALLOW, HOTHOUSE_SHELTER, HOTHOUSE_LATCH, HOTHOUSE_SHEAR -> true;
             case SHOOT, SLAM, JET, SCATTER, GRASP, TOSS, RIPPLE, VOLLEY, SWARM, LASSO, TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT,
                     RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE,
-                    BUBBLE, CLAMP, BOUNCE, CRESCENDO, SWEEP, CAROM, BREAKER -> false;
+                    BUBBLE, CLAMP, BOUNCE, CRESCENDO, SWEEP, CAROM, BREAKER,
+                    HOTHOUSE_NECTAR, HOTHOUSE_THREAD, HOTHOUSE_SCENT, HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR -> false;
         };
     }
 
@@ -144,10 +186,12 @@ final class AbilityDriver implements Surroundings {
                 mob.discard();
             }
             case FADE, SCATTER, GRASP, POUNCE, TOSS, ERUPT, WHIRL, RIPPLE -> ruinActs.strike(level, ability);
+            case HOTHOUSE_CLAMP, HOTHOUSE_SWALLOW, HOTHOUSE_NECTAR, HOTHOUSE_SHELTER, HOTHOUSE_THREAD, HOTHOUSE_LATCH, HOTHOUSE_SHEAR, HOTHOUSE_SCENT -> gardenActs.strike(level, ability);
             case BUBBLE, DRAG, GUARD, CLAMP, BOUNCE, CONDUCT, LURE, CRESCENDO -> arcadeActs.strike(level, ability);
             case RAIL_PENALTY, RAIL_HALT, RAIL_REGROUP, RAIL_BURROW, RAIL_SINKHOLE, RAIL_TRAP, RAIL_GUARD, RAIL_WIRE -> railActs.strike(level, ability);
             case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE,
-                    SWEEP, CAROM, BREAKER ->
+                    SWEEP, CAROM, BREAKER,
+                    HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR ->
                     throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case HEAL -> allies(ability.radius(), true).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
             case RALLY -> allies(ability.radius(), false).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
@@ -160,11 +204,13 @@ final class AbilityDriver implements Surroundings {
             case JET -> spray(level, ability);
             case LEAP, DIVE -> maneuvers.sustain(level, ability);
             case FADE, SCATTER, GRASP, POUNCE, TOSS, ERUPT, WHIRL, RIPPLE -> ruinActs.sustain(level, ability);
+            case HOTHOUSE_CLAMP, HOTHOUSE_SWALLOW, HOTHOUSE_NECTAR, HOTHOUSE_SHELTER, HOTHOUSE_THREAD, HOTHOUSE_LATCH, HOTHOUSE_SHEAR, HOTHOUSE_SCENT -> gardenActs.sustain(level, ability);
             case BUBBLE, DRAG, GUARD, CLAMP, BOUNCE, CONDUCT, LURE, CRESCENDO -> arcadeActs.sustain(level, ability);
             case RAIL_PENALTY, RAIL_HALT, RAIL_REGROUP, RAIL_BURROW, RAIL_GUARD, RAIL_WIRE -> railActs.sustain(level, ability);
             case SHOOT, LOB, SLAM, DETONATE, HEAL, RALLY, HATCH, BROOD, VOLLEY, SWARM, PUDDLE, LASSO,
                     TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT,
-                    RAIL_SINKHOLE, RAIL_TRAP, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE, SWEEP, CAROM, BREAKER -> {}
+                    RAIL_SINKHOLE, RAIL_TRAP, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE, SWEEP, CAROM, BREAKER,
+                    HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR -> {}
         }
     }
 

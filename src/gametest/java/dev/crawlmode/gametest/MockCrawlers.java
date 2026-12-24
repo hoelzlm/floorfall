@@ -14,6 +14,7 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -128,5 +129,11 @@ public final class MockCrawlers {
         private MockCrawler(MinecraftServer server, ServerLevel level, CommonListenerCookie cookie) {
             super(server, level, cookie.gameProfile(), cookie.clientInformation());
         }
+    }
+
+    static long timesMoved(ServerPlayer crawler, Predicate<Vec3> motion) {
+        return packets(crawler, ClientboundSetEntityMotionPacket.class).stream()
+                .filter(sent -> sent.id() == crawler.getId() && motion.test(sent.movement()))
+                .count();
     }
 }

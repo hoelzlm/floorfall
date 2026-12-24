@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "crawlmode:block/house_sign"
+    },
+    "facing=west": {
+      "model": "crawlmode:block/house_sign",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "crawlmode:block/house_sign",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "crawlmode:block/house_sign",
+      "y": 270
+    }
+  }
+}

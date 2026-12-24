@@ -29,6 +29,9 @@ palette b minecraft:brown_carpet
 palette N minecraft:spruce_planks
 palette l minecraft:candle[lit=true]
 palette L minecraft:lantern[hanging=true]
+palette U crawlmode:doormat[facing=north]
+palette E crawlmode:house_emblem[facing=north]
+palette V crawlmode:awning[facing=north]
 palette 1 minecraft:red_bed[facing=north,part=head]
 palette 2 minecraft:red_bed[facing=north,part=foot]
 palette 3 minecraft:blue_bed[facing=north,part=head]
@@ -63,10 +66,10 @@ P....bbbbbbbrRRP
 T....brrrrrbrImT
 P....bbbbbbbrRRP
 PD.t...........P
-PM......a......P
-P.........g...AP
-PJcpcpc...q..AAP
-TPPPPTPPdPTPPPPT
+PM.............P
+P.......a.g...AP
+PJcpcpc.U.q..AAP
+TPPPPTPTdTTPPPPT
 OOOOOOOOOOOOOOOO
 ................
 layer 2
@@ -83,7 +86,7 @@ PD.............P
 PM.............P
 P..............P
 P.............AP
-TPPWWTPP.PTPWWPT
+TPPWWTPT.TTPWWPT
 OOOOOOOOOOOOOOOO
 ................
 layer 3
@@ -99,8 +102,8 @@ P............RRP
 PD.............P
 PM.............P
 P...L...L...L..P
-P..............P
-TPPWWTPPTPTPWWPT
+P......L.L.....P
+TPPWWTPTETTPWWPT
 OOOOOOOOOOOOOOOO
 ................
 layer 4
@@ -116,7 +119,7 @@ P............RRP
 P..............P
 P..............P
 PBBBBBBBBBBBBBBP
-P..............P
+P......VVV.....P
 TPPPPTPPTPTPPPPT
 OOOOOOOOOOOOOOOO
 ................

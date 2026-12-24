@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 class TraderPlannerTest {
     private static final String VILLAGES = FloorFile.TEMPLATES.of(FloorSpec.forFloor(3).orElseThrow()).text();
-    private static final TemplateLibrary LIBRARY = TemplateLibrary.parse(VILLAGES);
+    private static final TemplateLibrary LIBRARY = TemplateLibrary.shipped(FloorSpec.forFloor(3).orElseThrow());
 
     @Test
     void everyVillageHasOneTraderAndTheFirstStandsWhereCrawlersArrive() {
@@ -38,7 +38,7 @@ class TraderPlannerTest {
     void aTraderHasGroundBelowRoomToStandAndNoDoorOnTheSpot() {
         for (long seed = 0; seed < 40; seed++) {
             FloorLayout layout = VillageRuinsLayout.generate(seed, LIBRARY);
-            List<DoorPos> doors = SafeRoomDoorPlanner.plan(3, layout, Set.of());
+            List<DoorPos> doors = SafeRoomDoorPlanner.plan(3, layout, Set.of()).stream().map(Entrance::door).toList();
             for (TraderSpot spot : TraderPlanner.plan(layout, List.of("one"))) {
                 assertTrue(layout.blockAt(spot.x(), spot.y() - 1, spot.z()).isPresent());
                 assertEquals(Optional.empty(), layout.blockAt(spot.x(), spot.y(), spot.z()));

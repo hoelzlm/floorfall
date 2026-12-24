@@ -89,7 +89,7 @@ final class RuinActs {
 
     static void fling(LivingEntity victim, Vec3 velocity) {
         victim.setDeltaMovement(velocity.scale(1 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)));
-        victim.needsSync = true;
+        victim.syncVelocity = true;
     }
 
     private Vec3 aimAt(LivingEntity target) {

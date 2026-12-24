@@ -1,0 +1,23 @@
+# The blocks of the Stairwells and Safe Room Doors on this Floor, see "Style" in docs/adr/0004.
+
+wall | minecraft:quartz_bricks minecraft:quartz_bricks minecraft:quartz_bricks minecraft:chiseled_quartz_block
+base | minecraft:polished_andesite
+floor | minecraft:smooth_quartz minecraft:polished_diorite
+ceiling | minecraft:smooth_quartz
+beam | minecraft:quartz_pillar
+pillar | minecraft:quartz_pillar
+lamp | minecraft:verdant_froglight
+step | minecraft:quartz_stairs
+runner | minecraft:warped_stairs
+shaft | minecraft:polished_andesite minecraft:polished_andesite minecraft:calcite
+frame | minecraft:polished_blackstone_bricks minecraft:polished_blackstone_bricks minecraft:gilded_blackstone
+rail | minecraft:iron_bars
+post | minecraft:quartz_pillar
+deep | minecraft:ochre_froglight
+gate | bronze | rises | FFD27A | tunnel
+
+house | minecraft:white_terracotta
+timber | minecraft:stripped_dark_oak_log
+footing | minecraft:stone_bricks
+plant | minecraft:potted_red_tulip
+lantern | minecraft:lantern

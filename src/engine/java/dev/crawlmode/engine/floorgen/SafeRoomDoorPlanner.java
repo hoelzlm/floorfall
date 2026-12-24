@@ -2,13 +2,18 @@ package dev.crawlmode.engine.floorgen;
 
 import dev.crawlmode.engine.DoorFacing;
 import dev.crawlmode.engine.DoorPos;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.ToIntBiFunction;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public final class SafeRoomDoorPlanner {
@@ -16,54 +21,77 @@ public final class SafeRoomDoorPlanner {
     public static final int MIN_SPACING_CELLS = 2;
     public static final int BOSS_CLEARANCE_CELLS = 1;
     public static final int BORROWED_SPACING_BLOCKS = 8;
-    private static final int FRAME_HEIGHT = 3;
+    private static final int WIDE = 1;
+    private static final int NARROW = 0;
+    private static final int CLEAR_AHEAD = 2;
 
     private SafeRoomDoorPlanner() {}
 
-    public static List<DoorPos> plan(int floor, FloorLayout layout, Set<CellPos> bossCells) {
-        List<CellPos> cells = layout.cells().stream().map(Cell::pos).toList();
+    public static List<Entrance> plan(int floor, FloorLayout layout, Set<CellPos> bossCells) {
+        List<CellPos> cells = layout.cells().stream().filter(cell -> cell.template().role() != FloorTemplate.Role.STAIRWELL_ROOM).map(Cell::pos).toList();
         return plan(floor, terrainOf(layout), cells, bossCells);
     }
 
-    public static List<DoorPos> plan(int floor, DoorTerrain terrain, List<CellPos> cells, Set<CellPos> bossCells) {
+    public static List<Entrance> plan(int floor, DoorTerrain terrain, List<CellPos> cells, Set<CellPos> bossCells) {
         List<CellPos> eligible = cells.stream().filter(c -> !nearBoss(c, bossCells)).toList();
-        List<DoorPos> own = new ArrayList<>();
-        List<CellPos> bare = new ArrayList<>();
-        for (CellPos cell : eligible) {
-            Optional<DoorPos> spot = spots(floor, terrain, cell).findFirst();
-            spot.ifPresentOrElse(own::add, () -> bare.add(cell));
-        }
+        List<Entrance> roomy = firstSpots(floor, terrain, eligible, WIDE);
+        List<Entrance> own = chooseByCells(roomy, MIN_SPACING_CELLS).size() >= DOORS_PER_FLOOR ? roomy : firstSpots(floor, terrain, eligible, NARROW);
         for (int spacing = MIN_SPACING_CELLS; spacing >= 1; spacing--) {
-            List<DoorPos> chosen = choose(own, (a, b) -> distance(a.cell(), b.cell()), spacing);
+            List<Entrance> chosen = chooseByCells(own, spacing);
             if (chosen.size() >= DOORS_PER_FLOOR) {
                 return List.copyOf(chosen);
             }
         }
-        List<DoorPos> widened = new ArrayList<>(own);
+        Set<CellPos> taken = own.stream().map(entrance -> entrance.door().cell()).collect(Collectors.toSet());
+        List<CellPos> bare = eligible.stream().filter(cell -> !taken.contains(cell)).toList();
+        List<Entrance> widened = new ArrayList<>(own);
         for (CellPos cell : bare) {
             for (CellPos neighbour : eligible) {
                 if (distance(cell, neighbour) == 1) {
-                    widened.addAll(spots(floor, terrain, neighbour).toList());
+                    widened.addAll(spots(floor, terrain, neighbour, NARROW).toList());
                 }
             }
         }
-        List<DoorPos> chosen = choose(widened, SafeRoomDoorPlanner::blockDistance, BORROWED_SPACING_BLOCKS);
+        List<Entrance> chosen = choose(widened, SafeRoomDoorPlanner::blockDistance, BORROWED_SPACING_BLOCKS);
         if (chosen.size() >= DOORS_PER_FLOOR) {
             return List.copyOf(chosen);
         }
         throw new IllegalStateException("Floor " + floor + " has no room for " + DOORS_PER_FLOOR + " Safe Room Doors");
     }
 
-    public static List<DoorPos> candidates(int floor, DoorTerrain terrain, CellPos cell) {
-        return spots(floor, terrain, cell).toList();
+    public static List<Entrance> candidates(int floor, DoorTerrain terrain, CellPos cell) {
+        return spots(floor, terrain, cell, NARROW).toList();
     }
 
-    private static List<DoorPos> choose(List<DoorPos> candidates, ToIntBiFunction<DoorPos, DoorPos> distance,
+    private static List<Entrance> firstSpots(int floor, DoorTerrain terrain, List<CellPos> cells, int clearBeside) {
+        return cells.stream().flatMap(cell -> spots(floor, terrain, cell, clearBeside).findFirst().stream()).toList();
+    }
+
+    private static List<Entrance> chooseByCells(List<Entrance> candidates, int spacing) {
+        return choose(candidates, (a, b) -> distance(a.door().cell(), b.door().cell()), spacing);
+    }
+
+    private static List<Entrance> choose(List<Entrance> candidates, ToIntBiFunction<Entrance, Entrance> distance,
             int minimum) {
-        List<DoorPos> remaining = new ArrayList<>(candidates);
-        List<DoorPos> chosen = new ArrayList<>();
+        List<Entrance> most = List.of();
+        for (Entrance first : candidates) {
+            List<Entrance> chosen = chooseAround(first, candidates, distance, minimum);
+            if (chosen.size() > most.size()) {
+                most = chosen;
+            }
+            if (most.size() == DOORS_PER_FLOOR) {
+                break;
+            }
+        }
+        return most;
+    }
+
+    private static List<Entrance> chooseAround(Entrance first, List<Entrance> candidates, ToIntBiFunction<Entrance, Entrance> distance, int minimum) {
+        List<Entrance> remaining = new ArrayList<>(candidates);
+        List<Entrance> chosen = new ArrayList<>(List.of(first));
+        remaining.remove(first);
         while (chosen.size() < DOORS_PER_FLOOR) {
-            Optional<DoorPos> next = farthestFromChosen(remaining, chosen, distance, minimum);
+            Optional<Entrance> next = farthestFromChosen(remaining, chosen, distance, minimum);
             if (next.isEmpty()) {
                 break;
             }
@@ -73,16 +101,13 @@ public final class SafeRoomDoorPlanner {
         return chosen;
     }
 
-    private static Optional<DoorPos> farthestFromChosen(List<DoorPos> candidates, List<DoorPos> chosen,
-            ToIntBiFunction<DoorPos, DoorPos> distance, int minimum) {
-        if (chosen.isEmpty()) {
-            return candidates.stream().findFirst();
-        }
-        DoorPos best = null;
+    private static Optional<Entrance> farthestFromChosen(List<Entrance> candidates, List<Entrance> chosen,
+            ToIntBiFunction<Entrance, Entrance> distance, int minimum) {
+        Entrance best = null;
         int bestGap = minimum - 1;
-        for (DoorPos c : candidates) {
+        for (Entrance c : candidates) {
             int gap = Integer.MAX_VALUE;
-            for (DoorPos d : chosen) {
+            for (Entrance d : chosen) {
                 gap = Math.min(gap, distance.applyAsInt(c, d));
             }
             if (gap > bestGap) {
@@ -101,11 +126,11 @@ public final class SafeRoomDoorPlanner {
         return Math.max(Math.abs(a.x() - b.x()), Math.abs(a.z() - b.z()));
     }
 
-    private static int blockDistance(DoorPos a, DoorPos b) {
-        return Math.max(Math.abs(a.x() - b.x()), Math.abs(a.z() - b.z()));
+    private static int blockDistance(Entrance a, Entrance b) {
+        return Math.max(Math.abs(a.door().x() - b.door().x()), Math.abs(a.door().z() - b.door().z()));
     }
 
-    private static Stream<DoorPos> spots(int floor, DoorTerrain terrain, CellPos cell) {
+    private static Stream<Entrance> spots(int floor, DoorTerrain terrain, CellPos cell, int clearBeside) {
         List<DoorPos> all = new ArrayList<>();
         int y = FloorLayout.FLOOR_Y + 1;
         for (int x = 0; x < FloorTemplate.SIZE; x++) {
@@ -116,55 +141,115 @@ public final class SafeRoomDoorPlanner {
             }
         }
         Collections.shuffle(all, new Random(cell.x() * 31L + cell.z()));
-        return all.stream().filter(d -> fits(terrain, cell, d));
+        List<DoorPos> backed = all.stream().filter(door -> isBacked(terrain, door, 0))
+                .sorted(Comparator.comparingInt((DoorPos door) -> sight(terrain, cell, door)).reversed()).toList();
+        return Front.ALL.stream().flatMap(front -> backed.stream().filter(door -> fits(terrain, cell, door, front, clearBeside)).map(door -> new Entrance(door, front)));
     }
 
-    private static boolean fits(DoorTerrain t, CellPos cell, DoorPos d) {
-        for (int up = 0; up <= FRAME_HEIGHT; up++) {
-            if (!framed(t, d.x(), d.y() + up, d.z())) {
+    private static boolean isBacked(DoorTerrain t, DoorPos door, int side) {
+        int x = Front.x(door, side, Front.WALL);
+        int z = Front.z(door, side, Front.WALL);
+        for (int up = 0; up < Front.BACKED_HEIGHT; up++) {
+            if (!t.wall(x, door.y() + up, z) || t.gate(x, door.y() + up, z)) {
                 return false;
             }
         }
-        for (int side = -1; side <= 1; side += 2) {
-            for (int up = 0; up < FRAME_HEIGHT; up++) {
-                if (!framed(t, d.sideX(side), d.y() + up, d.sideZ(side))) {
+        return true;
+    }
+
+    private static int sight(DoorTerrain t, CellPos cell, DoorPos door) {
+        int out = Front.PORCH;
+        while (out < FloorTemplate.SIZE && isWalkable(t, cell, Front.x(door, 0, out), door.y(), Front.z(door, 0, out))) {
+            out++;
+        }
+        return out;
+    }
+
+    private static boolean fits(DoorTerrain t, CellPos cell, DoorPos door, Front front, int clearBeside) {
+        Set<CellPos> footprint = new HashSet<>();
+        for (int side = -front.half(); side <= front.half(); side++) {
+            if (!isBacked(t, door, side) || !cell.equals(CellPos.containing(Front.x(door, side, Front.WALL), Front.z(door, side, Front.WALL)))) {
+                return false;
+            }
+            for (int out = Front.HOUSE; out <= Front.PORCH; out++) {
+                int x = Front.x(door, side, out);
+                int z = Front.z(door, side, out);
+                if (!isWalkable(t, cell, x, door.y(), z) || t.keptFree(x, z) || !isFreeUpTo(t, x, door.y(), z)) {
+                    return false;
+                }
+                if (out == Front.HOUSE || front.standsOnTheGround(side)) {
+                    footprint.add(new CellPos(x, z));
+                }
+            }
+        }
+        int beside = Math.max(clearBeside, front.half() - 1);
+        for (int out = Front.PORCH + 1; out <= Front.PORCH + CLEAR_AHEAD; out++) {
+            for (int side = -beside; side <= beside; side++) {
+                if (!isWalkable(t, cell, Front.x(door, side, out), door.y(), Front.z(door, side, out))) {
                     return false;
                 }
             }
-            if (!CellPos.containing(d.sideX(side), d.sideZ(side)).equals(cell)) {
-                return false;
-            }
         }
-        return isDry(t, d) && !t.stairwell(d.x(), d.y(), d.z())
-                && !t.stairwell(d.frontX(), d.y(), d.frontZ())
-                && t.solid(d.frontX(), d.y() - 1, d.frontZ())
-                && !t.solid(d.frontX(), d.y(), d.frontZ())
-                && !t.solid(d.frontX(), d.y() + 1, d.frontZ());
+        return isDry(t, door, front) && leavesTheRoomWhole(t, cell, door.y(), footprint);
     }
 
-    private static boolean isDry(DoorTerrain t, DoorPos d) {
-        for (int up = -1; up <= FRAME_HEIGHT; up++) {
-            for (int side = -1; side <= 1; side++) {
-                int x = d.sideX(side);
-                int z = d.sideZ(side);
-                if (t.wet(x, d.y() + up, z) || t.wet(x + d.facing().dx(), d.y() + up, z + d.facing().dz())
-                        || t.wet(x - d.facing().dx(), d.y() + up, z - d.facing().dz())) {
-                    return false;
+    private static boolean isDry(DoorTerrain t, DoorPos door, Front front) {
+        for (int side = -front.half() - 1; side <= front.half() + 1; side++) {
+            for (int out = Front.WALL; out <= Front.PORCH + 1; out++) {
+                for (int up = -1; up < Front.HEIGHT; up++) {
+                    if (t.wet(Front.x(door, side, out), door.y() + up, Front.z(door, side, out))) {
+                        return false;
+                    }
                 }
             }
         }
         return true;
     }
 
-    private static boolean framed(DoorTerrain t, int x, int y, int z) {
-        return t.wall(x, y, z) && !t.gate(x, y, z);
+    private static boolean isFreeUpTo(DoorTerrain t, int x, int y, int z) {
+        for (int up = 0; up < Front.HEIGHT; up++) {
+            if (t.solid(x, y + up, z)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isWalkable(DoorTerrain t, CellPos cell, int x, int y, int z) {
+        return CellPos.containing(x, z).equals(cell) && t.solid(x, y - 1, z) && !t.solid(x, y, z) && !t.solid(x, y + 1, z) && !t.stairwell(x, y, z);
+    }
+
+    private static boolean leavesTheRoomWhole(DoorTerrain t, CellPos cell, int y, Set<CellPos> footprint) {
+        Set<CellPos> around = new HashSet<>();
+        for (CellPos column : footprint) {
+            for (Side side : Side.values()) {
+                CellPos next = new CellPos(column.x() + side.dx, column.z() + side.dz);
+                if (!footprint.contains(next) && isWalkable(t, cell, next.x(), y, next.z())) {
+                    around.add(next);
+                }
+            }
+        }
+        Set<CellPos> reached = new HashSet<>();
+        Deque<CellPos> open = new ArrayDeque<>(around.stream().limit(1).toList());
+        while (!open.isEmpty()) {
+            CellPos at = open.pop();
+            if (reached.add(at)) {
+                for (Side side : Side.values()) {
+                    CellPos next = new CellPos(at.x() + side.dx, at.z() + side.dz);
+                    if (!footprint.contains(next) && isWalkable(t, cell, next.x(), y, next.z())) {
+                        open.push(next);
+                    }
+                }
+            }
+        }
+        return reached.containsAll(around);
     }
 
     private static DoorTerrain terrainOf(FloorLayout layout) {
         return new DoorTerrain() {
             @Override
             public boolean solid(int x, int y, int z) {
-                return layout.blockAt(x, y, z).isPresent();
+                return layout.blockAt(x, y, z).filter(block -> !block.isWater()).isPresent();
             }
 
             @Override
@@ -185,6 +270,11 @@ public final class SafeRoomDoorPlanner {
             @Override
             public boolean stairwell(int x, int y, int z) {
                 return layout.isStairwell(x, y, z);
+            }
+
+            @Override
+            public boolean keptFree(int x, int z) {
+                return layout.cellAt(x, z).filter(cell -> KeptFree.in(cell, Math.floorMod(x, FloorTemplate.SIZE), Math.floorMod(z, FloorTemplate.SIZE))).isPresent();
             }
         };
     }

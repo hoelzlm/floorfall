@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "crawlmode:block/house_emblem",
+    "south": "crawlmode:block/house_emblem",
+    "up": "minecraft:block/stripped_dark_oak_log",
+    "down": "minecraft:block/stripped_dark_oak_log",
+    "north": "minecraft:block/stripped_dark_oak_log",
+    "east": "minecraft:block/stripped_dark_oak_log",
+    "west": "minecraft:block/stripped_dark_oak_log"
+  }
+}
