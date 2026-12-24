@@ -3,6 +3,7 @@ package dev.crawlmode.engine.audience;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.floorgen.FloorSpec;
+import java.util.Arrays;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -77,11 +78,14 @@ class AudiencePaceTest {
     }
 
     @Test
-    void aDaringCrawlerEarnsTwoToFourCratesOnFloorOneAndFiveToSevenInAll() {
+    void aDaringCrawlerEarnsTwoToFourCratesOnFloorOneAndAtMostTwoOnEveryLaterOne() {
         int[] after = cratesAfterEachFloor(true);
-        String pace = after[0] + ", " + after[1] + ", " + after[2] + ", " + audience.view(CRAWLER).orElseThrow().viewers();
+        String pace = Arrays.toString(after) + " " + audience.view(CRAWLER).orElseThrow().viewers();
         assertTrue(after[0] >= 2 && after[0] <= 4, pace);
-        assertTrue(after[2] >= 5 && after[2] <= 7, pace);
+        for (int floor = 1; floor < after.length; floor++) {
+            assertTrue(after[floor] - after[floor - 1] <= 2, pace);
+            assertTrue(floor < 2 || after[floor] > after[floor - 2], pace);
+        }
     }
 
     @Test

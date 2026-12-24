@@ -13,12 +13,10 @@ import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.floorgen.Cell;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorLayout;
-import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.engine.floorgen.Gate;
 import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapRect;
-import java.io.StringReader;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -42,7 +40,6 @@ import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 final class BossAdapter {
-    static final String DATA_KIND = "bosses";
     private static final int FLOOR_MAP_INTERVAL_TICKS = 5;
     private static final BlockState GATE_STATE = Blocks.IRON_BARS.defaultBlockState();
 
@@ -84,6 +81,8 @@ final class BossAdapter {
                         .or(() -> nearestCrawler(level, mob));
                 floor.encounter().onBossKilled(factionId, killer.map(ServerPlayer::getUUID)).ifPresent(kill -> {
                     applyKill(level, floor, killer, kill, lootGranted);
+                    killer.ifPresent(crawler -> lootGranted.accept(
+                            new Event.Triggered(crawler.getUUID(), Triggers.bossKillOf(factionId))));
                     killer.ifPresent(crawler -> revealArea(floor, factionId, mob, crawler, lootGranted));
                 });
             }));
@@ -129,7 +128,7 @@ final class BossAdapter {
     }
 
     static Bosses loadBosses() {
-        return Bosses.load(new StringReader(FloorSpec.readFactionData(DATA_KIND)), FactionMobs.factions());
+        return Bosses.shipped(FactionMobs.factions());
     }
 
     static void init(int floor, FloorLayout floorLayout, FactionAreas areas, long seed) {

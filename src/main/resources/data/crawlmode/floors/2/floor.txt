@@ -1,0 +1,10 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+name | The Works
+areas | 4
+stairwells | 3 | 4
+levels | 9 | 19
+experience | 3
+coins | 2
+audience | 3
+least-box | copper

@@ -1,6 +1,7 @@
 package dev.crawlmode.engine.progression;
 
 import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.faction.Rank;
@@ -10,13 +11,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 public final class ProgressionRules {
     private static final String AWARD = "award";
-    private static final String FLOOR = "floor";
     private static final String PER_POINT = "per-point";
     private static final String DESCENT = "descent";
-    private static final List<String> SINGLE_KEYS = List.of("max-level", "points-per-level", "max-stat", "curve", "mana");
+    private static final List<String> SINGLE_KEYS = List.of("max-level", "points-per-level", "max-stat", "curve", "late-levels", "mana");
 
     private final Map<String, double[]> entries;
 
@@ -36,7 +37,8 @@ public final class ProgressionRules {
     }
 
     private static List<String> awards() {
-        List<String> awards = new ArrayList<>(List.of(DESCENT, boss(LootTier.GOLD), boss(LootTier.RADIANT)));
+        List<String> awards = new ArrayList<>(List.of(DESCENT));
+        Stream.of(LootTier.values()).filter(tier -> tier.compareTo(Bosses.LEAST_TIER) >= 0).forEach(tier -> awards.add(boss(tier)));
         for (Rank rank : Rank.values()) {
             awards.add(kill(rank));
         }
@@ -49,7 +51,6 @@ public final class ProgressionRules {
     private static List<String> requiredEntries() {
         List<String> required = new ArrayList<>(SINGLE_KEYS);
         awards().forEach(award -> required.add(entry(AWARD, award)));
-        FloorSpec.ALL.forEach(spec -> required.add(entry(FLOOR, String.valueOf(spec.floor()))));
         for (Bonus bonus : Bonus.values()) {
             required.add(entry(PER_POINT, bonus.key()));
         }
@@ -62,6 +63,7 @@ public final class ProgressionRules {
             case "max-level" -> put(entries, key, key, whole(fields, 1, 2, 2));
             case "points-per-level", "max-stat" -> put(entries, key, key, whole(fields, 1, 2, 1));
             case "curve" -> put(entries, key, key, whole(fields, 1, 3, 1), whole(fields, 2, 3, 0));
+            case "late-levels" -> put(entries, key, key, whole(fields, 1, 3, 2), decimal(fields, 2, 3));
             case "mana" -> put(entries, key, key, whole(fields, 1, 3, 1), decimal(fields, 2, 3));
             case AWARD -> {
                 int amount = whole(fields, 2, 3, 0);
@@ -69,14 +71,6 @@ public final class ProgressionRules {
                     throw new DataFormatException("unknown award '" + fields[1] + "'");
                 }
                 put(entries, entry(AWARD, fields[1]), fields[1], amount);
-            }
-            case FLOOR -> {
-                double factor = decimal(fields, 2, 3);
-                int floor = whole(fields, 1, 3, 1);
-                if (FloorSpec.forFloor(floor).isEmpty()) {
-                    throw new DataFormatException("unknown Floor " + floor);
-                }
-                put(entries, entry(FLOOR, String.valueOf(floor)), fields[1], factor);
             }
             case PER_POINT -> {
                 double amount = decimal(fields, 2, 3);
@@ -144,7 +138,11 @@ public final class ProgressionRules {
     }
 
     int experienceToLeave(int level) {
-        return level >= maxLevel() ? 0 : (int) (value("curve", 0) + value("curve", 1) * (level - 1));
+        if (level >= maxLevel()) {
+            return 0;
+        }
+        double late = level >= value("late-levels", 0) ? value("late-levels", 1) : 1;
+        return (int) (late * (value("curve", 0) + value("curve", 1) * (level - 1)));
     }
 
     double baseMana() {
@@ -176,8 +174,7 @@ public final class ProgressionRules {
     }
 
     private int onFloor(String award, int floor) {
-        int known = Math.min(floor, FloorSpec.ALL.getLast().floor());
-        return (int) Math.round(value(entry(AWARD, award), 0) * value(entry(FLOOR, String.valueOf(known)), 0));
+        return (int) Math.round(value(entry(AWARD, award), 0) * FloorSpec.nearest(floor).experienceFactor());
     }
 
     private static String kill(Rank rank) {

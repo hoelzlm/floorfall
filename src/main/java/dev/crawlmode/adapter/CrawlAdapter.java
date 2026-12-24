@@ -8,13 +8,13 @@ import dev.crawlmode.calling.CallingHooks;
 import dev.crawlmode.creature.BossStaging;
 import dev.crawlmode.creature.CreatureCombat;
 import dev.crawlmode.creature.CreatureTypes;
+import dev.crawlmode.engine.Achievements;
 import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.CrawlConfig;
 import dev.crawlmode.engine.CrawlEngine;
 import dev.crawlmode.engine.DataFileHostLineSource;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
-import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.LootTables;
 import dev.crawlmode.engine.SafeRoomRules;
 import dev.crawlmode.engine.arms.Arsenal;
@@ -30,7 +30,7 @@ import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.feat.FeatLog;
-import dev.crawlmode.engine.floorgen.FloorSpec;
+import dev.crawlmode.engine.floorgen.FloorFile;
 import dev.crawlmode.engine.handbook.Handbook;
 import dev.crawlmode.engine.npc.Npc;
 import dev.crawlmode.engine.npc.Npcs;
@@ -40,11 +40,6 @@ import dev.crawlmode.engine.progression.ProgressionRules;
 import dev.crawlmode.engine.settings.CrawlSettings;
 import dev.crawlmode.engine.trade.ShopRules;
 import dev.crawlmode.npc.NpcTypes;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -77,7 +72,6 @@ import org.slf4j.Logger;
 
 public final class CrawlAdapter {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final String HOST_LINES_RESOURCE = "/data/crawlmode/host/lines.txt";
 
     private static CrawlEngine engine;
     private static MinecraftServer server;
@@ -221,6 +215,11 @@ public final class CrawlAdapter {
                     }
 
                     @Override
+                    public void floor(CommandSourceStack source, int floor) {
+                        CrawlAdapter.moveToFloor(source, floor);
+                    }
+
+                    @Override
                     public void skip(CommandSourceStack source, OptionalInt minutes) {
                         CrawlAdapter.skip(source, minutes);
                     }
@@ -261,6 +260,19 @@ public final class CrawlAdapter {
                 .isPresent();
         if (!spawned) {
             source.sendFailure(Component.literal("No room here, or no " + rankKey + " in a Faction " + factionId));
+        }
+    }
+
+    private static void moveToFloor(CommandSourceStack source, int floor) {
+        if (engine == null || !(source.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        List<Effect> effects = engine.handle(new Event.FloorChosen(player.getUUID(), floor));
+        apply(effects);
+        if (effects.contains(new Effect.PullToFloor(player.getUUID(), floor))) {
+            source.sendSuccess(() -> Component.literal("Moved to Floor " + floor), true);
+        } else {
+            source.sendFailure(Component.literal("No Crawl is running for you, or there is no Floor " + floor));
         }
     }
 
@@ -314,7 +326,7 @@ public final class CrawlAdapter {
         server = event.getServer();
         TemplateFloorAdapter.init(server);
         SafeRoomAdapter.deleteLeftovers(server);
-        LootTables lootTables = LootBoxAdapter.loadTables();
+        LootTables lootTables = LootTables.shipped();
         SafeRoomRules safeRoomRules = SafeRoomAdapter.loadRules();
         AudienceRules audienceRules = AudienceAdapter.loadRules();
         requireKnownContent(lootTables, safeRoomRules, audienceRules);
@@ -324,10 +336,10 @@ public final class CrawlAdapter {
         CrawlConfig config = settings.crawlConfig();
         ProgressionRules progressionRules = ProgressionAdapter.loadRules();
         Arsenal arsenal = Arsenal.shipped();
-        engine = new CrawlEngine(clock, config, loadHostLines(),
+        engine = new CrawlEngine(clock, config, DataFileHostLineSource.shipped(new Random()::nextInt),
                 lootTables, new Random()::nextInt, settings.eliminationConfig(server.isSingleplayer()),
                 safeRoomRules)
-                .withAchievements(AchievementAdapter.load())
+                .withAchievements(Achievements.shipped())
                 .withFloorMap(FloorMapAdapter.config())
                 .withProgression(progressionRules)
                 .withSpells(SpellAdapter.rules())
@@ -353,21 +365,21 @@ public final class CrawlAdapter {
             AudienceRules audienceRules) {
         Factions factions = FactionMobs.factions();
         Bosses bosses = BossAdapter.loadBosses();
-        ShopRules shops = ShopRules.load(DataFile.read(ShopRules.RESOURCE), NpcTypes.NPCS);
+        ShopRules shops = ShopRules.shipped(NpcTypes.NPCS);
         ContentCheck.requireKnown(server.registryAccess(), new ContentReferences()
-                .loot(lootTables, DataFile.read(LootBoxAdapter.TABLES_RESOURCE))
+                .loot(lootTables, LootTables.files())
                 .safeRoom(safeRoomRules, DataFile.read(SafeRoomAdapter.RULES_RESOURCE))
                 .audience(audienceRules, DataFile.read(AudienceAdapter.RULES_RESOURCE))
                 .callings(CallingAdapter.rules(), DataFile.read(CallingRules.RESOURCE))
-                .factions(factions, FloorSpec.factionFiles(FactionMobs.DATA_KIND))
-                .creatures(CreatureTypes.creatures(), FloorSpec.factionFiles(CreatureTypes.DATA_KIND))
-                .bosses(bosses, FloorSpec.factionFiles(BossAdapter.DATA_KIND))
-                .goods(shops.goods(), DataFile.read(ShopRules.RESOURCE))
+                .factions(factions, FloorFile.FACTIONS.ofEveryFloor())
+                .creatures(CreatureTypes.creatures(), FloorFile.CREATURES.ofEveryFloor())
+                .bosses(bosses, FloorFile.BOSSES.ofEveryFloor())
+                .goods(shops.goods(), FloorFile.SHOPS.ofEveryFloor())
                 .add(ContentReference.Kind.SOUND, NpcTypes.NPCS.all().stream().map(Npc::voice), List.of(DataFile.read(Npcs.RESOURCE)))
                 .add(ContentReference.Kind.SOUND, NpcTypes.PET_RULES.requiredSounds().stream(), List.of(DataFile.read(PetRules.RESOURCE)))
                 .all());
         ContentCheck.requireFittingEnchantments(server.registryAccess(), lootTables);
-        ContentCheck.requireFittingEnchantments(server.registryAccess(), ShopRules.RESOURCE, shops.goods());
+        ContentCheck.requireFittingEnchantments(server.registryAccess(), "the shops", shops.goods());
     }
 
     private static void onServerStopped(ServerStoppedEvent event) {
@@ -407,18 +419,6 @@ public final class CrawlAdapter {
             PetAdapter.tick(server, engine::pet);
             BossAdapter.tick(server, e -> apply(engine.handle(e)));
             FloorMapAdapter.tick(server, e -> apply(engine.handle(e)));
-        }
-    }
-
-    private static HostLineSource loadHostLines() {
-        try (InputStream in = CrawlAdapter.class.getResourceAsStream(HOST_LINES_RESOURCE)) {
-            if (in == null) {
-                throw new IllegalStateException("Missing " + HOST_LINES_RESOURCE);
-            }
-            Random random = new Random();
-            return DataFileHostLineSource.load(new InputStreamReader(in, StandardCharsets.UTF_8), random::nextInt);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
         }
     }
 

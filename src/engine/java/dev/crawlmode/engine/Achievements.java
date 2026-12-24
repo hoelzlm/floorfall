@@ -2,6 +2,7 @@ package dev.crawlmode.engine;
 
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
+import dev.crawlmode.engine.floorgen.FloorFile;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -13,8 +14,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 public final class Achievements {
+    private static final String RESOURCE = "/data/crawlmode/achievement/achievements.txt";
     private final Map<String, Achievement> byId;
     private final Map<UUID, Set<String>> unlocked = new HashMap<>();
 
@@ -22,14 +25,22 @@ public final class Achievements {
         this.byId = byId;
     }
 
+    public static Achievements shipped() {
+        return load(Stream.concat(Stream.of(DataFile.read(RESOURCE)), FloorFile.ACHIEVEMENTS.ofEveryFloor().stream()).toList());
+    }
+
     public static Achievements load(Reader reader) {
+        return load(List.of(DataFile.of("achievements.txt", reader)));
+    }
+
+    private static Achievements load(List<DataFile> files) {
         Map<String, Achievement> byId = new LinkedHashMap<>();
-        DataFile.of("achievements.txt", reader).forEachLine(line -> {
+        files.forEach(file -> file.forEachLine(line -> {
             Achievement achievement = parse(line);
             if (byId.putIfAbsent(achievement.id(), achievement) != null) {
                 throw new DataFormatException("duplicate id '" + achievement.id() + "'");
             }
-        });
+        }));
         return new Achievements(byId);
     }
 

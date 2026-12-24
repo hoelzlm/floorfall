@@ -5,9 +5,7 @@ import dev.crawlmode.creature.CrawlCreature;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.MobDef;
 import dev.crawlmode.engine.faction.Rank;
-import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
-import java.io.StringReader;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.commands.CommandSourceStack;
@@ -35,7 +33,7 @@ final class CreatureGameTests {
     private CreatureGameTests() {}
 
     static Factions factions() {
-        return Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
+        return Factions.shipped();
     }
 
     static ServerPlayer crawler(GameTestHelper helper) {

@@ -4,13 +4,7 @@ import dev.crawlmode.CrawlMode;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.LootItem;
-import dev.crawlmode.engine.LootTables;
 import dev.crawlmode.engine.LootTier;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -40,7 +34,6 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 final class LootBoxAdapter {
-    static final String TABLES_RESOURCE = "/data/crawlmode/loot/tables.txt";
 
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CrawlMode.MOD_ID);
     private static final Map<LootTier, DeferredItem<Item>> BOXES = new EnumMap<>(LootTier.class);
@@ -98,17 +91,6 @@ final class LootBoxAdapter {
             }
             events.accept(new Event.LootBoxOpened(crawler.getUUID(), tier));
             return InteractionResult.SUCCESS;
-        }
-    }
-
-    static LootTables loadTables() {
-        try (InputStream in = LootBoxAdapter.class.getResourceAsStream(TABLES_RESOURCE)) {
-            if (in == null) {
-                throw new IllegalStateException("Missing " + TABLES_RESOURCE);
-            }
-            return LootTables.load(new InputStreamReader(in, StandardCharsets.UTF_8));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
         }
     }
 

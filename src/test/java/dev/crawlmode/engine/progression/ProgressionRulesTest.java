@@ -45,14 +45,13 @@ class ProgressionRulesTest {
 
     @Test
     void malformedLinesAreRefusedWithTheirLineNumber() {
-        assertRefused("max-level | 30", "max-levle | 30", "unknown key 'max-levle'");
-        assertRefused("max-level | 30", "max-level | many", "not a number 'many'");
-        assertRefused("max-level | 30", "max-level | 1", "at least 2");
+        assertRefused("max-level | 60", "max-levle | 30", "unknown key 'max-levle'");
+        assertRefused("max-level | 60", "max-level | many", "not a number 'many'");
+        assertRefused("max-level | 60", "max-level | 1", "at least 2");
         assertRefused("points-per-level | 3", "points-per-level", "expected 2 fields");
         assertRefused("curve | 90 | 25", "curve | 0 | 25", "at least 1");
         assertRefused("award | kill.grunt | 11", "award | kill.grnut | 11", "unknown award 'kill.grnut'");
         assertRefused("award | kill.grunt | 11", "award | kill.grunt | -8", "at least 0");
-        assertRefused("floor | 2 | 3", "floor | 9 | 3", "unknown Floor 9");
         assertRefused("per-point | max-mana | 1.5", "per-point | max-manna | 1.5", "unknown bonus 'max-manna'");
         assertRefused("mana | 40 | 1", "mana | 40 | NaN", "not a number 'NaN'");
         assertRefused("award | kill.elite | 24", "award | kill.grunt | 24", "'kill.grunt' is already set");
@@ -63,7 +62,6 @@ class ProgressionRulesTest {
         String shipped = shippedText();
         assertEquals("missing 'max-stat'", problemWith(shipped.replace("max-stat | 40", "")));
         assertEquals("missing 'award | descent'", problemWith(shipped.replace("award | descent | 150", "")));
-        assertEquals("missing 'floor | 3'", problemWith(shipped.replace("floor | 3 | 5", "")));
         assertEquals("missing 'per-point | spell-power'",
                 problemWith(shipped.replace("per-point | spell-power | 0.025", "")));
     }

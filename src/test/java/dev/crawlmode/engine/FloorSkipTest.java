@@ -44,8 +44,8 @@ class FloorSkipTest {
         List<Effect> skipped = engine.handle(new Event.FloorSkipped(OptionalInt.empty()));
 
         assertEquals(new Effect.TimerSkipped(10 * MIN), skipped.get(0));
-        assertEquals(List.of(new Effect.PullToFloor(CARL, 2)), engine.handle(new Event.StairwellUsed(CARL)));
-        assertEquals(List.of(new Effect.PullToFloor(DONUT, 2)), engine.handle(new Event.StairwellUsed(DONUT)));
+        assertEquals(new Effect.PullToFloor(CARL, 2), engine.handle(new Event.StairwellUsed(CARL)).getFirst());
+        assertEquals(new Effect.PullToFloor(DONUT, 2), engine.handle(new Event.StairwellUsed(DONUT)).getFirst());
     }
 
     @Test
@@ -122,7 +122,7 @@ class FloorSkipTest {
         List<Effect> skipped = engine.handle(new Event.FloorSkipped(OptionalInt.empty()));
 
         assertTrue(skipped.contains(new Effect.TimerSkipped(10 * MIN)));
-        assertEquals(List.of(new Effect.PullToFloor(CARL, 3)), engine.handle(new Event.StairwellUsed(CARL)));
+        assertEquals(new Effect.PullToFloor(CARL, 3), engine.handle(new Event.StairwellUsed(CARL)).getFirst());
     }
 
     @Test

@@ -10,7 +10,6 @@ import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.IOException;
 import java.io.StringReader;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -24,11 +23,11 @@ class CreaturesTest {
     }
 
     private static Creatures shipped() {
-        return load(FloorSpec.readFactionData("creatures"));
+        return Creatures.shipped();
     }
 
     private static List<MobDef> shippedMobs() {
-        return Factions.load(new StringReader(FloorSpec.readFactionData("factions"))).all().stream()
+        return Factions.shipped().all().stream()
                 .flatMap(f -> f.mobs().values().stream()).toList();
     }
 
@@ -81,29 +80,14 @@ class CreaturesTest {
     }
 
     @Test
-    void everyFloorOneRankIsACreatureOfItsOwn() {
-        everyRankIsACreatureOfItsOwn(1);
-    }
+    void everyRankOfEveryFloorIsACreatureOfItsOwn() {
+        for (FloorSpec spec : FloorSpec.ALL) {
+            List<MobDef> mobs = Factions.shipped().forFloor(spec.floor()).stream()
+                    .flatMap(f -> f.mobs().values().stream()).toList();
 
-    @Test
-    void everyFloorTwoRankIsACreatureOfItsOwn() {
-        everyRankIsACreatureOfItsOwn(2);
-    }
-
-    private static void everyRankIsACreatureOfItsOwn(int floor) {
-        List<MobDef> mobs = Factions.load(new StringReader(FloorSpec.readFactionData("factions"))).forFloor(floor).stream()
-                .flatMap(f -> f.mobs().values().stream()).toList();
-
-        assertTrue(mobs.stream().allMatch(m -> m.entity().startsWith(Bodies.OWN)), mobs.toString());
-        assertEquals(mobs.size(), mobs.stream().map(MobDef::entity).collect(Collectors.toSet()).size());
-    }
-
-    @Test
-    void everyFloorThreeRankIsACreatureOfItsOwn() {
-        List<MobDef> mobs = Factions.load(new StringReader(FloorSpec.readFactionData("factions"))).forFloor(3).stream()
-                .flatMap(f -> f.mobs().values().stream()).toList();
-
-        assertEquals(9, mobs.stream().map(MobDef::entity).filter(entity -> entity.startsWith(Bodies.OWN)).distinct().count());
+            assertTrue(mobs.stream().allMatch(m -> m.entity().startsWith(Bodies.OWN)), mobs.toString());
+            assertEquals(mobs.size(), mobs.stream().map(MobDef::entity).distinct().count(), "Floor " + spec.floor());
+        }
     }
 
     @Test
@@ -118,7 +102,7 @@ class CreaturesTest {
 
     @Test
     void everyCreatureHasAShapeATextureAndAName() throws IOException {
-        String names = resource("/assets/crawlmode/lang/en_us.json");
+        String names = LanguageFiles.text();
         for (Creature creature : shipped().all()) {
             assertNotNull(CreaturesTest.class.getResource("/assets/crawlmode/creature/" + creature.id() + ".json"), creature.id());
             assertNotNull(CreaturesTest.class.getResource("/assets/crawlmode/textures/entity/" + creature.id() + ".png"), creature.id());
@@ -128,7 +112,7 @@ class CreaturesTest {
 
     @Test
     void everyMissileLookHasATexture() {
-        Set<String> looks = Factions.load(new StringReader(FloorSpec.readFactionData("factions"))).abilities().stream()
+        Set<String> looks = Factions.shipped().abilities().stream()
                 .map(Ability::look).filter(look -> !look.isEmpty()).collect(Collectors.toSet());
         assertFalse(looks.isEmpty());
         for (String look : looks) {
@@ -138,17 +122,11 @@ class CreaturesTest {
 
     @Test
     void everyPuddleHasATexture() {
-        List<Ability> puddles = Factions.load(new StringReader(FloorSpec.readFactionData("factions"))).abilities().stream()
+        List<Ability> puddles = Factions.shipped().abilities().stream()
                 .filter(ability -> ability.kind() == AbilityKind.PUDDLE).toList();
         assertFalse(puddles.isEmpty());
         for (Ability puddle : puddles) {
             assertNotNull(CreaturesTest.class.getResource("/assets/crawlmode/textures/entity/puddle/" + puddle.look() + ".png"), puddle.id());
-        }
-    }
-
-    private static String resource(String path) throws IOException {
-        try (var in = CreaturesTest.class.getResourceAsStream(path)) {
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
 }

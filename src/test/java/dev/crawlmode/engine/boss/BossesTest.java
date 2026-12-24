@@ -14,26 +14,17 @@ import dev.crawlmode.engine.faction.Creature;
 import dev.crawlmode.engine.faction.Creatures;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.engine.floorgen.FloorFile;
 import dev.crawlmode.engine.floorgen.FloorSpec;
-import java.io.InputStreamReader;
 import java.io.StringReader;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class BossesTest {
-    private static Factions factions() throws Exception {
-        try (var in = BossesTest.class.getResourceAsStream("/data/crawlmode/faction/factions.txt")) {
-            return Factions.load(new InputStreamReader(in, StandardCharsets.UTF_8));
-        }
-    }
-
-    private static Bosses bundled() throws Exception {
-        try (var in = BossesTest.class.getResourceAsStream("/data/crawlmode/faction/bosses.txt")) {
-            return Bosses.load(new InputStreamReader(in, StandardCharsets.UTF_8), factions());
-        }
+    private static Factions factions() {
+        return Factions.load(List.of(FloorFile.FACTIONS.of(FloorSpec.ALL.getFirst())));
     }
 
     private static final String VALID = """
@@ -54,11 +45,11 @@ class BossesTest {
     }
 
     private static Factions everyFaction() {
-        return Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
+        return Factions.shipped();
     }
 
     private static Bosses everyBoss() {
-        return Bosses.load(new StringReader(FloorSpec.readFactionData("bosses")), everyFaction());
+        return Bosses.shipped(everyFaction());
     }
 
     @Test
@@ -104,7 +95,7 @@ class BossesTest {
 
     @Test
     void everyShippedBossIsACreatureOfItsOwnLargerThanItsFaction() {
-        Creatures creatures = Creatures.load(new StringReader(FloorSpec.readFactionData("creatures")));
+        Creatures creatures = Creatures.shipped();
         for (BossDef boss : everyBoss().all()) {
             Creature body = creatures.creature(boss.entity().substring("crawlmode:".length())).orElseThrow();
             assertTrue(body.keepsToItsLair(), boss.name());
@@ -116,24 +107,21 @@ class BossesTest {
     }
 
     @Test
-    void theHostHasAWordForEveryMomentOfEveryFight() throws Exception {
-        try (var in = BossesTest.class.getResourceAsStream("/data/crawlmode/host/lines.txt")) {
-            HostLineSource host = DataFileHostLineSource.load(new InputStreamReader(in, StandardCharsets.UTF_8), bound -> 0);
-            for (BossDef boss : everyBoss().all()) {
-                for (BossMoment moment : BossMoment.values()) {
-                    assertTrue(host.lineFor(moment.topic(boss.factionId())).isPresent(), moment.topic(boss.factionId()));
-                }
+    void theHostHasAWordForEveryMomentOfEveryFight() {
+        HostLineSource host = DataFileHostLineSource.shipped(bound -> 0);
+        for (BossDef boss : everyBoss().all()) {
+            for (BossMoment moment : BossMoment.values()) {
+                assertTrue(host.lineFor(moment.topic(boss.factionId())).isPresent(), moment.topic(boss.factionId()));
             }
         }
     }
 
     @Test
-    void bundledDataGivesEveryFloorOneFactionABoss() throws Exception {
-        Bosses bosses = bundled();
-        for (var f : factions().forFloor(1)) {
-            BossDef def = bosses.of(f.id());
-            assertTrue(def.health() > f.mob(Rank.ELITE).health(), "bosses outclass elites");
-            assertTrue(def.tier() == LootTier.GOLD || def.tier() == LootTier.RADIANT, "high tier reward");
+    void everyBossOutclassesTheElitesOfItsFactionAndPaysWell() {
+        for (var faction : everyFaction().all()) {
+            BossDef boss = everyBoss().of(faction.id());
+            assertTrue(boss.health() > faction.mob(Rank.ELITE).health(), boss.name());
+            assertTrue(boss.tier().compareTo(Bosses.LEAST_TIER) >= 0, boss.name());
         }
     }
 

@@ -1,0 +1,57 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+ability heal_allies_5 heal cooldown=140 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:entity.evoker.cast_spell
+ability rally_5 rally cooldown=240 windup=20 radius=12 effect=minecraft:speed:2:160 particle=minecraft:angry_villager sound=minecraft:entity.piglin_brute.angry
+
+ability vat_leap_5 leap cooldown=70 windup=12 active=12 range=2.5-8 damage=12 radius=1.2 particle=minecraft:poof sound=minecraft:entity.spider.ambient
+ability snap_5 leap cooldown=60 windup=10 active=9 range=2-6 damage=8 radius=1 particle=minecraft:poof sound=minecraft:entity.fox.aggro
+offshoot vatborn_5 entity=crawlmode:vatborn name="Vatborn" health=80 damage=11 ability=vat_leap_5
+offshoot grubling_5 entity=crawlmode:vat_grub name="Grubling" health=16 damage=4
+offshoot loose_dingo_5 entity=crawlmode:dune_dingo name="Loose Dingo" health=28 damage=7 ability=snap_5
+
+ability cocoon_5 hatch cooldown=60 windup=70 after=400 into=vatborn_5 particle=minecraft:falling_honey sound=minecraft:entity.slime.squish
+ability barrel_roll_5 charge cooldown=100 windup=18 active=24 range=3-14 damage=14 speed=0.6 particle=minecraft:falling_honey sound=minecraft:entity.slime.jump
+ability spilled_mash_5 puddle cooldown=90 windup=14 range=0-14 damage=4 radius=2.2 speed=0.55 lasts=120 effect=minecraft:slowness:2:30 look=mash particle=minecraft:falling_honey sound=minecraft:entity.witch.throw
+ability lay_brood_5 brood cooldown=200 windup=24 into=grubling_5 count=2 uses=2 particle=minecraft:falling_honey sound=minecraft:entity.slime.attack
+
+ability lance_run_5 charge cooldown=55 windup=12 active=16 range=0-13 damage=12 speed=0.85 particle=minecraft:dust_plume sound=minecraft:entity.fox.screech
+ability lasso_5 lasso cooldown=90 windup=18 range=4-14 damage=4 speed=1.1 look=lasso particle=minecraft:crit sound=minecraft:entity.fishing_bobber.throw
+ability trample_5 charge cooldown=80 windup=16 active=14 range=0-10 damage=16 speed=0.75 particle=minecraft:dust_plume sound=minecraft:entity.hoglin.angry
+ability sand_geyser_5 erupt cooldown=70 windup=12 active=14 range=0-16 damage=14 radius=2 speed=0.8 particle=minecraft:dust_plume sound=minecraft:entity.breeze.wind_burst
+
+ability rusting_dive_5 dive cooldown=50 windup=10 active=12 range=0-9 damage=9 speed=0.75 rust=6 particle=minecraft:scrape sound=minecraft:entity.phantom.swoop
+ability needle_fan_5 volley cooldown=70 windup=16 range=0-14 damage=9 speed=0.9 count=5 rust=3 look=needle particle=minecraft:crit sound=minecraft:entity.bee.sting
+ability hungry_swarm_5 swarm cooldown=80 windup=18 range=0-20 damage=8 speed=0.38 effect=minecraft:poison:1:60 look=swarm particle=minecraft:item_slime sound=minecraft:entity.bee.loop_aggressive
+
+faction mash_grubs_5 floor=5 name="Mash Grubs"
+mob mash_grubs_5 grunt entity=crawlmode:vat_grub name="Vat Grub" health=44 damage=7 weight=60 ability=cocoon_5
+mob mash_grubs_5 elite entity=crawlmode:bloated_grub name="Bloated Grub" health=124 damage=11 weight=28 ability=barrel_roll_5 leaves=grubling_5 leaves=grubling_5
+mob mash_grubs_5 shaman entity=crawlmode:pupa_brewer name="Pupa Brewer" health=84 damage=5 weight=12 ability=lay_brood_5 ability=heal_allies_5 ability=spilled_mash_5
+
+faction dune_dingoes_5 floor=5 name="Dune Dingo Riders"
+mob dune_dingoes_5 grunt entity=crawlmode:dingo_rider name="Dingo Rider" health=52 damage=7 weight=60 ability=lance_run_5 leaves=loose_dingo_5
+mob dune_dingoes_5 elite entity=crawlmode:dingo_packleader name="Dingo Packleader" health=128 damage=14 weight=28 ability=lasso_5 ability=trample_5 leaves=loose_dingo_5
+mob dune_dingoes_5 shaman entity=crawlmode:dingo_mystic name="Dingo Mystic" health=88 damage=5 weight=12 ability=rally_5 ability=sand_geyser_5
+
+faction rust_wasps_5 floor=5 name="Rust Wasps"
+mob rust_wasps_5 grunt entity=crawlmode:rust_wasp name="Rust Wasp" health=40 damage=7 weight=60 ability=rusting_dive_5
+mob rust_wasps_5 elite entity=crawlmode:hornet_matron name="Hornet Matron" health=112 damage=12 weight=28 ability=needle_fan_5 ability=rusting_dive_5
+mob rust_wasps_5 shaman entity=crawlmode:venom_caller name="Venom Caller" health=84 damage=7 weight=12 ability=rally_5 ability=hungry_swarm_5
+
+ability clutch_5 clutch cooldown=200 windup=30 into=brood_egg_5 count=3 radius=5 particle=minecraft:falling_honey sound=minecraft:entity.turtle.lay_egg
+ability belly_flop_5 leap cooldown=130 windup=24 active=14 range=2.5-12 damage=19 radius=2.5 particle=minecraft:falling_honey sound=minecraft:entity.slime.jump
+ability brood_vomit_5 puddle cooldown=70 windup=20 range=0-16 damage=3 radius=2.8 speed=0.6 lasts=160 effect=minecraft:slowness:2:30 look=mash particle=minecraft:falling_honey sound=minecraft:entity.slime.attack
+ability crack_open_5 hatch cooldown=60 windup=60 after=80 into=broodling_5 particle=minecraft:falling_honey sound=minecraft:entity.turtle.egg_crack
+offshoot broodling_5 entity=crawlmode:vatborn name="Broodling" health=48 damage=3 ability=vat_leap_5
+offshoot brood_egg_5 entity=crawlmode:brood_egg name="Brood Egg" health=28 damage=1 ability=crack_open_5
+
+ability war_howl_5 howl cooldown=200 windup=36 into=royal_dingo_5 count=3 particle=minecraft:dust_plume sound=minecraft:event.raid.horn
+ability royal_charge_5 charge cooldown=80 windup=20 active=16 range=3-14 damage=24 speed=0.85 particle=minecraft:dust_plume sound=minecraft:entity.hoglin.angry
+ability royal_geyser_5 erupt cooldown=70 windup=20 active=16 range=0-16 damage=15 radius=2.4 particle=minecraft:dust_plume sound=minecraft:entity.breeze.wind_burst
+ability royal_stamp_5 slam cooldown=90 windup=22 range=0-4 damage=18 radius=4 particle=minecraft:dust_plume sound=minecraft:entity.ravager.step
+offshoot royal_dingo_5 entity=crawlmode:dune_dingo name="Royal Dingo" health=44 damage=8 ability=snap_5
+
+ability impale_5 impale cooldown=130 windup=50 active=16 damage=30 radius=1.8 speed=1 stun=70 particle=minecraft:crit sound=minecraft:entity.bee.loop_aggressive
+ability queen_fan_5 volley cooldown=70 windup=20 range=0-16 damage=11 speed=0.9 count=7 rust=4 look=needle particle=minecraft:crit sound=minecraft:entity.bee.sting
+ability queen_swarm_5 swarm cooldown=90 windup=20 range=0-20 damage=9 speed=0.4 effect=minecraft:poison:1:80 look=swarm particle=minecraft:item_slime sound=minecraft:entity.bee.loop_aggressive
+offshoot hive_drone_5 entity=crawlmode:rust_wasp name="Hive Drone" health=32 damage=7 ability=rusting_dive_5

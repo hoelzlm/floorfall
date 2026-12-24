@@ -1,0 +1,3 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+always | More Floors than you hoped, fewer than you feared. The next one is always the worst one. That is how they sell tickets.

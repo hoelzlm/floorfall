@@ -16,6 +16,8 @@ final class CrawlCommands {
 
         void calling(S source, String calling);
 
+        void floor(S source, int floor);
+
         void skip(S source, OptionalInt minutes);
 
         void stairwell(S source);
@@ -38,6 +40,12 @@ final class CrawlCommands {
                         .then(RequiredArgumentBuilder.<S, String>argument("calling", StringArgumentType.word())
                                 .executes(ctx -> {
                                     hooks.calling(ctx.getSource(), StringArgumentType.getString(ctx, "calling"));
+                                    return 1;
+                                })))
+                .then(LiteralArgumentBuilder.<S>literal("floor")
+                        .then(RequiredArgumentBuilder.<S, Integer>argument("floor", IntegerArgumentType.integer(1))
+                                .executes(ctx -> {
+                                    hooks.floor(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"));
                                     return 1;
                                 })))
                 .then(LiteralArgumentBuilder.<S>literal("spawn")

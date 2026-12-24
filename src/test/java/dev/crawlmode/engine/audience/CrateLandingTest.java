@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.crawlmode.engine.boss.BossPlacement;
 import dev.crawlmode.engine.boss.BossPlan;
 import dev.crawlmode.engine.boss.Bosses;
-import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.faction.Bodies;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
@@ -18,7 +17,6 @@ import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.engine.floorgen.TemplateLibrary;
-import java.io.StringReader;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
@@ -54,9 +52,9 @@ class CrateLandingTest {
     private static World world(FloorSpec spec, long worldSeed) {
         long seed = spec.seedFor(worldSeed);
         FloorLayout layout = FloorLayout.generate(seed,
-                TemplateLibrary.parse(DataFile.read(spec.templatesResource()).text()), spec);
-        Factions factions = Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
-        Bosses bosses = Bosses.load(new StringReader(FloorSpec.readFactionData("bosses")), factions);
+                TemplateLibrary.shipped(spec), spec);
+        Factions factions = Factions.shipped();
+        Bosses bosses = Bosses.shipped(factions);
         FactionAreas areas = FactionAreas.assign(factions.forFloor(spec.floor()), layout.areaCount());
         List<BossPlacement> placements = BossPlan.generate(layout, areas, factions.forFloor(spec.floor()), bosses, Bodies::of, seed)
                 .placements();

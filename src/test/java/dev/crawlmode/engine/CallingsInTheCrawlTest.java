@@ -13,6 +13,7 @@ import dev.crawlmode.engine.calling.CallingView;
 import dev.crawlmode.engine.calling.Passive;
 import dev.crawlmode.engine.calling.Punch;
 import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.magic.KnownSpell;
 import dev.crawlmode.engine.magic.SpellRules;
 import dev.crawlmode.engine.progression.CharacterSheet;
@@ -416,7 +417,7 @@ class CallingsInTheCrawlTest {
     @Test
     void winningEndsTheCalling() {
         CrawlEngine engine = called("fists");
-        collapse(engine);
+        engine.handle(new Event.FloorChosen(ANA, FloorSpec.last().floor()));
         engine.handle(new Event.FloorSkipped(OptionalInt.empty()));
         engine.tick();
         assertEquals(new CallingView.None(), view(engine.handle(new Event.StairwellUsed(ANA)), ANA).orElseThrow());
