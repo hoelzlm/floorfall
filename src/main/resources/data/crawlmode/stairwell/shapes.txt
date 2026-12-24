@@ -393,7 +393,7 @@ layer -5
 ..DA%%%%%%%%AD..
 ..D..........D..
 ..D..........D..
-..D*...rr...*D..
+..D*........*D..
 ..DDSSSDDSSSDD..
 ..DDDDDDDDDDDD..
 ..DDDDDDDDDDDD..
@@ -429,7 +429,7 @@ layer -3
 ..D..........D..
 ..D..........D..
 ..D..........D..
-..D*...rr...*D..
+..D*........*D..
 ..DDSSSDDSSSDD..
 ..DDDDDDDDDDDD..
 ..DDDDDDDDDDDD..
@@ -447,7 +447,7 @@ layer -2
 ..D..........D..
 ..D..........D..
 ..D..........D..
-..D....rr....D..
+..D..........D..
 ..DDSSSDDSSSDD..
 ..DDDDDDDDDDDD..
 ..DDDDDDDDDDDD..
@@ -483,7 +483,7 @@ FFF..........FFF
 FFF..........FFF
 FFF..........FFF
 FFF..........FFF
-FFF....rr....FFF
+FFF..........FFF
 FFFDSSSDDSSSDFFF
 FFFDDDDDDDDDDFFF
 FFFFFFFFFFFFFFFF
@@ -501,7 +501,7 @@ w.r..........r.e
 w.r..........r.e
 b.r..........r.b
 b.r..........r.b
-b.r....rr....r.b
+b.r..........r.b
 b..i........i..b
 bP............Pb
 bbbbbbssssbbbbbb

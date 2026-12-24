@@ -20,6 +20,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 final class StairwellGateRenderer extends EntityRenderer<StairwellGate, StairwellGateRenderer.State> {
+    private static final String DAYLIGHT = "daylight";
     private static final int SECONDS_PER_MINUTE = 60;
     private static final int LAST_MINUTE = 60;
     private static final double PICTURE_WIDTH = 8;
@@ -160,11 +161,15 @@ final class StairwellGateRenderer extends EntityRenderer<StairwellGate, Stairwel
         return (float) (1 - y / PICTURE_HEIGHT);
     }
 
+    private static boolean isTheWayOut(State state) {
+        return state.beyond.equals(DAYLIGHT);
+    }
+
     private static void light(Mesh mesh, State state) {
         double half = state.width / 2;
         double top = state.motion == Motion.RISES ? state.open * state.height : state.height;
         double wide = state.motion == Motion.RISES ? half : state.open * half;
-        double breath = 0.85 + 0.15 * Math.sin(state.ageInTicks / 18);
+        double breath = (isTheWayOut(state) ? 0.3 : 1) * (0.85 + 0.15 * Math.sin(state.ageInTicks / 18));
         int bright = Mesh.mix(state.glow, WHITE, 0.45F);
         for (int veil = 0; veil < 3; veil++) {
             double z = -0.5 - 0.3 * veil;
@@ -190,7 +195,7 @@ final class StairwellGateRenderer extends EntityRenderer<StairwellGate, Stairwel
         }
         String time = String.format(Locale.ROOT, "%d:%02d", state.seconds / SECONDS_PER_MINUTE, state.seconds % SECONDS_PER_MINUTE);
         boolean blinks = state.isOpen && state.seconds <= LAST_MINUTE && state.seconds % 2 == 0;
-        write(Component.translatable(state.isOpen ? "stairwell.crawlmode.open" : "stairwell.crawlmode.sealed"), 0.98, LABEL_SCALE, WHITE, poses, collector);
+        write(Component.translatable("stairwell.crawlmode." + (state.isOpen ? isTheWayOut(state) ? "out" : "open" : "sealed")), 0.98, LABEL_SCALE, WHITE, poses, collector);
         write(Component.literal(time), 0.42, TIME_SCALE, state.isOpen && !blinks ? GREEN : RED, poses, collector);
     }
 

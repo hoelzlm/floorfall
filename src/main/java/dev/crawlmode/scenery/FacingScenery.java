@@ -28,6 +28,11 @@ public final class FacingScenery extends HorizontalDirectionalBlock {
     }
 
     @Override
+    protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return shape;
+    }
+
+    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
     }

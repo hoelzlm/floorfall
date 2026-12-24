@@ -1,6 +1,7 @@
 {
   "stairwell.crawlmode.sealed": "OPENS IN",
   "stairwell.crawlmode.open": "GO DOWN",
+  "stairwell.crawlmode.out": "WAY OUT",
   "block.crawlmode.signal_lamp": "Signal Lamp",
   "block.crawlmode.hearth": "Hallway",
   "block.crawlmode.lit_window": "Lit Window",
