@@ -76,6 +76,9 @@ final class WardSpells {
                 if (wrapped.getAbsorptionAmount() <= before) {
                     pop(world, wrapped, zone, strength);
                     zone.discard();
+                } else if (zone.tickCount % 3 == 0) {
+                    Show.puff(world, ParticleTypes.BUBBLE_POP, wrapped.position().add(0, 1, 0), 2, 0.45, 0.01);
+                    Show.puff(world, SpellShow.mote(zone.colour()), wrapped.position().add(0, 1, 0), 1, 0.45, 0.01);
                 }
             });
             Show.puff(level, ParticleTypes.BUBBLE_POP, crawler.position().add(0, 1, 0), 24, 0.5, 0.02);

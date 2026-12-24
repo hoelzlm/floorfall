@@ -53,8 +53,8 @@ public final class SpellClient {
     private static final int ICON = 16;
     private static final int CELL = 20;
     private static final int COLUMNS = 6;
-    private static final int MANY = 18;
-    private static final int COLUMNS_FOR_MANY = 9;
+    private static final int MANY = 12;
+    private static final int AROUND_THE_CHOSEN = 7;
     private static final int GRID_BOTTOM = 56;
     private static final int LINE = 11;
     private static final int FRAME = 0xFF101014;
@@ -225,7 +225,7 @@ public final class SpellClient {
         int left = middleX - half;
         int top = middleY - half;
         graphics.fill(left, top, left + 2 * half, top + 2 * half, pointedAt ? TEXT : current ? colourOf(spell) : FRAME);
-        graphics.fill(left + 1, top + 1, left + 2 * half - 1, top + 2 * half - 1, pointedAt ? colourOf(spell) : BACKGROUND);
+        graphics.fill(left + 1, top + 1, left + 2 * half - 1, top + 2 * half - 1, pointedAt ? Mesh.mix(definition(spell).colour(), FRAME, 0.6F) : BACKGROUND);
         drawIcon(graphics, spell, middleX - ICON / 2, middleY - ICON / 2);
         if (!affordable(spell)) {
             graphics.fill(left + 1, top + 1, left + 2 * half - 1, top + 2 * half - 1, OUT_OF_REACH);
@@ -268,14 +268,17 @@ public final class SpellClient {
 
     private static void drawAll(GuiGraphicsExtractor graphics, Font font, Spellbook shown, int bottom) {
         int known = shown.spells().size();
-        int columns = known > MANY ? COLUMNS_FOR_MANY : Math.min(COLUMNS, known);
-        int rows = (known + columns - 1) / columns;
+        boolean many = known > MANY;
+        int columns = many ? AROUND_THE_CHOSEN : Math.min(COLUMNS, known);
+        int cells = many ? AROUND_THE_CHOSEN : known;
+        int first = many ? shown.selectedIndex() - AROUND_THE_CHOSEN / 2 : 0;
         int left = graphics.guiWidth() - MARGIN - columns * CELL;
-        int top = bottom - rows * CELL;
-        for (int i = 0; i < known; i++) {
+        int top = bottom - (cells + columns - 1) / columns * CELL;
+        for (int cell = 0; cell < cells; cell++) {
+            int i = Math.floorMod(first + cell, known);
             KnownSpell spell = shown.spells().get(i);
-            int x = left + i % columns * CELL;
-            int y = top + i / columns * CELL;
+            int x = left + cell % columns * CELL;
+            int y = top + cell / columns * CELL;
             graphics.fill(x, y, x + CELL - 1, y + CELL - 1, i == shown.selectedIndex() ? colourOf(spell) : FRAME);
             graphics.fill(x + 1, y + 1, x + CELL - 2, y + CELL - 2, BACKGROUND);
             drawIcon(graphics, spell, x + 1, y + 1);

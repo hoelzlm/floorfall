@@ -130,7 +130,11 @@ final class HexSpells {
                 }
             });
             Hexes.lay(worker, Hex.TURNED, contract, ticks, strength);
-            contract.ending(zone -> worker.setTarget(null));
+            contract.ending(zone -> {
+                worker.setTarget(null);
+                level.getEntitiesOfClass(Mob.class, worker.getBoundingBox().inflate(CONTRACT_REACH), rival -> rival.getTarget() == worker)
+                        .forEach(rival -> rival.setTarget(null));
+            });
             worker.setTarget(null);
             label(level, contract, Sign.HANDSHAKE, worker, ticks);
         });

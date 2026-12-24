@@ -17,8 +17,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 final class PlacedSpells {
-    private static final double CRITIC_AHEAD = 1.5;
-    private static final double CRITIC_HEIGHT = 1.4;
+    private static final double CRITIC_AHEAD = 2.2;
+    private static final double CRITIC_HEIGHT = 2.6;
+    private static final double CRITIC_ROOM = 0.5;
     private static final int CRITIC_SPEAKS_EVERY = 20;
     private static final int CRITIC_LOOKS_EVERY = 2;
     private static final int INK_DRIES_AFTER = 15;
@@ -34,8 +35,9 @@ final class PlacedSpells {
         Vec3 chest = caster.position().add(0, 1, 0);
         Vec3 ahead = Vec3.directionFromRotation(0, caster.getYRot());
         Vec3 spot = Targets.untilBlocked(caster, chest, chest.add(ahead.scale(CRITIC_AHEAD))).subtract(ahead.scale(0.4));
-        double height = AreaSpells.ground(caster, spot).y + CRITIC_HEIGHT;
-        SpellZone.show(level, ZoneKind.CRITIC, new Vec3(spot.x, Math.max(height, spot.y - 1), spot.z), spell.colour(), 0.5, strength.ticks())
+        Vec3 floor = AreaSpells.ground(caster, spot);
+        Vec3 seat = Targets.untilBlocked(caster, floor.add(0, 0.5, 0), floor.add(0, CRITIC_HEIGHT + CRITIC_ROOM, 0)).subtract(0, CRITIC_ROOM, 0);
+        SpellZone.show(level, ZoneKind.CRITIC, seat, spell.colour(), 0.5, strength.ticks())
                 .castAs(spell.id()).reaching(caster.getLookAngle()).acting(caster, (world, owner, critic) -> criticise(world, owner, critic, strength));
         return true;
     }

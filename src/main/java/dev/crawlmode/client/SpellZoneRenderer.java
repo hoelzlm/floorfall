@@ -134,6 +134,7 @@ final class SpellZoneRenderer extends EntityRenderer<SpellZone, SpellZoneRendere
         if (chicken == null || chicken.level() != monster.level()) {
             chicken = new Chicken(EntityTypes.CHICKEN, monster.level());
         }
+        chicken.setId(monster.getId());
         chicken.tickCount = monster.tickCount;
         chicken.setPos(monster.position());
         EntityRenderState drawn = others.extractEntity(chicken, partialTick);
@@ -272,9 +273,9 @@ final class SpellZoneRenderer extends EntityRenderer<SpellZone, SpellZoneRendere
     private static void ray(Mesh mesh, State state) {
         double alpha = state.fade(2, 5);
         double pulse = 1 + 0.2 * Math.sin(state.age * 1.3);
-        bar(mesh, Vec3.ZERO, state.reach, state.radius * 0.42 * pulse, Mesh.tint(state.colour, 0.4 * alpha));
-        bar(mesh, Vec3.ZERO, state.reach, state.radius * 0.2 * pulse, Mesh.tint(Mesh.mix(state.colour, WHITE, 0.4F), 0.6 * alpha));
-        bar(mesh, Vec3.ZERO, state.reach, state.radius * 0.08, Mesh.tint(WHITE, alpha));
+        bar(mesh, Vec3.ZERO, state.reach, state.radius * 0.3 * pulse, Mesh.tint(state.colour, 0.4 * alpha));
+        bar(mesh, Vec3.ZERO, state.reach, state.radius * 0.15 * pulse, Mesh.tint(Mesh.mix(state.colour, WHITE, 0.4F), 0.6 * alpha));
+        bar(mesh, Vec3.ZERO, state.reach, state.radius * 0.06, Mesh.tint(WHITE, alpha));
     }
 
     private static void arc(Mesh mesh, State state) {

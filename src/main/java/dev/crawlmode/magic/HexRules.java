@@ -2,7 +2,6 @@ package dev.crawlmode.magic;
 
 import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.engine.magic.SpellEffects;
-import java.util.Optional;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
@@ -42,12 +41,11 @@ final class HexRules {
         Entity attacker = event.getSource().getEntity();
         LivingEntity victim = event.getEntity();
         if (attacker != null && attacker != victim) {
-            Optional<Hold> employer = Hexes.on(attacker, Hex.TURNED);
-            if (Hexes.has(attacker, Hex.CRITTER) || employer.isPresent() && !Monsters.isMonster(victim)) {
+            if (!Hexes.mayHarm(attacker, victim)) {
                 event.setCanceled(true);
                 return;
             }
-            employer.ifPresent(hold -> victim.setLastHurtByPlayer(hold.by().caster(), CREDIT_LASTS));
+            Hexes.on(attacker, Hex.TURNED).ifPresent(hold -> victim.setLastHurtByPlayer(hold.by().caster(), CREDIT_LASTS));
         }
         Hexes.on(victim, Hex.MARKED).ifPresent(hold -> event.setAmount(
                 (float) (event.getAmount() * SpellEffects.markedHarm(hold.strength(), Monsters.isBoss(victim)))));

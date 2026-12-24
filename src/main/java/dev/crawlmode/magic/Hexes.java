@@ -1,6 +1,7 @@
 package dev.crawlmode.magic;
 
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.engine.magic.SpellStrength;
 import java.util.EnumMap;
 import java.util.Map;
@@ -49,8 +50,16 @@ public final class Hexes {
         return has(entity, Hex.TURNED);
     }
 
+    public static boolean isHarmless(Entity entity) {
+        return has(entity, Hex.CRITTER);
+    }
+
+    public static boolean mayHarm(Entity attacker, Entity victim) {
+        return !isHarmless(attacker) && (!isTurned(attacker) || Monsters.isMonster(victim));
+    }
+
     static boolean isLeftAlone(Entity entity) {
-        return isTurned(entity) || has(entity, Hex.CRITTER);
+        return isTurned(entity) || isHarmless(entity);
     }
 
     static void disguise(LivingEntity monster, boolean asAChicken) {
