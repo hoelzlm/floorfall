@@ -12,6 +12,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -88,6 +89,12 @@ public final class AbilityMissile extends ThrowableProjectile {
                 && (ability.kind() == AbilityKind.GRASP || ability.kind() == AbilityKind.SWARM || ability.kind() == AbilityKind.BUBBLE)) {
             GraspingHand.steer(this);
         }
+        if (level() instanceof ServerLevel level && ability != null) {
+            hitWhoeverItIsIn(level);
+        }
+        if (isRemoved()) {
+            return;
+        }
         super.tick();
         if (level() instanceof ServerLevel level) {
             if (ability == null || tickCount > LONGEST_FLIGHT) {
@@ -96,6 +103,13 @@ public final class AbilityMissile extends ThrowableProjectile {
                 AbilityStrikes.particles(level, ability, position(), 1, 0.05, 0.01);
             }
         }
+    }
+
+    private void hitWhoeverItIsIn(ServerLevel level) {
+        double margin = ProjectileUtil.computeMargin(this);
+        level.getEntities(this, getBoundingBox().inflate(margin), this::canHitEntity).stream()
+                .filter(entity -> entity.getBoundingBox().inflate(margin).contains(position()))
+                .findFirst().ifPresent(entity -> hitTargetOrDeflectSelf(new EntityHitResult(entity, position())));
     }
 
     @Override
