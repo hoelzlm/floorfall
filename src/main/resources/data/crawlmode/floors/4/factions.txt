@@ -6,7 +6,7 @@ ability night_last_call rail_regroup cooldown=200 windup=22 active=26 range=0-18
 ability night_first_aid heal cooldown=140 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:entity.evoker.cast_spell
 ability night_ticket_volley shoot cooldown=70 windup=16 range=3-18 damage=8 speed=0.85 look=ticket particle=minecraft:wax_off sound=minecraft:item.book.page_turn
 
-ability night_undermine rail_burrow cooldown=110 windup=16 active=48 range=2-14 damage=13 radius=1.5 particle=minecraft:dust_plume sound=minecraft:block.rooted_dirt.break
+ability night_undermine rail_burrow cooldown=110 windup=16 active=48 range=0-14 damage=13 radius=1.5 particle=minecraft:dust_plume sound=minecraft:block.rooted_dirt.break
 ability night_sinkhole rail_sinkhole cooldown=170 windup=22 range=2-12 damage=7 radius=3.2 look=night_sinkhole lasts=110 particle=minecraft:dust_plume sound=minecraft:block.gravel.break
 ability night_ping shoot cooldown=80 windup=16 range=2-20 damage=8 speed=0.75 effect=minecraft:glowing:1:120 look=echo particle=minecraft:sonic_boom sound=minecraft:entity.warden.sonic_charge
 ability night_lullaby heal cooldown=150 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:block.amethyst_block.chime

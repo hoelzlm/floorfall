@@ -202,6 +202,7 @@ final class RailActs {
         }
         List<Mob> mates = level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(ability.radius()),
                         mate -> mate != mob && mate.isAlive() && Allegiance.sameFaction(mob, mate) && !(mate instanceof StillCreature)
+                                && mob.getSensing().hasLineOfSight(mate)
                                 && !(mate instanceof CrawlCreature creature && creature.isBoss())).stream()
                 .sorted(Comparator.comparingDouble(mob::distanceToSqr)).toList();
         int next = 0;
