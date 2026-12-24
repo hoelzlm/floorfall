@@ -7,12 +7,17 @@ import static dev.crawlmode.gametest.CallingGameTests.grown;
 import static dev.crawlmode.gametest.CallingGameTests.lost;
 import static dev.crawlmode.gametest.CallingGameTests.strike;
 import static dev.crawlmode.gametest.CallingGameTests.sturdy;
+import static dev.crawlmode.gametest.CallingGameTests.view;
 
 import dev.crawlmode.arms.Arms;
+import dev.crawlmode.engine.calling.CallingOffer;
+import dev.crawlmode.engine.calling.CallingView;
 import dev.crawlmode.network.ChooseSpellPayload;
 import dev.crawlmode.npc.CrawlPet;
 import dev.crawlmode.npc.NpcTypes;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
@@ -25,10 +30,12 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.event.EventHooks;
 
 final class WorldCallingGameTests {
     private static final float DEADLY = 1000;
     private static final int NO_NATURAL_HEALING = 10;
+    private static final int NOT_TWO_AT_ONCE = 22;
 
     private WorldCallingGameTests() {}
 
@@ -440,5 +447,67 @@ final class WorldCallingGameTests {
                 .thenIdle(170)
                 .thenExecute(() -> helper.assertValueEqual(crawler.getAttributeValue(Attributes.MOVEMENT_SPEED), usual[0], "speed on a dry floor"))
                 .thenSucceed();
+    }
+
+    private static void thenOffered(GameTestHelper helper, GameTestSequence sequence, ServerPlayer crawler, Set<String> callings) {
+        sequence.thenExecute(() -> Crawls.visitFloor(crawler, 3))
+                .thenWaitUntil(() -> helper.assertTrue(view(crawler) instanceof CallingView.Choosing, "no Calling is on offer"))
+                .thenExecute(() -> {
+                    Set<String> offers = ((CallingView.Choosing) view(crawler)).offers().stream().map(CallingOffer::calling)
+                            .collect(Collectors.toSet());
+                    helper.assertTrue(offers.containsAll(callings), "only " + offers + " for this record");
+                })
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void litterFallsAndBareSkinAreOnTheRecord(GameTestHelper helper) {
+        FloorArena arena = FloorArena.enter(helper);
+        ServerPlayer crawler = arena.crawler();
+        Mob monster = arena.dummy(4.5, 6.5);
+        for (int i = 0; i < 60; i++) {
+            crawler.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.APPLE));
+            crawler.drop(true);
+            hitBy(crawler, monster, 1);
+            crawler.setHealth(crawler.getMaxHealth());
+            crawler.damageCooldownTime = 0;
+            crawler.hurtServer(crawler.level(), crawler.damageSources().fall(), 1);
+        }
+        thenOffered(helper, helper.startSequence(), crawler, Set.of("serial_litterbug", "underdressed_dancer", "walking_safety_violation"));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void burningKillsPetKillsAndPotionsAreOnTheRecord(GameTestHelper helper) {
+        FloorArena arena = FloorArena.enter(helper);
+        ServerPlayer crawler = arena.crawler();
+        CrawlPet pet = pet(arena, 2.5, 9.5);
+        GameTestSequence deeds = awake(helper, arena);
+        for (int i = 0; i < 20; i++) {
+            deeds.thenExecute(() -> {
+                Mob burning = arena.dummy(4.5, 6.5);
+                burning.igniteForSeconds(5);
+                strike(crawler, burning, DEADLY);
+                EventHooks.onItemUseFinish(crawler, ArmsBench.stack("wallflower"), 0, ItemStack.EMPTY);
+            }).thenIdle(NOT_TWO_AT_ONCE).thenExecute(() ->
+                    arena.dummy(4.5, 6.5).hurtServer(arena.level(), arena.level().damageSources().mobAttack(pet), DEADLY))
+                    .thenIdle(NOT_TWO_AT_ONCE);
+        }
+        thenOffered(helper, deeds, crawler, Set.of("retired_fire_inspector", "helicopter_parent", "unlicensed_mixologist"));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void blocksAreOnTheRecord(GameTestHelper helper) {
+        FloorArena arena = FloorArena.enter(helper);
+        ServerPlayer crawler = arena.crawler();
+        Mob monster = arena.dummy(4.5, 6.5);
+        crawler.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHIELD));
+        GameTestSequence blocking = awake(helper, arena)
+                .thenExecute(() -> ArmsBench.use(crawler)).thenIdle(12)
+                .thenExecute(() -> {
+                    for (int i = 0; i < 100; i++) {
+                        ArmsBench.strikeBack(crawler, monster, 1);
+                    }
+                });
+        thenOffered(helper, blocking, crawler, Set.of("professional_doormat"));
     }
 }
