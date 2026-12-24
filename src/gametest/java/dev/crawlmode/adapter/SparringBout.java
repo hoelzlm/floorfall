@@ -30,6 +30,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -206,12 +207,20 @@ final class SparringBout {
         Vec3 towards = prey.position().subtract(crawler.position()).multiply(1, 0, 1);
         double gap = towards.length() - prey.getBbWidth() / 2;
         Vec3 way = danger(enemies).map(this::withinTheRing).orElse(gap > 1.8 ? towards : gap < 0.8 ? towards.scale(-1) : Vec3.ZERO);
+        if (enemies.stream().anyMatch(this::halts)) {
+            way = Vec3.ZERO;
+        }
+        crawler.setLastClientInput(new Input(way.length() >= 0.01, false, false, false, false, false, false));
         double pace = crawler.getAttributeValue(Attributes.MOVEMENT_SPEED) * RUN;
         crawler.move(MoverType.SELF, way.length() < 0.01 ? new Vec3(0, -0.4, 0) : way.normalize().scale(pace).add(0, -0.4, 0));
         crawler.lookAt(EntityAnchorArgument.Anchor.EYES, prey.getEyePosition());
         if (crawler.getAttackStrengthScale(0.5F) >= 1 && prey.damageCooldownTime <= 10 && crawler.isWithinEntityInteractionRange(prey, 0)) {
             crawler.attack(prey);
         }
+    }
+
+    private boolean halts(CrawlCreature enemy) {
+        return enemy.act().filter(AbilityKind.RAIL_HALT::equals).isPresent() && notices(enemy, true);
     }
 
     private Vec3 withinTheRing(Vec3 way) {
@@ -281,7 +290,7 @@ final class SparringBout {
                         return Optional.of(off);
                     }
                 }
-                case CHARGE, DIVE, POUNCE, LEAP, SCATTER, SHOOT, VOLLEY, GRASP, SWARM, LASSO, LOB, ERUPT, PUDDLE -> {
+                case CHARGE, DIVE, POUNCE, LEAP, SCATTER, SHOOT, VOLLEY, GRASP, SWARM, LASSO, LOB, ERUPT, PUDDLE, RAIL_GUARD -> {
                     return Optional.of(new Vec3(-off.z, 0, off.x));
                 }
                 case RAMPAGE -> {

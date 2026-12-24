@@ -1,3 +1,6 @@
 # See "How to fill a Floor" in docs/adr/0004.
 
 mind-the-gap | reach.floor.4 | silver | You reached Floor 4! The next service is delayed by about a century, contestant. Box!
+service-suspended | kill.boss.night_shift | gold | The Stationmaster has made a last announcement! All trains are cancelled, contestant, and so is the Stationmaster! Gold box, platform one!
+noise-complaint | kill.boss.night_burrowers | gold | Grandmother Gravel will not be coming up again! She only wanted some quiet, and in the end you gave her plenty! Box!
+end-of-the-line | kill.boss.night_couplers | radiant | Big Shunt, uncoupled! Four tonnes of scrap and not one spare part worth keeping! Mind your toes, and your radiant box!

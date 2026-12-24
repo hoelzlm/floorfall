@@ -124,7 +124,7 @@ final class RuinCreatureGameTests {
         });
     }
 
-    private static void walls(GameTestHelper helper) {
+    static void walls(GameTestHelper helper) {
         for (int i = 0; i < 9; i++) {
             for (int y = 1; y < 5; y++) {
                 for (BlockPos pos : new BlockPos[] {new BlockPos(i, y, 0), new BlockPos(i, y, 8), new BlockPos(0, y, i), new BlockPos(8, y, i)}) {

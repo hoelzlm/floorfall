@@ -47,7 +47,18 @@ public enum AbilityKind {
     LAST_LIGHT("last_light", true, Set.of("damage", "radius", "count")),
     HOTHOUSE_RUNNERS("hothouse_runners", true, Set.of("damage", "radius", "count", "active")),
     HOTHOUSE_INHALE("hothouse_inhale", true, Set.of("damage", "radius", "active")),
-    HOTHOUSE_BELL_JAR("hothouse_bell_jar", true, Set.of("damage", "radius", "stun"));
+    HOTHOUSE_BELL_JAR("hothouse_bell_jar", true, Set.of("damage", "radius", "stun")),
+    RAIL_PENALTY("rail_penalty", true, Set.of("range", "damage", "active")),
+    RAIL_HALT("rail_halt", true, Set.of("range", "damage", "active")),
+    RAIL_REGROUP("rail_regroup", true, Set.of("range", "radius", "count", "active")),
+    RAIL_BURROW("rail_burrow", true, Set.of("range", "damage", "radius", "active")),
+    RAIL_SINKHOLE("rail_sinkhole", true, Set.of("range", "damage", "radius", "look", "lasts")),
+    RAIL_TRAP("rail_trap", true, Set.of("range", "damage", "radius", "look", "count", "lasts")),
+    RAIL_GUARD("rail_guard", true, Set.of("range", "damage", "radius", "speed", "active")),
+    RAIL_WIRE("rail_wire", true, Set.of("range", "damage", "radius", "active")),
+    RAIL_EXPRESS("rail_express", true, Set.of("damage", "active", "count", "stun")),
+    RAIL_BREACH("rail_breach", true, Set.of("damage", "radius", "active", "count", "stun")),
+    RAIL_TURNTABLE("rail_turntable", true, Set.of("range", "damage", "radius", "speed", "active"));
 
     private final String key;
     private final boolean attack;
@@ -69,7 +80,7 @@ public enum AbilityKind {
 
     public boolean isSignature() {
         return switch (this) {
-            case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR -> true;
+            case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE, HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR -> true;
             default -> false;
         };
     }

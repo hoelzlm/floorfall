@@ -4,10 +4,12 @@ import dev.crawlmode.creature.CrawlCreature;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.faction.Rank;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 final class TrickWeaponGameTests {
@@ -168,5 +170,77 @@ final class TrickWeaponGameTests {
             ArmsBench.use(crawler);
             helper.assertTrue(ArmsBench.coolsDown(crawler), "a wrong note goes unpunished");
         }).thenSucceed();
+    }
+
+    @CrawlGameTest
+    static void rightOfWayCallsATrainThatWarnsFirstAndRunsOverTheLineOnly(GameTestHelper helper) {
+        ServerPlayer crawler = crawler(helper, "right_of_way");
+        ArmsBench.turn(crawler, crawler.getYRot(), 0);
+        ServerPlayer friend = ArmsBench.companion(helper, 5.5, 4.5);
+        Mob ahead = ArmsBench.tough(ArmsBench.monster(helper, 4, 4));
+        Mob aside = ArmsBench.tough(ArmsBench.monster(helper, 4, 7));
+        helper.setBlock(new BlockPos(6, 1, 4), Blocks.GLASS);
+        helper.setBlock(new BlockPos(6, 2, 4), Blocks.GLASS);
+        Mob behindTheWall = ArmsBench.tough(ArmsBench.monster(helper, 7, 4));
+        ArmsBench.use(crawler);
+        helper.assertTrue(ArmsBench.coolsDown(crawler), "no cooldown");
+        helper.startSequence().thenExecuteFor(18, () -> helper.assertValueEqual(ArmsBench.lost(ahead), 0.0F, "harm before the train"))
+                .thenWaitUntil(() -> ArmsBench.assertHurt(helper, List.of(ahead)))
+                .thenIdle(15)
+                .thenExecute(() -> {
+                    helper.assertTrue(ArmsBench.lost(ahead) <= 15, "one train struck twice: " + ArmsBench.lost(ahead));
+                    helper.assertValueEqual(ArmsBench.lost(aside), 0.0F, "harm beside the track");
+                    helper.assertValueEqual(ArmsBench.lost(behindTheWall), 0.0F, "harm behind the wall");
+                    helper.assertValueEqual(friend.getHealth(), friend.getMaxHealth(), "health of a Crawler on the track");
+                }).thenSucceed();
+    }
+
+    @CrawlGameTest
+    static void sinkingFeelingDragsMonstersTogether(GameTestHelper helper) {
+        ServerPlayer crawler = crawler(helper, "sinking_feeling");
+        ArmsBench.turn(crawler, crawler.getYRot(), 30);
+        Mob one = ArmsBench.tough(ArmsBench.monster(helper, 5, 1));
+        Mob other = ArmsBench.tough(ArmsBench.monster(helper, 5, 7));
+        one.setNoAi(false);
+        other.setNoAi(false);
+        double apart = one.distanceTo(other);
+        ArmsBench.use(crawler);
+        ArmsBench.assertHurt(helper, List.of(one, other));
+        helper.assertTrue(one.hasEffect(MobEffects.SLOWNESS) && other.hasEffect(MobEffects.SLOWNESS), "they walk freely");
+        helper.succeedWhen(() -> helper.assertTrue(one.distanceTo(other) < apart * 0.6, "still " + one.distanceTo(other) + " apart"));
+    }
+
+    @CrawlGameTest
+    static void sinkingFeelingNeitherMovesNorSlowsABoss(GameTestHelper helper) {
+        ServerPlayer crawler = crawler(helper, "sinking_feeling");
+        ArmsBench.turn(crawler, crawler.getYRot(), 30);
+        Mob boss = asBoss(ArmsBench.tough(ArmsBench.monster(helper, 6, 6)));
+        ArmsBench.use(crawler);
+        ArmsBench.assertHurt(helper, List.of(boss));
+        helper.assertFalse(boss.hasEffect(MobEffects.SLOWNESS), "a Boss wades");
+        helper.succeed();
+    }
+
+    @CrawlGameTest
+    static void sinkingFeelingOpensUnderTheMonsterAimedAtAndNotFarBehindIt(GameTestHelper helper) {
+        ServerPlayer crawler = crawler(helper, "sinking_feeling");
+        ArmsBench.turn(crawler, crawler.getYRot(), 0);
+        for (int y = 1; y <= 3; y++) {
+            helper.setBlock(new BlockPos(8, y, 4), Blocks.AIR);
+        }
+        Mob near = ArmsBench.tough(ArmsBench.monster(helper, 2, 4));
+        ArmsBench.use(crawler);
+        ArmsBench.assertHurt(helper, List.of(near));
+        helper.succeed();
+    }
+
+    @CrawlGameTest
+    static void aBlockAtTheKneeDoesNotStopTheTrain(GameTestHelper helper) {
+        ServerPlayer crawler = crawler(helper, "right_of_way");
+        ArmsBench.turn(crawler, crawler.getYRot(), 0);
+        helper.setBlock(new BlockPos(3, 1, 4), Blocks.STONE);
+        Mob beyond = ArmsBench.tough(ArmsBench.monster(helper, 5, 4));
+        ArmsBench.use(crawler);
+        helper.succeedWhen(() -> ArmsBench.assertHurt(helper, List.of(beyond)));
     }
 }

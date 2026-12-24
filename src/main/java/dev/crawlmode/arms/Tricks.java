@@ -6,7 +6,11 @@ import dev.crawlmode.combat.Targets;
 import dev.crawlmode.creature.CreatureCombat;
 import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.arms.TrickAbility;
+import dev.crawlmode.train.NightTrain;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -18,12 +22,18 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 final class Tricks {
     private static final float DEADLY = 1.0e6F;
+    private static final double CHEST_HIGH = 1.3;
+    private static final double OFF_THE_WALL = 0.5;
+    private static final double AIMED_AT = 0.4;
+    private static final double DEEPEST = 6;
+    private static final double SHORTEST_LINE = 2;
     private static final float SWAP_SPEED = 2.0F;
     private static final float[] NOTE_PITCHES = {0.5F, 0.75F, 1.0F, 1.5F};
     private static final String NOTE_SIGN = "\u266A ";
@@ -55,6 +65,8 @@ final class Tricks {
             }
             case TrickAbility.Recoil recoil -> recoil(recoil, level, crawler);
             case TrickAbility.Chord chord -> chord(chord, level, crawler);
+            case TrickAbility.Dispatch dispatch -> dispatch(dispatch, level, crawler);
+            case TrickAbility.Engulf engulf -> Outcome.of(engulf(engulf, level, crawler));
         };
     }
 
@@ -139,6 +151,48 @@ final class Tricks {
         }
         Show.sound(crawler, SoundEvents.GENERIC_EXPLODE, 0.7F, 1.4F);
         return Outcome.SPENT;
+    }
+
+    private static Outcome dispatch(TrickAbility.Dispatch dispatch, ServerLevel level, ServerPlayer crawler) {
+        Vec3 ahead = Vec3.directionFromRotation(0, crawler.getYRot());
+        Vec3 from = crawler.position().add(0, CHEST_HIGH, 0);
+        double way = Targets.untilBlocked(crawler, from, from.add(ahead.scale(dispatch.reach()))).distanceTo(from);
+        if (way < SHORTEST_LINE) {
+            return Outcome.MISSED;
+        }
+        NightTrain.call(level, crawler.position(), crawler.getYRot(), way, TrickAbility.Dispatch.HALF_WIDTH, monster -> {
+            WeaponAbilities.strike(level, monster, crawler, crawler, dispatch.power());
+            Targets.push(monster, ahead, TrickAbility.Dispatch.SHOVE);
+            Show.puff(level, ParticleTypes.CLOUD, Targets.middle(monster), 10, 0.3, 0.1);
+            Show.sound(monster, SoundEvents.IRON_GOLEM_DAMAGE, 1.0F, 0.6F);
+        });
+        Show.sound(crawler, SoundEvents.BELL_BLOCK, 1.0F, 1.6F);
+        return Outcome.SPENT;
+    }
+
+    private static boolean engulf(TrickAbility.Engulf engulf, ServerLevel level, ServerPlayer crawler) {
+        Vec3 eye = crawler.getEyePosition();
+        Vec3 look = crawler.getLookAngle();
+        Vec3 hit = Targets.untilBlocked(crawler, eye, eye.add(look.scale(engulf.reach())));
+        Vec3 aimed = Targets.monstersBetween(level, eye, hit, AIMED_AT).stream().min(Comparator.comparingDouble(crawler::distanceToSqr))
+                .map(Targets::middle).orElse(hit.subtract(look.scale(OFF_THE_WALL)));
+        Vec3 throat = Targets.untilBlocked(crawler, aimed, aimed.subtract(0, DEEPEST, 0)).add(0, OFF_THE_WALL, 0);
+        List<LivingEntity> sinking = Targets.monstersInTheOpen(level, throat, engulf.width());
+        for (LivingEntity monster : sinking) {
+            WeaponAbilities.strike(level, monster, crawler, crawler, engulf.power());
+            Vec3 inwards = throat.subtract(monster.position());
+            Targets.push(monster, inwards, engulf.pull(inwards.horizontalDistance()));
+            if (!Monsters.isBoss(monster)) {
+                monster.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, Clock.ticks(engulf.seconds()), TrickAbility.Engulf.SLOWNESS_LEVEL - 1));
+            }
+        }
+        for (double radius = engulf.width(); radius > 0; radius -= 1) {
+            Show.ring(level, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GRAVEL.defaultBlockState()), throat, radius);
+        }
+        Show.puff(level, ParticleTypes.DUST_PLUME, throat, 25, 0.5, 0.02);
+        Show.sound(level, throat, SoundEvents.ROOTED_DIRT_BREAK, 2.0F, 0.5F);
+        Show.sound(crawler, SoundEvents.ROOTED_DIRT_BREAK, 1.2F, 0.6F);
+        return !sinking.isEmpty();
     }
 
     private static Outcome chord(TrickAbility.Chord chord, ServerLevel level, ServerPlayer crawler) {

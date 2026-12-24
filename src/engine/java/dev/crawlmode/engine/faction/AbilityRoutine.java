@@ -139,18 +139,23 @@ public final class AbilityRoutine {
         }
         return switch (ability.kind()) {
             case SHOOT, LOB, CHARGE, SLAM, JET, DETONATE, FADE, SCATTER, GRASP, POUNCE, TOSS, ERUPT, WHIRL, RIPPLE,
-                    LEAP, DIVE, VOLLEY, SWARM, PUDDLE, LASSO, TOPPLE, RAMPAGE,
-                    HOTHOUSE_CLAMP, HOTHOUSE_SWALLOW, HOTHOUSE_SHELTER, HOTHOUSE_LATCH, HOTHOUSE_SHEAR, HOTHOUSE_SCENT -> around.hasTarget()
-                    && around.targetDistance() >= ability.minRange()
-                    && around.targetDistance() <= ability.maxRange()
-                    && around.seesTarget();
+                    LEAP, DIVE, VOLLEY, SWARM, PUDDLE, LASSO, TOPPLE, RAMPAGE, RAIL_PENALTY, RAIL_HALT, RAIL_BURROW,
+                    RAIL_SINKHOLE, RAIL_TRAP, RAIL_GUARD,
+                    HOTHOUSE_CLAMP, HOTHOUSE_SWALLOW, HOTHOUSE_SHELTER, HOTHOUSE_LATCH, HOTHOUSE_SHEAR, HOTHOUSE_SCENT -> isInSight(ability, around);
+            case RAIL_REGROUP, RAIL_WIRE -> isInSight(ability, around) && around.allyWithin(ability.radius(), false);
             case HEAL -> around.allyWithin(ability.radius(), true);
             case HOTHOUSE_NECTAR -> around.healthShare() < 1 || around.allyWithin(ability.maxRange(), true);
             case RALLY, HOTHOUSE_THREAD -> around.hasTarget() && around.allyWithin(ability.radius(), false);
             case HATCH -> metACrawlerAt != NEVER && now - metACrawlerAt >= ability.specials().after();
-            case BROOD, OVERLOAD, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR -> around.hasTarget();
+            case BROOD, OVERLOAD, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE,
+                    HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR -> around.hasTarget();
             case CLUTCH -> around.hasTarget() && around.helpers() < FEWEST_EGGS;
             case HOWL -> around.hasTarget() && around.helpers() == 0;
         };
+    }
+
+    private static boolean isInSight(Ability ability, Surroundings around) {
+        return around.hasTarget() && around.targetDistance() >= ability.minRange() && around.targetDistance() <= ability.maxRange()
+                && around.seesTarget();
     }
 }

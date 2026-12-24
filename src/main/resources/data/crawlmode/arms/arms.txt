@@ -27,6 +27,8 @@ weapon rain_check        ability=updraft   attack=5  speed=1.6 durability=400 co
 weapon trading_places    ability=swap      attack=5  speed=2.0 durability=400 cooldown=5  power=7  reach=18
 weapon loose_cannon      ability=recoil    attack=6  speed=1.0 durability=400 cooldown=6  power=16 reach=8 kick=1.1
 weapon grassroots_movement ability=rally   attack=8  speed=1.2 durability=600 cooldown=7  power=9  reach=6 grows=4 seconds=2.5
+weapon right_of_way      ability=dispatch  attack=8  speed=1.1 durability=600 cooldown=9  power=15 reach=18
+weapon sinking_feeling   ability=engulf    attack=8  speed=1.1 durability=600 cooldown=8  power=6  reach=14 width=5 seconds=3
 weapon power_chord       ability=chord     attack=8  speed=1.1 durability=600 cooldown=4  power=12 reach=6 beat=0.8 slack=0.25
 
 # What they do lasts for a while or waits for something.

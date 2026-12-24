@@ -71,6 +71,7 @@ public final class CreatureTypes {
             case GHOST -> GhostCreature::new;
             case STILL -> StillCreature::new;
             case SHADE -> ShadeCreature::new;
+            case BLIND -> BlindCreature::new;
         };
     }
 

@@ -1,32 +1,30 @@
 package dev.crawlmode.engine.train;
 
 public record TrainRun(TrainLine line, boolean forwards) {
-    public static final int NOTICE = 100;
-    public static final double LENGTH = 14;
     public static final double HEIGHT = 3.4;
     public static final double CRAWLER_SHARE = 0.45;
     public static final double MONSTER_SHARE = 0.6;
-    private static final double SPEED = 1.3;
+    private static final Service SERVICE = Service.NIGHT_LINE;
 
-    public boolean isAnnounced(double tick) {
-        return tick >= 0 && tick < NOTICE;
+    public TrainLine.Point start() {
+        return line.at(forwards ? 0 : line.length());
     }
 
-    public double front(double tick) {
-        return (tick - NOTICE) * SPEED;
+    public float yaw() {
+        return line.towards().yaw() + (forwards ? 0 : 180);
     }
 
     public int lastTick() {
-        return NOTICE + (int) Math.ceil((line.length() + LENGTH) / SPEED);
+        return SERVICE.lastTick(line.length());
+    }
+
+    public boolean isAnnounced(double tick) {
+        return SERVICE.isAnnounced(tick);
     }
 
     public boolean strikes(int tick, double x, double z, double halfBody) {
-        if (tick < NOTICE || tick > lastTick() || line.isBeside(x, z)) {
-            return false;
-        }
         double along = line.along(x, z);
-        double passed = forwards ? along : line.length() - along;
-        double front = front(tick);
-        return along >= 0 && along <= line.length() && passed <= front + SPEED + halfBody && passed >= front - LENGTH - halfBody;
+        return tick <= lastTick() && line.isOnTrack(x, z)
+                && SERVICE.isPassing(tick, forwards ? along : line.length() - along, halfBody);
     }
 }

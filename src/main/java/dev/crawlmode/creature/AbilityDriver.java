@@ -30,6 +30,7 @@ final class AbilityDriver implements Surroundings {
     private final Mob mob;
     private final AbilityRoutine routine;
     private final RuinActs ruinActs;
+    private final RailActs railActs;
     private final Set<UUID> rammed = new HashSet<>();
     private final Maneuvers maneuvers;
     private final Hatchery hatchery;
@@ -40,6 +41,7 @@ final class AbilityDriver implements Surroundings {
         this.mob = mob;
         this.ruinActs = new RuinActs(mob);
         this.gardenActs = new GardenActs(mob, this::cutShort);
+        this.railActs = new RailActs(mob);
         this.maneuvers = new Maneuvers(mob);
         this.hatchery = hatchery;
         this.routine = new AbilityRoutine(abilities, mob.getRandom()::nextInt, ability -> Allegiance.timesUsed(mob, ability));
@@ -112,6 +114,7 @@ final class AbilityDriver implements Surroundings {
                 playSound(ability);
             }
         }
+        railActs.windUp(level, ability, first);
         if (mob.tickCount % WINDUP_PARTICLES_EVERY == 0) {
             AbilityStrikes.particles(level, ability, mob.getEyePosition(), 2, mob.getBbWidth() / 3, 0.02);
         }
@@ -120,8 +123,10 @@ final class AbilityDriver implements Surroundings {
     private static boolean soundsBeforeStrike(Ability ability) {
         return switch (ability.kind()) {
             case CHARGE, DETONATE, LOB, FADE, POUNCE, ERUPT, WHIRL, HEAL, RALLY, HATCH, BROOD, LEAP, DIVE, PUDDLE,
+                    RAIL_PENALTY, RAIL_HALT, RAIL_REGROUP, RAIL_BURROW, RAIL_SINKHOLE, RAIL_TRAP, RAIL_GUARD, RAIL_WIRE,
                     HOTHOUSE_CLAMP, HOTHOUSE_SWALLOW, HOTHOUSE_SHELTER, HOTHOUSE_LATCH, HOTHOUSE_SHEAR -> true;
             case SHOOT, SLAM, JET, SCATTER, GRASP, TOSS, RIPPLE, VOLLEY, SWARM, LASSO, TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT,
+                    RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE,
                     HOTHOUSE_NECTAR, HOTHOUSE_THREAD, HOTHOUSE_SCENT, HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR -> false;
         };
     }
@@ -170,7 +175,9 @@ final class AbilityDriver implements Surroundings {
             }
             case FADE, SCATTER, GRASP, POUNCE, TOSS, ERUPT, WHIRL, RIPPLE -> ruinActs.strike(level, ability);
             case HOTHOUSE_CLAMP, HOTHOUSE_SWALLOW, HOTHOUSE_NECTAR, HOTHOUSE_SHELTER, HOTHOUSE_THREAD, HOTHOUSE_LATCH, HOTHOUSE_SHEAR, HOTHOUSE_SCENT -> gardenActs.strike(level, ability);
-            case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR ->
+            case RAIL_PENALTY, RAIL_HALT, RAIL_REGROUP, RAIL_BURROW, RAIL_SINKHOLE, RAIL_TRAP, RAIL_GUARD, RAIL_WIRE -> railActs.strike(level, ability);
+            case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE,
+                    HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR ->
                     throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case HEAL -> allies(ability.radius(), true).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
             case RALLY -> allies(ability.radius(), false).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
@@ -184,8 +191,11 @@ final class AbilityDriver implements Surroundings {
             case LEAP, DIVE -> maneuvers.sustain(level, ability);
             case FADE, SCATTER, GRASP, POUNCE, TOSS, ERUPT, WHIRL, RIPPLE -> ruinActs.sustain(level, ability);
             case HOTHOUSE_CLAMP, HOTHOUSE_SWALLOW, HOTHOUSE_NECTAR, HOTHOUSE_SHELTER, HOTHOUSE_THREAD, HOTHOUSE_LATCH, HOTHOUSE_SHEAR, HOTHOUSE_SCENT -> gardenActs.sustain(level, ability);
+            case RAIL_PENALTY, RAIL_HALT, RAIL_REGROUP, RAIL_BURROW, RAIL_GUARD, RAIL_WIRE -> railActs.sustain(level, ability);
             case SHOOT, LOB, SLAM, DETONATE, HEAL, RALLY, HATCH, BROOD, VOLLEY, SWARM, PUDDLE, LASSO,
-                    TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR -> {}
+                    TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT,
+                    RAIL_SINKHOLE, RAIL_TRAP, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE,
+                    HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR -> {}
         }
     }
 
