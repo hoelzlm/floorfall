@@ -31,6 +31,10 @@ weapon right_of_way      ability=dispatch  attack=8  speed=1.1 durability=600 co
 weapon sinking_feeling   ability=engulf    attack=8  speed=1.1 durability=600 cooldown=8  power=6  reach=14 width=5 seconds=3
 weapon power_chord       ability=chord     attack=8  speed=1.1 durability=600 cooldown=4  power=12 reach=6 beat=0.8 slack=0.25
 
+weapon prime_cut         ability=mince     attack=10 speed=0.9 durability=650 cooldown=7  power=9  reach=7.5 last=18
+weapon special_delivery  ability=drop_off  attack=6  speed=1.4 durability=500 cooldown=9  power=15 reach=16 radius=2.6 stun=3
+weapon snowball_effect   ability=roll_up   attack=7  speed=1.4 durability=550 cooldown=8  power=6  reach=16 grows=1.1
+
 # What they do lasts for a while or waits for something.
 weapon cause             ability=mark      attack=5  speed=2.2 durability=450 cooldown=6  power=2  reach=10 seconds=8
 weapon effect            ability=settle    attack=5  speed=2.2 durability=450 cooldown=6  power=4  reach=16 marked=14

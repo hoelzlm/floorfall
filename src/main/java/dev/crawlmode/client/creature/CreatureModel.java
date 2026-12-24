@@ -37,6 +37,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
     private final ArcadePoses arcadePoses;
     private final BossPoses bossPoses;
     private final RailPoses railPoses;
+    private final ColdPoses coldPoses;
 
     public CreatureModel(ModelPart root, CreatureShape shape) {
         super(root);
@@ -61,6 +62,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         arcadePoses = new ArcadePoses(parts);
         bossPoses = new BossPoses(parts);
         railPoses = new RailPoses(parts);
+        coldPoses = new ColdPoses(parts);
     }
 
     private static Function<String, ModelPart> partsOrNothing(Function<String, ModelPart> lookup) {
@@ -88,6 +90,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         arcadePoses.pose(state);
         bossPoses.pose(state);
         railPoses.pose(state);
+        coldPoses.pose(state);
     }
 
     protected void look(CreatureRenderState state) {

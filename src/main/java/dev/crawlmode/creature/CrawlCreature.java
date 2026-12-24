@@ -48,6 +48,7 @@ public class CrawlCreature extends Monster {
     private static final int NO_ICE = 0;
     private static final int CLEAR_ICE = 1;
     private static final int THICK_ICE = 2;
+    private static final int WAKES_UP_WITHIN = 20;
 
     private IceBlock ice;
     private int actStarted;
@@ -131,6 +132,7 @@ public class CrawlCreature extends Monster {
         getEntityData().set(ICE, block.isKeepingFresh() ? THICK_ICE : CLEAR_ICE);
         setDeltaMovement(Vec3.ZERO);
         getNavigation().stop();
+        CreatureCombat.hush(this, WAKES_UP_WITHIN);
     }
 
     Optional<IceBlock> ice() {
@@ -263,6 +265,10 @@ public class CrawlCreature extends Monster {
     }
 
     public float depth(float partialTicks) {
+        return 0;
+    }
+
+    public float closed(float partialTicks) {
         return 0;
     }
 

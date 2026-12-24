@@ -18,14 +18,15 @@ public record SnowSpiral(List<Lane> sides, double speed) {
 
     public static SnowSpiral around(double x, double z, int firstCorner, boolean clockwise, double radius, double speed) {
         List<Lane> sides = new ArrayList<>();
-        for (Lap lap : LAPS) {
-            double out = lap.out();
-            for (int side = 0; side < SIDES; side++) {
-                int from = clockwise ? firstCorner + side : firstCorner - side;
-                int to = clockwise ? from + 1 : from - 1;
-                sides.add(Lane.towards(x + out * cornerX(from), z + out * cornerZ(from), x + out * cornerX(to), z + out * cornerZ(to),
-                        2 * out, radius * lap.size()));
-            }
+        int step = clockwise ? 1 : -1;
+        for (int side = 0; side < LAPS.size() * SIDES; side++) {
+            Lap lap = LAPS.get(side / SIDES);
+            Lap next = LAPS.get(Math.min((side + 1) / SIDES, LAPS.size() - 1));
+            double fromX = x + lap.out() * cornerX(firstCorner + side * step);
+            double fromZ = z + lap.out() * cornerZ(firstCorner + side * step);
+            double toX = x + next.out() * cornerX(firstCorner + (side + 1) * step);
+            double toZ = z + next.out() * cornerZ(firstCorner + (side + 1) * step);
+            sides.add(Lane.towards(fromX, fromZ, toX, toZ, Math.hypot(toX - fromX, toZ - fromZ), radius * lap.size()));
         }
         return new SnowSpiral(sides, speed);
     }

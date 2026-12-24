@@ -1,14 +1,19 @@
-# See "How to fill a Floor" in docs/adr/0004.
+# The Bosses of Cold Storage. See "How to fill a Floor" in docs/adr/0004.
 
-boss marble_goblins_7 entity=crawlmode:goblin_warlord name="Goblin Warlord" health=2310 damage=8 tier=gold reveals=true bar=green signature=column_drop_7
-phase marble_goblins_7 from=100 ability=column_drop_7 ability=warlord_sweep_7 ability=keg_toss_7
-phase marble_goblins_7 from=55 ability=column_drop_7 ability=keg_toss_7 ability=warlord_sweep_7 summon=warlord_runt_7 summon=warlord_runt_7 pace=115
-phase marble_goblins_7 from=25 ability=column_drop_7 ability=keg_toss_7 ability=warlord_sweep_7 pace=135
+boss cold_cuts entity=crawlmode:cold_big_brisket name="Big Brisket" health=2250 damage=8 tier=gold bar=red signature=cold_chopping
+phase cold_cuts from=100 ability=cold_chopping ability=cold_long_slice ability=cold_spare_ribs
+phase cold_cuts from=50 ability=cold_chopping ability=cold_tenderise ability=cold_long_slice ability=cold_spare_ribs summon=cold_apprentice summon=cold_apprentice pace=120
 
-boss brass_constructs_7 entity=crawlmode:clockwork_colossus name="The Clockwork Colossus" health=1980 damage=8 tier=midnight bar=yellow signature=overload_7
-phase brass_constructs_7 from=100 ability=overload_7 ability=colossus_stomp_7 ability=colossus_rivets_7
-phase brass_constructs_7 from=50 ability=overload_7 ability=colossus_steam_7 ability=colossus_stomp_7 ability=colossus_rivets_7 pace=125
+boss cold_returns entity=crawlmode:cold_undeliverable name="The Undeliverable" health=2150 damage=8 tier=gold reveals=true bar=yellow signature=cold_wrong_address
+phase cold_returns from=100 ability=cold_wrong_address ability=cold_postage ability=cold_junk_mail
+phase cold_returns from=55 ability=cold_wrong_address ability=cold_express_parcel ability=cold_junk_mail ability=cold_postage summon=cold_complaint summon=cold_complaint pace=115
+phase cold_returns from=25 ability=cold_wrong_address ability=cold_postage ability=cold_express_parcel ability=cold_junk_mail pace=130
 
-boss sour_llamas_7 entity=crawlmode:llama_overlord name="Llama Overlord" health=2640 damage=8 tier=gold bar=pink signature=rampage_7
-phase sour_llamas_7 from=100 ability=rampage_7 ability=overlord_spit_7
-phase sour_llamas_7 from=55 ability=rampage_7 ability=overlord_batch_7 ability=overlord_spit_7 summon=overlord_lackey_7 summon=overlord_lackey_7 pace=120
+boss cold_haul entity=crawlmode:cold_heavy_goods name="Heavy Goods" health=2400 damage=8 tier=midnight bar=white signature=cold_whiteout
+phase cold_haul from=100 ability=cold_whiteout ability=cold_stamp ability=cold_falling_cargo
+phase cold_haul from=50 ability=cold_whiteout ability=cold_right_of_way ability=cold_falling_cargo ability=cold_stamp summon=cold_lead_dog summon=cold_lead_dog pace=120
+
+# The weapon each Boss leaves to its killer. They are in no Loot Box.
+trophy cold_cuts crawlmode:prime_cut
+trophy cold_returns crawlmode:special_delivery
+trophy cold_haul crawlmode:snowball_effect

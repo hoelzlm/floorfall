@@ -41,6 +41,10 @@ final class AbilityLine {
                     options.number("seconds"));
             case "chord" -> new TrickAbility.Chord(options.number("power"), options.number("reach"),
                     options.number("beat"), options.number("slack"));
+            case "mince" -> new ColdAbility.Mince(options.number("power"), options.number("reach"), options.number("last"));
+            case "roll_up" -> new ColdAbility.RollUp(options.number("power"), options.number("reach"), options.number("grows"));
+            case "drop_off" -> new ColdAbility.DropOff(options.number("power"), options.number("reach"),
+                    options.number("radius"), options.number("stun"));
             case "mark" -> new LastingAbility.Mark(options.number("power"), options.number("reach"), options.number("seconds"));
             case "settle" -> new LastingAbility.Settle(options.number("power"), options.number("reach"), options.number("marked"));
             case "perform" -> new LastingAbility.Perform(options.number("power"), options.number("reach"), options.number("heal"));

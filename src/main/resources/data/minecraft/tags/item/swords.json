@@ -1,6 +1,8 @@
 {
   "values": [
     "crawlmode:bellringer",
+    "crawlmode:prime_cut",
+    "crawlmode:snowball_effect",
     "crawlmode:second_opinion",
     "crawlmode:overdue_notice",
     "crawlmode:dead_lift",

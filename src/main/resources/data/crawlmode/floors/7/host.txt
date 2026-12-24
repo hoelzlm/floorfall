@@ -1,19 +1,19 @@
 # See "How to fill a Floor" in docs/adr/0004.
 
-arrival: Floor 7! Wrap up warm, contestant! Down here, fresh meat is kept cold, and you look VERY fresh!
+arrival: Floor 7, Cold Storage! Wrap up warm, contestant! Down here fresh meat is kept cold, and you look VERY fresh!
 
-boss.entrance.marble_goblins_7: The Goblin Warlord! That marble column was holding up my dressing room! When he lifts it, contestant, step ASIDE, never back!
-boss.entrance.marble_goblins_7: Make way for the Goblin Warlord! He stole a pillar and swings it straight down. Be somewhere to the left of that!
-boss.entrance.brass_constructs_7: Gears, steam and no warranty! The Clockwork Colossus! If it starts winding itself up, hit it hard, or be elsewhere!
-boss.entrance.brass_constructs_7: The Clockwork Colossus is on its feet! Somebody has to jam that spring before it pops, and I nominate YOU!
-boss.entrance.sour_llamas_7: The Llama Overlord, contestants! He never brakes and he hates walls. I wonder what you could do with that!
-boss.entrance.sour_llamas_7: Out of the hay and into the spotlight, the Llama Overlord! Stand in front of something solid, then do not!
-boss.phase.marble_goblins_7: You made a Warlord angry! He is calling for backup and lifting with his back!
-boss.phase.brass_constructs_7: Something fell off the Colossus, and it runs FASTER without it! Engineering is a mystery!
-boss.phase.sour_llamas_7: The Overlord whistles for his gang! They are late, as always, and in a mood!
-boss.reset.marble_goblins_7: You left the Warlord on his own, so he had a nap and a snack! Good as new!
-boss.reset.brass_constructs_7: The Colossus has wound itself back up while you were gone! From the top, please!
-boss.reset.sour_llamas_7: The Overlord is chewing calmly again! All that hard work, contestant, digested!
-boss.sendoff.marble_goblins_7: Down goes the Warlord, and down goes my pillar! The Marble Goblins are hiring, contestant!
-boss.sendoff.brass_constructs_7: Ding! The Colossus has struck its last hour! Mind the loose cogs on your way out!
-boss.sendoff.sour_llamas_7: The Overlord has spat his last! The gang is already dividing up his hay!
+boss.entrance.cold_cuts: Big Brisket! He carries his own table on his head, and the special today is contestant! Watch which tiles light up!
+boss.entrance.cold_cuts: Ladies and gentlemen, the butcher! When he marks the floor he means to chop it! Stand on the OTHER squares!
+boss.entrance.cold_returns: The Undeliverable! Nobody ever signed for it, so it signed for itself! If a parcel has your name on it, be somewhere else, or be next to IT!
+boss.entrance.cold_returns: It was returned forty times, and it kept the boxes! The Undeliverable! Here is a tip: return to SENDER!
+boss.entrance.cold_haul: Out of the drifts, fully loaded and four legs wide, Heavy Goods! When the big snowball rolls, find the gap between two laps!
+boss.entrance.cold_haul: That is a mammoth. That is a mammoth with a driver. That is a mammoth with a driver and an avalanche. Good luck!
+boss.phase.cold_cuts: You have tenderised him, and he liked it! Here come the apprentices, and they brought the good knives!
+boss.phase.cold_returns: Something inside it has come loose, and now everything inside it is COMPLAINING! Mind the small ones, contestant!
+boss.phase.cold_haul: The driver has thrown away the brake! Who gave a mammoth a brake? It does not matter now!
+boss.reset.cold_cuts: Big Brisket has put himself on ice while you were gone! He came out fresher than you did!
+boss.reset.cold_returns: It has been taped back together! Returns are free, contestant, so back you go!
+boss.reset.cold_haul: The mammoth has been fed, watered and reloaded! All the way back to the depot, please!
+boss.sendoff.cold_cuts: Big Brisket is OFF the menu! Somebody take his table, and somebody else take his number!
+boss.sendoff.cold_returns: Delivered at last! The Undeliverable has found a permanent address, and it is the floor!
+boss.sendoff.cold_haul: Heavy Goods has been unloaded! There will be delays on all routes, and mammoth on all menus!

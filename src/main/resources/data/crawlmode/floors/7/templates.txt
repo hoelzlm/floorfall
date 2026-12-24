@@ -27,7 +27,7 @@ palette P minecraft:light_blue_wool
 palette Q minecraft:stripped_spruce_wood
 palette R minecraft:orange_concrete
 palette S minecraft:cyan_terracotta
-palette T minecraft:white_terracotta
+palette T minecraft:white_concrete
 palette U minecraft:end_rod[facing=east]
 palette V minecraft:end_rod[facing=west]
 palette W minecraft:snow[layers=3]
@@ -1201,7 +1201,7 @@ palette H minecraft:white_wool
 palette I crawlmode:cold_heater
 palette J minecraft:brown_terracotta
 palette K minecraft:light_blue_terracotta
-palette L minecraft:white_terracotta
+palette L minecraft:white_concrete
 palette M minecraft:iron_chain[axis=y]
 palette N minecraft:yellow_concrete
 palette O minecraft:black_concrete
@@ -1622,7 +1622,7 @@ palette K minecraft:white_carpet
 palette L minecraft:spruce_planks
 palette M minecraft:brown_wool
 palette N minecraft:red_terracotta
-palette O minecraft:white_terracotta
+palette O minecraft:white_concrete
 palette P minecraft:yellow_terracotta
 palette Q minecraft:light_blue_terracotta
 palette R minecraft:black_concrete
@@ -2723,7 +2723,7 @@ palette M minecraft:yellow_terracotta
 palette N minecraft:lantern[hanging=true]
 palette O minecraft:white_wool
 palette P minecraft:brown_terracotta
-palette Q minecraft:white_terracotta
+palette Q minecraft:white_concrete
 palette R minecraft:chiseled_stone_bricks
 palette S minecraft:verdant_froglight
 palette T minecraft:iron_chain[axis=y]
@@ -2899,23 +2899,22 @@ palette G minecraft:polished_diorite_stairs[facing=east,half=bottom]
 palette H minecraft:polished_diorite_stairs[facing=west,half=bottom]
 palette I minecraft:polished_diorite_stairs[facing=north,half=bottom]
 palette J minecraft:red_concrete
-palette K minecraft:snow[layers=1]
-palette L minecraft:blue_ice
-palette M minecraft:snow[layers=3]
-palette N minecraft:packed_ice
-palette O minecraft:snow[layers=5]
-palette P minecraft:snow[layers=2]
-palette Q minecraft:green_terracotta
-palette R minecraft:lantern[hanging=true]
-palette S minecraft:snow_block
-palette T minecraft:white_terracotta
+palette K minecraft:blue_ice
+palette L minecraft:packed_ice
+palette M minecraft:snow[layers=1]
+palette N minecraft:snow_block
+palette O minecraft:snow[layers=3]
+palette P minecraft:snow[layers=5]
+palette Q minecraft:snow[layers=2]
+palette R minecraft:green_terracotta
+palette S minecraft:lantern[hanging=true]
+palette T minecraft:white_concrete
 palette U minecraft:chiseled_stone_bricks
 palette V minecraft:green_concrete
 palette W minecraft:verdant_froglight
-palette Y minecraft:white_concrete
-palette Z minecraft:iron_chain[axis=y]
-palette b minecraft:light_gray_concrete
-palette h minecraft:pearlescent_froglight
+palette Y minecraft:iron_chain[axis=y]
+palette Z minecraft:light_gray_concrete
+palette b minecraft:pearlescent_froglight
 layer 0
 AAAAAAAAAAAAAAAA
 AAABAAAAAAAAAAAA
@@ -2977,30 +2976,30 @@ layer 3
 w..............e
 w..............e
 w..............e
-w..............e
-#..............#
-#......K......L#
-#.M..........LN#
-#.OP........NNN#
-#..........NLNL#
+w.............Ke
+#............LL#
+#......M...NKLK#
+#.O........LKLK#
+#.PQ......LNNNL#
+#........LKLLLL#
 ######ssss######
 layer 4
-QQQQQQQQQQQQQQQQ
-Q.ERE..........Q
-Q.C.C........JJQ
-Q.E.E........JJQ
-Q.E%E..........Q
-Q..............Q
-Q..............Q
-Q..............Q
-Q..............Q
-Q..............Q
-Q..............Q
-Q.............NQ
-Q............NSQ
-Q...........NLNQ
-Q..........NNNLQ
-QQQQQQQQQQQQQQQQ
+RRRRRRRRRRRRRRRR
+R.ESE..........R
+R.C.C........JJR
+R.E.E........JJR
+R.E%E..........R
+R..............R
+R..............R
+R..............R
+R..............R
+R..............R
+R............LLR
+R...........LKLR
+R..........LLLNR
+R..........KLNLR
+R........LKKLKNR
+RRRRRRRRRRRRRRRR
 layer 5
 TTTTTTTTTTTTTTTT
 T.EEE..........T
@@ -3012,63 +3011,63 @@ T..............T
 T..............T
 T..............T
 T..............T
-T..............T
-T..............T
-T.............ST
-T............SLT
-T...........NNST
+T.............NT
+T...........LNLT
+T..........LKLKT
+T.........KNLLLT
+T.........LKLLLT
 TTTTTTTTTTTTTTTT
 layer 6
 TTTTTTTTTTTTTTTT
 T..............T
 T..............T
 T..............T
-T.VWV...R......T
+T.VWV...S......T
 T..............T
 T..............T
-T..........R...T
+T..........S...T
 T..............T
 T..............T
 T..............T
-T...R...R.....NT
-T.............NT
-T............SNT
-T...........NSST
+T...S...S....LLT
+T............LNT
+T..........KLKLT
+T..........LKLNT
 TTTTTTTTTTTTTTTT
 layer 7
 TTTTTTTTTTTTTTTT
-T...Y......Y...T
-T...Y......Y...T
-T...Y......Y...T
-T...Y...Z..Y...T
-T...Y......Y...T
-T...Y......Y...T
-T...Y......Y...T
-T...Y......Y...T
-T...Y......Y...T
-T...Y......Y...T
-T...Y...Z..Y...T
-T...Y......Y..LT
-T...Y......Y.LNT
-T...Y......YNSLT
+T...T......T...T
+T...T......T...T
+T...T......T...T
+T...T...Y..T...T
+T...T......T...T
+T...T......T...T
+T...T......T...T
+T...T......T...T
+T...T......T...T
+T...T......T..LT
+T...T...Y..T...T
+T...T......T.LKT
+T...T......LKLNT
+T...T.....LLNKKT
 TTTTTTTTTTTTTTTT
 layer 8
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbhhbhhhbhhhbhbb
-bbhhbhhhbhhhbhbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZbbZbbbZbbbZbZZ
+ZZbbZbbbZbbbZbZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
 ---
 name cold_aisle
 role corridor
@@ -3092,7 +3091,7 @@ palette N minecraft:light_blue_wool
 palette O minecraft:packed_ice
 palette P minecraft:stripped_spruce_wood
 palette Q minecraft:orange_concrete
-palette R minecraft:white_terracotta
+palette R minecraft:white_concrete
 palette S minecraft:snow[layers=4]
 palette T minecraft:snow[layers=2]
 palette U minecraft:snow[layers=1]

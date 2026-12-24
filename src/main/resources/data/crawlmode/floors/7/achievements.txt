@@ -1,3 +1,6 @@
 # See "How to fill a Floor" in docs/adr/0004.
 
 cold-feet | reach.floor.7 | gold | Floor 7! Cold feet are perfectly normal at this point! So is losing them! Box!
+off-the-bone | kill.boss.cold_cuts | gold | You butchered the butcher! I would call it irony, but he would have called it lunch! Box!
+return-to-sender | kill.boss.cold_returns | gold | The Undeliverable has been delivered! Please rate your experience! I rate it a BOX!
+that-was-a-mammoth | kill.boss.cold_haul | radiant | You stopped a loaded mammoth in the snow! My insurer is crying, and it is freezing to his face! Box!

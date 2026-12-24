@@ -69,6 +69,8 @@ public final class Arms {
     static final Supplier<AttachmentType<HeldAbilities.Grip>> GRIP =
             ATTACHMENTS.register("grip", () -> AttachmentType.builder(HeldAbilities.Grip::new).build());
     static final Supplier<AttachmentType<Flung>> FLUNG = momentary("flung");
+    static final Supplier<AttachmentType<ColdArms.Chores>> CHORES =
+            ATTACHMENTS.register("cold_chores", () -> AttachmentType.builder(ColdArms.Chores::new).build());
     static final Supplier<AttachmentType<Bond>> BOND = momentary("bond");
     static final Supplier<AttachmentType<Tricks.Beat>> BEAT = momentary("beat");
     static final Supplier<AttachmentType<SetPowers.Wear>> WEAR =
@@ -148,6 +150,7 @@ public final class Arms {
         Tricks.register();
         Flung.register();
         Bond.register();
+        ColdArms.register();
         Loan.register();
         NeoForge.EVENT_BUS.addListener(Arms::keepBlindMonstersBlind);
         NeoForge.EVENT_BUS.addListener(Arms::softenRubberBlows);
