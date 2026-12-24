@@ -1,0 +1,12 @@
+{"sheet": [128, 64], "glow": false, "parts": [
+  {"name": "base", "parent": null, "pivot": [0, 24, 0], "turn": [0, 0, 0], "boxes": [{"uv": [48, 18], "from": [-5, -2, -4], "size": [10, 2, 8], "inflate": 0.0}, {"uv": [0, 0], "from": [-6.5, -9, -5.5], "size": [13, 7, 11], "inflate": 0.0}, {"uv": [48, 0], "from": [-7, -5, -6], "size": [2, 4, 12], "inflate": 0.0}, {"uv": [76, 0], "from": [5, -5, -6], "size": [2, 4, 12], "inflate": 0.0}]}, 
+  {"name": "ray_0", "parent": "base", "pivot": [0, -7, 3], "turn": [0, 0, -0.0], "boxes": [{"uv": [16, 31], "from": [4, -1, -0.6], "size": [9, 2, 1], "inflate": 0.0}]}, 
+  {"name": "ray_1", "parent": "base", "pivot": [0, -7, 3], "turn": [0, 0, -22.5], "boxes": [{"uv": [0, 36], "from": [4, -0.5, -0.5], "size": [7, 1, 1], "inflate": 0.0}]}, 
+  {"name": "ray_2", "parent": "base", "pivot": [0, -7, 3], "turn": [0, 0, -45.0], "boxes": [{"uv": [36, 31], "from": [4, -1, -0.6], "size": [9, 2, 1], "inflate": 0.0}]}, 
+  {"name": "ray_3", "parent": "base", "pivot": [0, -7, 3], "turn": [0, 0, -67.5], "boxes": [{"uv": [16, 36], "from": [4, -0.5, -0.5], "size": [7, 1, 1], "inflate": 0.0}]}, 
+  {"name": "ray_4", "parent": "base", "pivot": [0, -7, 3], "turn": [0, 0, -90.0], "boxes": [{"uv": [56, 31], "from": [4, -1, -0.6], "size": [9, 2, 1], "inflate": 0.0}]}, 
+  {"name": "ray_5", "parent": "base", "pivot": [0, -7, 3], "turn": [0, 0, -112.5], "boxes": [{"uv": [32, 36], "from": [4, -0.5, -0.5], "size": [7, 1, 1], "inflate": 0.0}]}, 
+  {"name": "ray_6", "parent": "base", "pivot": [0, -7, 3], "turn": [0, 0, -135.0], "boxes": [{"uv": [76, 31], "from": [4, -1, -0.6], "size": [9, 2, 1], "inflate": 0.0}]}, 
+  {"name": "ray_7", "parent": "base", "pivot": [0, -7, 3], "turn": [0, 0, -157.5], "boxes": [{"uv": [48, 36], "from": [4, -0.5, -0.5], "size": [7, 1, 1], "inflate": 0.0}]}, 
+  {"name": "ray_8", "parent": "base", "pivot": [0, -7, 3], "turn": [0, 0, -180.0], "boxes": [{"uv": [96, 31], "from": [4, -1, -0.6], "size": [9, 2, 1], "inflate": 0.0}]}, 
+  {"name": "lid", "parent": null, "pivot": [0, 15, 5], "turn": [0, 0, 0], "boxes": [{"uv": [0, 18], "from": [-6.5, -2, -10.5], "size": [13, 2, 11], "inflate": 0.0}, {"uv": [84, 18], "from": [-4.5, -4, -8.5], "size": [9, 2, 7], "inflate": 0.0}, {"uv": [0, 31], "from": [-2.5, -6, -6.5], "size": [5, 2, 3], "inflate": 0.0}]}]}
