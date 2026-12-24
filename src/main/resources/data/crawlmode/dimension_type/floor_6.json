@@ -1,5 +1,5 @@
 {
-  "ambient_light": 0.0,
+  "ambient_light": 0.05,
   "attributes": {
     "minecraft:audio/ambient_sounds": {
       "mood": {
@@ -38,15 +38,18 @@
         "translate": "block.minecraft.bed.no_sleep"
       }
     },
-    "minecraft:visual/ambient_light_color": "#0a0a0a",
-    "minecraft:visual/cloud_color": "#ccffffff",
-    "minecraft:visual/cloud_height": 192.33,
-    "minecraft:visual/fog_color": "#c0d8ff",
-    "minecraft:visual/sky_color": "#78a7ff"
+    "minecraft:visual/ambient_light_color": "#26301f",
+    "minecraft:visual/fog_color": "#cfe6c4",
+    "minecraft:visual/sky_color": "#bfe3d0",
+    "minecraft:visual/sky_light_color": "#fff6d8",
+    "minecraft:visual/sky_light_factor": 0.95,
+    "minecraft:visual/fog_start_distance": 16.0,
+    "minecraft:visual/fog_end_distance": 120.0,
+    "minecraft:visual/water_fog_color": "#3f8f5f"
   },
   "coordinate_scale": 1.0,
   "default_clock": "minecraft:overworld",
-  "has_ceiling": false,
+  "has_ceiling": true,
   "has_ender_dragon_fight": false,
   "has_skylight": true,
   "height": 384,
@@ -59,5 +62,5 @@
     "max_inclusive": 7,
     "min_inclusive": 0
   },
-  "timelines": "#minecraft:in_overworld"
+  "has_fixed_time": true
 }

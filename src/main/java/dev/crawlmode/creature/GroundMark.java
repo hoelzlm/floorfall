@@ -14,7 +14,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public final class GroundMark extends Entity {
-    public enum Form { CIRCLE, LANE, REFUGE, CREST }
+    public enum Form { CIRCLE, LANE, REFUGE, CREST, JAR }
 
     private static final double CREST_HEIGHT = 2.6;
     private static final EntityDataAccessor<Integer> FORM = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.INT);
@@ -22,6 +22,8 @@ public final class GroundMark extends Entity {
     private static final EntityDataAccessor<Float> HALF_WIDTH = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> LENGTH = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> TURN = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.FLOAT);
+
+    public static final float JAR_PROPORTION = 1.15F;
 
     public GroundMark(EntityType<? extends GroundMark> type, Level level) {
         super(type, level);
@@ -34,6 +36,20 @@ public final class GroundMark extends Entity {
         mark.show(form, radius, radius * 2, ticks);
         level.addFreshEntity(mark);
         return mark;
+    }
+
+    static void jar(ServerLevel level, Vec3 centre, double radius, int falls, int ticks) {
+        jar(level, centre, radius, radius * JAR_PROPORTION, falls, ticks);
+    }
+
+    public static void jar(ServerLevel level, Vec3 centre, double radius, double height, int falls, int ticks) {
+        GroundMark mark = circle(level, Form.JAR, centre, radius, ticks);
+        mark.getEntityData().set(LENGTH, (float) height);
+        mark.getEntityData().set(TURN, (float) falls / ticks);
+    }
+
+    public float landsAt() {
+        return getEntityData().get(TURN);
     }
 
     static GroundMark lane(ServerLevel level, Lane lane, double y, int ticks) {

@@ -521,6 +521,78 @@ final class BossGameTests {
                 .orElseThrow();
     }
 
+    private static Vec3 onFirstRoots(Fight fight, double along, double turn) {
+        GroundMark lane = fight.marks(GroundMark.Form.LANE).stream()
+                .max(Comparator.comparingDouble(mark -> room(fight, mark, turn))).orElseThrow();
+        return lane.position().add(Vec3.directionFromRotation(0, lane.turn() + (float) turn).scale(along));
+    }
+
+    private static double room(Fight fight, GroundMark lane, double turn) {
+        Vec3 end = fight.arena.where(lane).add(Vec3.directionFromRotation(0, lane.turn() + (float) turn).scale(5));
+        return Math.min(Math.min(end.x, 15 - end.x), Math.min(end.z, 15 - end.z));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theRootsComeUpWhereTheFirstWaveLeftRoom(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "hothouse_hungry_beds");
+        fight.signature(AbilityKind.HOTHOUSE_RUNNERS, wound -> wound.thenExecute(() -> {
+            helper.assertValueEqual(fight.marks(GroundMark.Form.LANE).size(), 4, "roots at once");
+            fight.immortal = false;
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+            fight.stand(onFirstRoots(fight, 5, 45));
+        }).thenWaitUntil(() -> helper.assertFalse(fight.boss.isWindingUp(), "no roots")).thenIdle(3).thenExecute(() ->
+                helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health between the first roots"))
+                .thenIdle(24).thenExecute(() ->
+                        helper.assertTrue(fight.hurtByBoss(), "the second wave spares who does not move")).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theDeepBreathPullsAndThenBlowsAwayWhoeverIsNear(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "hothouse_damp_order");
+        fight.signature(AbilityKind.HOTHOUSE_INHALE, wound -> fight.until(fight.until(wound.thenExecute(() -> fight.standNearBoss(4)),
+                "nobody is pulled", () -> {
+                    Vec3 way = fight.boss.position().subtract(fight.crawler.position()).horizontal().normalize();
+                    return !fight.boss.isWindingUp() && MockCrawlers.timesMoved(fight.crawler, motion -> motion.horizontal().dot(way) > 0.03) > 10;
+                }), "the breath hurts nobody", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theDeepBreathDoesNotReachBehindAPillar(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "hothouse_damp_order");
+        fight.signature(AbilityKind.HOTHOUSE_INHALE, wound -> wound.thenExecute(() -> {
+            fight.immortal = false;
+            for (int y = 1; y < 7; y++) {
+                for (int z = 0; z < 15; z++) {
+                    fight.arena.set(2, y, z, Blocks.STONE);
+                }
+            }
+            fight.stand(fight.origin.add(0.5, 1, 7.5));
+            fight.crawler.setDeltaMovement(Vec3.ZERO);
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        }).thenExecuteFor(85, () -> helper.assertTrue(fight.crawler.getDeltaMovement().horizontalDistance() < 0.01, "pulled through a wall"))
+                .thenExecute(() -> helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health behind the pillar"))
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theBellJarFallsWhereItsVictimStoodLast(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "hothouse_glass_keepers");
+        fight.signature(AbilityKind.HOTHOUSE_BELL_JAR, wound -> fight.until(wound.thenExecute(() -> fight.standNearBoss(6)),
+                "the jar missed", () -> !fight.marks(GroundMark.Form.JAR).isEmpty() && fight.hurtByBoss()).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aCollectorUnderItsOwnBellJarIsDazed(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "hothouse_glass_keepers");
+        helper.onEachTick(() -> {
+            if (fight.winds(AbilityKind.HOTHOUSE_BELL_JAR)) {
+                fight.standNearBoss(1.2);
+            }
+        });
+        fight.signature(AbilityKind.HOTHOUSE_BELL_JAR, wound -> fight.until(wound, "the Collector is not dazed",
+                () -> fight.is(BossLook.Mood.STAGGERED)).thenSucceed());
+    }
+
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
     static void aShotFromTheDoorwayDoesNotHurtABoss(GameTestHelper helper) {
         Fight fight = new Fight(helper, "marble_goblins");

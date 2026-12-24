@@ -5,7 +5,7 @@ import java.util.Locale;
 import java.util.stream.Stream;
 
 public enum Behaviour {
-    WALKER, MACHINE, RIDER, FLYER, GHOST, STILL, BLIND, PARCEL, STALKER;
+    WALKER, MACHINE, RIDER, FLYER, GHOST, STILL, BLIND, PARCEL, STALKER, SHADE;
 
     static Behaviour parse(OptionLine.Options options) {
         Behaviour behaviour = !options.has("behaviour") ? WALKER : Stream.of(values())

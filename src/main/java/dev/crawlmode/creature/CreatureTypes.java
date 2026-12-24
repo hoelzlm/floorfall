@@ -78,6 +78,7 @@ public final class CreatureTypes {
             case FLYER -> FlyingCreature::new;
             case GHOST -> GhostCreature::new;
             case STILL -> StillCreature::new;
+            case SHADE -> ShadeCreature::new;
             case BLIND -> BlindCreature::new;
             case PARCEL -> ParcelCreature::new;
             case STALKER -> StalkerCreature::new;

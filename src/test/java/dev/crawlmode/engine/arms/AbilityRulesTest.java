@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.faction.Rank;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -133,5 +134,15 @@ class AbilityRulesTest {
         for (Role role : Role.values()) {
             assertEquals(role, Role.of(role.key()));
         }
+    }
+
+    @Test
+    void rootsGrowWithEveryMonsterTheyCatch() {
+        GardenAbility.Rally rally = new GardenAbility.Rally(9, 6, 4, 2);
+
+        assertEquals(6, rally.length(List.of()));
+        assertEquals(6, rally.length(List.of(6.5)));
+        assertEquals(14, rally.length(List.of(9.0, 5.0)));
+        assertEquals(rally.longest(), rally.length(List.of(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0)));
     }
 }

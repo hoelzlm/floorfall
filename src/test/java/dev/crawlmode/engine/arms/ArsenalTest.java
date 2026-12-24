@@ -89,11 +89,12 @@ class ArsenalTest {
     }
 
     @Test
-    void theShippedArsenalHasThirtyDistinctAbilitiesAndFifteenDistinctPayloads() {
+    void noTwoShippedWeaponsShareAnAbilityAndFifteenPayloadsAreDistinct() {
         Arsenal arsenal = Arsenal.shipped();
 
-        assertEquals(33, arsenal.weapons().stream().map(w -> w.ability().getClass()).collect(Collectors.toSet()).size());
-        assertEquals(33, arsenal.weapons().size());
+        assertEquals(arsenal.weapons().size(),
+                arsenal.weapons().stream().map(w -> w.ability().getClass()).collect(Collectors.toSet()).size());
+        assertEquals(35, arsenal.weapons().size());
         assertEquals(15, arsenal.explosives().stream().map(e -> e.payload().getClass()).collect(Collectors.toSet()).size());
         assertEquals(15, arsenal.explosives().size());
         assertEquals(8, arsenal.draughts().stream().map(d -> d.sip().getClass()).collect(Collectors.toSet()).size());
