@@ -360,3 +360,19 @@ _Avoid_: Corpse, egg, spore
 **Scent**:
 The mark a Scent Warden sprays on a **Crawler**. Every insect near hunts who wears it, faster and harder, until it wears off or water washes it away.
 _Avoid_: Perfume, aggro, taunt
+
+**Blast Freeze**:
+The cold that strikes a whole room of Cold Storage at once. An alarm counts down five seconds; then it takes a fifth of the health of every **Crawler** who is not beside a **Heater**, and puts every monster there in an **Ice Block**.
+_Avoid_: Frost wave, blizzard, cold damage
+
+**Heater**:
+The glowing block of Cold Storage beside which a **Blast Freeze** harms nobody. A ring on the floor shows how far its warmth reaches while the alarm sounds.
+_Avoid_: Campfire, safe spot, warm zone
+
+**Ice Block**:
+The ice around a frozen monster. It stands still in it and takes half as much harm again, and the first hit frees it a moment later. A Salt Curer makes a thick one for a wounded mate, which keeps harm out and heals until it is broken.
+_Avoid_: Frozen status, stun, cage
+
+**Conveyor**:
+A belt in the floor of Cold Storage that carries along whoever stands on it.
+_Avoid_: Moving floor, treadmill

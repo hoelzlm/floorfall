@@ -2,5 +2,5 @@
 
 page | The Blast Freeze
 An alarm counts down in the room you are in. Get to a heater before it ends.
-In the warm ring nothing happens. Outside it takes a fifth of your health, never your last heart.
+In the warm ring nothing happens. Outside it takes a fifth of your health, never your last half heart.
 Monsters freeze solid too, and break more easily.
