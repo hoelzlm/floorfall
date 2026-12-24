@@ -1,6 +1,7 @@
 package dev.crawlmode.gametest;
 
 import dev.crawlmode.arms.Arms;
+import dev.crawlmode.arms.ThrownExplosive;
 import dev.crawlmode.engine.arms.Arsenal;
 import dev.crawlmode.engine.arms.Explosive;
 import dev.crawlmode.engine.arms.Payload;
@@ -176,6 +177,25 @@ final class MoreExplosivesGameTests {
                 .thenExecute(() -> {
                     helper.assertTrue(thrower.getHealth() >= 9, "health of the thrower " + thrower.getHealth());
                     helper.assertTrue(companion.getHealth() >= 9, "health of the companion " + companion.getHealth());
+                })
+                .thenSucceed();
+    }
+
+    @CrawlGameTest
+    static void aHealingBombInsideAMonsterGoesOffOnce(GameTestHelper helper) {
+        ServerPlayer thrower = thrower(helper, "group_therapy", DOWN_AT_THE_FLOOR);
+        Mob monster = tough(helper, 5, 4);
+        thrower.setHealth(5);
+        ThrownExplosive bomb = helper.spawn(Arms.THROWN_EXPLOSIVE.get(), new BlockPos(5, 1, 4));
+        bomb.setItem(ArmsBench.stack("group_therapy"));
+        bomb.setOwner(thrower);
+        bomb.snapTo(monster.getBoundingBox().getCenter());
+        helper.startSequence()
+                .thenWaitUntil(() -> ArmsBench.assertHurt(helper, List.of(monster)))
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(thrower.getHealth(), 7.0F, "health after one monster");
+                    assertNothingLeft(helper);
                 })
                 .thenSucceed();
     }
