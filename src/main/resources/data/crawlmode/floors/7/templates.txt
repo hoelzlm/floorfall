@@ -1014,13 +1014,13 @@ heater 3 10
 palette # minecraft:waxed_weathered_cut_copper
 palette A minecraft:polished_deepslate
 palette B minecraft:deepslate_tiles
-palette C minecraft:black_concrete
-palette D minecraft:yellow_concrete
-palette E crawlmode:cold_heater
-palette F minecraft:waxed_exposed_copper
-palette G minecraft:waxed_copper_block
-palette H minecraft:lever[face=floor,facing=north]
-palette I minecraft:waxed_copper_grate
+palette C minecraft:yellow_concrete
+palette D minecraft:black_concrete
+palette E minecraft:waxed_copper_grate
+palette F crawlmode:cold_heater
+palette G minecraft:waxed_exposed_copper
+palette H minecraft:waxed_copper_block
+palette I minecraft:lever[face=floor,facing=north]
 palette J minecraft:orange_terracotta
 palette K minecraft:cyan_terracotta
 palette L minecraft:white_concrete
@@ -1031,78 +1031,76 @@ palette P minecraft:light_gray_concrete
 palette Q minecraft:pearlescent_froglight
 layer 0
 AABBAAABABABBAAA
-BCDCDCABBBDCDCDB
+BBABBAABBBBABBBB
 BAAABBAABBBBAAAB
 BBAABBAAABAAAAAB
-AABBABABABABBABA
-BCDCDCAAAADCDCDA
+ACDCDCABABDCDCDA
+BAABBEAAAAEBBABA
 BBAABBAAABABBBBA
 BBABBBBBBBABABAA
 BBAABABBAABBBBAA
 AAAABBABBBBBBBBA
-BDCDCDBBABCDCDCA
-BBAAAABBBBABABAB
+BABABEBBABEBAAAA
+BDCDCDBBBBCDCDCB
 AAABBABBBABAAAAA
 BBABBABABAAABABB
-BDCDCDAABBCDCDCA
+BABABAAABBABBBAA
 AABBABABAAAABBAA
 layer 1
 ######nnnn######
+#AAA........AAA#
+#AAA........AAA#
+#AAA.FG.....AAA#
 #..............#
-#.AAA......AAA.#
-#.AAAEF....AAA.#
-#.AAA......AAA.#
-#...........E..#
+#...........F..#
 w..............e
 w..............e
 w..............e
 w..............e
-#..E...........#
-#.AAA......AAA.#
-#.AAA....FEAAA.#
-#.AAA......AAA.#
+#..F...........#
 #..............#
+#AAA.....GF.AAA#
+#AAA........AAA#
+#AAA........AAA#
 ######ssss######
 layer 2
 ######nnnn######
+#GDG........HDH#
+#DGD........DHD#
+#GDG..I.....HDH#
 #..............#
-#.FCF......GCG.#
-#.CFC.H....CGC.#
-#.FCF......GCG.#
 #..............#
 w..............e
 w..............e
 w..............e
 w..............e
 #..............#
-#.GCG......FCF.#
-#.CGC....H.CFC.#
-#.GCG......FCF.#
 #..............#
+#HDH.....I..GDG#
+#DHD........DGD#
+#HDH........GDG#
 ######ssss######
 layer 3
 ######nnnn######
+#GEG........HEH#
+#EGE........EHE#
+#GEG........HEH#
 #..............#
-#.FIF......GIG.#
-#.IFI......IGI.#
-#.FIF......GIG.#
 #..............#
 w..............e
 w..............e
 w..............e
 w..............e
 #..............#
-#.GIG......FIF.#
-#.IGI......IFI.#
-#.GIG......FIF.#
 #..............#
+#HEH........GEG#
+#EHE........EGE#
+#HEH........GEG#
 ######ssss######
 layer 4
 JJJJJJJJJJJJJJJJ
 J..............J
-J..............J
-J..G........G..J
-J..............J
+J.H..........H.J
 J..............J
 J..............J
 J..............J
@@ -1110,16 +1108,16 @@ J..............J
 J..............J
 J..............J
 J..............J
-J..G........G..J
 J..............J
+J..............J
+J..............J
+J.H..........H.J
 J..............J
 JJJJJJJJJJJJJJJJ
 layer 5-6
 KKKKKKKKKKKKKKKK
 K..............K
-K..............K
-K..L........L..K
-K..............K
+K.L..........L.K
 K..............K
 K..............K
 K..............K
@@ -1127,14 +1125,15 @@ K..............K
 K..............K
 K..............K
 K..............K
-K..L........L..K
 K..............K
+K..............K
+K..............K
+K.L..........L.K
 K..............K
 KKKKKKKKKKKKKKKK
 layer 7
 KKKKKKKKKKKKKKKK
 K..............K
-K..............K
 KLLLLMLLLLMLLLLK
 K..............K
 K..............K
@@ -1144,26 +1143,27 @@ K..............K
 K..............K
 K..............K
 K..............K
-KLLLLMLLLLMLLLLK
 K..............K
+K..............K
+KLLLLMLLLLMLLLLK
 K..............K
 KKKKKKKKKKKKKKKK
 layer 8
 KKKKKKKKKKKKKKKK
-K..N........N..K
-K..N........N..K
-K..N........N..K
-K..I........I..K
-K..N.O....O.N..K
-K..N........N..K
-K..N...GG...N..K
-K..I...GG...I..K
-K..N........N..K
-K..N.O....O.N..K
-K..N........N..K
-K..I........I..K
-K..N........N..K
-K..N........N..K
+K.N..........N.K
+K.N..........N.K
+K.N..........N.K
+K.E..........E.K
+K.N..O....O..N.K
+K.N..........N.K
+K.N....HH....N.K
+K.E....HH....E.K
+K.N..........N.K
+K.N..O....O..N.K
+K.N..........N.K
+K.E..........E.K
+K.N..........N.K
+K.N..........N.K
 KKKKKKKKKKKKKKKK
 layer 9
 BBBBBBBBBBBBBBBB
@@ -1171,12 +1171,12 @@ BBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBB
-BBBBBBCCPPBBBBBB
-BBBBBCCCPPPBBBBB
-BBBBBCCQQPPBBBBB
-BBBBBPPQQCCBBBBB
-BBBBBPPPCCCBBBBB
-BBBBBBPPCCBBBBBB
+BBBBBBDDPPBBBBBB
+BBBBBDDDPPPBBBBB
+BBBBBDDQQPPBBBBB
+BBBBBPPQQDDBBBBB
+BBBBBPPPDDDBBBBB
+BBBBBBPPDDBBBBBB
 BBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBB

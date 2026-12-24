@@ -11,7 +11,7 @@ A room takes part if its template names a **Heater**. **Lairs** never do: a **Bo
 ## It is fair, and it is a choice
 
 - Five seconds of notice: an alarm, a countdown over the hotbar, and a ring round every **Heater** in the colour of a refuge. Snow falls only overhead, so it never hides a mark on the floor.
-- Every room has several **Heaters**, spread out so that one is close from everywhere.
+- Every room has at least two **Heaters**, and a test walks every room to see that one can be reached in time.
 - It takes a fifth of full health and slows for three seconds, but it never kills.
 - It freezes monsters too, for five seconds, and frozen ones take half as much harm again. Staying out to lure them away from the warmth can be worth it. The first hit breaks the **Ice Block** and leaves two and a half seconds, so ice is an opening and not a way to kill for free.
 - **Bosses** do not freeze.
