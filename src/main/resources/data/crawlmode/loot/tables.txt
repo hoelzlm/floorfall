@@ -122,7 +122,6 @@ radiant aid revealing_lantern weight=3
 radiant gear crawlmode:pet_egg weight=6
 radiant gear crawlmode:overdue_notice weight=3
 radiant gear crawlmode:party_line weight=3
-radiant gear crawlmode:final_verdict weight=3
 radiant gear crawlmode:bellringer weight=2 enchant=minecraft:unbreaking:3
 radiant gear crawlmode:grudgekeeper weight=2 enchant=minecraft:sharpness:3
 radiant gear crawlmode:group_hug weight=2 count=6
@@ -156,7 +155,6 @@ midnight gear crawlmode:red_rescue weight=2 count=6
 midnight gear crawlmode:blue_refill weight=2 count=6
 midnight gear crawlmode:stunt_double_chestplate weight=2 enchant=minecraft:protection:4
 midnight gear crawlmode:stunt_double_leggings weight=2 enchant=minecraft:protection:4
-midnight gear crawlmode:final_verdict weight=3 enchant=minecraft:unbreaking:3
 
 jackpot from-floor 8
 jackpot rolls 7
@@ -180,7 +178,6 @@ jackpot gear crawlmode:pet_egg weight=2
 jackpot gear crawlmode:group_hug weight=2 count=12
 jackpot gear crawlmode:red_rescue weight=2 count=10
 jackpot gear crawlmode:blue_refill weight=2 count=10
-jackpot gear crawlmode:final_verdict weight=3 enchant=minecraft:unbreaking:3
 
 # More Spell Tomes, one block for all tiers. The others join on the Floor whose loot.txt names them.
 copper gear crawlmode:fine_print_tome weight=1

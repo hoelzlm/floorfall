@@ -209,6 +209,28 @@ def effect(s):
     s.disc("steel", 11.8, 22, 1.5)
 
 
+def grassroots_movement(s):
+    haft(s, 9.5, 23, 2.2, "wood", 4)
+    s.line("clay", 2.4, (12, 11), (7, 9), (6.8, 3.6))
+    s.line("clay", 2.4, (12, 11), (17, 9), (17.2, 3.6))
+    s.line("clay", 2.4, (12, 12), (12, 0.8))
+    s.line("green", 1.5, (13, 20), (16.6, 17.2), (13.4, 14.6), (9, 12.6), (11.6, 10))
+    s.poly("green", (16, 18), (20.4, 15), (20.6, 19), (17.6, 20))
+    s.poly("green", (9.6, 13.6), (5, 12.4), (4.6, 16), (8, 16.2))
+    s.disc("gold", 12, 10.8, 1.7)
+
+
+def glass_ceiling(s):
+    haft(s, 14, 23.2, 2.2, "ink", 4)
+    s.poly("glass", (5.2, 13), (5.2, 6.6), (7.4, 3.4), (12, 2), (16.6, 3.4), (18.8, 6.6), (18.8, 13))
+    s.poly("ice", (7, 12), (7, 7.4), (8.6, 5), (12, 3.8), (15.4, 5), (17, 7.4), (17, 12))
+    s.poly("violet", (12, 10.6), (8, 6.4), (8.4, 9.8), (9.4, 11.6))
+    s.poly("pink", (12, 10.6), (16, 6.4), (15.6, 9.8), (14.6, 11.6))
+    s.line("ink", 1.1, (12, 6.8), (12, 12))
+    s.disc("gold", 12, 1.4, 1.4)
+    s.rect("gold", 4, 12.6, 20, 15)
+
+
 def stage_left(s):
     s.poly("steel", (11, 15), (11, 4), (12, 1), (13, 4), (13, 15))
     s.poly("violet", (6, 15), (12, 12.8), (18, 15), (16.4, 17.4), (12, 16.4), (7.6, 17.4))
@@ -394,6 +416,8 @@ ITEMS = {
     "small_change": (small_change, False, ((6, 10, "gold"), (7, 9, "gold"), (8, 10, "gold"), (7, 11, "gold"))),
     "cause": (cause, (0.95, 0.9), ()),
     "effect": (effect, (0.95, 0.9), ()),
+    "grassroots_movement": (grassroots_movement, (0.76, 0.76), ()),
+    "glass_ceiling": (glass_ceiling, (0.8, 0.8), ()),
     "stage_left": (stage_left, (0.95, 0.92), ()),
     "trading_places": (trading_places, (0.95, 0.86), ()),
     "ups_and_downs": (ups_and_downs, False, ()),

@@ -1,1 +1,19 @@
-# See "How to fill a Floor" in docs/adr/0004.
+# Creatures of Floor 6. See "How to fill a Floor" in docs/adr/0004.
+
+creature hothouse_snapling width=0.9 height=1.6 eye=1.2 speed=0.29 voice=minecraft:entity.frog pitch=65
+creature hothouse_pitcher_hulk width=1.7 height=2.6 eye=1.6 speed=0.22 steady=80 voice=minecraft:entity.sniffer pitch=60
+creature hothouse_nectar_nurse width=0.8 height=2.1 eye=1.7 speed=0.26 keep=9 voice=minecraft:entity.allay pitch=70
+
+creature hothouse_damp_novice width=0.7 height=1.5 eye=1.0 speed=0.27 voice=minecraft:entity.wandering_trader pitch=150
+creature hothouse_novice_stub width=0.6 height=0.6 eye=0.4 speed=0.01 steady=100 behaviour=shade voice=minecraft:entity.slime pitch=150
+creature hothouse_cap_friar width=1.6 height=2.7 eye=1.9 speed=0.23 steady=70 voice=minecraft:entity.panda pitch=60
+creature hothouse_thread_cantor width=0.8 height=2.6 eye=2.0 speed=0.26 keep=9 voice=minecraft:entity.witch pitch=65
+
+creature hothouse_latchbug width=0.9 height=0.8 eye=0.5 speed=0.33 voice=minecraft:entity.silverfish pitch=60
+creature hothouse_hedge_barber width=1.5 height=2.8 eye=2.4 speed=0.27 steady=50 voice=minecraft:entity.spider pitch=130
+creature hothouse_scent_warden width=0.8 height=2.2 eye=1.8 speed=0.26 keep=9 voice=minecraft:entity.villager pitch=70
+
+# The Bosses.
+creature hothouse_prize_specimen width=2.8 height=4.2 eye=3.0 speed=0.22 steady=100 lair=true voice=minecraft:entity.warden pitch=130
+creature hothouse_his_dampness width=2.5 height=4.0 eye=2.7 speed=0.21 steady=100 lair=true voice=minecraft:entity.sniffer pitch=50
+creature hothouse_grand_collector width=1.4 height=4.2 eye=3.5 speed=0.27 keep=5 steady=100 lair=true voice=minecraft:entity.vindicator pitch=70

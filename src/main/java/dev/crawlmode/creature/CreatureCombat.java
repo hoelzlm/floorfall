@@ -42,11 +42,17 @@ public final class CreatureCombat {
     static final Supplier<AttachmentType<Lair>> LAIR = ATTACHMENTS.register("lair",
             () -> AttachmentType.builder(() -> new Lair(0, 0, 0, 0)).serialize(Territory.LAIR_CODEC).build());
 
+    static final Supplier<AttachmentType<Scent>> SCENT = ATTACHMENTS.register("hothouse_scent",
+            () -> AttachmentType.<Scent>builder(holder -> {
+                throw new IllegalStateException("only a spray leaves a scent");
+            }).build());
+
     private CreatureCombat() {}
 
     public static void register(IEventBus modBus, Supplier<Factions> factions, Supplier<Bosses> bosses, Grounds grounds, BossStaging staging) {
         Hatchery hatchery = new Hatchery(factions);
         ATTACHMENTS.register(modBus);
+        GardenHabits.register();
         Footsteps.register(modBus);
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent event) -> {
             if (event.loadedFromDisk() && event.getEntity().entityTags().contains(BossDriver.TAG_DECOY)) {
@@ -78,10 +84,12 @@ public final class CreatureCombat {
         NeoForge.EVENT_BUS.addListener((EntityLeaveLevelEvent event) -> {
             if (event.getEntity() instanceof Mob mob && !mob.level().isClientSide()) {
                 mob.getExistingData(BOSS).ifPresent(BossDriver::leave);
+                mob.getExistingData(DRIVER).ifPresent(driver -> driver.letGo((ServerLevel) mob.level()));
             }
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (LivingDeathEvent event) -> {
             if (event.getEntity() instanceof Mob mob && mob.level() instanceof ServerLevel level) {
+                mob.getExistingData(DRIVER).ifPresent(driver -> driver.letGo(level));
                 hatchery.leaveBehind(level, mob);
                 mob.getExistingData(BOSS).ifPresent(boss -> boss.die(level));
             }
@@ -95,6 +103,10 @@ public final class CreatureCombat {
         });
         NeoForge.EVENT_BUS.addListener((LivingIncomingDamageEvent event) -> {
             Entity attacker = event.getSource().getEntity();
+            if (event.getEntity() instanceof Mob mob && mob.getExistingData(DRIVER).filter(driver -> driver.wardsOff(event.getSource())).isPresent()) {
+                mob.playSound(SoundEvents.SHIELD_BLOCK.value(), 1, 0.7F);
+                event.setCanceled(true);
+            }
             if (attacker != null && attacker != event.getEntity() && Allegiance.sameFaction(attacker, event.getEntity())) {
                 event.setCanceled(true);
             }
@@ -118,9 +130,18 @@ public final class CreatureCombat {
         });
         NeoForge.EVENT_BUS.addListener((LivingDamageEvent.Pre event) -> {
             if (event.getEntity() instanceof Mob mob) {
+                mob.getExistingData(DRIVER).ifPresent(driver -> event.setNewDamage((float) driver.admit(event.getSource(), event.getNewDamage())));
                 mob.getExistingData(BOSS).ifPresent(boss -> event.setNewDamage(boss.admit(event.getSource(), event.getNewDamage())));
             }
         });
+    }
+
+    static boolean ridesOn(Mob mob, LivingEntity crawler) {
+        return mob.getExistingData(DRIVER).filter(driver -> driver.ridesOn(crawler)).isPresent();
+    }
+
+    static void shakeOff(Mob mob) {
+        mob.getExistingData(DRIVER).ifPresent(AbilityDriver::shake);
     }
 
     public static boolean hush(Mob mob, int ticks) {

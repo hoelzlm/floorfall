@@ -1,1 +1,19 @@
-{}
+{
+  "entity.crawlmode.hothouse_snapling": "Snapling",
+  "entity.crawlmode.hothouse_pitcher_hulk": "Pitcher Hulk",
+  "entity.crawlmode.hothouse_nectar_nurse": "Nectar Nurse",
+  "entity.crawlmode.hothouse_damp_novice": "Damp Novice",
+  "entity.crawlmode.hothouse_novice_stub": "Novice Stub",
+  "entity.crawlmode.hothouse_cap_friar": "Cap Friar",
+  "entity.crawlmode.hothouse_thread_cantor": "Thread Cantor",
+  "entity.crawlmode.hothouse_latchbug": "Latchbug",
+  "entity.crawlmode.hothouse_hedge_barber": "Hedge Barber",
+  "entity.crawlmode.hothouse_scent_warden": "Scent Warden",
+  "entity.crawlmode.hothouse_prize_specimen": "The Prize Specimen",
+  "entity.crawlmode.hothouse_his_dampness": "His Dampness",
+  "entity.crawlmode.hothouse_grand_collector": "The Grand Collector",
+  "message.crawlmode.hothouse.swallowed": "Swallowed! Hit it hard from inside.",
+  "message.crawlmode.hothouse.latched": "Something is on your back! Jump twice, or get into water.",
+  "message.crawlmode.hothouse.scented": "You smell of supper. Water washes it off.",
+  "message.crawlmode.hothouse.washed": "Clean again."
+}
