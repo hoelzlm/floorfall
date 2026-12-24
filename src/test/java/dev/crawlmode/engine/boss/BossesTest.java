@@ -19,6 +19,8 @@ import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class BossesTest {
@@ -145,6 +147,30 @@ class BossesTest {
         assertTrue(b.revealsStairwell());
         assertEquals(1, b.gear().size());
         assertFalse(Bosses.load(new StringReader(VALID), factions()).of("sour_llamas").revealsStairwell());
+    }
+
+    @Test
+    void aTrophyLineNamesWhatTheBossLeavesToItsKiller() throws Exception {
+        Bosses bosses = Bosses.load(new StringReader(VALID + "trophy sour_llamas crawlmode:cutting_remark\n"), factions());
+
+        assertEquals(List.of("crawlmode:cutting_remark"), bosses.of("sour_llamas").trophies());
+        assertEquals(List.of(), bosses.of("marble_goblins").trophies());
+    }
+
+    @Test
+    void everyBossOfTheFirstThreeFloorsLeavesAWeaponNoOtherBossHas() {
+        List<String> trophies = Stream.of(1, 2, 3).flatMap(floor -> everyFaction().forFloor(floor).stream())
+                .map(faction -> everyBoss().of(faction.id()).trophies()).peek(own -> assertEquals(1, own.size()))
+                .flatMap(List::stream).toList();
+
+        assertEquals(9, Set.copyOf(trophies).size());
+    }
+
+    @Test
+    void rejectsATrophyThatIsIncompleteRepeatedOrOfNobody() {
+        rejects(VALID + "trophy sour_llamas\n", "line 10: expected 'trophy <faction> <item>'");
+        rejects(VALID + "trophy sour_llamas mod:a\ntrophy sour_llamas mod:a\n", "line 11: 'mod:a' is a trophy already");
+        rejects("trophy sour_llamas mod:a\n" + VALID, "line 1: a trophy of 'sour_llamas' needs its 'boss' line above");
     }
 
     @Test

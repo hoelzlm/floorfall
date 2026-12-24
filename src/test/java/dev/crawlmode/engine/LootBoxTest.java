@@ -94,6 +94,15 @@ class LootBoxTest {
     }
 
     @Test
+    void aTrophyIsHandedOverAtOnceAndNotInABox() {
+        List<Effect> effects = hostEngine(tables(VALID), 0)
+                .handle(new Event.TrophyWon(CARL, LootTier.GOLD, List.of("crawlmode:dead_lift")));
+
+        assertEquals(List.of(new Effect.GrantLoot(CARL, LootTier.GOLD,
+                List.of(new LootItem(LootItem.Kind.GEAR, "crawlmode:dead_lift", 1, Map.of())))), effects);
+    }
+
+    @Test
     void openingShowsTheBoxAndTheHostSpeaksBeforeThereIsAnyPrize() {
         var engine = hostEngine(tables(VALID), 0);
 

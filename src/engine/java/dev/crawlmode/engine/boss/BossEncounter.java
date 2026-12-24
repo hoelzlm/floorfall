@@ -43,9 +43,11 @@ public final class BossEncounter {
             }
         }
         placement.get().reveals().ifPresent(revealed::add);
+        BossDef boss = placement.get().def();
         return Optional.of(new BossKill(List.copyOf(opened), placement.get().reveals(),
-                killer.map(crawler ->
-                new Event.LootBoxGranted(crawler, placement.get().def().tier(), LootSource.BOSS_KILL))));
+                killer.map(crawler -> new Event.LootBoxGranted(crawler, boss.tier(), LootSource.BOSS_KILL)),
+                killer.filter(crawler -> !boss.trophies().isEmpty())
+                        .map(crawler -> new Event.TrophyWon(crawler, boss.tier(), boss.trophies()))));
     }
 
     public boolean isGateClosed(Gate gate) {

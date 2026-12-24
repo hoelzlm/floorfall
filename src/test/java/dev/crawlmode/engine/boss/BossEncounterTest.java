@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.LootSource;
+import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.faction.Bodies;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
@@ -18,6 +19,7 @@ import dev.crawlmode.engine.floorgen.Gate;
 import dev.crawlmode.engine.floorgen.Stairwell;
 import dev.crawlmode.engine.floorgen.TemplateLibrary;
 import java.io.InputStreamReader;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.List;
@@ -42,7 +44,8 @@ class BossEncounterTest {
 
     private static Bosses bosses() {
         try (var in = BossEncounterTest.class.getResourceAsStream("/data/crawlmode/faction/bosses.txt")) {
-            return Bosses.load(new InputStreamReader(in, StandardCharsets.UTF_8), FACTIONS);
+            return Bosses.load(new StringReader(new String(in.readAllBytes(), StandardCharsets.UTF_8)
+                    + "\ntrophy marble_goblins crawlmode:bellringer\n"), FACTIONS);
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }
@@ -149,6 +152,18 @@ class BossEncounterTest {
             }
             assertEquals(new Event.LootBoxGranted(CRAWLER, p.def().tier(), LootSource.BOSS_KILL), kill.get().loot().orElseThrow());
         }
+    }
+
+    @Test
+    void theKillerGetsTheTrophiesOfTheBoss() {
+        Setup s = setup(3);
+        BossEncounter e = new BossEncounter(s.layout(), s.areas(), s.plan());
+        BossDef warlord = s.plan().of("marble_goblins").orElseThrow().def();
+
+        assertTrue(warlord.trophies().contains("crawlmode:bellringer"));
+        assertEquals(Optional.of(new Event.TrophyWon(CRAWLER, LootTier.GOLD, warlord.trophies())),
+                e.onBossKilled("marble_goblins", CRAWLER).orElseThrow().trophy());
+        assertEquals(Optional.empty(), e.onBossKilled("sour_llamas", Optional.empty()).orElseThrow().trophy());
     }
 
     @Test

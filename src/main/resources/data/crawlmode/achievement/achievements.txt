@@ -71,7 +71,7 @@ encore | spells.rank.5 | gold | A Spell at its highest rank! You did one thing o
 
 brand-loyalty | kill.signature.1 | copper | A kill with a Signature Weapon! It has a name, it has a temper, and now it has a victim!
 arms-collector | kill.signature.3 | silver | Kills with three different Signature Weapons! Commitment issues have never looked this good!
-whole-armoury | kill.signature.9 | midnight | Nine Signature Weapons, and you have killed with every one! The armoury has filed a restraining order! It bites, this box!
+walking-armoury | kill.signature.9 | midnight | Kills with NINE different Signature Weapons! You are not a contestant any more, you are an armoury with legs! Careful with this box, it bites!
 
 # --- Explosives ---
 
