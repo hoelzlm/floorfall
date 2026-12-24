@@ -198,7 +198,7 @@ final class BalanceGameTests {
                     judges.add(() -> between(helper, room, HEALTH_BARS, Result::healthBars, 0.05, 2));
                 }
                 Match boss = card.match(ROUNDS_PER_BOSS, better, CAREFUL, faction.id() + " " + Bosses.RANK_KEY);
-                Match tanked = card.match(better, CARELESS, faction.id() + " " + Bosses.RANK_KEY);
+                Match tanked = card.match(ROUNDS_PER_BOSS, better, CARELESS, faction.id() + " " + Bosses.RANK_KEY);
                 judges.add(() -> between(helper, boss, "seconds", Result::seconds, 35, 150));
                 judges.add(() -> between(helper, boss, HEALTH_BARS, Result::healthBars, 0.3, 8));
                 judges.add(() -> between(helper, tanked, "the worst hit as a share of health", Result::biggestShare, 0.05, 0.9));
