@@ -154,6 +154,10 @@ _Avoid_: Level (that is the Crawler's), spell level
 All **Spells** a **Crawler** knows, with their **Spell Ranks** and cooldowns, and which one is chosen. It is no item.
 _Avoid_: Spell list, tome
 
+**Spell Wheel**:
+All **Spells** a **Crawler** knows in rings around the middle of the screen, for as long as the key for the next Spell is held. Letting go chooses the Spell pointed at, a click casts it at once.
+_Avoid_: Spell menu, radial menu
+
 **Spell Tome**:
 A book from a **Loot Box** that teaches the **Spell** on its cover and is used up. To a **Crawler** who knows the Spell it counts as practice towards the next **Spell Rank**.
 _Avoid_: Scroll, **Spellbook** (that is what a **Crawler** knows)
@@ -203,8 +207,12 @@ The gift of a **Sponsor**, falling on a parachute near the **Crawler** it is for
 _Avoid_: Airdrop, supply drop, **Loot Box** (that is inside)
 
 **Loot Box**:
-A tiered container of rewards handed out by the **System**, kept unopened in a **Crawler**'s inventory and opened only inside the **Safe Room**.
+A tiered container of rewards handed out by the **System**, kept unopened in a **Crawler**'s inventory and opened only inside the **Safe Room**; used anywhere else it bursts and everything in it is lost. From worst to best the tiers are copper, silver, gold, radiant, midnight and jackpot. The last two come only from a given **Floor** on; before it the **System** hands out the best tier the **Floor** allows instead.
 _Avoid_: Chest, crate, drop
+
+**Unboxing**:
+The show of a **Loot Box** being opened in the **Safe Room**: it lands, rattles, opens and gives its prizes one after the other. A second click, leaving, dying or logging out ends it early and hands out the rest at once. What is in the box is settled when it begins.
+_Avoid_: Opening animation, reveal
 
 **Crawl Enchantment**:
 An enchantment that exists only in the **Crawl**, found on gear from **Loot Boxes** and never offered by an enchanting table. A plain sentence under its name on the item says what it does; some exclude each other.
@@ -262,7 +270,7 @@ _In-fiction name_: **Boxling**, a small walking box with teeth.
 _Avoid_: Familiar, minion, tamed mob
 
 **Pet Egg**:
-The item a **Pet** hatches from when used, found in gold and radiant **Loot Boxes**, the ones **Bosses** pay with. Useless, but not spent, while the **Crawler** already has a **Pet**.
+The item a **Pet** hatches from when used, found in **Loot Boxes** from gold up, the ones **Bosses** pay with. Useless, but not spent, while the **Crawler** already has a **Pet**.
 _In-fiction name_: **Rattling Egg**.
 _Avoid_: Spawn egg
 
@@ -287,7 +295,7 @@ The part The Understudy plays, taken from the rank of the monster it killed last
 _Avoid_: Form, mode
 
 **Explosive**:
-A thrown item spent on use that hurts monsters and its thrower. It never hurts another **Crawler** and never breaks a block.
+A thrown item spent on use that acts on monsters, and nearly always hurts its thrower too. It never hurts another **Crawler** and never breaks a block.
 _Avoid_: Bomb (for the whole group), grenade
 
 **Grudge**:
@@ -295,8 +303,15 @@ One stored hit of the **Signature Weapon** Grudgekeeper, kept on the weapon unti
 _Avoid_: Stack, charge
 
 **Armour Set**:
-Four pieces of armour that belong together and give their set effect only when all four are worn. The first is Stunt Double: less damage from the wearer's own **Explosives** and a **Rescue**.
-_Avoid_: Outfit, kit
+Four pieces of armour that belong together and give their power only when all four are worn. Stunt Double gives a **Rescue** and softens the wearer's own **Explosives**, Marching Band drums after a walk, Couch Potato protects who stands still, Double Act trades blows for Mana and **Spells** for harder blows, Deep End dives and bursts.
+_Avoid_: Suit, outfit
+
+**Trinket**:
+An item that works while it is worn in the one Trinket slot every **Crawler** has. Only one is ever worn, and a freshly worn one has to settle first.
+_Avoid_: Bauble, charm, accessory
+
+**Potion**:
+Something to drink that restores at once or changes the drinker for a while. All potions share one cooldown, and what one gives always ends before the next can be drunk.
 
 **Rescue**:
 Surviving a deadly blow with half a heart thanks to a full **Armour Set**, with a long cooldown that leaving the game does not reset but a new **Crawl** does. The collapse of a **Floor** cannot be survived this way.

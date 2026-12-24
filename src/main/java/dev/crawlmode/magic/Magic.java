@@ -18,6 +18,8 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
@@ -25,9 +27,12 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -56,6 +61,12 @@ public final class Magic {
     public static final Supplier<EntityType<BorrowedHound>> HOUND = entity("borrowed_hound",
             EntityType.Builder.<BorrowedHound>of(BorrowedHound::new, MobCategory.MISC).sized(0.6F, 0.85F).eyeHeight(0.68F)
                     .clientTrackingRange(10));
+
+    public static final Supplier<EntityType<StrayThought>> STRAY_THOUGHT = entity("stray_thought",
+            EntityType.Builder.<StrayThought>of(StrayThought::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(6).updateInterval(1));
+    public static final Supplier<EntityType<CardboardColleague>> COLLEAGUE = entity("cardboard_colleague",
+            EntityType.Builder.<CardboardColleague>of(CardboardColleague::new, MobCategory.MISC).sized(0.6F, 1.8F).eyeHeight(1.62F)
+                    .clientTrackingRange(8));
 
     public static final Holder<MobEffect> STAGE_FRIGHT =
             MOB_EFFECTS.register("stage_fright", () -> new StageFrightEffect(STAGE_FRIGHT_COLOUR));
@@ -92,9 +103,25 @@ public final class Magic {
         PARTICLES.register(modBus);
         SOUNDS.register(modBus);
         MOB_EFFECTS.register(modBus);
-        modBus.addListener((EntityAttributeCreationEvent event) -> event.put(HOUND.get(), Wolf.createAttributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent event) -> {
+            event.put(HOUND.get(), Wolf.createAttributes().build());
+            event.put(COLLEAGUE.get(), CardboardColleague.attributes());
+        });
+        Hexes.register(modBus);
+        HexRules.register();
         NeoForge.EVENT_BUS.addListener(StageFrightEffect::keepUntargeting);
-        NeoForge.EVENT_BUS.addListener(LanternMoth::leaveWith);
+        NeoForge.EVENT_BUS.addListener((EntityLeaveLevelEvent event) -> endSpellsOf(event.getEntity(), event.getLevel()));
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) ->
+                endSpellsOf(event.getEntity(), event.getEntity().level()));
+    }
+
+    private static void endSpellsOf(Entity leaving, Level left) {
+        if (leaving instanceof ServerPlayer caster && left instanceof ServerLevel level) {
+            SpellZone.leaveWith(level, caster);
+            LanternMoth.leaveWith(level, caster);
+            BorrowedHound.leaveWith(level, caster);
+            StrayThought.leaveWith(level, caster);
+        }
     }
 
     public static SpellRules rules() {

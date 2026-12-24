@@ -2,8 +2,8 @@
 
 stock madam_pica item=crawlmode:red_rescue count=2 price=28 left=4
 stock madam_pica item=crawlmode:blue_refill count=2 price=24 left=3
-stock madam_pica item=crawlmode:firewater_jug count=3 price=40 left=3
+stock madam_pica item=crawlmode:open_season_tome price=150 left=1
 stock madam_pica item=minecraft:golden_carrot count=6 price=22 left=3
-stock madam_pica aid=echo_chime price=80 left=1
+stock madam_pica item=crawlmode:rolling_stock count=3 price=54 left=2
 stock madam_pica item=minecraft:diamond_helmet price=190 left=1 enchant=crawlmode:house_lights:1 enchant=minecraft:protection:2
-stock madam_pica item=crawlmode:cold_shoulder price=280 left=1
+stock madam_pica item=crawlmode:catchers_mitt price=260 left=1

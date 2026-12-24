@@ -7,6 +7,7 @@ import dev.crawlmode.engine.arms.Rescues;
 import dev.crawlmode.engine.arms.SetPower;
 import dev.crawlmode.engine.audience.Audience;
 import dev.crawlmode.engine.audience.AudienceRules;
+import dev.crawlmode.engine.audience.AudienceView;
 import dev.crawlmode.engine.audience.Stage;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.calling.CallingRules;
@@ -17,6 +18,7 @@ import dev.crawlmode.engine.feat.FeatLog;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.handbook.HandbookPage;
+import dev.crawlmode.engine.magic.Circumstances;
 import dev.crawlmode.engine.magic.SpellRules;
 import dev.crawlmode.engine.magic.Spellcasting;
 import dev.crawlmode.engine.map.DotKind;
@@ -38,6 +40,7 @@ import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.Progression;
 import dev.crawlmode.engine.progression.ProgressionRules;
 import dev.crawlmode.engine.settings.Difficulty;
+import dev.crawlmode.engine.unboxing.Unboxings;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -64,6 +67,7 @@ public final class CrawlEngine {
     private final Set<UUID> crawlers = new LinkedHashSet<>();
     private final LootTables loot;
     private final IntUnaryOperator lootPick;
+    private final Unboxings unboxings = new Unboxings();
     private Phase phase = Phase.WAITING;
     private boolean finalWarningGiven;
     private FloorTimer floorTimer;
@@ -213,7 +217,9 @@ public final class CrawlEngine {
                 onLanding.remove(left.crawler());
                 seeTheTimer.remove(left.crawler());
                 callings().ifPresent(c -> c.left(left.crawler()));
-                yield leaveShop(left.crawler());
+                List<Effect> effects = new ArrayList<>(unboxings.finish(left.crawler()));
+                effects.addAll(leaveShop(left.crawler()));
+                yield effects;
             }
             case Event.CrawlerJoined joined -> {
                 floorTimer.advance(clock.nowTicks(), !crawlers.isEmpty());
@@ -289,9 +295,13 @@ public final class CrawlEngine {
             }
             case Event.SpellTomeRead read -> spellcasting().map(s -> s.readTome(read.crawler(), read.spell())).orElse(List.of());
             case Event.SpellCastAsked asked -> spellcasting()
-                    .map(s -> s.cast(asked.crawler(), isInSafeRoom(asked.crawler()), clock.nowTicks())).orElse(List.of());
+                    .map(s -> s.cast(asked.crawler(), circumstancesOf(asked.crawler()), clock.nowTicks())).orElse(List.of());
             case Event.SpellsCycled cycled -> {
                 spellcasting().ifPresent(s -> s.cycle(cycled.crawler(), cycled.steps()));
+                yield List.of();
+            }
+            case Event.SpellChosen chosen -> {
+                spellcasting().ifPresent(s -> s.choose(chosen.crawler(), chosen.spell()));
                 yield List.of();
             }
             case Event.SpellResolved resolved -> spellcasting()
@@ -499,6 +509,11 @@ public final class CrawlEngine {
 
     public boolean isChoosingCalling(UUID crawler) {
         return callings().map(c -> c.isChoosing(crawler)).orElse(false);
+    }
+
+    private Circumstances circumstancesOf(UUID crawler) {
+        return new Circumstances(isInSafeRoom(crawler), isChoosingCalling(crawler),
+                audience().flatMap(a -> a.view(crawler)).map(AudienceView::viewers).orElse(0L));
     }
 
     public Map<String, Integer> spellCasts(UUID crawler) {
@@ -843,6 +858,7 @@ public final class CrawlEngine {
         }
         List<Effect> effects = new ArrayList<>();
         effects.add(new Effect.ExitSafeRoom(crawler, door));
+        effects.addAll(unboxings.finish(crawler));
         effects.addAll(leaveShop(crawler));
         effects.addAll(resendMap(crawler));
         if (safeRoomRules.regenerates()) {
@@ -931,12 +947,11 @@ public final class CrawlEngine {
 
     private List<Effect> giveLootBox(Event.LootBoxGranted granted) {
         List<Effect> effects = new ArrayList<>();
-        effects.add(new Effect.GiveLootBox(granted.crawler(), granted.tier()));
-        if (toldBoxRule.add(granted.crawler())) {
-            effects.addAll(said("lootbox.first", granted.crawler()));
-        } else {
-            effects.addAll(said("lootbox.granted", granted.crawler()));
-        }
+        LootTier tier = loot == null ? granted.tier() : loot.mostOn(currentFloor(granted.crawler()), granted.tier());
+        effects.add(new Effect.GiveLootBox(granted.crawler(), tier));
+        host.lineFor(toldBoxRule.add(granted.crawler()) ? "lootbox.first" : "lootbox.granted")
+                .map(line -> new HostLine(line.topic(), line.text().replace("{box}", tier.boxName())))
+                .ifPresent(line -> effects.add(new Effect.HostSays(granted.crawler(), line)));
         return effects;
     }
 
@@ -956,12 +971,16 @@ public final class CrawlEngine {
     private List<Effect> poofLootBox(UUID crawler, LootTier tier) {
         List<Effect> effects = new ArrayList<>();
         effects.add(new Effect.ConsumeLootBox(crawler, tier));
+        effects.add(new Effect.LootBoxBursts(crawler, tier));
         effects.addAll(said("lootbox.poof", crawler));
         effects.addAll(unlock(crawler, SillyTriggers.WASTED_BOX));
         return effects;
     }
 
     private List<Effect> openLootBox(Event.LootBoxOpened opened) {
+        if (unboxings.isRunning(opened.crawler())) {
+            return unboxings.hurry(opened.crawler(), clock.nowTicks());
+        }
         if (!safeRoomOrigin.containsKey(opened.crawler())) {
             return poofLootBox(opened.crawler(), opened.tier());
         }
@@ -970,10 +989,10 @@ public final class CrawlEngine {
         }
         List<Effect> effects = new ArrayList<>();
         effects.add(new Effect.ConsumeLootBox(opened.crawler(), opened.tier()));
-        effects.add(new Effect.LootBoxOpening(opened.crawler(), opened.tier()));
+        effects.add(unboxings.begin(opened.crawler(), opened.tier(), loot.open(opened.tier(), currentFloor(opened.crawler()), lootPick),
+                clock.nowTicks()));
         host.lineFor("lootbox." + opened.tier().key())
                 .ifPresent(line -> effects.add(new Effect.HostSays(opened.crawler(), line)));
-        effects.add(new Effect.GrantLoot(opened.crawler(), opened.tier(), loot.open(opened.tier(), currentFloor(opened.crawler()), lootPick)));
         return effects;
     }
 
@@ -990,6 +1009,7 @@ public final class CrawlEngine {
         pets().ifPresent(p -> p.tick(clock.nowTicks(), host));
         List<Effect> effects = new ArrayList<>(apocalypseTick());
         effects.addAll(floorTick());
+        effects.addAll(unboxings.tick(clock.nowTicks()));
         audience().ifPresent(a -> effects.addAll(a.tick(crawlers)));
         callings().ifPresent(c -> effects.addAll(c.tick(host)));
         return withUpdates(effects);

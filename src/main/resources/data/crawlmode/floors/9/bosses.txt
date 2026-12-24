@@ -8,7 +8,7 @@ boss wild_beasts_9 entity=crawlmode:mother_of_tusks name="Mother of Tusks" healt
 phase wild_beasts_9 from=100 ability=rockfall_9 ability=tusk_upheaval_9 ability=trample_down_9 ability=boulder_fling_9
 phase wild_beasts_9 from=50 ability=rockfall_9 ability=trample_down_9 ability=tusk_upheaval_9 ability=boulder_fling_9 summon=tusk_cub_9 summon=tusk_cub_9 pace=125
 
-boss ash_cult_9 entity=crawlmode:pale_prophet name="The Pale Prophet" health=2500 damage=13 tier=radiant bar=purple signature=last_light_9
+boss ash_cult_9 entity=crawlmode:pale_prophet name="The Pale Prophet" health=2500 damage=13 tier=jackpot bar=purple signature=last_light_9
 phase ash_cult_9 from=100 ability=prophets_embers_9 ability=last_light_9 ability=prophets_ash_9
 phase ash_cult_9 from=60 ability=last_light_9 ability=prophets_toll_9 ability=prophets_ash_9 ability=prophets_embers_9 summon=prophets_wick_9 summon=prophets_wick_9 pace=115
 phase ash_cult_9 from=25 ability=last_light_9 ability=prophets_toll_9 ability=prophets_ash_9 ability=prophets_embers_9 pace=130

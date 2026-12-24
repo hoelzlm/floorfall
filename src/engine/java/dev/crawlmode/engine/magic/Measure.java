@@ -11,7 +11,8 @@ enum Measure {
     RANGE,
     RADIUS,
     SECONDS,
-    COUNT;
+    COUNT,
+    HEALTH;
 
     String key() {
         return name().toLowerCase(Locale.ROOT);

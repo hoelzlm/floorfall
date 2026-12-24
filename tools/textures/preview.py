@@ -1,10 +1,11 @@
-"""Draws creatures at rest without starting the game. Run: python3 tools/textures/preview.py OUT.png [creature ...]"""
+"""Draws creatures and Loot Boxes at rest without starting the game. Run: python3 tools/textures/preview.py OUT.png [creature ...]"""
 
 import math
 import sys
 
 from PIL import Image, ImageDraw
 
+import loot_boxes
 from creatures import shapes
 
 SCALE = 7
@@ -93,7 +94,7 @@ def draw(shape, yaw):
 
 
 def main(out, names):
-    wanted = [shape for shape in shapes() if not names or shape.name in names]
+    wanted = [shape for shape in (*shapes(), *loot_boxes.SHAPES) if not names or shape.name in names]
     sheet = Image.new("RGB", (TILE[0] * len(VIEWS), TILE[1] * len(wanted)))
     for row, shape in enumerate(wanted):
         for column, yaw in enumerate(VIEWS):

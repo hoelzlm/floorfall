@@ -28,6 +28,7 @@ import net.minecraft.world.phys.Vec3;
 final class TrinketGameTests {
     private static final int SETTLED = Clock.ticks(Trinket.SETTLE_SECONDS) + 5;
     private static final int LONG = 400;
+    private static final int FIRST_BAG_SLOT = 9;
     private static final List<String> ALL = Arsenal.shipped().trinkets().stream().map(Trinket::id).toList();
 
     private TrinketGameTests() {}
@@ -54,18 +55,17 @@ final class TrinketGameTests {
     @CrawlGameTest
     static void onlyOneTrinketIsWornAndNoneIsLostOrDoubled(GameTestHelper helper) {
         ServerPlayer crawler = MockCrawlers.join(helper);
+        int bag = FIRST_BAG_SLOT;
         for (String trinket : ALL) {
-            int before = trinketsCarried(crawler);
-            crawler.getInventory().add(ArmsBench.stack(trinket));
-            int slot = crawler.getInventory().findSlotMatchingItem(ArmsBench.stack(trinket));
-            crawler.getInventory().setSelectedSlot(slot);
             ItemStack worn = TrinketSlot.worn(crawler).copy();
-            ArmsBench.use(crawler);
+            putOn(crawler, trinket);
             helper.assertTrue(TrinketSlot.worn(crawler).is(ArmsBench.stack(trinket).getItem()), trinket + " is not worn");
             helper.assertValueEqual(TrinketSlot.worn(crawler).getCount(), 1, "trinkets worn");
             helper.assertTrue(ItemStack.matches(crawler.getMainHandItem(), worn), "the one before did not come back");
-            helper.assertValueEqual(trinketsCarried(crawler), worn.isEmpty() ? before : before + 1, "trinkets carried");
+            crawler.getInventory().setItem(bag++, crawler.getMainHandItem().copy());
+            crawler.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         }
+        helper.assertValueEqual(trinketsCarried(crawler), ALL.size() - 1, "trinkets carried besides the worn one");
         crawler.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new TakeOffTrinketPayload()));
         crawler.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new TakeOffTrinketPayload()));
         helper.assertTrue(TrinketSlot.worn(crawler).isEmpty(), "still worn");
@@ -417,7 +417,11 @@ final class TrinketGameTests {
                     crawler.setShiftKeyDown(true);
                 })
                 .thenIdle(3)
-                .thenExecute(() -> helper.assertTrue(monster.getTarget() == null, "a spectator squeaks"))
+                .thenExecute(() -> {
+                    helper.assertTrue(crawler.isSpectator(), "no spectator");
+                    helper.assertTrue(isReady(crawler), "a spectator squeaks");
+                    helper.assertTrue(monster.getTarget() != crawler, "a spectator is hunted");
+                })
                 .thenSucceed();
     }
 }

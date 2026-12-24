@@ -31,6 +31,6 @@ public record SpellDef(String id, String name, SpellShape shape, int colour, Map
     public SpellStrength strength(int rank, double spellPower) {
         return new SpellStrength(measure(Measure.POWER, rank) * (1 + spellPower), measure(Measure.RANGE, rank),
                 measure(Measure.RADIUS, rank), measure(Measure.SECONDS, rank), (int) measure(Measure.COUNT, rank),
-                bossShare);
+                measure(Measure.HEALTH, rank), bossShare);
     }
 }

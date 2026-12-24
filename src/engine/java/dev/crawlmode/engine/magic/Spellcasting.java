@@ -115,7 +115,15 @@ public final class Spellcasting {
         studies.changed = true;
     }
 
-    public List<Effect> cast(UUID crawler, boolean inSafeRoom, long now) {
+    public void choose(UUID crawler, String spell) {
+        Studies studies = byCrawler.get(crawler);
+        if (studies != null && studies.of(spell) != null) {
+            studies.selected = studies.known.indexOf(studies.of(spell));
+            studies.changed = true;
+        }
+    }
+
+    public List<Effect> cast(UUID crawler, Circumstances around, long now) {
         Studies studies = byCrawler.get(crawler);
         if (studies == null) {
             return List.of();
@@ -123,8 +131,11 @@ public final class Spellcasting {
         if (studies.known.isEmpty()) {
             return refused(crawler, Refusal.NO_SPELL);
         }
-        if (inSafeRoom) {
+        if (around.inSafeRoom()) {
             return refused(crawler, Refusal.SAFE_ROOM);
+        }
+        if (around.inATruce()) {
+            return refused(crawler, Refusal.TRUCE);
         }
         Practice practice = studies.known.get(studies.selected);
         if (now < practice.readyAt) {
@@ -137,8 +148,9 @@ public final class Spellcasting {
         practice.readyAt = now + practice.spell.cooldownTicks(practice.rank);
         studies.pending = new Pending(practice, cost);
         studies.changed = true;
+        double applause = practice.spell.shape().isForTheCrowd() ? SpellEffects.applause(around.viewers()) : 1;
         return List.of(new Effect.CastSpell(crawler, practice.spell.id(),
-                practice.spell.strength(practice.rank, progression.bonus(crawler, Bonus.SPELL_POWER))));
+                practice.spell.strength(practice.rank, (1 + progression.bonus(crawler, Bonus.SPELL_POWER)) * applause - 1)));
     }
 
     public List<Effect> resolve(UUID crawler, String spell, boolean tookHold) {

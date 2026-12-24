@@ -2,3 +2,9 @@
 
 gold gear minecraft:netherite_chestplate weight=3 enchant=minecraft:protection:3
 radiant gear minecraft:netherite_leggings weight=3 enchant=minecraft:protection:4
+
+gold gear crawlmode:smoke_break_tome weight=1
+radiant gear crawlmode:smoke_break_tome weight=1
+midnight gear crawlmode:smoke_break_tome weight=2
+jackpot gear crawlmode:smoke_break_tome weight=2
+jackpot gear crawlmode:hostile_takeover_tome weight=2

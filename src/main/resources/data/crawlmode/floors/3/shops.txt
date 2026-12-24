@@ -2,15 +2,15 @@
 
 stock madam_pica item=crawlmode:red_rescue count=3 price=60 left=4
 stock madam_pica item=crawlmode:blue_refill count=3 price=50 left=3
-stock madam_pica item=crawlmode:group_hug count=3 price=95 left=2
-stock madam_pica item=minecraft:golden_apple count=2 price=80 left=2
+stock madam_pica item=crawlmode:spicy_regret count=2 price=90 left=2
+stock madam_pica item=crawlmode:career_change_tome price=320 left=1
 stock madam_pica aid=revealing_lantern price=190 left=1
 stock madam_pica item=minecraft:diamond_chestplate price=420 left=1 enchant=crawlmode:plot_armour:2 enchant=minecraft:protection:3
 stock madam_pica item=crawlmode:grudgekeeper price=560 left=1
 stock uncle_gullet item=minecraft:cooked_beef count=8 price=20 left=4
 stock uncle_gullet item=minecraft:arrow count=32 price=24 left=4
-stock uncle_gullet item=crawlmode:doorstep_surprise count=3 price=70 left=3
-stock uncle_gullet item=crawlmode:chimney_bomb count=3 price=45 left=3
+stock uncle_gullet item=crawlmode:gas_leak count=2 price=80 left=3
+stock uncle_gullet item=crawlmode:cardboard_colleague_tome price=260 left=1
 stock uncle_gullet aid=seekers_draught price=240 left=1
-stock uncle_gullet item=minecraft:diamond_boots price=300 left=1 enchant=crawlmode:exit_strategy:2 enchant=minecraft:protection:3
+stock uncle_gullet item=crawlmode:overtime_card price=380 left=1
 stock uncle_gullet item=crawlmode:long_goodbye price=520 left=1

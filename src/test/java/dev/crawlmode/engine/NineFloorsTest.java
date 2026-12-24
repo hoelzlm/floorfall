@@ -2,18 +2,26 @@ package dev.crawlmode.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.engine.floorgen.FloorFile;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.progression.ProgressionRules;
 import java.io.StringReader;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 class NineFloorsTest {
@@ -30,10 +38,14 @@ class NineFloorsTest {
                         silver rolls 1
                         gold rolls 1
                         radiant rolls 1
+                        midnight rolls 1
+                        jackpot rolls 1
                         copper gear minecraft:stick weight=1
                         silver gear minecraft:stick weight=1
                         gold gear minecraft:stick weight=1
                         radiant gear minecraft:stick weight=1
+                        midnight gear minecraft:stick weight=1
+                        jackpot gear minecraft:stick weight=1
                         """), spec -> new DataFile("loot.txt", spec.floor() == 2 ? "copper gear minecraft:cake weight=1" : "")),
                 bound -> bound - 1)
                 .withProgression(ProgressionRules.load(new StringReader(DataFile.read("/data/crawlmode/progression/progression.txt").text())))
@@ -150,8 +162,9 @@ class NineFloorsTest {
         for (int floor : new int[] {1, 2, 3}) {
             engine.handle(new Event.FloorChosen(ANA, floor));
             engine.handle(new Event.SafeRoomDoorUsed(ANA, new DoorPos(floor, 1, 64, 1, DoorFacing.NORTH)));
-            engine.handle(new Event.LootBoxOpened(ANA, LootTier.COPPER)).stream().filter(Effect.GrantLoot.class::isInstance)
-                    .forEach(effect -> found.add(((Effect.GrantLoot) effect).items().getFirst().id()));
+            engine.handle(new Event.LootBoxOpened(ANA, LootTier.COPPER));
+            engine.handle(new Event.SafeRoomExited(ANA)).stream().filter(Effect.HandOutPrizes.class::isInstance)
+                    .forEach(effect -> found.add(((Effect.HandOutPrizes) effect).prizes().getFirst().id()));
         }
         assertEquals(List.of("minecraft:stick", "minecraft:cake", "minecraft:cake"), found);
     }
@@ -160,5 +173,35 @@ class NineFloorsTest {
     void reachingAFloorCanBeAnAchievement() {
         CrawlEngine engine = crawl("deep | reach.floor.2 | silver | Deeper!", ANA);
         assertTrue(descend(engine, ANA).contains(new Effect.GiveLootBox(ANA, LootTier.SILVER)));
+    }
+
+    @Test
+    void noBossPaysABoxItsFloorDoesNotKnowAndEveryTierHasItsBosses() {
+        LootTables loot = LootTables.shipped();
+        Set<LootTier> paid = EnumSet.noneOf(LootTier.class);
+        for (FloorSpec spec : FloorSpec.ALL) {
+            Matcher tier = Pattern.compile("(?m)^boss .* tier=(\\w+)").matcher(FloorFile.BOSSES.of(spec).text());
+            while (tier.find()) {
+                LootTier box = LootTier.valueOf(tier.group(1).toUpperCase(Locale.ROOT));
+                assertEquals(box, loot.mostOn(spec.floor(), box), "a Boss of Floor " + spec.floor());
+                paid.add(box);
+            }
+        }
+        assertEquals(EnumSet.range(LootTier.GOLD, LootTier.JACKPOT), paid);
+    }
+
+    @Test
+    void aFloorCannotChangeWhereATierBegins() {
+        DataFile common = DataFile.read("/data/crawlmode/loot/tables.txt");
+        assertThrows(DataFormatException.class,
+                () -> LootTables.load(common, spec -> new DataFile("loot.txt", "jackpot from-floor " + spec.floor())));
+    }
+
+    @Test
+    void theTwoBestTiersAreEarnedAndNeverTheLeastAFloorPays() {
+        for (FloorSpec spec : FloorSpec.ALL) {
+            assertTrue(spec.leastBox().compareTo(LootTier.RADIANT) <= 0, "Floor " + spec.floor() + " pays " + spec.leastBox());
+        }
+        assertEquals(LootTier.RADIANT, FloorSpec.last().leastBox());
     }
 }

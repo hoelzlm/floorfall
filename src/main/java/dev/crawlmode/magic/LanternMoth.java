@@ -20,7 +20,6 @@ import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 
 public final class LanternMoth extends Entity {
     private static final int DUST_EVERY = 30;
@@ -54,10 +53,8 @@ public final class LanternMoth extends Entity {
         return level.getEntities(Magic.MOTH.get(), moth -> moth.owner == owner);
     }
 
-    static void leaveWith(EntityLeaveLevelEvent event) {
-        if (event.getEntity() instanceof ServerPlayer owner && event.getLevel() instanceof ServerLevel level) {
-            of(level, owner).forEach(LanternMoth::discard);
-        }
+    static void leaveWith(ServerLevel level, ServerPlayer owner) {
+        of(level, owner).forEach(LanternMoth::discard);
     }
 
     private Vec3 perch() {

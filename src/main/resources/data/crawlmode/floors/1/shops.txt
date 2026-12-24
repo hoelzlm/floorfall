@@ -2,8 +2,8 @@
 
 stock madam_pica item=crawlmode:red_rescue price=12 left=4
 stock madam_pica item=crawlmode:blue_refill price=10 left=3
-stock madam_pica item=crawlmode:short_fuse count=2 price=16 left=3
+stock madam_pica item=crawlmode:fine_print_tome price=55 left=1
 stock madam_pica item=minecraft:arrow count=16 price=8 left=4
 stock madam_pica aid=fragment_map price=35 left=1
 stock madam_pica item=minecraft:iron_chestplate price=70 left=1 enchant=minecraft:protection:2
-stock madam_pica item=crawlmode:second_opinion price=110 left=1
+stock madam_pica item=crawlmode:magnetic_personality price=95 left=1
