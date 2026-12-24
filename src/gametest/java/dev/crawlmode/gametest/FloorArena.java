@@ -59,6 +59,10 @@ record FloorArena(GameTestHelper helper, ServerPlayer crawler, ServerLevel level
         return awake;
     }
 
+    void requireAwake() {
+        helper.assertTrue(isAwake(), "the Floor does not tick yet");
+    }
+
     private AABB space() {
         return AABB.encapsulatingFullBlocks(origin, origin.offset(SIZE, TALL, SIZE)).inflate(SIZE);
     }

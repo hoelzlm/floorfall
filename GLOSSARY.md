@@ -108,6 +108,18 @@ _Avoid_: Skill, power, **Spell** (those belong to **Crawlers**)
 The visible moment between a monster starting an **Ability** and the **Ability** striking, long enough for a **Crawler** to react.
 _Avoid_: Cast time, telegraph
 
+**Night Train**:
+The train that passes through the tunnels of Floor 4 by a fixed timetable. The rails glow red and a horn sounds five seconds ahead; then it hurts everyone on the **Track**, monsters included.
+_Avoid_: Express (the **Stationmaster**'s attack), minecart
+
+**Track**:
+The rows of a room or tunnel on which the **Night Train** runs. There is always a place beside it within a few steps.
+_Avoid_: Rails (the blocks), lane
+
+**Blind**:
+Said of a **Creature** that notices only noise: steps, blows and bursts. It forgets a **Crawler** who sneaks or stands still.
+_Avoid_: Deaf, sleeping
+
 **Fade**:
 The **Ability** of a ghost to become a faint outline for a moment: it cannot be hit and cannot hit, and once back it is open to attack before it strikes.
 _Avoid_: Invisibility, teleport, phase

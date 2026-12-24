@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -45,6 +46,13 @@ class ArsenalContentTest {
         assertEquals(List.of(), allItems().stream().filter(id ->
                 Stream.of("items/" + id + ".json", "models/item/" + id + ".json", "textures/item/" + id + ".png")
                         .anyMatch(file -> resource("/assets/crawlmode/" + file).isEmpty())).toList());
+    }
+
+    @Test
+    void everyModelStaysWithinTheSpaceTheClientCanLoad() {
+        Pattern corner = Pattern.compile("\"(?:from|to)\":\\s*\\[([^\\]]*)\\]");
+        assertEquals(List.of(), allItems().stream().filter(id -> corner.matcher(resource("/assets/crawlmode/models/item/" + id + ".json")).results()
+                .flatMap(found -> Stream.of(found.group(1).split(","))).mapToDouble(Double::parseDouble).anyMatch(at -> at < -16 || at > 32)).toList());
     }
 
     @Test

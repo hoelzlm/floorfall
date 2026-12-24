@@ -1,1 +1,19 @@
-# See "How to fill a Floor" in docs/adr/0004.
+# The creatures of The Night Line. See "How to fill a Floor" in docs/adr/0004.
+
+creature night_fare_warden width=0.7 height=1.95 eye=1.6 speed=0.26 keep=7 voice=minecraft:entity.skeleton pitch=70
+creature night_signal_guard width=1.2 height=2.6 eye=2.1 speed=0.24 steady=70 voice=minecraft:entity.wither_skeleton pitch=70
+creature night_announcer width=0.9 height=2.5 eye=2.1 speed=0.25 keep=9 voice=minecraft:entity.stray pitch=60
+
+creature night_ballast_mole width=0.95 height=0.95 eye=0.5 speed=0.3 behaviour=blind voice=minecraft:entity.fox pitch=55
+creature night_sleeper_crusher width=1.7 height=2.2 eye=1.5 speed=0.23 steady=90 behaviour=blind voice=minecraft:entity.polar_bear pitch=60
+creature night_echo_matron width=0.9 height=2.2 eye=1.7 speed=0.25 keep=9 behaviour=blind voice=minecraft:entity.bat pitch=45
+
+creature night_rail_rat width=0.75 height=1.5 eye=1.1 speed=0.32 voice=minecraft:entity.silverfish pitch=70
+creature night_door_keeper width=1.2 height=2.5 eye=2.1 speed=0.24 steady=90 voice=minecraft:entity.piglin_brute pitch=75
+creature night_fuse_fitter width=0.8 height=2.0 eye=1.6 speed=0.26 keep=8 voice=minecraft:entity.vindicator pitch=120
+creature night_fuse_box width=0.8 height=1.7 eye=1.4 speed=0.1 behaviour=still voice=minecraft:entity.iron_golem pitch=160
+
+# The Bosses.
+creature night_stationmaster width=1.7 height=4.7 eye=3.9 speed=0.25 steady=100 lair=true voice=minecraft:entity.wither_skeleton pitch=45
+creature night_gravel_mother width=2.8 height=3.0 eye=1.6 speed=0.24 steady=100 lair=true behaviour=blind voice=minecraft:entity.ravager pitch=60
+creature night_big_shunt width=2.4 height=3.9 eye=3.4 speed=0.25 steady=100 lair=true voice=minecraft:entity.piglin_brute pitch=50

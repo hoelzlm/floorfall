@@ -59,6 +59,7 @@ class CompleteSaveTest {
             Map.entry("map.MapSurvey", "lives for one survey"),
             Map.entry("arms.Turns", "belongs to one flying weapon"),
             Map.entry("boss.BossFight", "belongs to a Boss, and a rebuilt Floor has a fresh one"),
+            Map.entry("rail.Hearing", "belongs to a blind monster, and a rebuilt Floor has fresh ones"),
             Map.entry("faction.AbilityRoutine", "belongs to a monster, and a rebuilt Floor has fresh ones"),
             Map.entry("faction.Veil", "belongs to a monster, and a rebuilt Floor has fresh ones"));
 
