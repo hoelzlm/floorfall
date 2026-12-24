@@ -101,7 +101,10 @@ public final class Targets {
 
     public static List<LivingEntity> monstersAlong(ServerLevel level, LivingEntity mover, Vec3 path, double margin) {
         Vec3 from = mover.getBoundingBox().getCenter();
-        Vec3 to = untilBlocked(mover, from, from.add(path));
+        return monstersBetween(level, from, untilBlocked(mover, from, from.add(path)), margin);
+    }
+
+    public static List<LivingEntity> monstersBetween(ServerLevel level, Vec3 from, Vec3 to, double margin) {
         return level.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(margin + 1),
                 entity -> entity.isAlive() && Monsters.isMonster(entity) && crosses(entity.getBoundingBox().inflate(margin), from, to));
     }

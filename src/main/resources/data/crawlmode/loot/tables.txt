@@ -119,3 +119,36 @@ radiant gear crawlmode:red_rescue weight=1 count=5
 radiant gear crawlmode:blue_refill weight=1 count=5
 radiant gear crawlmode:stunt_double_chestplate weight=2 enchant=minecraft:protection:3
 radiant gear crawlmode:stunt_double_leggings weight=2 enchant=minecraft:protection:3
+
+# Spell Tomes of the second season, one block for all tiers.
+copper gear crawlmode:fine_print_tome weight=1
+copper gear crawlmode:exit_interview_tome weight=1
+copper gear crawlmode:stray_thought_tome weight=1
+copper gear crawlmode:overdraft_tome weight=1
+copper gear crawlmode:rubber_band_tome weight=1
+silver gear crawlmode:open_season_tome weight=1
+silver gear crawlmode:chewing_gum_tome weight=1
+silver gear crawlmode:bubble_wrap_tome weight=1
+silver gear crawlmode:no_refunds_tome weight=1
+silver gear crawlmode:spotless_record_tome weight=1
+silver gear crawlmode:paper_cuts_tome weight=1
+silver gear crawlmode:musical_chairs_tome weight=1
+silver gear crawlmode:office_cold_tome weight=1
+silver gear crawlmode:exit_interview_tome weight=1
+gold gear crawlmode:long_story_tome weight=1
+gold gear crawlmode:closing_time_tome weight=1
+gold gear crawlmode:crowd_work_tome weight=1
+gold gear crawlmode:rented_critic_tome weight=1
+gold gear crawlmode:cardboard_colleague_tome weight=1
+gold gear crawlmode:career_change_tome weight=1
+gold gear crawlmode:elevator_pitch_tome weight=1
+gold gear crawlmode:group_rate_tome weight=1
+gold gear crawlmode:commercial_break_tome weight=1
+radiant gear crawlmode:smoke_break_tome weight=1
+radiant gear crawlmode:hostile_takeover_tome weight=1
+radiant gear crawlmode:long_story_tome weight=1
+radiant gear crawlmode:rented_critic_tome weight=1
+radiant gear crawlmode:group_rate_tome weight=1
+radiant gear crawlmode:commercial_break_tome weight=1
+radiant gear crawlmode:career_change_tome weight=1
+radiant gear crawlmode:crowd_work_tome weight=1

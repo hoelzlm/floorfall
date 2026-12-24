@@ -3,6 +3,7 @@ package dev.crawlmode.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.magic.Sign;
 import dev.crawlmode.magic.SpellZone;
 import dev.crawlmode.magic.ZoneKind;
 import java.util.ArrayList;
@@ -10,15 +11,20 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.phys.Vec3;
 
 final class SpellZoneRenderer extends EntityRenderer<SpellZone, SpellZoneRenderer.State> {
@@ -28,6 +34,16 @@ final class SpellZoneRenderer extends EntityRenderer<SpellZone, SpellZoneRendere
     private static final Identifier VORTEX = texture("vortex");
     private static final Identifier SPIKE = texture("spike");
     private static final Identifier ROCK = texture("rock");
+    private static final Identifier SIGNS = texture("signs");
+    private static final Identifier CRITIC = texture("critic");
+    private static final Identifier GUM = texture("gum");
+    private static final Identifier PRINT = texture("print");
+    private static final Identifier PAPER = texture("paper");
+    private static final Identifier LOOKING_GLASS = texture("looking_glass");
+    private static final int GLOBE_RINGS = 10;
+    private static final int GLOBE_SLICES = 20;
+    private static final double SIGN_SIZE = 0.32;
+    private static final Vec3 BEAM_FROM = new Vec3(-0.28, -0.3, 0.35);
     private static final int WHITE = 0xFFFFFF;
     private static final double GROUND_GAP = 0.03;
     private static final int CURTAIN_FRAMES = 4;
@@ -47,6 +63,11 @@ final class SpellZoneRenderer extends EntityRenderer<SpellZone, SpellZoneRendere
         private float life;
         private float radius;
         private int id;
+        private int count;
+        private float height;
+        private Vec3 aside = Vec3.ZERO;
+        private Vec3 look = Vec3.ZERO;
+        private EntityRenderState disguise;
         private Vec3 reach;
         private final List<Vec3> rocks = new ArrayList<>();
 
@@ -55,8 +76,12 @@ final class SpellZoneRenderer extends EntityRenderer<SpellZone, SpellZoneRendere
         }
     }
 
+    private final EntityRenderDispatcher others;
+    private Chicken chicken;
+
     SpellZoneRenderer(EntityRendererProvider.Context context) {
         super(context);
+        others = context.getEntityRenderDispatcher();
     }
 
     static Identifier texture(String name) {
@@ -83,14 +108,49 @@ final class SpellZoneRenderer extends EntityRenderer<SpellZone, SpellZoneRendere
         state.radius = zone.radius();
         state.id = zone.getId();
         state.reach = zone.reach();
+        state.count = zone.count();
+        state.aside = Vec3.ZERO;
+        state.disguise = null;
+        zone.followed().ifPresent(leader -> {
+            state.aside = leader.getPosition(partialTick).subtract(zone.getPosition(partialTick));
+            state.height = leader.getBbHeight();
+            state.look = leader.getViewVector(partialTick);
+            if (state.kind == ZoneKind.RAY) {
+                Vec3 hand = BEAM_FROM.xRot(-leader.getXRot(partialTick) * Mth.DEG_TO_RAD).yRot(-leader.getYRot(partialTick) * Mth.DEG_TO_RAD);
+                Vec3 end = state.look.scale(state.reach.length());
+                state.aside = state.aside.add(0, leader.getEyeHeight(), 0).add(hand);
+                state.reach = end.subtract(hand);
+            } else if (state.kind == ZoneKind.CHICKEN && leader instanceof LivingEntity monster) {
+                state.disguise = disguise(monster, state, partialTick);
+            }
+        });
         state.rocks.clear();
-        for (int rock = 0; rock < zone.count(); rock++) {
+        for (int rock = 0; state.kind == ZoneKind.ROCKS && rock < zone.count(); rock++) {
             state.rocks.add(zone.rockOffset(rock));
         }
     }
 
+    private EntityRenderState disguise(LivingEntity monster, State state, float partialTick) {
+        if (chicken == null || chicken.level() != monster.level()) {
+            chicken = new Chicken(EntityTypes.CHICKEN, monster.level());
+        }
+        chicken.tickCount = monster.tickCount;
+        chicken.setPos(monster.position());
+        EntityRenderState drawn = others.extractEntity(chicken, partialTick);
+        drawn.lightCoords = state.lightCoords;
+        if (drawn instanceof LivingEntityRenderState bird) {
+            bird.bodyRot = monster.getPreciseBodyRotation(partialTick);
+            bird.yRot = 0;
+            bird.walkAnimationPos = monster.walkAnimation.position(partialTick);
+            bird.walkAnimationSpeed = monster.walkAnimation.speed(partialTick);
+        }
+        return drawn;
+    }
+
     @Override
     public void submit(State state, PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera) {
+        poses.pushPose();
+        poses.translate(state.aside.x, state.aside.y, state.aside.z);
         switch (state.kind) {
             case ARC -> glowing(poses, collector, mesh -> arc(mesh, state));
             case SEAL -> seal(state, poses, collector, state.radius * Mth.clamp(state.age / 5, 0.2F, 1), state.fade(3, 10));
@@ -113,7 +173,21 @@ final class SpellZoneRenderer extends EntityRenderer<SpellZone, SpellZoneRendere
                 textured(poses, collector, BUBBLE, mesh -> dome(mesh, state));
             }
             case VORTEX -> vortex(state, poses, collector, camera);
+            case UNSEEN -> {}
+            case RAY -> glowing(poses, collector, mesh -> ray(mesh, state));
+            case SIGN -> sign(state, poses, collector, camera);
+            case CRITIC -> critic(state, poses, collector);
+            case PRINT -> flat(state, poses, collector, PRINT, 0.75, (state.age < 15 ? 0.35 : 0.85 + 0.15 * Math.sin(state.age * 0.2)));
+            case GUM -> flat(state, poses, collector, GUM, state.radius * 1.25 * Math.clamp(state.age / 5, 0.2, 1), 1);
+            case PAPERS -> panels(state, poses, collector, PAPER, state.radius, 11, 0.24, 0.24, 1);
+            case MIRRORS -> panels(state, poses, collector, LOOKING_GLASS, state.radius, 4, 0.26, 0.4, 0.9);
+            case CHICKEN -> {
+                if (state.disguise != null) {
+                    others.submit(state.disguise, camera, 0, 0, 0, poses, collector);
+                }
+            }
         }
+        poses.popPose();
         super.submit(state, poses, collector, camera);
     }
 
@@ -136,6 +210,71 @@ final class SpellZoneRenderer extends EntityRenderer<SpellZone, SpellZoneRendere
         poses.rotate(Axis.YP.rotationDegrees(state.age * 2.5F));
         textured(poses, collector, SEAL, mesh -> mesh.flat(colour, radius));
         poses.popPose();
+    }
+
+    private static void flat(State state, PoseStack poses, SubmitNodeCollector collector, Identifier texture, double half, double alpha) {
+        int colour = Mesh.tint(WHITE, alpha * state.fade(2, 10));
+        poses.pushPose();
+        poses.translate(0, GROUND_GAP, 0);
+        poses.rotate(Axis.YP.rotationDegrees(state.id * 53 % 360));
+        textured(poses, collector, texture, mesh -> mesh.flat(colour, half));
+        poses.popPose();
+    }
+
+    private static void sign(State state, PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera) {
+        int signs = Sign.values().length;
+        double size = SIGN_SIZE * Math.clamp(state.age / 4, 0.1, 1);
+        int colour = Mesh.tint(WHITE, state.fade(1, 5));
+        poses.pushPose();
+        poses.translate(0, state.height + 0.55 + 0.05 * Math.sin(state.age * 0.15), 0);
+        poses.rotate(camera.orientation);
+        textured(poses, collector, SIGNS, mesh -> mesh.upright(colour, size, -size, size,
+                0, (float) state.count / signs, 1, (float) (state.count + 1) / signs));
+        poses.popPose();
+    }
+
+    private static void critic(State state, PoseStack poses, SubmitNodeCollector collector) {
+        double size = 0.42 * state.fade(6, 6);
+        poses.pushPose();
+        poses.translate(0, 0.08 * Math.sin(state.age * 0.12), 0);
+        poses.rotate(Axis.YP.rotation((float) Mth.atan2(state.reach.x, state.reach.z)));
+        poses.rotate(Axis.XP.rotation((float) -Mth.atan2(state.reach.y, state.reach.horizontalDistance())));
+        textured(poses, collector, CRITIC, mesh -> {
+            for (int ring = 0; ring < GLOBE_RINGS; ring++) {
+                for (int slice = 0; slice < GLOBE_SLICES; slice++) {
+                    mesh.textured(-1, globe(size, ring, slice), globe(size, ring, slice + 1), globe(size, ring + 1, slice + 1),
+                            globe(size, ring + 1, slice));
+                }
+            }
+        });
+        poses.popPose();
+    }
+
+    private static Mesh.Corner globe(double radius, int ring, int slice) {
+        double up = Math.PI * ring / GLOBE_RINGS - Math.PI / 2;
+        double turn = 2 * Math.PI * slice / GLOBE_SLICES;
+        Vec3 out = new Vec3(Math.sin(turn + Math.PI) * Math.cos(up), Math.sin(up), Math.cos(turn + Math.PI) * Math.cos(up));
+        return new Mesh.Corner(out.scale(radius), (float) slice / GLOBE_SLICES, 1 - (float) ring / GLOBE_RINGS);
+    }
+
+    private static void panels(State state, PoseStack poses, SubmitNodeCollector collector, Identifier texture, double radius, float speed,
+            double halfWidth, double halfHeight, double alpha) {
+        int colour = Mesh.tint(WHITE, alpha * state.fade(4, 6));
+        for (int panel = 0; panel < state.count; panel++) {
+            poses.pushPose();
+            poses.rotate(Axis.YP.rotationDegrees(state.age * speed + 360F * panel / state.count));
+            poses.translate(0, 0.95 + 0.18 * Math.sin(state.age * 0.2 + 2 * panel), radius);
+            textured(poses, collector, texture, mesh -> mesh.upright(colour, halfWidth, -halfHeight, halfHeight, 0, 0, 1, 1));
+            poses.popPose();
+        }
+    }
+
+    private static void ray(Mesh mesh, State state) {
+        double alpha = state.fade(2, 5);
+        double pulse = 1 + 0.2 * Math.sin(state.age * 1.3);
+        bar(mesh, Vec3.ZERO, state.reach, state.radius * 0.42 * pulse, Mesh.tint(state.colour, 0.4 * alpha));
+        bar(mesh, Vec3.ZERO, state.reach, state.radius * 0.2 * pulse, Mesh.tint(Mesh.mix(state.colour, WHITE, 0.4F), 0.6 * alpha));
+        bar(mesh, Vec3.ZERO, state.reach, state.radius * 0.08, Mesh.tint(WHITE, alpha));
     }
 
     private static void arc(Mesh mesh, State state) {

@@ -2,6 +2,7 @@ package dev.crawlmode.creature;
 
 import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.MobDef;
+import dev.crawlmode.magic.Hexes;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -69,7 +70,7 @@ public final class Allegiance {
     }
 
     public static boolean sameFaction(Entity one, Entity other) {
-        return factionOf(one).isPresent() && factionOf(one).equals(factionOf(other));
+        return factionOf(one).isPresent() && factionOf(one).equals(factionOf(other)) && !Hexes.isTurned(one) && !Hexes.isTurned(other);
     }
 
     static List<String> abilitiesOf(Entity entity) {

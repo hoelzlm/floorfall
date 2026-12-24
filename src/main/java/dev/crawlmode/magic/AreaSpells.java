@@ -139,17 +139,19 @@ final class AreaSpells {
                 Show.puff(level, SpellShow.mote(zone.colour()), Targets.middle(monster), 4, 0.2, 0.05);
             }
         }
-        AABB around = AABB.ofSize(centre, 2 * zone.radius(), 2 * zone.radius(), 2 * zone.radius());
-        for (Projectile missile : level.getEntitiesOfClass(Projectile.class, around, AreaSpells::isHostile)) {
-            if (missile.position().distanceTo(centre) <= zone.radius() && Targets.isOpen(level, chest, missile)) {
-                Show.puff(level, SpellShow.mote(zone.colour()), missile.position(), 10, 0.1, 0.1);
-                Show.sound(level, missile.position(), SoundEvents.BUBBLE_POP, 1, 0.8F);
-                missile.discard();
-            }
+        for (Projectile missile : hostileMissiles(level, chest, zone.radius())) {
+            Show.puff(level, SpellShow.mote(zone.colour()), missile.position(), 10, 0.1, 0.1);
+            Show.sound(level, missile.position(), SoundEvents.BUBBLE_POP, 1, 0.8F);
+            missile.discard();
         }
         if (zone.tickCount == zone.life()) {
             Show.sound(level, centre, SoundEvents.BUBBLE_POP, 1.5F, 0.5F);
         }
+    }
+
+    static List<Projectile> hostileMissiles(ServerLevel level, Vec3 centre, double radius) {
+        return level.getEntitiesOfClass(Projectile.class, AABB.ofSize(centre, 2 * radius, 2 * radius, 2 * radius), AreaSpells::isHostile)
+                .stream().filter(missile -> missile.position().distanceTo(centre) <= radius && Targets.isOpen(level, centre, missile)).toList();
     }
 
     private static boolean isHostile(Projectile missile) {
@@ -188,19 +190,19 @@ final class AreaSpells {
         }
     }
 
-    private static Vec3 outward(Vec3 centre, LivingEntity monster) {
+    static Vec3 outward(Vec3 centre, LivingEntity monster) {
         Vec3 way = Targets.middle(monster).subtract(centre);
         Vec3 flat = new Vec3(way.x, 0, way.z);
         return flat.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : flat.normalize();
     }
 
-    private static Vec3 aimedSpot(ServerPlayer caster, double range) {
+    static Vec3 aimedSpot(ServerPlayer caster, double range) {
         Vec3 eye = caster.getEyePosition();
         Vec3 look = caster.getLookAngle();
         return Targets.untilBlocked(caster, eye, eye.add(look.scale(range))).subtract(look.scale(OFF_THE_WALL));
     }
 
-    private static Vec3 ground(ServerPlayer caster, Vec3 from) {
+    static Vec3 ground(ServerPlayer caster, Vec3 from) {
         return Targets.untilBlocked(caster, from, from.add(0, -FALLBACK_DROP, 0));
     }
 }
