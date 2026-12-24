@@ -17,10 +17,12 @@ final class Footage implements Saved<Footage.Snapshot> {
 
     private record Room(int floor, CellPos cell) {}
 
-    record Snapshot(Map<Deed, Integer> counts, Set<Room> rooms, boolean nearlyDied, long nearlyDiedAt) {
+    record Snapshot(Map<Deed, Integer> counts, Set<Room> rooms, Set<String> weapons, long lastKill, boolean nearlyDied,
+            long nearlyDiedAt) {
         Snapshot {
             counts = Map.copyOf(counts);
             rooms = Set.copyOf(rooms);
+            weapons = Set.copyOf(weapons);
         }
     }
 
@@ -61,7 +63,7 @@ final class Footage implements Saved<Footage.Snapshot> {
 
     @Override
     public Snapshot snapshot() {
-        return new Snapshot(counts, rooms, nearlyDied, nearlyDiedAt);
+        return new Snapshot(counts, rooms, weapons, lastKill, nearlyDied, nearlyDiedAt);
     }
 
     @Override
@@ -70,6 +72,9 @@ final class Footage implements Saved<Footage.Snapshot> {
         counts.putAll(snapshot.counts());
         rooms.clear();
         rooms.addAll(snapshot.rooms());
+        weapons.clear();
+        weapons.addAll(snapshot.weapons());
+        lastKill = snapshot.lastKill();
         nearlyDied = snapshot.nearlyDied();
         nearlyDiedAt = snapshot.nearlyDiedAt();
     }

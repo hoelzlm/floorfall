@@ -73,9 +73,10 @@ public final class Callings implements Saved<Callings.Snapshot> {
         }
     }
 
-    private record SavedStage(List<CallingOffer> offers, int ticksLeft, String calling) {}
+    private record SavedStage(List<CallingOffer> offers, int ticksLeft, String calling, String improvement) {}
 
-    private record SavedCareer(Footage.Snapshot footage, SavedStage stage, List<Long> kills, int punches, long lastPunch) {}
+    private record SavedCareer(Footage.Snapshot footage, SavedStage stage, int floor, List<Long> kills, int punches, long lastPunch,
+            long spellUntil) {}
 
     public record Snapshot(Map<UUID, SavedCareer> byCrawler, long lastTick) {
         public static final Snapshot NONE = new Snapshot(Map.of(), 0);
@@ -483,15 +484,17 @@ public final class Callings implements Saved<Callings.Snapshot> {
     public Snapshot snapshot() {
         Map<UUID, SavedCareer> careers = new HashMap<>();
         byCrawler.forEach((crawler, career) -> careers.put(crawler, new SavedCareer(career.footage.snapshot(), saved(career.stage),
-                List.copyOf(career.kills), career.punches, career.lastPunch)));
+                career.floor, List.copyOf(career.kills), career.punches, career.lastPunch, career.spellUntil)));
         return new Snapshot(careers, lastTick);
     }
 
     private static SavedStage saved(Stage stage) {
         return switch (stage) {
-            case Stage.Filming ignored -> new SavedStage(List.of(), 0, "");
-            case Stage.Choosing choosing -> new SavedStage(choosing.offers(), choosing.ticksLeft(), "");
-            case Stage.Called called -> new SavedStage(List.of(), 0, called.calling().id());
+            case Stage.Filming ignored -> new SavedStage(List.of(), 0, "", "");
+            case Stage.Choosing choosing -> new SavedStage(choosing.offers(), choosing.ticksLeft(), "", "");
+            case Stage.Called called -> new SavedStage(List.of(), 0, called.calling().id(), "");
+            case Stage.Growing growing -> new SavedStage(List.of(), growing.ticksLeft(), growing.calling().id(), "");
+            case Stage.Grown grown -> new SavedStage(List.of(), 0, grown.calling().id(), grown.improvement().id());
         };
     }
 
@@ -503,6 +506,8 @@ public final class Callings implements Saved<Callings.Snapshot> {
             Career career = new Career();
             career.footage.restore(saved.footage());
             career.stage = stageOf(saved.stage());
+            career.floor = saved.floor();
+            career.spellUntil = saved.spellUntil();
             career.kills.addAll(saved.kills());
             career.punches = saved.punches();
             career.lastPunch = saved.lastPunch();
@@ -512,7 +517,11 @@ public final class Callings implements Saved<Callings.Snapshot> {
 
     private Stage stageOf(SavedStage saved) {
         if (!saved.calling().isEmpty()) {
-            return new Stage.Called(rules.find(saved.calling()).orElseThrow());
+            Calling calling = rules.find(saved.calling()).orElseThrow();
+            if (!saved.improvement().isEmpty()) {
+                return new Stage.Grown(calling, calling.improvement(saved.improvement()).orElseThrow());
+            }
+            return saved.ticksLeft() > 0 ? new Stage.Growing(calling, saved.ticksLeft()) : new Stage.Called(calling);
         }
         saved.offers().forEach(offer -> rules.find(offer.calling()).orElseThrow());
         return saved.offers().isEmpty() ? new Stage.Filming() : new Stage.Choosing(saved.offers(), saved.ticksLeft());
