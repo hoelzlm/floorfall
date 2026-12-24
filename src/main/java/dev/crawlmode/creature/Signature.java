@@ -36,6 +36,9 @@ abstract class Signature {
             case HOTHOUSE_RUNNERS -> new RunnerRoots(boss, ability);
             case HOTHOUSE_INHALE -> new DeepBreath(boss, ability);
             case HOTHOUSE_BELL_JAR -> new BellJar(boss, ability);
+            case SWEEP -> new ChainSweep(boss, ability);
+            case CAROM -> new Carousel(boss, ability);
+            case BREAKER -> new WaveBreaker(boss, ability);
             case RAIL_EXPRESS -> new ExpressService(boss, ability);
             case RAIL_BREACH -> new Emergence(boss, ability);
             case RAIL_TURNTABLE -> new Turning(boss, ability);

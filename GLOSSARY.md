@@ -190,6 +190,10 @@ _Avoid_: Skill tree, profile
 What a **Crawler** becomes on arriving on Floor 3, one of three offers or the **Host**'s pick after a minute: a change of **Stats**, a **Passive** and a starting **Spell** or item. It is kept until the **Crawl** ends for that Crawler, and there is only one.
 _Avoid_: Class, race, job, profession
 
+**Improvement**:
+One of the two directions a **Calling** can take when it grows on Floor 6: the same **Passive** played another way, chosen by the **Crawler** or after a minute by the **Host**. It cannot be changed later.
+_Avoid_: Upgrade, specialisation, subclass, talent
+
 **Passive**:
 What a **Calling** does by itself in every fight, without a key and without **Mana**. Each Calling has one of its own kind, and it can be seen when it acts.
 _Avoid_: Perk, trait, talent, ability (that is a Shaman's)
@@ -199,7 +203,7 @@ The record of how one **Crawler** has played in this **Crawl**, counted in deeds
 _Avoid_: Statistics, history, log
 
 **Truce**:
-The time a **Crawler** has an open choice of **Calling**: monsters do not notice them, nothing hurts them, and neither they nor their pets hurt anything.
+The time a **Crawler** has an open choice of **Calling** or **Improvement**: monsters do not notice them, nothing hurts them, and neither they nor their pets hurt anything.
 _Avoid_: Invulnerability, god mode, grace period
 
 **Audience**:
@@ -245,6 +249,14 @@ _Avoid_: Lobby, hub, bunker
 **Safe Room Door**:
 A visible entrance to the **Safe Room** found on a **Floor**, at least four per **Floor**, looking like a small farmhouse door in a wooden frame. Every door leads to the same **Safe Room** of the **Crawler** using it, and leaving returns them to the door they came through.
 _Avoid_: Portal, entrance
+
+**Basin**:
+A hollow in the floor of a room that holds still water, never deeper than a Crawler's waist.
+_Avoid_: pool, pit
+
+**Tide**:
+The water that rises and falls in some halls of Floor 5, announced by a bell. High and low water each open ways that the other closes.
+_Avoid_: flood, water level
 
 **Floor Map**:
 A **Crawler**'s own map of the **Floor** they are on, part of the game's interface and shown as a corner minimap or held open full-screen. It starts empty on every **Floor** and fills in as the **Crawler** explores, with **Safe Room Doors** shown prominently once revealed, and a **Boss** defeat revealing a larger area. North is always up and an arrow shows where the **Crawler** stands and looks. It draws **Terrain**, marks monsters in red, **NPCs** in white, other **Crawlers** in blue and a living **Boss** with a crowned skull wherever it stands on revealed cells; a **Stairwell** is never marked and looks like plain floor. It zooms on a key, and the full-screen view has a legend. It is hidden inside the **Safe Room** and for an eliminated **Crawler**.

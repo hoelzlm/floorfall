@@ -14,8 +14,9 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public final class GroundMark extends Entity {
-    public enum Form { CIRCLE, LANE, REFUGE, JAR }
+    public enum Form { CIRCLE, LANE, REFUGE, CREST, JAR }
 
+    private static final double CREST_HEIGHT = 2.6;
     private static final EntityDataAccessor<Integer> FORM = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TICKS = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> HALF_WIDTH = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.FLOAT);
@@ -55,6 +56,14 @@ public final class GroundMark extends Entity {
         GroundMark mark = new GroundMark(CreatureTypes.GROUND_MARK.get(), level);
         mark.aim(lane, y);
         mark.show(Form.LANE, lane.halfWidth(), lane.length(), ticks);
+        level.addFreshEntity(mark);
+        return mark;
+    }
+
+    static GroundMark crest(ServerLevel level, Lane lane, double y, int ticks) {
+        GroundMark mark = new GroundMark(CreatureTypes.GROUND_MARK.get(), level);
+        mark.aim(lane, y);
+        mark.show(Form.CREST, lane.halfWidth(), CREST_HEIGHT, ticks);
         level.addFreshEntity(mark);
         return mark;
     }

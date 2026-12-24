@@ -7,18 +7,22 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class AbilityMissile extends ThrowableProjectile {
+    private static final String POPS = "bubble";
     private static final int LONGEST_FLIGHT = 100;
     private static final double PULL_PER_BLOCK = 0.16;
     private static final double HARDEST_PULL = 1.8;
@@ -32,6 +36,7 @@ public final class AbilityMissile extends ThrowableProjectile {
 
     private Ability ability;
     private Mob tiedTo;
+    private int rebounds;
 
     public AbilityMissile(EntityType<? extends AbilityMissile> type, Level level) {
         super(type, level);
@@ -102,8 +107,14 @@ public final class AbilityMissile extends ThrowableProjectile {
             return;
         }
         if (level() instanceof ServerLevel && ability != null
-                && (ability.kind() == AbilityKind.GRASP || ability.kind() == AbilityKind.SWARM)) {
+                && (ability.kind() == AbilityKind.GRASP || ability.kind() == AbilityKind.SWARM || ability.kind() == AbilityKind.BUBBLE)) {
             GraspingHand.steer(this);
+        }
+        if (level() instanceof ServerLevel level && ability != null) {
+            hitWhoeverItIsIn(level);
+        }
+        if (isRemoved()) {
+            return;
         }
         super.tick();
         if (level() instanceof ServerLevel level) {
@@ -113,6 +124,13 @@ public final class AbilityMissile extends ThrowableProjectile {
                 AbilityStrikes.particles(level, ability, position(), 1, 0.05, 0.01);
             }
         }
+    }
+
+    private void hitWhoeverItIsIn(ServerLevel level) {
+        double margin = ProjectileUtil.computeMargin(this);
+        level.getEntities(this, getBoundingBox().inflate(margin), this::canHitEntity).stream()
+                .filter(entity -> entity.getBoundingBox().inflate(margin).contains(position()))
+                .findFirst().ifPresent(entity -> hitTargetOrDeflectSelf(new EntityHitResult(entity, position())));
     }
 
     @Override
@@ -141,9 +159,40 @@ public final class AbilityMissile extends ThrowableProjectile {
     }
 
     @Override
+    public boolean isPickable() {
+        return POPS.equals(look());
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        if (!isPickable() || ability == null) {
+            return false;
+        }
+        AbilityStrikes.particles(level, ability, position(), 14, 0.25, 0.08);
+        playSound(SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 1.5F, 0.8F);
+        discard();
+        return true;
+    }
+
+    private boolean rebounds(HitResult hit) {
+        if (ability.kind() != AbilityKind.BOUNCE || !(hit instanceof BlockHitResult wall) || hit.getType() != HitResult.Type.BLOCK
+                || rebounds >= ability.specials().count()) {
+            return false;
+        }
+        rebounds++;
+        Vec3 normal = wall.getDirection().getUnitVec3();
+        Vec3 way = getDeltaMovement();
+        setPos(hit.getLocation().add(normal.scale(getBbWidth() / 2)));
+        setDeltaMovement(way.subtract(normal.scale(2 * way.dot(normal))));
+        needsSync = true;
+        playSound(SoundEvents.AMETHYST_BLOCK_HIT, 1, 1.2F + rebounds * 0.15F);
+        return true;
+    }
+
+    @Override
     protected void onHit(HitResult hit) {
         super.onHit(hit);
-        if (level() instanceof ServerLevel level && ability != null) {
+        if (level() instanceof ServerLevel level && ability != null && !rebounds(hit)) {
             if (ability.kind() == AbilityKind.LOB && getOwner() instanceof LivingEntity owner) {
                 AbilityStrikes.blast(level, owner, this, hit.getLocation(), ability);
             } else if (ability.kind() == AbilityKind.PUDDLE && getOwner() instanceof LivingEntity owner) {

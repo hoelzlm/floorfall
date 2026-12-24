@@ -15,13 +15,12 @@
         }
       },
       "modifier": "overlay"
-    },
-    "minecraft:visual/sky_color": "#7ba4ff"
+    }
   },
   "carvers": [],
   "downfall": 0.5,
   "effects": {
-    "water_color": "#3f76e4"
+    "water_color": "#35c4b5"
   },
   "features": [],
   "has_precipitation": false,

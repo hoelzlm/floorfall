@@ -6,6 +6,7 @@ import dev.crawlmode.engine.audience.CrateLanding;
 import dev.crawlmode.engine.audience.SponsorGift;
 import dev.crawlmode.engine.calling.Calling;
 import dev.crawlmode.engine.calling.CallingView;
+import dev.crawlmode.engine.calling.Passive;
 import dev.crawlmode.engine.handbook.HandbookPage;
 import dev.crawlmode.engine.magic.Refusal;
 import dev.crawlmode.engine.magic.SpellStrength;
@@ -140,7 +141,11 @@ public sealed interface Effect {
 
     record CallingBegins(UUID crawler, String calling) implements Effect {}
 
-    record PassiveStrikes(UUID crawler, Calling calling) implements Effect {}
+    record CallingGrows(UUID crawler, String calling, String improvement) implements Effect {}
+
+    record PassiveStrikes(UUID crawler, Calling calling, Passive.RewardsKills passive) implements Effect {}
+
+    record PayInBlood(UUID crawler, double health, double seconds) implements Effect {}
 
     record ShowAudience(UUID crawler, AudienceView view) implements Effect {}
 

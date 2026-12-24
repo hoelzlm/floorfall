@@ -225,4 +225,19 @@ class AbilityRoutineTest {
 
         assertEquals(1, strikes(run(reloaded, 1000)).size());
     }
+
+    @Test
+    void enoughHarmBreaksAnAbilityThatCanBeBrokenAndHushesItsOwner() {
+        Ability song = ability("song crescendo cooldown=20 windup=40 range=0-12 damage=9 radius=12 breaks=10 stun=30");
+        AbilityRoutine routine = routine(song);
+        run(routine, 5);
+        assertTrue(routine.isWindingUp());
+
+        assertFalse(routine.press(6));
+        assertTrue(routine.press(4));
+
+        assertTrue(routine.current().isEmpty());
+        assertTrue(run(routine, 30).stream().allMatch(AbilityStep.Rest.class::isInstance));
+        assertFalse(routine(SPIT).press(100));
+    }
 }

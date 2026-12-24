@@ -47,7 +47,7 @@ public final class StandingRoom {
         }
         for (int row = north; row <= south; row++) {
             for (int column = west; column <= east; column++) {
-                if (cell.template().blockAt(column, 0, row, cell.open()).isEmpty()) {
+                if (cell.template().blockAt(column, 0, row, cell.open()).isEmpty() && !cell.template().isTide(column, 0, row)) {
                     return false;
                 }
                 for (int y = 1; y <= Math.ceil(body.height()); y++) {

@@ -290,8 +290,9 @@ final class HothouseCreatureGameTests {
                 .thenIdle(6)
                 .thenExecute(() -> {
                     stand(helper, crawler, 4.5, 6.5);
-                    crawler.jumpFromGround();
                 })
+                .thenIdle(2)
+                .thenExecute(crawler::jumpFromGround)
                 .thenIdle(2)
                 .thenExecute(() -> {
                     helper.assertTrue(rides(bug, crawler), "one jump is enough");

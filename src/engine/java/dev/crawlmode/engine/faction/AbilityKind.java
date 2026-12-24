@@ -29,7 +29,7 @@ public enum AbilityKind {
     PUDDLE("puddle", true, Set.of("range", "damage", "radius", "speed", "look", "lasts")),
     LASSO("lasso", true, Set.of("range", "damage", "speed", "look")),
     HOTHOUSE_CLAMP("hothouse_clamp", true, Set.of("range", "damage", "active")),
-    HOTHOUSE_SWALLOW("hothouse_swallow", true, Set.of("range", "damage", "active", "breaks")),
+    HOTHOUSE_SWALLOW("hothouse_swallow", true, Set.of("range", "damage", "active", "breaks", "stun")),
     HOTHOUSE_NECTAR("hothouse_nectar", false, Set.of("range", "damage", "radius", "look", "lasts", "effect")),
     HOTHOUSE_SHELTER("hothouse_shelter", true, Set.of("range", "active")),
     HOTHOUSE_THREAD("hothouse_thread", false, Set.of("radius", "active", "look", "effect")),
@@ -48,6 +48,17 @@ public enum AbilityKind {
     HOTHOUSE_RUNNERS("hothouse_runners", true, Set.of("damage", "radius", "count", "active")),
     HOTHOUSE_INHALE("hothouse_inhale", true, Set.of("damage", "radius", "active")),
     HOTHOUSE_BELL_JAR("hothouse_bell_jar", true, Set.of("damage", "radius", "stun")),
+    BUBBLE("bubble", true, Set.of("range", "damage", "speed", "look", "effect")),
+    DRAG("drag", true, Set.of("range", "damage", "radius", "speed", "active")),
+    GUARD("guard", true, Set.of("range", "active")),
+    CLAMP("clamp", true, Set.of("range", "damage", "active", "breaks", "stun")),
+    BOUNCE("bounce", true, Set.of("range", "damage", "speed", "look", "count")),
+    CONDUCT("conduct", true, Set.of("range", "damage", "radius")),
+    LURE("lure", true, Set.of("range", "damage", "speed", "active")),
+    CRESCENDO("crescendo", true, Set.of("range", "damage", "radius", "breaks", "stun")),
+    SWEEP("sweep", true, Set.of("damage", "radius", "active", "stun")),
+    CAROM("carom", true, Set.of("damage", "speed", "count", "active", "stun")),
+    BREAKER("breaker", true, Set.of("damage", "active", "count")),
     RAIL_PENALTY("rail_penalty", true, Set.of("range", "damage", "active")),
     RAIL_HALT("rail_halt", true, Set.of("range", "damage", "active")),
     RAIL_REGROUP("rail_regroup", true, Set.of("range", "radius", "count", "active")),
@@ -80,7 +91,9 @@ public enum AbilityKind {
 
     public boolean isSignature() {
         return switch (this) {
-            case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE, HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR -> true;
+            case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE,
+                    SWEEP, CAROM, BREAKER,
+                    HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR -> true;
             default -> false;
         };
     }

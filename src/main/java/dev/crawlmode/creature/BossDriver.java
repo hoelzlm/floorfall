@@ -357,7 +357,8 @@ final class BossDriver implements BossScene {
         for (int x = lair.minX() + 1; x < lair.maxX() - 1; x++) {
             for (int z = lair.minZ() + 1; z < lair.maxZ() - 1; z++) {
                 AABB body = new AABB(x + 0.2, floorHeight() + 0.1, z + 0.2, x + 0.8, floorHeight() + 1.9, z + 0.8);
-                if (level.noCollision(body) && !level.noCollision(body.move(0, -0.9, 0).setMaxY(floorHeight()))) {
+                AABB underfoot = body.move(0, -0.9, 0).setMaxY(floorHeight());
+                if (level.noCollision(body) && (!level.noCollision(underfoot) || !level.noCollision(underfoot.move(0, -1, 0)))) {
                     open.add(new StandingRoom.Spot(x, z));
                 }
             }

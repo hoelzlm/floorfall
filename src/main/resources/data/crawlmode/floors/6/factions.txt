@@ -2,7 +2,7 @@
 
 # The Hungry Beds bite whoever stands still in front of them.
 ability hothouse_jaws hothouse_clamp cooldown=60 windup=14 active=40 range=0-1.8 damage=9 effect=minecraft:slowness:4:16 particle=minecraft:cherry_leaves sound=minecraft:entity.fox.aggro
-ability hothouse_gulp hothouse_swallow cooldown=130 windup=18 active=62 range=0-2.4 damage=7 breaks=30 particle=minecraft:falling_nectar sound=minecraft:entity.sniffer.sniffing
+ability hothouse_gulp hothouse_swallow cooldown=130 windup=18 active=62 range=0-2.4 damage=7 breaks=30 stun=50 particle=minecraft:falling_nectar sound=minecraft:entity.sniffer.sniffing
 ability hothouse_vine_slam slam cooldown=110 windup=20 range=0-3.6 damage=14 radius=3.6 particle=minecraft:composter sound=minecraft:entity.ravager.attack
 ability hothouse_feeding hothouse_nectar cooldown=150 windup=20 range=0-12 damage=5 radius=2.6 lasts=110 effect=minecraft:slowness:3:25 look=hothouse_nectar particle=minecraft:falling_nectar sound=minecraft:block.honey_block.slide
 ability hothouse_pollen shoot cooldown=60 windup=14 range=3-20 damage=11 speed=0.75 look=hothouse_pollen particle=minecraft:wax_on sound=minecraft:entity.breeze.shoot

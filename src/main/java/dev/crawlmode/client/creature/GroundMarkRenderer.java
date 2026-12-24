@@ -28,6 +28,7 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
     private static final float FALLS_FROM = 9;
     private static final float JAR_HEIGHT = GroundMark.JAR_PROPORTION;
     private static final int PANES = 12;
+    private static final Identifier CREST = texture("crest");
     private static final Identifier REFUGE = texture("refuge");
     private static final Identifier REFUGE_FILL = texture("refuge_fill");
 
@@ -76,7 +77,14 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
 
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        if (state.form == GroundMark.Form.LANE) {
+        if (state.form == GroundMark.Form.CREST) {
+            poseStack.pushPose();
+            poseStack.rotateDegrees(Axis.YP, -state.turn);
+            for (float lean : new float[] {0.9F, 0.45F, 0}) {
+                crest(state, poseStack, collector, lean);
+            }
+            poseStack.popPose();
+        } else if (state.form == GroundMark.Form.LANE) {
             poseStack.pushPose();
             poseStack.rotateDegrees(Axis.YP, -state.turn);
             float repeats = state.length / (2 * state.halfWidth);
@@ -122,11 +130,31 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
         });
     }
 
+    private static void crest(State state, PoseStack poseStack, SubmitNodeCollector collector, float behind) {
+        float wide = state.halfWidth;
+        float high = state.length * (1 - behind * 0.35F);
+        float curl = 0.7F;
+        float repeats = Math.max(1, Math.round(wide * 2 / high));
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(CREST), (pose, buffer) -> {
+            for (int side : new int[] {1, -1}) {
+                foam(buffer, pose, state, side * wide, 0, -behind, repeats, 1);
+                foam(buffer, pose, state, side * wide, high, curl - behind, repeats, 0);
+                foam(buffer, pose, state, -side * wide, high, curl - behind, 0, 0);
+                foam(buffer, pose, state, -side * wide, 0, -behind, 0, 1);
+            }
+        });
+    }
+
     private static void pane(VertexConsumer buffer, PoseStack.Pose pose, State state, float size, float[] ring, int pane, int u, boolean foot) {
         double turn = pane * 2 * Math.PI / PANES;
         buffer.addVertex(pose, (float) Math.cos(turn) * ring[0] * size, ring[1] * size, (float) Math.sin(turn) * ring[0] * size)
                 .setColor(-1).setUv(u, foot ? 1 : 1 - ring[1] / (JAR_HEIGHT + 0.26F))
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(state.lightCoords).setNormal(0, 1, 0);
+    }
+
+    private static void foam(VertexConsumer buffer, PoseStack.Pose pose, State state, float x, float y, float z, float u, float v) {
+        buffer.addVertex(pose, x, y, z).setColor(-1).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(state.lightCoords)
+                .setNormal(0, 1, 0);
     }
 
     private record Sheet(float halfWidth, float from, float to, float repeats, float height) {}

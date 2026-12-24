@@ -22,12 +22,14 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 
 public class CrawlCreature extends Monster {
@@ -59,7 +61,12 @@ public class CrawlCreature extends Monster {
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(0, new FloatGoal(this));
+        if (traits().wades()) {
+            setPathfindingMalus(PathType.WATER, 0);
+            setPathfindingMalus(PathType.WATER_BORDER, 0);
+        } else {
+            goalSelector.addGoal(0, new FloatGoal(this));
+        }
         goalSelector.addGoal(2, fightingGoal());
         goalSelector.addGoal(6, new GoHomeGoal(this));
         goalSelector.addGoal(7, wanderingGoal());
@@ -80,7 +87,7 @@ public class CrawlCreature extends Monster {
     }
 
     protected Goal wanderingGoal() {
-        return new WaterAvoidingRandomStrollGoal(this, 0.7);
+        return traits().wades() ? new RandomStrollGoal(this, 0.7) : new WaterAvoidingRandomStrollGoal(this, 0.7);
     }
 
     public boolean isHelpless() {
@@ -273,6 +280,11 @@ public class CrawlCreature extends Monster {
     @Override
     protected boolean canRide(Entity vehicle) {
         return false;
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        return true;
     }
 
     @Override

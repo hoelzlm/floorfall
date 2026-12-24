@@ -14,6 +14,8 @@ public record CallingPayload(CallingView view) implements CustomPacketPayload {
     private static final byte NONE = 0;
     private static final byte CHOOSING = 1;
     private static final byte CALLED = 2;
+    private static final byte GROWING = 3;
+    private static final byte GROWN = 4;
     public static final CustomPacketPayload.Type<CallingPayload> TYPE =
             new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "calling"));
     public static final StreamCodec<FriendlyByteBuf, CallingPayload> CODEC =
@@ -35,6 +37,16 @@ public record CallingPayload(CallingView view) implements CustomPacketPayload {
                 buf.writeByte(CALLED);
                 buf.writeUtf(called.calling());
             }
+            case CallingView.Growing growing -> {
+                buf.writeByte(GROWING);
+                buf.writeUtf(growing.calling());
+                buf.writeVarInt(growing.ticksLeft());
+            }
+            case CallingView.Grown grown -> {
+                buf.writeByte(GROWN);
+                buf.writeUtf(grown.calling());
+                buf.writeUtf(grown.improvement());
+            }
         }
     }
 
@@ -50,6 +62,8 @@ public record CallingPayload(CallingView view) implements CustomPacketPayload {
                 yield new CallingView.Choosing(offers, ticksLeft);
             }
             case CALLED -> new CallingView.Called(buf.readUtf());
+            case GROWING -> new CallingView.Growing(buf.readUtf(), buf.readVarInt());
+            case GROWN -> new CallingView.Grown(buf.readUtf(), buf.readUtf());
             default -> new CallingView.None();
         });
     }

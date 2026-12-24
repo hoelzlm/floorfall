@@ -38,7 +38,7 @@ class CreaturesTest {
 
     @Test
     void readsACreatureFromItsLine() {
-        assertEquals(new Creature("imp", 0.7, 1.3, 1.0, 0.3, 9, 0.4, "minecraft:entity.piglin", 1.5f, Flight.NONE, Behaviour.WALKER, false),
+        assertEquals(new Creature("imp", 0.7, 1.3, 1.0, 0.3, 9, 0.4, "minecraft:entity.piglin", 1.5f, Flight.NONE, Behaviour.WALKER, false, false),
                 load("# a comment\n\n" + IMP).creature("imp").orElseThrow());
     }
 

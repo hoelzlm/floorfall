@@ -50,7 +50,6 @@ final class GardenActs {
     private LivingEntity victim;
     private Mob ward;
     private boolean stuck;
-    private double strain;
     private Cling cling;
     private Leap leap;
     private Vec3 heading = Vec3.ZERO;
@@ -145,7 +144,6 @@ final class GardenActs {
         strand = null;
         cling = null;
         stuck = false;
-        strain = 0;
         busy(false);
     }
 
@@ -160,8 +158,12 @@ final class GardenActs {
         return Cap.share(way.dot(Vec3.directionFromRotation(0, mob.getYHeadRot())));
     }
 
-    void strain(double damage) {
-        strain += damage;
+    void breakOpen(ServerLevel level, Ability ability) {
+        if (ability.kind() == AbilityKind.HOTHOUSE_SWALLOW) {
+            AbilityStrikes.particles(level, ability, mob.getEyePosition(), 30, 0.5, 0.1);
+            letGo(level);
+            AbilityStrikes.daze(mob, ability.specials().stun());
+        }
     }
 
     boolean ridesOn(LivingEntity crawler) {
@@ -236,10 +238,6 @@ final class GardenActs {
     private void digest(ServerLevel level, Ability ability) {
         if (victim == null || victim.getVehicle() != mob || !victim.isAlive()) {
             finish.run();
-        } else if (strain >= ability.specials().breaks()) {
-            AbilityStrikes.particles(level, ability, mob.getEyePosition(), 30, 0.5, 0.1);
-            finish.run();
-            stunFor(STUNNED_TICKS);
         } else if (elapsed % GULPS_EVERY == 0) {
             bite(level, ability);
         }

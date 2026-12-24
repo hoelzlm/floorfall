@@ -35,6 +35,7 @@ final class WeaponAbilities {
     private static final int FROST_FLAKES = 90;
     private static final float HOOK_SPEED = 2.2F;
     private static final float BOOMERANG_SPEED = 1.3F;
+    private static final float PEARL_SPEED = 1.2F;
     private static final float COIN_SPEED = 1.8F;
     private static final float COIN_SPREAD = 9.0F;
 
@@ -62,6 +63,12 @@ final class WeaponAbilities {
                 Projectile.spawnProjectileFromRotation((l, owner, item) -> new BoomerangProjectile(level, owner, item, boomerang),
                         level, stack, crawler, 0.0F, BOOMERANG_SPEED, 0.0F);
                 Show.sound(crawler, SoundEvents.TRIDENT_THROW, 1.0F, 1.4F);
+                yield Outcome.SPENT;
+            }
+            case WeaponAbility.Ricochet ricochet -> {
+                Projectile.spawnProjectileFromRotation((l, owner, item) -> new RicochetProjectile(level, owner, ricochet),
+                        level, stack, crawler, 0.0F, PEARL_SPEED, 0.0F);
+                Show.sound(crawler, SoundEvents.AMETHYST_BLOCK_HIT, 1.0F, 0.8F);
                 yield Outcome.SPENT;
             }
             case WeaponAbility.Scatter scatter -> {

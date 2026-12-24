@@ -644,4 +644,78 @@ final class BossGameTests {
                 .thenExecute(() -> helper.assertValueEqual(near[0].getHealth(), near[0].getMaxHealth(), "health beside the decoy"))
                 .thenSucceed());
     }
+
+    private static Vec3 untouched(Fight fight) {
+        List<? extends GroundMark> lanes = fight.marks(GroundMark.Form.LANE);
+        return IntStream.range(0, 14 * 14)
+                .mapToObj(i -> fight.origin.add(i % 14 + 1, 1, i / 14 + 1))
+                .max(Comparator.comparingDouble(spot -> lanes.stream().mapToDouble(lane -> besides(lane, spot)).min().orElse(0)))
+                .orElseThrow();
+    }
+
+    private static double besides(GroundMark lane, Vec3 spot) {
+        Vec3 way = Vec3.directionFromRotation(0, lane.turn());
+        Vec3 there = spot.subtract(lane.position()).horizontal();
+        double along = Math.clamp(there.dot(way), 0, lane.length());
+        return there.distanceTo(way.scale(along)) - lane.halfWidth();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theChainSweepsWhoeverStaysOnTheFloor(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "arcade_salvage_crew");
+        fight.signature(AbilityKind.SWEEP, wound -> fight.until(wound.thenExecute(() -> {
+            fight.standNearBoss(4);
+            fight.crawler.setLastHurtByMob(null);
+        }), "the chain missed", () -> fight.boss.act().filter(AbilityKind.SWEEP::equals).isPresent() && !fight.boss.isWindingUp()
+                && fight.hurtByBoss()).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theChainPassesUnderWhoeverIsOffTheFloorAndThrowsTheDiver(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "arcade_salvage_crew");
+        helper.onEachTick(() -> {
+            if (fight.boss.act().filter(AbilityKind.SWEEP::equals).isPresent()) {
+                fight.crawler.teleportTo(fight.origin.x + 1.5, fight.origin.y + 1.8, fight.origin.z + 1.5);
+            }
+        });
+        fight.signature(AbilityKind.SWEEP, wound -> fight.until(wound, "the diver is steady", () -> fight.is(BossLook.Mood.STAGGERED))
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theCarouselRunsDownWhoeverStaysOnItsLine(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "arcade_shoplifters");
+        fight.signature(AbilityKind.CAROM, wound -> fight.until(wound.thenExecute(() ->
+                helper.assertTrue(fight.marks(GroundMark.Form.LANE).size() > 1, "the ride has no rebound")),
+                "the carousel missed", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theCarouselIsDizzyWhenEverybodyStoodBesideItsLines(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "arcade_shoplifters");
+        fight.signature(AbilityKind.CAROM, wound -> fight.until(wound.thenIdle(2).thenExecute(() -> fight.stand(untouched(fight))),
+                "the carousel is steady", () -> fight.is(BossLook.Mood.STAGGERED)).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theWaveSparesOnlyItsGaps(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "arcade_chorus");
+        fight.signature(AbilityKind.BREAKER, wound -> fight.until(wound.thenIdle(2).thenExecute(() -> {
+            fight.immortal = false;
+            fight.stand(untouched(fight));
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        }), "the wave never breaks", () -> fight.boss.act().isEmpty())
+                .thenExecute(() -> helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health in the gap"))
+                .thenExecute(() -> fight.immortal = true)
+                .thenWaitUntil(() -> helper.assertTrue(fight.winds(AbilityKind.BREAKER), "no second wave"))
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    GroundMark lane = fight.marks(GroundMark.Form.LANE).getFirst();
+                    fight.stand(lane.position().add(Vec3.directionFromRotation(0, lane.turn()).scale(7)));
+                    fight.immortal = false;
+                    fight.crawler.setHealth(fight.crawler.getMaxHealth());
+                })
+                .thenWaitUntil(() -> helper.assertTrue(fight.crawler.getHealth() < fight.crawler.getMaxHealth(), "the wave missed"))
+                .thenSucceed());
+    }
 }

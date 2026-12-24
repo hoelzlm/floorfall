@@ -3,7 +3,7 @@ package dev.crawlmode.engine.arms;
 import java.util.List;
 
 public sealed interface WeaponAbility permits WeaponAbility.Slam, WeaponAbility.Lunge, WeaponAbility.Reap, WeaponAbility.Vent,
-        WeaponAbility.Chain, WeaponAbility.Frost, WeaponAbility.Hook, WeaponAbility.Boomerang, WeaponAbility.Scatter,
+        WeaponAbility.Chain, WeaponAbility.Frost, WeaponAbility.Hook, WeaponAbility.Boomerang, WeaponAbility.Scatter, WeaponAbility.Ricochet,
         HeldAbility, TrickAbility, LastingAbility, GardenAbility {
     List<Double> figures();
 
@@ -78,6 +78,17 @@ public sealed interface WeaponAbility permits WeaponAbility.Slam, WeaponAbility.
         @Override
         public List<Double> figures() {
             return List.of(power, reach);
+        }
+    }
+
+    record Ricochet(double power, double reach, int bounces, double gain) implements WeaponAbility {
+        @Override
+        public List<Double> figures() {
+            return List.of(power, gain, (double) bounces);
+        }
+
+        public double powerAfter(int walls) {
+            return power + gain * Math.min(walls, bounces);
         }
     }
 
