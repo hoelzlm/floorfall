@@ -1,0 +1,45 @@
+{
+  "description": {
+    "translate": "enchantment.crawlmode.elbow_room"
+  },
+  "supported_items": "#minecraft:enchantable/leg_armor",
+  "weight": 2,
+  "max_level": 2,
+  "min_cost": {
+    "base": 15,
+    "per_level_above_first": 15
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 15
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "legs"
+  ],
+  "effects": {
+    "minecraft:tick": [
+      {
+        "effect": {
+          "type": "crawlmode:shove_aside",
+          "push": {
+            "type": "minecraft:linear",
+            "base": 0.35,
+            "per_level_above_first": 0.2
+          },
+          "reach": 1.6
+        },
+        "requirements": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:flags": {
+              "is_sprinting": true
+            },
+            "minecraft:periodic_tick": 4
+          }
+        }
+      }
+    ]
+  }
+}
