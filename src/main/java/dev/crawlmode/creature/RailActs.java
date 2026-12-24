@@ -177,7 +177,7 @@ final class RailActs {
                 level.playSound(null, crawler, SoundEvents.FIREWORK_ROCKET_BLAST, mob.getSoundSource(), 1, 0.7F);
             }
         }
-        AbilityStrikes.particles(level, ability, AbilityDriver.muzzle(mob), 3, 0.25, 0.02);
+        AbilityStrikes.particles(level, ability, AbilityDriver.muzzle(mob), 1, 0.3, 0.01);
     }
 
     private static boolean walks(ServerPlayer crawler) {

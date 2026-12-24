@@ -34,7 +34,7 @@ final class Turning extends Signature {
                 arms[i] = mark(GroundMark.lane(level, arm(0, i), boss.floorHeight(), ability.windup() + ability.active()));
             }
         }
-        boss.face(table.yaw(0));
+        boss.face(table.yaw(0) - 90);
         hint(level, tick);
     }
 
@@ -46,7 +46,7 @@ final class Turning extends Signature {
     @Override
     void sustain(ServerLevel level, int tick) {
         mob.setDeltaMovement(0, mob.getDeltaMovement().y, 0);
-        boss.face(table.yaw(tick));
+        boss.face(table.yaw(tick) - 90);
         for (int i = 0; i < arms.length; i++) {
             Lane arm = arm(tick, i);
             arms[i].aim(arm, boss.floorHeight());

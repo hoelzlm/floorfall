@@ -74,9 +74,9 @@ final class RailPoses {
         head.xRot += collecting * 0.25F;
         rightArm.zRot += collecting * shake * 0.25F;
         float halting = acting(state, AbilityKind.RAIL_HALT);
-        rightArm.xRot = Mth.lerp(halting, rightArm.xRot, -2.5F);
+        rightArm.xRot = Mth.lerp(halting, rightArm.xRot, -2.95F);
         rightArm.zRot += halting * Mth.sin(state.ageInTicks * 0.35F) * 0.35F;
-        lamp.xRot += halting * 1.7F;
+        lamp.xRot += halting * 2.25F;
         leftArm.xRot -= halting * 0.9F;
         float calling = acting(state, AbilityKind.RAIL_REGROUP);
         head.xRot -= calling * (0.45F + shake * 0.04F);
