@@ -71,7 +71,7 @@ public final class FloorTemplate {
     private final Map<Furniture, List<Marker>> furniture;
     private final Headers headers;
 
-    private record Headers(int walls, boolean turns, Track track) {}
+    private record Headers(int walls, boolean turns, Track track, List<Marker> heaters) {}
 
     private FloorTemplate(String name, Role role, int height, Map<Character, String> palette, char[][][] grid, Marker marker,
             List<Marker> seals, Map<Furniture, List<Marker>> furniture, Headers headers) {
@@ -102,6 +102,10 @@ public final class FloorTemplate {
         return Optional.ofNullable(headers.track());
     }
 
+    public List<Marker> heaters() {
+        return headers.heaters();
+    }
+
     public FloorTemplate lyingAlong(Set<Side> open) {
         boolean across = open.contains(Side.NORTH) && open.contains(Side.SOUTH) && !(open.contains(Side.WEST) && open.contains(Side.EAST));
         return headers.turns() && across ? turned() : this;
@@ -113,7 +117,8 @@ public final class FloorTemplate {
         Map<Furniture, List<Marker>> places = new EnumMap<>(Furniture.class);
         furniture.forEach((kind, found) -> places.put(kind, QuarterTurn.of(found)));
         return new FloorTemplate(name, role, height, Map.copyOf(blocks), QuarterTurn.of(grid), marker, seals, Map.copyOf(places),
-                new Headers(headers.walls(), false, headers.track() == null ? null : headers.track().turned()));
+                new Headers(headers.walls(), false, headers.track() == null ? null : headers.track().turned(),
+                        QuarterTurn.of(headers.heaters())));
     }
 
     public Optional<Marker> stairwellMarker() {
@@ -195,6 +200,7 @@ public final class FloorTemplate {
         int walls = VILLAGE_WALL;
         boolean turns = false;
         Track track = null;
+        List<Marker> heaters = new ArrayList<>();
         List<Marker> seals = new ArrayList<>();
         List<Marker> cells = new ArrayList<>();
         List<Furniture> kinds = new ArrayList<>();
@@ -218,6 +224,10 @@ public final class FloorTemplate {
                 }
                 case "walls" -> walls = Integer.parseInt(need(parts, 2, line)[1]);
                 case "turns" -> turns = true;
+                case "heater" -> {
+                    need(parts, 3, line);
+                    heaters.add(new Marker(Integer.parseInt(parts[1]), 1, Integer.parseInt(parts[2])));
+                }
                 case "track" -> {
                     need(parts, 3, line);
                     track = new Track(Side.EAST, Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
@@ -307,6 +317,11 @@ public final class FloorTemplate {
         if (track != null && role != Role.ROOM && role != Role.CORRIDOR || turns && role == Role.STAIRWELL_ROOM) {
             throw new FloorTemplateFormatException("Only rooms and corridors have a track, and stairwell rooms do not turn: " + name);
         }
+        for (Marker heater : heaters) {
+            if (role != Role.ROOM && role != Role.CORRIDOR || heater.x() < 0 || heater.x() >= SIZE || heater.z() < 0 || heater.z() >= SIZE) {
+                throw new FloorTemplateFormatException("A heater stands inside a room or corridor: " + name);
+            }
+        }
         Map<Furniture, List<Marker>> furniture = new EnumMap<>(Furniture.class);
         for (char reserved : palette.keySet()) {
             if (Furniture.marks(reserved, role)) {
@@ -326,7 +341,7 @@ public final class FloorTemplate {
             }
         }
         return new FloorTemplate(name, role, height, Map.copyOf(palette), grid, marker, List.copyOf(seals), Map.copyOf(furniture),
-                new Headers(walls, turns, track));
+                new Headers(walls, turns, track, List.copyOf(heaters)));
     }
 
     private static String[] need(String[] parts, int count, String line) {

@@ -101,4 +101,15 @@ class TemplateHeadersTest {
         assertThrows(FloorTemplateFormatException.class,
                 () -> FloorTemplate.parse(template("village", "track 6 9\n", "w....t.........e")));
     }
+
+    @Test
+    void heatersStandInARoomAndTurnWithIt() {
+        FloorTemplate room = FloorTemplate.parse(template("corridor", "turns\nheater 2 5\nheater 13 10\n", PLAIN));
+
+        assertEquals(List.of(new FloorTemplate.Marker(2, 1, 5), new FloorTemplate.Marker(13, 1, 10)), room.heaters());
+        assertEquals(List.of(new FloorTemplate.Marker(10, 1, 2), new FloorTemplate.Marker(5, 1, 13)), room.lyingAlong(NORTH_SOUTH).heaters());
+        assertThrows(FloorTemplateFormatException.class, () -> FloorTemplate.parse(template("corridor", "heater 16 5\n", PLAIN)));
+        assertThrows(FloorTemplateFormatException.class,
+                () -> FloorTemplate.parse(template("village", "heater 6 9\n", "w....t.........e")));
+    }
 }
