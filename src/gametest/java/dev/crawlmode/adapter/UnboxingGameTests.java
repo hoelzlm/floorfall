@@ -11,6 +11,7 @@ import dev.crawlmode.lootbox.LootBoxShow;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -88,13 +89,18 @@ final class UnboxingGameTests {
     }
 
     private static void endsEarly(GameTestHelper helper, Consumer<AtomicReference<ServerPlayer>> interruption) {
+        endsEarly(helper, interruption, now -> true);
+    }
+
+    private static void endsEarly(GameTestHelper helper, Consumer<AtomicReference<ServerPlayer>> interruption, Predicate<ServerPlayer> isOver) {
         ServerPlayer crawler = crawler(helper);
         AtomicReference<ServerPlayer> now = new AtomicReference<>(crawler);
         AtomicReference<Integer> given = new AtomicReference<>();
         openingInTheSafeRoom(helper, crawler, () -> {})
                 .thenWaitUntil(() -> helper.assertTrue(prizes(crawler) > 0, "no prize yet"))
+                .thenExecute(() -> interruption.accept(now))
+                .thenWaitUntil(() -> helper.assertTrue(isOver.test(now.get()), "not interrupted yet"))
                 .thenExecute(() -> {
-                    interruption.accept(now);
                     given.set(prizes(now.get()));
                     helper.assertTrue(given.get() >= PRIZES, "only " + given.get() + " of at least " + PRIZES + " prizes");
                 })
@@ -105,7 +111,7 @@ final class UnboxingGameTests {
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONGEST)
     static void leavingTheSafeRoomInTheMiddleOfAnOpeningKeepsEveryPrize(GameTestHelper helper) {
-        endsEarly(helper, now -> click(now.get(), now.get().blockPosition().south(3)));
+        endsEarly(helper, now -> click(now.get(), now.get().blockPosition().south(2)), crawler -> crawler.level().dimension().equals(Floors.key(1)));
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONGEST)

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.floorgen.FloorSpec;
+import dev.crawlmode.engine.stairwell.StairwellSign;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -62,6 +63,17 @@ class WinningTest {
         engine.handle(new Event.StairwellUsed(CARL));
         assertTrue(engine.mayTravelOut(CARL));
         assertFalse(engine.mayTravelOut(DONUT));
+    }
+
+    @Test
+    void theBoardCountsDownToTheWindowAndThenToTheCollapse() {
+        start(CARL);
+
+        assertEquals(Optional.of(new StairwellSign(false, 20 * MIN)), engine.stairwellSign(1));
+        tickTo(22 * MIN);
+        assertEquals(Optional.of(new StairwellSign(true, 8 * MIN)), engine.stairwellSign(1));
+        tickTo(31 * MIN);
+        assertEquals(Optional.empty(), engine.stairwellSign(1));
     }
 
     @Test
