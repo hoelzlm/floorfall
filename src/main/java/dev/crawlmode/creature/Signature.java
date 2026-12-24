@@ -36,6 +36,9 @@ abstract class Signature {
             case SWEEP -> new ChainSweep(boss, ability);
             case CAROM -> new Carousel(boss, ability);
             case BREAKER -> new WaveBreaker(boss, ability);
+            case RAIL_EXPRESS -> new ExpressService(boss, ability);
+            case RAIL_BREACH -> new Emergence(boss, ability);
+            case RAIL_TURNTABLE -> new Turning(boss, ability);
             default -> throw new IllegalArgumentException(ability.kind() + " is no signature attack");
         };
     }

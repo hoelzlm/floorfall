@@ -58,7 +58,11 @@ public final class FloorTemplate {
 
     public record Dweller(Marker at, String entity) {}
 
-    private record Shell(int height, int depth, String walls) {}
+    private record Shell(int height, int depth, String walls, boolean turns, Track track) {
+        private Shell turned() {
+            return new Shell(height, depth, walls, false, track == null ? null : track.turned());
+        }
+    }
 
     private static final char TIDE = '~';
     private static final String RESERVED = ".newsk" + TIDE;
@@ -70,7 +74,7 @@ public final class FloorTemplate {
     private final Role role;
     private final int height;
     private final int depth;
-    private final String walls;
+    private final Shell shell;
     private final Map<Character, String> dwellers;
     private final Map<Character, String> palette;
     private final char[][][] grid;
@@ -80,11 +84,11 @@ public final class FloorTemplate {
 
     private FloorTemplate(String name, Role role, Shell shell, Map<Character, String> palette, Map<Character, String> dwellers,
             char[][][] grid, Marker marker, List<Marker> seals, Map<Furniture, List<Marker>> furniture) {
+        this.shell = shell;
         this.name = name;
         this.role = role;
         this.height = shell.height();
         this.depth = shell.depth();
-        this.walls = shell.walls();
         this.dwellers = dwellers;
         this.palette = palette;
         this.grid = grid;
@@ -145,6 +149,23 @@ public final class FloorTemplate {
         return List.copyOf(found);
     }
 
+    public Optional<Track> track() {
+        return Optional.ofNullable(shell.track());
+    }
+
+    public FloorTemplate lyingAlong(Set<Side> open) {
+        boolean across = open.contains(Side.NORTH) && open.contains(Side.SOUTH) && !(open.contains(Side.WEST) && open.contains(Side.EAST));
+        return shell.turns() && across ? turned() : this;
+    }
+
+    private FloorTemplate turned() {
+        Map<Character, String> blocks = new HashMap<>();
+        palette.forEach((symbol, block) -> blocks.put(symbol, QuarterTurn.of(block)));
+        Map<Furniture, List<Marker>> places = new EnumMap<>(Furniture.class);
+        furniture.forEach((kind, found) -> places.put(kind, QuarterTurn.of(found)));
+        return new FloorTemplate(name, role, shell.turned(), Map.copyOf(blocks), dwellers, QuarterTurn.of(grid), marker, seals, Map.copyOf(places));
+    }
+
     public Optional<Marker> stairwellMarker() {
         return Optional.ofNullable(marker);
     }
@@ -172,7 +193,7 @@ public final class FloorTemplate {
     public Optional<TemplateBlock> blockAt(int x, int y, int z, Set<Side> open) {
         char c = symbolAt(x, y, z);
         if (c == 0 || c == '.' || c == TIDE || Furniture.marks(c, role)) {
-            return walledOff(x, y, z, open) ? Optional.of(new TemplateBlock(palette.get(walls.charAt(y - 1)), false)) : Optional.empty();
+            return walledOff(x, y, z, open) ? Optional.of(new TemplateBlock(palette.get(shell.walls().charAt(y - 1)), false)) : Optional.empty();
         }
         switch (c) {
             case 'n', 'e', 's', 'w' -> {
@@ -190,7 +211,7 @@ public final class FloorTemplate {
     }
 
     private boolean walledOff(int x, int y, int z, Set<Side> open) {
-        return role == Role.VILLAGE && y > 0 && y <= walls.length()
+        return role == Role.VILLAGE && y > 0 && y <= shell.walls().length()
                 && (z == 0 && !open.contains(Side.NORTH) || z == SIZE - 1 && !open.contains(Side.SOUTH)
                 || x == 0 && !open.contains(Side.WEST) || x == SIZE - 1 && !open.contains(Side.EAST));
     }
@@ -215,6 +236,8 @@ public final class FloorTemplate {
         String[] lines = text.split("\\R");
         char[][][] grid = null;
         Marker marker = null;
+        boolean turns = false;
+        Track track = null;
         List<Marker> seals = new ArrayList<>();
         List<Marker> cells = new ArrayList<>();
         List<Furniture> kinds = new ArrayList<>();
@@ -251,6 +274,12 @@ public final class FloorTemplate {
                     }
                     dwellers.put(parts[1].charAt(0), parts[2]);
                     palette.put(parts[1].charAt(0), TemplateBlock.WATER);
+                }
+                case "walls" -> walls = "#".repeat(Integer.parseInt(need(parts, 2, line)[1]));
+                case "turns" -> turns = true;
+                case "track" -> {
+                    need(parts, 3, line);
+                    track = new Track(Side.EAST, Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
                 }
                 case "palette" -> {
                     need(parts, 3, line);
@@ -339,6 +368,9 @@ public final class FloorTemplate {
         if (role != Role.STAIRWELL_ROOM && !seals.isEmpty()) {
             throw new FloorTemplateFormatException("Only stairwell rooms may have a seal: " + name);
         }
+        if (track != null && role != Role.ROOM && role != Role.CORRIDOR || turns && role == Role.STAIRWELL_ROOM) {
+            throw new FloorTemplateFormatException("Only rooms and corridors have a track, and stairwell rooms do not turn: " + name);
+        }
         Map<Furniture, List<Marker>> furniture = new EnumMap<>(Furniture.class);
         for (char reserved : palette.keySet()) {
             if (Furniture.marks(reserved, role)) {
@@ -357,7 +389,8 @@ public final class FloorTemplate {
                 throw new FloorTemplateFormatException(name + " needs " + required + " " + kind + " marker(s), found " + found);
             }
         }
-        return new FloorTemplate(name, role, new Shell(height, depth, walls), Map.copyOf(palette), Map.copyOf(dwellers), grid, marker, List.copyOf(seals), Map.copyOf(furniture));
+        return new FloorTemplate(name, role, new Shell(height, depth, walls, turns, track), Map.copyOf(palette), Map.copyOf(dwellers), grid, marker,
+                List.copyOf(seals), Map.copyOf(furniture));
     }
 
     private static String[] need(String[] parts, int count, String line) {

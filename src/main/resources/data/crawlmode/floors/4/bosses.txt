@@ -1,14 +1,19 @@
-# See "How to fill a Floor" in docs/adr/0004.
+# The Bosses of The Night Line. See "How to fill a Floor" in docs/adr/0004.
 
-boss marble_goblins_4 entity=crawlmode:goblin_warlord name="Goblin Warlord" health=1610 damage=6 tier=gold reveals=true bar=green signature=column_drop_4
-phase marble_goblins_4 from=100 ability=column_drop_4 ability=warlord_sweep_4 ability=keg_toss_4
-phase marble_goblins_4 from=55 ability=column_drop_4 ability=keg_toss_4 ability=warlord_sweep_4 summon=warlord_runt_4 summon=warlord_runt_4 pace=115
-phase marble_goblins_4 from=25 ability=column_drop_4 ability=keg_toss_4 ability=warlord_sweep_4 pace=135
+boss night_shift entity=crawlmode:night_stationmaster name="The Stationmaster" health=1650 damage=6 tier=gold reveals=true bar=blue signature=night_express
+phase night_shift from=100 ability=night_express ability=night_paddle_sweep ability=night_ticket_storm
+phase night_shift from=50 ability=night_express ability=night_final_notice ability=night_paddle_sweep ability=night_ticket_storm summon=night_trainee summon=night_trainee pace=120
 
-boss brass_constructs_4 entity=crawlmode:clockwork_colossus name="The Clockwork Colossus" health=1380 damage=6 tier=radiant bar=yellow signature=overload_4
-phase brass_constructs_4 from=100 ability=overload_4 ability=colossus_stomp_4 ability=colossus_rivets_4
-phase brass_constructs_4 from=50 ability=overload_4 ability=colossus_steam_4 ability=colossus_stomp_4 ability=colossus_rivets_4 pace=125
+boss night_burrowers entity=crawlmode:night_gravel_mother name="Grandmother Gravel" health=1400 damage=6 tier=gold bar=green signature=night_breach
+phase night_burrowers from=100 ability=night_breach ability=night_quake ability=night_gravel_spit
+phase night_burrowers from=55 ability=night_breach ability=night_deep_sink ability=night_gravel_spit ability=night_quake summon=night_grandchild summon=night_grandchild pace=115
+phase night_burrowers from=25 ability=night_breach ability=night_quake ability=night_deep_sink ability=night_gravel_spit pace=130
 
-boss sour_llamas_4 entity=crawlmode:llama_overlord name="Llama Overlord" health=1840 damage=6 tier=gold bar=pink signature=rampage_4
-phase sour_llamas_4 from=100 ability=rampage_4 ability=overlord_spit_4
-phase sour_llamas_4 from=55 ability=rampage_4 ability=overlord_batch_4 ability=overlord_spit_4 summon=overlord_lackey_4 summon=overlord_lackey_4 pace=120
+boss night_couplers entity=crawlmode:night_big_shunt name="Big Shunt" health=1600 damage=6 tier=radiant bar=red signature=night_turntable
+phase night_couplers from=100 ability=night_turntable ability=night_coupling_throw ability=night_full_steam
+phase night_couplers from=50 ability=night_turntable ability=night_scrap_field ability=night_full_steam ability=night_coupling_throw summon=night_stowaway summon=night_stowaway pace=125
+
+# The weapon each Boss leaves to its killer. They are in no Loot Box.
+trophy night_shift crawlmode:right_of_way
+trophy night_burrowers crawlmode:sinking_feeling
+trophy night_couplers crawlmode:red_tape

@@ -24,6 +24,10 @@ import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.map.Material;
 import dev.crawlmode.engine.npc.Npc;
 import dev.crawlmode.engine.save.FloorTraces;
+import dev.crawlmode.engine.train.Timetable;
+import dev.crawlmode.engine.train.TrainLine;
+import dev.crawlmode.engine.train.TrainLines;
+import dev.crawlmode.engine.train.TrainRun;
 import dev.crawlmode.npc.NpcTypes;
 import dev.crawlmode.water.Aquarium;
 import dev.crawlmode.water.Tides;
@@ -36,6 +40,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
@@ -78,6 +83,7 @@ final class TemplateFloorAdapter {
         private final List<TraderSpot> traders;
         private final Set<BlockPos> placed = new HashSet<>();
         private final Tides tides;
+        private List<TrainLine> trainLines = List.of();
         private final Fallen fallen = new Fallen();
         private boolean stairwellsOpen;
 
@@ -116,6 +122,14 @@ final class TemplateFloorAdapter {
 
         Set<BlockPos> placed() {
             return placed;
+        }
+
+        List<TrainLine> trainLines() {
+            return trainLines;
+        }
+
+        void setTrainLines(List<TrainLine> lines) {
+            trainLines = lines;
         }
 
         Fallen fallen() {
@@ -294,8 +308,10 @@ final class TemplateFloorAdapter {
         long seed = spec.seedFor(server.overworld().getSeed());
         FloorLayout layout = FloorLayout.generate(seed, library, spec);
         FactionAreas areas = FactionAreas.assign(FactionMobs.factions().forFloor(spec.floor()), layout.areaCount());
-        FLOORS.put(spec.floor(), new FloorState(spec, layout, areas, seed));
+        FloorState state = new FloorState(spec, layout, areas, seed);
+        FLOORS.put(spec.floor(), state);
         BossAdapter.init(spec.floor(), layout, areas, seed);
+        state.setTrainLines(TrainLines.through(layout.cells(), BossAdapter.bossCells(spec.floor())));
         SafeRoomAdapter.plan(spec.floor(), SafeRoomDoorPlanner.plan(spec.floor(), layout, BossAdapter.bossCells(spec.floor())));
     }
 
@@ -360,6 +376,23 @@ final class TemplateFloorAdapter {
             floor.tides().tick(level);
         }
         events.accept(new Event.LandingsScanned(standing));
+    }
+
+    static void callTrains(MinecraftServer server, BiConsumer<ServerLevel, TrainRun> departure) {
+        FLOORS.forEach((floor, state) -> {
+            ServerLevel level = server.getLevel(Floors.key(floor));
+            if (level != null && !level.players().isEmpty()) {
+                state.trainLines().stream()
+                        .filter(line -> Timetable.isCalledAt(line, level.getGameTime()) && isFree(floor, line))
+                        .forEach(line -> departure.accept(level, Timetable.next(line, level.getGameTime())));
+            }
+        });
+    }
+
+    private static boolean isFree(int floor, TrainLine line) {
+        int middle = FloorTemplate.SIZE / 2;
+        return line.cells().stream().noneMatch(cell -> BossAdapter.isClosedGateBlock(floor,
+                cell.originX() + middle, FloorLayout.FLOOR_Y + 1, cell.originZ() + middle));
     }
 
     private static boolean built(ServerLevel level, CellPos pos) {

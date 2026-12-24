@@ -2,6 +2,7 @@ package dev.crawlmode.creature;
 
 import dev.crawlmode.engine.faction.AbilityKind;
 import dev.crawlmode.engine.faction.Creature;
+import dev.crawlmode.engine.rail.CarriageDoor;
 import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -68,13 +69,17 @@ public class CrawlCreature extends Monster {
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(2, noticingGoal());
     }
 
     protected Goal fightingGoal() {
         return traits().keepsDistance()
                 ? new HoldDistanceGoal(this, traits().keepDistance())
                 : new MeleeAttackGoal(this, 1.0, true);
+    }
+
+    protected Goal noticingGoal() {
+        return new NearestAttackableTargetGoal<>(this, Player.class, true);
     }
 
     protected Goal wanderingGoal() {
@@ -197,6 +202,16 @@ public class CrawlCreature extends Monster {
     public float actProgress(float partialTicks) {
         int ticks = getEntityData().get(ACT_TICKS);
         return ticks == 0 ? 0 : Math.clamp((tickCount - actStarted + partialTicks) / ticks, 0F, 1F);
+    }
+
+    boolean stopsWithItsDoor(DamageSource source) {
+        Vec3 from = source.getSourcePosition();
+        return from != null && !isWindingUp() && act().filter(AbilityKind.RAIL_GUARD::equals).isPresent()
+                && CarriageDoor.stops(yBodyRot, from.x - getX(), from.z - getZ());
+    }
+
+    public float depth(float partialTicks) {
+        return 0;
     }
 
     public float opacity(float partialTicks) {

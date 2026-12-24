@@ -135,7 +135,9 @@ class MapSurveyTest {
     void everyTemplateHasWayThroughEveryOpenSide() {
         for (FloorSpec spec : FloorSpec.ALL) {
             templates(spec.floor()).forEach(template -> {
-                List<String> map = draw(template, ALL_SIDES);
+                Set<Side> through = Set.of(Side.NORTH, Side.SOUTH);
+                boolean corridor = template.role() == FloorTemplate.Role.CORRIDOR;
+                List<String> map = corridor ? draw(template.lyingAlong(through), through) : draw(template, ALL_SIDES);
                 for (String edge : List.of(map.get(0).substring(6, 10), map.get(15).substring(6, 10))) {
                     assertFalse(edge.contains("#") || edge.contains("o"), template.name() + " is blocked: " + edge);
                 }

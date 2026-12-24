@@ -36,6 +36,9 @@ final class AbilityLine {
             case "updraft" -> new TrickAbility.Updraft(options.number("power"), options.number("reach"), options.number("seconds"));
             case "swap" -> new TrickAbility.Swap(options.number("power"), options.number("reach"));
             case "recoil" -> new TrickAbility.Recoil(options.number("power"), options.number("reach"), options.number("kick"));
+            case "dispatch" -> new TrickAbility.Dispatch(options.number("power"), options.number("reach"));
+            case "engulf" -> new TrickAbility.Engulf(options.number("power"), options.number("reach"), options.number("width"),
+                    options.number("seconds"));
             case "chord" -> new TrickAbility.Chord(options.number("power"), options.number("reach"),
                     options.number("beat"), options.number("slack"));
             case "mark" -> new LastingAbility.Mark(options.number("power"), options.number("reach"), options.number("seconds"));

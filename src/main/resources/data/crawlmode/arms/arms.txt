@@ -27,6 +27,8 @@ weapon cutting_remark    ability=hush      attack=4  speed=1.8 durability=450 co
 weapon rain_check        ability=updraft   attack=5  speed=1.6 durability=400 cooldown=8  power=4  reach=4 seconds=4
 weapon trading_places    ability=swap      attack=5  speed=2.0 durability=400 cooldown=5  power=7  reach=18
 weapon loose_cannon      ability=recoil    attack=6  speed=1.0 durability=400 cooldown=6  power=16 reach=8 kick=1.1
+weapon right_of_way      ability=dispatch  attack=8  speed=1.1 durability=600 cooldown=9  power=15 reach=18
+weapon sinking_feeling   ability=engulf    attack=8  speed=1.1 durability=600 cooldown=8  power=6  reach=14 width=5 seconds=3
 weapon power_chord       ability=chord     attack=8  speed=1.1 durability=600 cooldown=4  power=12 reach=6 beat=0.8 slack=0.25
 
 # What they do lasts for a while or waits for something.

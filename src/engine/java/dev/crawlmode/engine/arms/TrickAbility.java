@@ -49,6 +49,31 @@ public sealed interface TrickAbility extends WeaponAbility {
         }
     }
 
+    record Dispatch(double power, double reach) implements TrickAbility {
+        public static final double HALF_WIDTH = 1.4;
+        public static final Shove SHOVE = new Shove(1.3, 0.35);
+
+        @Override
+        public List<Double> figures() {
+            return List.of(power, reach);
+        }
+    }
+
+    record Engulf(double power, double reach, double width, double seconds) implements TrickAbility {
+        public static final int SLOWNESS_LEVEL = 5;
+        private static final double PULL_PER_BLOCK = 0.2;
+        private static final double LIFT = 0.25;
+
+        @Override
+        public List<Double> figures() {
+            return List.of(power, reach, width, seconds);
+        }
+
+        public Shove pull(double distance) {
+            return new Shove(Math.min(distance, width) * PULL_PER_BLOCK, LIFT);
+        }
+    }
+
     record Recoil(double power, double reach, double kick) implements TrickAbility {
         public static final double LIFT = 0.35;
         public static final Shove SHOVE = new Shove(0.7, 0.2);

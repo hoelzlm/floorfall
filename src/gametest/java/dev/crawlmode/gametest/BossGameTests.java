@@ -1,6 +1,7 @@
 package dev.crawlmode.gametest;
 
 import dev.crawlmode.arms.Arms;
+import dev.crawlmode.creature.BlindCreature;
 import dev.crawlmode.creature.BossLook;
 import dev.crawlmode.creature.CrawlCreature;
 import dev.crawlmode.creature.CreatureTypes;
@@ -350,6 +351,93 @@ final class BossGameTests {
         }).thenIdle(20).thenExecute(() -> {
             helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health in the lamp");
             helper.assertTrue(other.getHealth() < other.getMaxHealth(), "the dark did no harm");
+        }).thenSucceed());
+    }
+
+    private static boolean covers(GroundMark lane, Vec3 at, double margin) {
+        Vec3 way = Vec3.directionFromRotation(0, lane.turn());
+        Vec3 to = at.subtract(lane.position());
+        double along = to.x * way.x + to.z * way.z;
+        return along > -margin && along < lane.length() + margin && Math.abs(to.x * way.z - to.z * way.x) < lane.halfWidth() + margin;
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void anExpressHitsWhoeverStaysOnItsTrack(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_shift");
+        fight.signature(AbilityKind.RAIL_EXPRESS, wound -> fight.until(wound.thenExecute(() -> {
+            GroundMark lane = fight.marks(GroundMark.Form.LANE).getFirst();
+            Vec3 way = Vec3.directionFromRotation(0, lane.turn());
+            fight.stand(lane.position().add(way.scale(lane.length() / 2)));
+        }), "the express missed", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoReadsTheTracksIsMissedAndTheStationmasterIsDazed(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_shift");
+        helper.onEachTick(() -> {
+            List<? extends GroundMark> lanes = fight.marks(GroundMark.Form.LANE);
+            if (fight.boss.act().filter(AbilityKind.RAIL_EXPRESS::equals).isPresent() && !lanes.isEmpty()
+                    && lanes.stream().anyMatch(lane -> covers(lane, fight.crawler.position(), 0.4))) {
+                IntStream.range(0, 14 * 14).mapToObj(i -> fight.origin.add(i % 14 + 0.9, 1, i / 14 + 0.9))
+                        .filter(spot -> lanes.stream().noneMatch(lane -> covers(lane, spot, 0.4)))
+                        .min(Comparator.comparingDouble(spot -> spot.distanceTo(fight.crawler.position())))
+                        .ifPresent(fight::stand);
+            }
+        });
+        fight.signature(AbilityKind.RAIL_EXPRESS, wound -> fight.until(wound, "the Stationmaster is not dazed",
+                () -> fight.is(BossLook.Mood.STAGGERED)).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void grandmotherComesUpUnderTheLastNoise(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_burrowers");
+        fight.signature(AbilityKind.RAIL_BREACH, wound -> fight.until(fight.until(wound, "she does not dive",
+                () -> ((BlindCreature) fight.boss).isUnderground()).thenExecute(() -> {
+                    float before = fight.boss.getHealth();
+                    fight.hit(fight.boss, 20);
+                    helper.assertValueEqual(fight.boss.getHealth(), before, "health under the ground");
+                    fight.stand(fight.marks(GroundMark.Form.CIRCLE).getFirst().position());
+                }), "she missed", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoLeavesEveryCircleDazesGrandmother(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_burrowers");
+        helper.onEachTick(() -> {
+            if (fight.boss.act().filter(AbilityKind.RAIL_BREACH::equals).isPresent()) {
+                fight.marks(GroundMark.Form.CIRCLE).stream().filter(circle -> circle.distanceTo(fight.crawler) < 5).findFirst()
+                        .ifPresent(circle -> fight.stand(farCorner(fight)));
+            }
+        });
+        fight.signature(AbilityKind.RAIL_BREACH, wound -> fight.until(wound, "she is not dazed",
+                () -> fight.is(BossLook.Mood.STAGGERED)).thenExecute(() ->
+                        helper.assertTrue(fight.arena.level().noCollision(fight.boss), "she is stuck")).thenSucceed());
+    }
+
+    private static void standFiveAway(Fight fight, double above) {
+        Vec3 inwards = fight.origin.add(7.5, 1, 7.5).subtract(fight.boss.position()).horizontal();
+        Vec3 at = fight.boss.position().add((inwards.length() < 0.5 ? new Vec3(1, 0, 0) : inwards.normalize()).scale(5));
+        fight.crawler.teleportTo(at.x, fight.origin.y + 1 + above, at.z);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theTurntableSweepsWhoeverStandsInItsWay(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_couplers");
+        fight.signature(AbilityKind.RAIL_TURNTABLE, wound -> fight.until(wound, "both arms missed", () -> {
+            standFiveAway(fight, 0);
+            return fight.hurtByBoss();
+        }).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theTurntablePassesUnderWhoeverIsInTheAir(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_couplers");
+        fight.signature(AbilityKind.RAIL_TURNTABLE, wound -> wound.thenExecute(() -> {
+            fight.immortal = false;
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        }).thenExecuteFor(150, () -> {
+            standFiveAway(fight, 0.9);
+            helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health above the arms");
         }).thenSucceed());
     }
 

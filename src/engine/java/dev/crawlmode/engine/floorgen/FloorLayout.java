@@ -136,7 +136,7 @@ public final class FloorLayout {
                 t = rooms.get(rnd.nextInt(rooms.size()));
             }
             cells.put(pos, new Cell(pos, e.getValue(), Collections.unmodifiableSet(EnumSet.copyOf(
-                    sides.isEmpty() ? EnumSet.noneOf(Side.class) : sides)), t));
+                    sides.isEmpty() ? EnumSet.noneOf(Side.class) : sides)), t.lyingAlong(sides)));
         }
         return new FloorLayout(centres.size(), Collections.unmodifiableMap(cells), List.copyOf(wells), List.copyOf(gates));
     }
