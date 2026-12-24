@@ -68,7 +68,7 @@ final class Litter {
     private void onToss(ItemTossEvent event) {
         crew.passive(event.getPlayer(), Passive.Toss.class).filter(toss -> Holds.isDue(event.getPlayer(), AGAIN)).ifPresent(toss -> {
             ServerPlayer crawler = (ServerPlayer) event.getPlayer();
-            if (crawler.isDeadOrDying() || crew.hooks().isChoosing(crawler.getUUID())) {
+            if (crawler.isDeadOrDying() || crawler.isShiftKeyDown() || crew.hooks().isChoosing(crawler.getUUID())) {
                 return;
             }
             Holds.rest(crawler, AGAIN, Clock.ticks(toss.every()));

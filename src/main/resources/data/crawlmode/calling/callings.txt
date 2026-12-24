@@ -54,7 +54,7 @@ luck | the wheel stopped there and nobody checked
 # donor        missing Mana is paid with per health a point, down to least; [stronger] such Spells; [over] in instalments, a kill ends them
 # scenery      every so many seconds something falls on whoever hurts you, for power in radius; [pieces] more around; [pin] holds
 # frost        your Spells freeze for seconds; a blow shatters the ice for shatter in radius; [spreads] and freezes others; [lasts] it holds
-# toss         a dropped item flies at speed and hurts times its own damage, every so many seconds; [through] so many; [pin] it stays and holds
+# toss         a dropped item (not when crouching) flies at speed and hurts times its own damage, every so many seconds; [through] so many; [pin] it stays and holds
 # grudge       who hurt you last takes times your blows and gives back heals of the harm when it dies, for seconds; [most] names;
 #              [softer] others hurt you less meanwhile
 # gather       a kill pulls monsters in radius to the dead, every so many seconds; [hold] and holds them; [outward] throws them away for that
@@ -138,7 +138,7 @@ improvement | walking_safety_violation | load_bearing_beam | Load-Bearing Beam |
 calling | discontinued_ice_cream_vendor | Discontinued Ice Cream Vendor | 9fe4f8 | spell-kill=15 | you killed {count} monsters with Spells and offered sprinkles | wits+5 might+4 | spell=cold_reception | frost seconds=2 shatter=9 radius=3 | Your Spells freeze monsters solid. Hit the ice with a weapon, and the splinters hurt everybody near it.
 improvement | discontinued_ice_cream_vendor | double_scoop | Double Scoop | spreads=1 shatter=5 | Splinters hurt less, but they freeze whoever they hit. One Spell, two servings.
 improvement | discontinued_ice_cream_vendor | brain_freeze | Brain Freeze | lasts=1 seconds=4 shatter=0 | The ice no longer breaks. It holds twice as long, and you may hit it as often as you like.
-calling | serial_litterbug | Serial Litterbug | 8aa06a | litter=40 | you dropped {count} things and picked up none | might+5 agility+4 | crawlmode:tip_jar*3 | toss times=1.4 speed=1.3 every=1 | What you throw on the floor flies and hurts like a blow with it. Then it comes back, ashamed.
+calling | serial_litterbug | Serial Litterbug | 8aa06a | litter=40 | you dropped {count} things and picked up none | might+5 agility+4 | crawlmode:tip_jar*3 | toss times=1.4 speed=1.3 every=1 | What you throw on the floor flies and hurts like a blow with it. Then it comes back, ashamed. Crouch to really drop it.
 improvement | serial_litterbug | frisbee_golf | Frisbee Golf | through=5 times=1 | It flies straight through five monsters before it comes back. Each gets a little less of it.
 improvement | serial_litterbug | fly_tipping | Fly-Tipping | pin=2.5 times=2 | It hits much harder, nails the monster to the floor, and stays there. Fetch it yourself.
 calling | sore_loser | Sore Loser | d86a4a | hit=90 | you took {count} hits and remember every one | might+7 vigor+2 | crawlmode:rear_view_mirror | grudge times=1.4 heals=0.5 seconds=12 most=1 | You hit whoever hurt you last much harder. Beat them, and you get half of that health back.

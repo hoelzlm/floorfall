@@ -339,6 +339,14 @@ final class WorldCallingGameTests {
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void aCrouchingLitterbugJustDropsThings(GameTestHelper helper) {
+        FloorArena arena = called(helper, "serial_litterbug");
+        arena.crawler().setShiftKeyDown(true);
+        helper.assertFalse(toss(arena.crawler()).isNoGravity(), "it flies");
+        helper.succeed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
     static void aSwordOutOfTheAirIsNotLostWhenItsThrowerDies(GameTestHelper helper) {
         FloorArena arena = called(helper, "serial_litterbug");
         ItemEntity[] sword = new ItemEntity[1];
