@@ -24,7 +24,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 final class ColdArms {
     private static final double CHEST_HIGH = 1;
     private static final double ROW_HEIGHT = 2.5;
-    private static final double SHORTEST_ROLL = 1.5;
+    private static final double SHORTEST_ROLL = 0.5;
+    private static final double STARTS_AHEAD = 1;
+    private static final double OFF_THE_WALL = 0.3;
     private static final double AIMED_AT = 0.4;
     private static final double DEEPEST = 12;
     private static final double DROPS_FROM = 7;
@@ -105,11 +107,11 @@ final class ColdArms {
     private static boolean rollUp(ColdAbility.RollUp rollUp, ServerLevel level, ServerPlayer crawler) {
         Vec3 ahead = Vec3.directionFromRotation(0, crawler.getYRot());
         Vec3 chest = crawler.position().add(0, CHEST_HIGH, 0);
-        double way = Targets.untilBlocked(crawler, chest, chest.add(ahead.scale(rollUp.reach()))).distanceTo(chest);
+        double way = Targets.untilBlocked(crawler, chest, chest.add(ahead.scale(rollUp.reach()))).distanceTo(chest) - STARTS_AHEAD - OFF_THE_WALL;
         if (way < SHORTEST_ROLL) {
             return false;
         }
-        Vec3 from = crawler.position().add(ahead);
+        Vec3 from = crawler.position().add(ahead.scale(STARTS_AHEAD));
         ColdProp ball = ColdProp.show(level, ColdProp.Form.SNOWBALL, from, rollUp.ball().radius(0), crawler.getYRot());
         Set<Integer> rolledOver = new HashSet<>();
         Show.sound(crawler, SoundEvents.SNOW_BREAK, 1.5F, 0.6F);

@@ -10,6 +10,7 @@ import dev.crawlmode.network.CastSpellPayload;
 import dev.crawlmode.network.ChooseCallingPayload;
 import dev.crawlmode.network.SpellbookPayload;
 import java.util.List;
+import java.util.stream.IntStream;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
@@ -29,6 +30,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 final class CallingGameTests {
+    private static final int BLOWS_NO_CALLING_DODGES = 3;
     private static final float DEADLY = 1000;
     private static final int PUNCH_RECOVERY = 12;
 
@@ -296,6 +298,10 @@ final class CallingGameTests {
         crawler.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new ChooseCallingPayload(calling)));
     }
 
+    private static boolean hurtByOneOf(int blows, ServerPlayer crawler) {
+        return IntStream.range(0, blows).anyMatch(blow -> hurtByMonster(crawler));
+    }
+
     private static boolean hurtByMonster(ServerPlayer crawler) {
         Mob monster = EntityTypes.HUSK.create(crawler.level(),
                 EntitySpawnReason.COMMAND);
@@ -355,7 +361,7 @@ final class CallingGameTests {
                 .thenIdle(100)
                 .thenExecute(() -> {
                     helper.assertTrue(view(crawler) instanceof CallingView.Called, "the Host did not pick");
-                    helper.assertTrue(hurtByMonster(crawler), "the truce goes on");
+                    helper.assertTrue(hurtByOneOf(BLOWS_NO_CALLING_DODGES, crawler), "the truce goes on");
                 })
                 .thenSucceed();
     }

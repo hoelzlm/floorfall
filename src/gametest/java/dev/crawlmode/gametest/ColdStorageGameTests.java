@@ -9,6 +9,7 @@ import dev.crawlmode.engine.floorgen.Cell;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
+import dev.crawlmode.template.TemplateBlocks;
 import java.util.Comparator;
 import java.util.stream.IntStream;
 import net.minecraft.commands.CommandSourceStack;
@@ -20,6 +21,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -38,6 +40,17 @@ final class ColdStorageGameTests {
                 helper.setBlock(at, ColdBlocks.CONVEYOR.get().defaultBlockState().setValue(ConveyorBlock.FACING, Direction.EAST)));
         Mob passenger = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(1, 1, 4));
         helper.succeedWhen(() -> helper.assertTrue(helper.relativeVec(passenger.position()).x > 5, "carried to " + helper.relativeVec(passenger.position())));
+    }
+
+    @CrawlGameTest
+    static void aSnowmanInATemplateStaysMadeOfBlocks(GameTestHelper helper) {
+        BlockPos head = new BlockPos(4, 3, 4);
+        BlockPos.betweenClosed(head.below(2), head.below()).forEach(at ->
+                TemplateBlocks.write(helper.getLevel(), helper.absolutePos(at), Blocks.SNOW_BLOCK.defaultBlockState()));
+        TemplateBlocks.write(helper.getLevel(), helper.absolutePos(head), Blocks.CARVED_PUMPKIN.defaultBlockState());
+        helper.assertBlockPresent(Blocks.CARVED_PUMPKIN, head);
+        helper.assertEntityNotPresent(EntityTypes.SNOW_GOLEM);
+        helper.succeed();
     }
 
     private static Vec3 heater(Cell cell) {

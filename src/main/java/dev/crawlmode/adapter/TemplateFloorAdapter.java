@@ -30,6 +30,7 @@ import dev.crawlmode.engine.train.TrainLine;
 import dev.crawlmode.engine.train.TrainLines;
 import dev.crawlmode.engine.train.TrainRun;
 import dev.crawlmode.npc.NpcTypes;
+import dev.crawlmode.template.TemplateBlocks;
 import dev.crawlmode.water.Aquarium;
 import dev.crawlmode.water.Tides;
 import java.io.IOException;
@@ -55,7 +56,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
@@ -74,7 +74,6 @@ final class TemplateFloorAdapter {
     static final int CELLS_PER_TICK = 2;
     private static final int SPAWN_RADIUS_CELLS = 1;
 
-    private static final int WRITE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
     private static final class FloorState {
         private final FloorSpec spec;
@@ -272,7 +271,7 @@ final class TemplateFloorAdapter {
             for (FloorTemplate.Marker m : template.sealMarkers()) {
                 BlockPos at = new BlockPos(well.cell().x() * 16 + m.x(), FloorLayout.FLOOR_Y + m.y(), well.cell().z() * 16 + m.z());
                 String id = template.blockAt(m.x(), m.y(), m.z(), Set.of()).orElseThrow().blockId();
-                level.setBlock(at, open ? Blocks.AIR.defaultBlockState() : state(id), WRITE_FLAGS);
+                TemplateBlocks.write(level, at, open ? Blocks.AIR.defaultBlockState() : state(id));
             }
         }
     }
@@ -431,7 +430,7 @@ final class TemplateFloorAdapter {
                     boolean openSeal = floor.stairwellsOpen() && template.isSeal(x, y, z);
                     if (block.isPresent() && !openSeal) {
                         at.set(pos.x() * 16 + x, FloorLayout.FLOOR_Y + y, pos.z() * 16 + z);
-                        level.setBlock(at, state(block.get().blockId()), WRITE_FLAGS);
+                        TemplateBlocks.write(level, at, state(block.get().blockId()));
                     }
                 }
             }
