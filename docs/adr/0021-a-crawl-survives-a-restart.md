@@ -36,7 +36,8 @@ The file is written whole under another name and then moved into place, so there
 
 - Prizes are rolled before they are shown (ADR 0019) and the rest of an **Unboxing** is saved with it.
 - The time left is saved with the length its **Floor** began with. A setting changed in between counts from the next **Floor**.
-- Shop stock, pantries, buffet, cooldowns, Mana and the choice of a **Calling** go on where they were. The cooldowns that live on the player (ADR 0005 names them) count Minecraft's game time.
+- Shop stock, pantries, buffet, cooldowns, Mana and the choice of a **Calling** go on where they were.
+- What belongs to the player and not to the engine is in the player file: inventory, effects of potions, the worn **Trinket** (ADR 0020), and the cooldowns of weapons, armour and **Trinkets** (`LastingCooldowns`). Those cooldowns count Minecraft's game time, which a crash can only set back, so they last longer then. What a **Trinket** or an **Armour Set** has gathered in the current fight (a row of kills, a charge, the way walked) is forgotten, as it is when a **Crawler** leaves.
 - A **Sponsor Crate** that stood unopened falls again. The engine knows it as undelivered, so it exists once.
 - An eliminated **Crawler** comes back as a spectator. In single-player they are offered the fresh **Crawl** again, and so is a winner.
 - Whoever stays away while their **Floor** collapses is eliminated on coming back, before or after a restart.

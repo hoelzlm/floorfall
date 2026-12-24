@@ -3,12 +3,13 @@ package dev.crawlmode.engine;
 import dev.crawlmode.engine.aids.Area;
 import dev.crawlmode.engine.aids.Compass;
 import dev.crawlmode.engine.aids.StairwellAids;
-import dev.crawlmode.engine.arms.ArmourSet;
 import dev.crawlmode.engine.arms.Rescues;
+import dev.crawlmode.engine.arms.SetPower;
 import dev.crawlmode.engine.audience.Audience;
 import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.audience.AudienceView;
 import dev.crawlmode.engine.audience.Stage;
+import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.calling.CallingRules;
 import dev.crawlmode.engine.calling.Callings;
 import dev.crawlmode.engine.calling.Passive;
@@ -508,7 +509,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         if (!plays(looted.crawler())) {
             return List.of();
         }
-        return npcs().map(n -> n.trading().rules().coins(looted.rank(), currentFloor(looted.crawler()), lootPick))
+        int times = looted.rank().equals(Bosses.RANK_KEY) ? 1 : looted.times();
+        return npcs().map(n -> times * n.trading().rules().coins(looted.rank(), currentFloor(looted.crawler()), lootPick))
                 .map(coins -> List.<Effect>of(new Effect.DropCoins(looted.crawler(), looted.monster(), coins))).orElse(List.of());
     }
 
@@ -602,8 +604,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         return this;
     }
 
-    public CrawlEngine withArmourSet(ArmourSet armourSet) {
-        this.rescues = new Rescues(armourSet);
+    public CrawlEngine withRescue(SetPower.Rescue rescue) {
+        this.rescues = new Rescues(rescue);
         return this;
     }
 

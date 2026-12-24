@@ -92,6 +92,11 @@ page | Named Weapons
 Some weapons have a name and a trick. Swing them as usual, or use them for the trick, which then cools down.
 The item tells you what it does. Read that before the fight. Reading during the fight is a different show.
 
+page | Trinkets
+Wear a Trinket and it works by itself. You wear one. We had a contestant with two. Briefly.
+Use it to put it on. It settles for five seconds. Take it off on the Character Sheet.
+A full set of armour does something too.
+
 page | Things That Burst
 Use one to throw it. It hurts monsters and it hurts you. It spares other Crawlers and the Floor. Do not ask why you are the exception.
 {name item.crawlmode.red_rescue} brings back health, {name item.crawlmode.blue_refill} Mana.

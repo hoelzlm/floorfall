@@ -19,6 +19,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -88,6 +89,27 @@ final class NpcGameTests {
         kill(helper, crawler, shaman);
         helper.assertTrue(coinsOnTheGround(helper) >= 4, "a Shaman dropped " + coinsOnTheGround(helper) + " coins");
         helper.succeed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void aMonsterKilledByATipJarDropsThreeTimesTheCoins(GameTestHelper helper) {
+        ServerPlayer crawler = MockCrawlers.join(helper);
+        Crawls.apocalypse(helper.getLevel().getServer());
+        crawler.setItemInHand(InteractionHand.MAIN_HAND, ArmsBench.stack("tip_jar"));
+        ArmsBench.turn(crawler, -90, 80);
+        Husk elite = EntityTypes.HUSK.create(crawler.level(), EntitySpawnReason.COMMAND);
+        elite.snapTo(crawler.position());
+        elite.setNoAi(true);
+        elite.addTag(Rank.ELITE.tag());
+        elite.setHealth(1);
+        crawler.level().addFreshEntity(elite);
+        ArmsBench.use(crawler);
+        helper.succeedWhen(() -> {
+            int coins = crawler.getInventory().countItem(NpcTypes.COIN.get()) + crawler.level().getEntitiesOfClass(ItemEntity.class,
+                    crawler.getBoundingBox().inflate(16), item -> item.getItem().is(NpcTypes.COIN.get())).stream()
+                    .mapToInt(item -> item.getItem().getCount()).sum();
+            helper.assertTrue(coins >= 9, "coins " + coins);
+        });
     }
 
     private static void kill(GameTestHelper helper, ServerPlayer crawler, LivingEntity monster) {

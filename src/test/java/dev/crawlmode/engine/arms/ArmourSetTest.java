@@ -16,19 +16,20 @@ import org.junit.jupiter.api.Test;
 class ArmourSetTest {
     private static final UUID ONE = UUID.fromString("00000000-0000-0000-0000-000000000001");
     private static final UUID TWO = UUID.fromString("00000000-0000-0000-0000-000000000002");
-    private static final ArmourSet SET = new ArmourSet("set", 1, 1, 1, 1, 1, 0.25, 10);
+    private static final SetPower.Rescue RESCUE = new SetPower.Rescue(0.25, 10);
 
     private long now;
 
     private CrawlEngine engine() {
         Clock clock = () -> now;
-        return new CrawlEngine(clock, new CrawlConfig(72_000)).withArmourSet(SET);
+        return new CrawlEngine(clock, new CrawlConfig(72_000)).withRescue(RESCUE);
     }
 
     @Test
-    void onlyAFullSetSoftensTheWearersOwnBlast() {
-        assertEquals(2, SET.ownBlast(8, 4), 1e-9);
-        assertEquals(8, SET.ownBlast(8, 3), 1e-9);
+    void onlyFourPiecesAreASet() {
+        assertTrue(ArmourSet.isComplete(4));
+        assertFalse(ArmourSet.isComplete(3));
+        assertEquals(2, RESCUE.ownBlast(8), 1e-9);
     }
 
     @Test
@@ -73,7 +74,7 @@ class ArmourSetTest {
     void aFreshCrawlStartsWithTheRescueReady() {
         Clock clock = () -> now;
         CrawlEngine engine = new CrawlEngine(clock, new CrawlConfig(72_000), HostLineSource.SILENT,
-                new EliminationConfig(EliminationConfig.Mode.PERMANENT, true)).withArmourSet(SET);
+                new EliminationConfig(EliminationConfig.Mode.PERMANENT, true)).withRescue(RESCUE);
         engine.handle(new Event.CrawlerJoined(ONE));
         engine.handle(new Event.ApocalypseCommanded());
         engine.rescue(ONE, 4);
@@ -81,5 +82,39 @@ class ArmourSetTest {
         engine.handle(new Event.FreshCrawlChosen(ONE));
 
         assertTrue(engine.rescue(ONE, 4));
+    }
+
+    @Test
+    void theDrumsAreDueAfterAWalk() {
+        SetPower.Drums drums = new SetPower.Drums(16, 9, 4);
+
+        assertFalse(drums.isDue(15.9));
+        assertTrue(drums.isDue(16));
+    }
+
+    @Test
+    void theCouchHelpsOnlyWhoHasSatDownAndNeverCompletely() {
+        SetPower.Couch couch = new SetPower.Couch(1.5, 35);
+
+        assertEquals(10, couch.taken(10, 29), 1e-9);
+        assertEquals(6.5, couch.taken(10, 30), 1e-9);
+        assertEquals(6.5, couch.taken(10, 30_000), 1e-9);
+    }
+
+    @Test
+    void spellsChargeTheNextBlowUpToALimit() {
+        SetPower.Duet duet = new SetPower.Duet(2, 1, 50, 12);
+
+        assertEquals(4, duet.charged(0, 8), 1e-9);
+        assertEquals(12, duet.charged(10, 8), 1e-9);
+    }
+
+    @Test
+    void theSuitBurstsBelowItsShareOfHealthButNotForTheDead() {
+        SetPower.Dive dive = new SetPower.Dive(30, 6, 5, 60);
+
+        assertTrue(dive.bursts(5, 20));
+        assertFalse(dive.bursts(6, 20));
+        assertFalse(dive.bursts(0, 20));
     }
 }

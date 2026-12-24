@@ -1,5 +1,9 @@
 {
   "values": [
-    "crawlmode:stunt_double_boots"
+    "crawlmode:stunt_double_boots",
+    "crawlmode:marching_band_boots",
+    "crawlmode:couch_potato_boots",
+    "crawlmode:double_act_boots",
+    "crawlmode:deep_end_boots"
   ]
 }

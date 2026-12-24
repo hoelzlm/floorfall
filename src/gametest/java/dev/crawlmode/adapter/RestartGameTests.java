@@ -1,6 +1,9 @@
 package dev.crawlmode.adapter;
 
+import dev.crawlmode.arms.TrinketSlot;
 import dev.crawlmode.engine.DoorPos;
+import dev.crawlmode.engine.ModId;
+import dev.crawlmode.engine.arms.Arsenal;
 import dev.crawlmode.engine.faction.Fallen;
 import dev.crawlmode.engine.save.SaveFormat;
 import dev.crawlmode.gametest.CrawlGameTest;
@@ -90,6 +93,10 @@ final class RestartGameTests {
         return SaveFormat.read(text, text.lines().toList().get(1));
     }
 
+    private static ItemStack trinket() {
+        return ItemStacks.of(ModId.of(Arsenal.shipped().trinkets().getFirst().id()), 1).orElseThrow();
+    }
+
     private static AABB around(Vec3 at) {
         return AABB.ofSize(at, 3, 3, 3);
     }
@@ -124,6 +131,9 @@ final class RestartGameTests {
                     place.set(fighting.position());
                     victim.hurtServer(fighting.level(), fighting.damageSources().playerAttack(fighting), Float.MAX_VALUE);
                     helper.assertTrue(victim.isDeadOrDying(), "the monster still lives");
+                    fighting.setItemInHand(InteractionHand.MAIN_HAND, trinket());
+                    fighting.gameMode.useItem(fighting, fighting.level(), fighting.getMainHandItem(), InteractionHand.MAIN_HAND);
+                    helper.assertTrue(TrinketSlot.worn(fighting).is(trinket().getItem()), "the Trinket is not worn");
                     Restart.cleanly(server, disk -> before.set(reading(disk.crawl(server))), () -> {
                         CrawlAdapter.everyoneLeaves();
                         helper.assertTrue(before.get() instanceof SaveFormat.Reading.Whole, "no whole save: " + before.get());
@@ -138,6 +148,8 @@ final class RestartGameTests {
                     helper.assertValueEqual(inThePantry(back.get().get(0)), pantry.get(), "food in the pantry");
                     ServerPlayer fighter = back.get().get(1);
                     helper.assertValueEqual(fighter.level().dimension(), Floors.key(1), "Floor");
+                    helper.assertTrue(TrinketSlot.worn(fighter).is(trinket().getItem()), "the Trinket is gone");
+                    helper.assertTrue(fighter.getCooldowns().isOnCooldown(trinket()), "a restart ended a cooldown");
                     helper.assertTrue(around(arrival).contains(fighter.position()), "back at " + fighter.position() + ", not at " + arrival);
                     helper.assertTrue(back.get().get(2).isSpectator(), "a restart brought an eliminated Crawler back");
                     fighter.setPermanentlyInvulnerable(true);

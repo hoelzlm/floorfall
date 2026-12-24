@@ -15,18 +15,18 @@ public final class Rescues implements Saved<Rescues.Snapshot> {
         }
     }
 
-    private final ArmourSet set;
+    private final SetPower.Rescue power;
     private final Map<UUID, Long> readyAt = new HashMap<>();
 
-    public Rescues(ArmourSet set) {
-        this.set = set;
+    public Rescues(SetPower.Rescue power) {
+        this.power = power;
     }
 
     public boolean rescue(UUID crawler, int piecesWorn, long now) {
-        if (!set.isComplete(piecesWorn) || now < readyAt.getOrDefault(crawler, now)) {
+        if (!ArmourSet.isComplete(piecesWorn) || now < readyAt.getOrDefault(crawler, now)) {
             return false;
         }
-        readyAt.put(crawler, now + (long) set.rescueCooldownSeconds() * Clock.TICKS_PER_SECOND);
+        readyAt.put(crawler, now + (long) power.cooldownSeconds() * Clock.TICKS_PER_SECOND);
         return true;
     }
 

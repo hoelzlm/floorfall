@@ -2,3 +2,6 @@
 
 gold gear minecraft:netherite_sword weight=4 enchant=minecraft:sharpness:5
 radiant gear minecraft:netherite_boots weight=3 enchant=minecraft:protection:4
+
+gold gear minecraft:diamond_chestplate weight=2 enchant=crawlmode:hot_under_the_collar:1 enchant=minecraft:protection:3
+radiant gear minecraft:netherite_chestplate weight=2 enchant=crawlmode:hot_under_the_collar:2 enchant=minecraft:protection:4

@@ -1,0 +1,35 @@
+{
+  "description": {
+    "translate": "enchantment.crawlmode.job_security"
+  },
+  "supported_items": "#minecraft:enchantable/weapon",
+  "weight": 2,
+  "max_level": 2,
+  "min_cost": {
+    "base": 15,
+    "per_level_above_first": 15
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 15
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ],
+  "exclusive_set": "minecraft:mending",
+  "effects": {
+    "crawlmode:kill": [
+      {
+        "effect": {
+          "type": "crawlmode:mend",
+          "amount": {
+            "type": "minecraft:linear",
+            "base": 5.0,
+            "per_level_above_first": 4.0
+          }
+        }
+      }
+    ]
+  }
+}

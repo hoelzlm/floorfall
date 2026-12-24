@@ -1,5 +1,9 @@
 {
   "values": [
-    "crawlmode:stunt_double_leggings"
+    "crawlmode:stunt_double_leggings",
+    "crawlmode:marching_band_leggings",
+    "crawlmode:couch_potato_leggings",
+    "crawlmode:double_act_leggings",
+    "crawlmode:deep_end_leggings"
   ]
 }

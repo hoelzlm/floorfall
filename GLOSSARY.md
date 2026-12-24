@@ -303,7 +303,7 @@ The part The Understudy plays, taken from the rank of the monster it killed last
 _Avoid_: Form, mode
 
 **Explosive**:
-A thrown item spent on use that hurts monsters and its thrower. It never hurts another **Crawler** and never breaks a block.
+A thrown item spent on use that acts on monsters, and nearly always hurts its thrower too. It never hurts another **Crawler** and never breaks a block.
 _Avoid_: Bomb (for the whole group), grenade
 
 **Grudge**:
@@ -311,8 +311,15 @@ One stored hit of the **Signature Weapon** Grudgekeeper, kept on the weapon unti
 _Avoid_: Stack, charge
 
 **Armour Set**:
-Four pieces of armour that belong together and give their set effect only when all four are worn. The first is Stunt Double: less damage from the wearer's own **Explosives** and a **Rescue**.
-_Avoid_: Outfit, kit
+Four pieces of armour that belong together and give their power only when all four are worn. Stunt Double gives a **Rescue** and softens the wearer's own **Explosives**, Marching Band drums after a walk, Couch Potato protects who stands still, Double Act trades blows for Mana and **Spells** for harder blows, Deep End dives and bursts.
+_Avoid_: Suit, outfit
+
+**Trinket**:
+An item that works while it is worn in the one Trinket slot every **Crawler** has. Only one is ever worn, and a freshly worn one has to settle first.
+_Avoid_: Bauble, charm, accessory
+
+**Potion**:
+Something to drink that restores at once or changes the drinker for a while. All potions share one cooldown, and what one gives always ends before the next can be drunk.
 
 **Rescue**:
 Surviving a deadly blow with half a heart thanks to a full **Armour Set**, with a long cooldown that leaving the game does not reset but a new **Crawl** does. The collapse of a **Floor** cannot be survived this way.

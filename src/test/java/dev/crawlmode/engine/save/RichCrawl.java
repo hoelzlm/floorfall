@@ -16,6 +16,7 @@ import dev.crawlmode.engine.LootTables;
 import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.SafeRoomRules;
 import dev.crawlmode.engine.arms.Arsenal;
+import dev.crawlmode.engine.arms.SetPower;
 import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.audience.KillStyle;
 import dev.crawlmode.engine.boss.BossEncounter;
@@ -81,7 +82,7 @@ final class RichCrawl {
                 .withSpells(SpellRules.shipped())
                 .withAudience(AudienceRules.load(file("/data/crawlmode/audience/audience.txt")))
                 .withCallings(CallingRules.shipped())
-                .withArmourSet(arsenal.armour())
+                .withRescue(arsenal.power(SetPower.Rescue.class))
                 .withFeats(new FeatLog(arsenal))
                 .withNpcs(new NpcService(npcs, Tips.shipped(), ShopRules.shipped(npcs)))
                 .withPets(PetRules.shipped())
