@@ -1,4 +1,4 @@
-# See "How to fill a Floor" in ADR 0004.
+# See "How to fill a Floor" in docs/adr/0004.
 
 ability heal_allies_7 heal cooldown=140 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:entity.evoker.cast_spell
 ability rally_7 rally cooldown=240 windup=20 radius=12 effect=minecraft:speed:2:160 particle=minecraft:angry_villager sound=minecraft:entity.piglin_brute.angry

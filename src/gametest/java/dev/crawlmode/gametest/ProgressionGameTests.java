@@ -1,6 +1,7 @@
 package dev.crawlmode.gametest;
 
 import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.Stat;
 import dev.crawlmode.network.CharacterSheetPayload;
@@ -169,6 +170,7 @@ final class ProgressionGameTests {
                 })
                 .thenWaitUntil(() -> helper.assertTrue(staysOnFloorTwo.isSpectator(), "Floor 2 did not collapse"))
                 .thenExecute(() -> assertAttribute(helper, crawler, Attributes.ATTACK_DAMAGE, 1.6))
+                .thenExecute(() -> Crawls.visitFloor(crawler, FloorSpec.last().floor()))
                 .thenExecute(() -> Crawls.skipTimer(server, 10)).thenIdle(2)
                 .thenExecute(() -> Crawls.useStairwell(crawler))
                 .thenWaitUntil(() ->

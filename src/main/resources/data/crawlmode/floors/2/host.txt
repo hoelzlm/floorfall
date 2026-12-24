@@ -1,4 +1,4 @@
-# See "How to fill a Floor" in ADR 0004.
+# See "How to fill a Floor" in docs/adr/0004.
 
 arrival: Floor 2, contestant! The Works! Everything down here drips, rusts or bites, and the good ones do all three!
 

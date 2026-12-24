@@ -1,4 +1,4 @@
-# See "How to fill a Floor" in ADR 0004.
+# See "How to fill a Floor" in docs/adr/0004.
 
 boss.entrance.marble_goblins: The Goblin Warlord! That marble column was holding up my dressing room! When he lifts it, contestant, step ASIDE, never back!
 boss.entrance.marble_goblins: Make way for the Goblin Warlord! He stole a pillar and swings it straight down. Be somewhere to the left of that!

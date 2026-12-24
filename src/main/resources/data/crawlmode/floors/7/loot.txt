@@ -1,4 +1,4 @@
-# See "How to fill a Floor" in ADR 0004.
+# See "How to fill a Floor" in docs/adr/0004.
 
 gold gear minecraft:netherite_leggings weight=3 enchant=minecraft:protection:3
 radiant gear minecraft:netherite_chestplate weight=3 enchant=minecraft:protection:4

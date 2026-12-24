@@ -33,6 +33,10 @@ public final class Crawls {
         run(crawler.level().getServer().createCommandSourceStack().withEntity(crawler), "stairwell");
     }
 
+    static void visitFloor(ServerPlayer crawler, int floor) {
+        run(crawler.level().getServer().createCommandSourceStack().withEntity(crawler), "crawl floor " + floor);
+    }
+
     public static void walkIntoFactionArea(ServerPlayer crawler, int floor) {
         CellPos cell = layout(crawler.level().getServer(), FloorSpec.forFloor(floor).orElseThrow()).cells().stream()
                 .filter(candidate -> candidate.area() > 0 && candidate.template().role() == FloorTemplate.Role.ROOM

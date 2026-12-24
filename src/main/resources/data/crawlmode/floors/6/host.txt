@@ -1,4 +1,4 @@
-# See "How to fill a Floor" in ADR 0004.
+# See "How to fill a Floor" in docs/adr/0004.
 
 arrival: Floor 6! Lush, warm, fertile! Our gardeners were lovely people. The plants say so too!
 

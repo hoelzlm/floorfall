@@ -1,4 +1,4 @@
-# See "How to fill a Floor" in ADR 0004.
+# See "How to fill a Floor" in docs/adr/0004.
 
 stock madam_pica item=crawlmode:red_rescue count=3 price=170 left=4
 stock madam_pica item=crawlmode:blue_refill count=3 price=140 left=3

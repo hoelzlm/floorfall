@@ -1,4 +1,4 @@
-# See "How to fill a Floor" in ADR 0004.
+# See "How to fill a Floor" in docs/adr/0004.
 
 boss ghost_bandits_9 entity=crawlmode:hollow_king name="The Hollow King of Thieves" health=3200 damage=9 tier=gold reveals=true bar=blue signature=shell_game_9
 phase ghost_bandits_9 from=100 ability=shell_game_9 ability=kings_hand_9 ability=kings_coins_9

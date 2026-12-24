@@ -1,0 +1,4 @@
+# What a Crawler typically wears and which Level it has when it arrives on this Floor and later on it. See ADR 0004.
+
+arriving level=33 mainhand=minecraft:netherite_sword chest=minecraft:diamond_chestplate legs=minecraft:diamond_leggings head=minecraft:iron_helmet feet=minecraft:iron_boots enchant=mainhand:minecraft:sharpness:5 enchant=chest:minecraft:protection:3 enchant=legs:minecraft:protection:3
+later level=36 mainhand=minecraft:netherite_sword chest=minecraft:diamond_chestplate legs=minecraft:diamond_leggings head=minecraft:iron_helmet feet=minecraft:netherite_boots enchant=mainhand:minecraft:sharpness:5 enchant=chest:minecraft:protection:3 enchant=legs:minecraft:protection:3 enchant=feet:minecraft:protection:3

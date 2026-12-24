@@ -1,3 +1,3 @@
-# See "How to fill a Floor" in ADR 0004.
+# See "How to fill a Floor" in docs/adr/0004.
 
 green-fingers | reach.floor.6 | gold | Floor 6! Your fingers are green, contestant! Please have somebody look at that! Box!

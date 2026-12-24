@@ -1,4 +1,4 @@
-# See "How to fill a Floor" in ADR 0004.
+# See "How to fill a Floor" in docs/adr/0004.
 
 boss marble_goblins_4 entity=crawlmode:goblin_warlord name="Goblin Warlord" health=1610 damage=6 tier=gold reveals=true bar=green signature=column_drop_4
 phase marble_goblins_4 from=100 ability=column_drop_4 ability=warlord_sweep_4 ability=keg_toss_4

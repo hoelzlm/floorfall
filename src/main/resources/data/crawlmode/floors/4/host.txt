@@ -1,4 +1,4 @@
-# See "How to fill a Floor" in ADR 0004.
+# See "How to fill a Floor" in docs/adr/0004.
 
 arrival: Floor 4! Mind the gap, contestants! The trains stopped years ago. Whatever still runs down here is not a train!
 

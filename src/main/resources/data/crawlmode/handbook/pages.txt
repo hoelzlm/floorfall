@@ -104,6 +104,7 @@ page | A Small Friend
 Gold and radiant boxes may hold a {name item.crawlmode.pet_egg}. Use it, and a Boxling hatches.
 It follows, bites and grows with your Level. It never dies. Beaten, it shuts its lid and sulks for a minute.
 
+# floor-pages: here stand the pages of each Floor, from its handbook.txt.
 floor-pages
 
 page | If You Die | permanent alone

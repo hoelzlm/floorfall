@@ -1,3 +1,3 @@
-# See "How to fill a Floor" in ADR 0004.
+# See "How to fill a Floor" in docs/adr/0004.
 
 always | You have been here so long that I started to set out a second cup. Do not make it awkward.

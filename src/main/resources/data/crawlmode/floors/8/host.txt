@@ -1,4 +1,4 @@
-# See "How to fill a Floor" in ADR 0004.
+# See "How to fill a Floor" in docs/adr/0004.
 
 arrival: Floor 8! Lights, camera, and a complete lack of insurance! Nothing here is real, except the parts that hurt!
 

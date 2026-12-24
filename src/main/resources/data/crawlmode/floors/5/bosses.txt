@@ -1,4 +1,4 @@
-# See "How to fill a Floor" in ADR 0004.
+# See "How to fill a Floor" in docs/adr/0004.
 
 boss mash_grubs_5 entity=crawlmode:brood_mother name="Brood Mother" health=1584 damage=4 tier=gold bar=white signature=clutch_5
 phase mash_grubs_5 from=100 ability=clutch_5 ability=belly_flop_5 ability=brood_vomit_5

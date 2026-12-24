@@ -10,6 +10,4 @@ coins elite least=3 most=5
 coins shaman least=4 most=7
 coins boss least=24 most=36
 
-# floor <number> | factor on the coins dropped there
-
-# stock <trader> | what is sold, its full price and how many each Crawler can buy on one Floor
+# What is sold stands in shops.txt of each Floor, and the factor on its coins in floor.txt.

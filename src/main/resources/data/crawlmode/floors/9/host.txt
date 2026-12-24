@@ -1,4 +1,4 @@
-# See "How to fill a Floor" in ADR 0004.
+# See "How to fill a Floor" in docs/adr/0004.
 
 arrival: Floor 9! The Finale! One palace, one fire, one contestant, and the whole planet watching! Make it LOUD!
 

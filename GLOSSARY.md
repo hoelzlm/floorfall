@@ -127,7 +127,7 @@ The setting that makes the monsters of the **Crawl**, **Bosses** included, weake
 _Avoid_: Game mode, world difficulty (that is Minecraft's)
 
 **Level**:
-How far a **Crawler** has grown in this **Crawl**, from 1 to 30. Experience from kills, **Bosses**, descents and **Achievements** raises it, and every Level gives **Stat** points. It ends with the **Crawl** and is separate from vanilla experience levels.
+How far a **Crawler** has grown in this **Crawl**, from 1 to 60. Experience from kills, **Bosses**, descents and **Achievements** raises it, and every Level gives **Stat** points. It ends with the **Crawl** and is separate from vanilla experience levels.
 _Avoid_: Rank (that is a monster's), experience level
 
 **Stat**:

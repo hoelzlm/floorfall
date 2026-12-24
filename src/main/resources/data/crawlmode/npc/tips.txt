@@ -10,6 +10,7 @@ loot-box | You are carrying a Loot Box, boxes held: {boxes}. Open them in here, 
 pet-egg | That egg of yours is rattling. It wants out. Hold it and use it, then try to look like a good parent.
 stat-points | Unspent Stat points: {points}. They do nothing in your pocket. Open your Character Sheet and put them somewhere.
 pet-resting | Your Boxling is not dead. It has shut its lid and it is sulking. Give it a minute or two and it will be back at your heels.
+# floors: here stand the tips of each Floor, from its tips.txt.
 floors
 window-closed | The Stairwells open {minutes-until-window} from now. Until then: eat, level, loot, in whichever order keeps you alive.
 no-pet | You are travelling alone. It is allowed. It is just quieter.
