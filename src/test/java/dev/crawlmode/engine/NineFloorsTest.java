@@ -196,4 +196,12 @@ class NineFloorsTest {
         assertThrows(DataFormatException.class,
                 () -> LootTables.load(common, spec -> new DataFile("loot.txt", "jackpot from-floor " + spec.floor())));
     }
+
+    @Test
+    void theTwoBestTiersAreEarnedAndNeverTheLeastAFloorPays() {
+        for (FloorSpec spec : FloorSpec.ALL) {
+            assertTrue(spec.leastBox().compareTo(LootTier.RADIANT) <= 0, "Floor " + spec.floor() + " pays " + spec.leastBox());
+        }
+        assertEquals(LootTier.RADIANT, FloorSpec.last().leastBox());
+    }
 }

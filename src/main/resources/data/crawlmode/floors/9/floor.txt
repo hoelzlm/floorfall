@@ -7,5 +7,5 @@ levels | 53 | 58
 experience | 12.5
 coins | 9
 audience | 40
-least-box | gold
+least-box | radiant
 borrowed
