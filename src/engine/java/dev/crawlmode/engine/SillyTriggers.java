@@ -1,5 +1,6 @@
 package dev.crawlmode.engine;
 
+import dev.crawlmode.engine.save.Saved;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -76,12 +77,27 @@ public final class SillyTriggers {
         return trigger.equals(WASTED_BOX) || allTriggers().contains(trigger);
     }
 
-    public static final class Tally {
+    public static final class Tally implements Saved<Tally.Snapshot> {
+        public record Snapshot(Map<UUID, Map<String, Integer>> counts) {}
+
         private final Map<UUID, Map<String, Integer>> counts = new HashMap<>();
 
         public List<String> count(UUID crawler, String kind) {
             int n = counts.computeIfAbsent(crawler, c -> new HashMap<>()).merge(kind, 1, Integer::sum);
             return MILESTONES.getOrDefault(kind, List.of()).contains(n) ? List.of(kind + "." + n) : List.of();
+        }
+
+        @Override
+        public Snapshot snapshot() {
+            Map<UUID, Map<String, Integer>> copy = new HashMap<>();
+            counts.forEach((crawler, kinds) -> copy.put(crawler, Map.copyOf(kinds)));
+            return new Snapshot(copy);
+        }
+
+        @Override
+        public void restore(Snapshot snapshot) {
+            counts.clear();
+            snapshot.counts().forEach((crawler, kinds) -> counts.put(crawler, new HashMap<>(kinds)));
         }
     }
 }

@@ -46,7 +46,7 @@ public final class Targets {
         return Math.sqrt(entity.getBoundingBox().distanceToSqr(from));
     }
 
-    private static Vector point(Vec3 vec) {
+    public static Vector point(Vec3 vec) {
         return new Vector(vec.x, vec.y, vec.z);
     }
 

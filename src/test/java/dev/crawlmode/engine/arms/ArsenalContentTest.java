@@ -9,7 +9,10 @@ import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.faction.Factions;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -29,12 +32,12 @@ class ArsenalContentTest {
 
     private static List<String> usableItems() {
         return Stream.of(ARSENAL.weapons().stream().map(SignatureWeapon::id), ARSENAL.explosives().stream().map(Explosive::id),
-                ARSENAL.draughts().stream().map(Draught::id)).flatMap(ids -> ids).toList();
+                ARSENAL.draughts().stream().map(Draught::id), ARSENAL.trinkets().stream().map(Trinket::id)).flatMap(ids -> ids).toList();
     }
 
     private static List<String> allItems() {
-        return Stream.concat(usableItems().stream(), Stream.of("helmet", "chestplate", "leggings", "boots")
-                .map(piece -> ARSENAL.armour().id() + "_" + piece)).toList();
+        return Stream.concat(usableItems().stream(), ARSENAL.armour().stream().flatMap(set ->
+                Stream.of("helmet", "chestplate", "leggings", "boots").map(piece -> set.id() + "_" + piece))).toList();
     }
 
     @Test
@@ -42,6 +45,17 @@ class ArsenalContentTest {
         assertEquals(List.of(), allItems().stream().filter(id ->
                 Stream.of("items/" + id + ".json", "models/item/" + id + ".json", "textures/item/" + id + ".png")
                         .anyMatch(file -> resource("/assets/crawlmode/" + file).isEmpty())).toList());
+    }
+
+    @Test
+    void everySetIsSeenWhenWornAndSaysWhatItGives() {
+        String lang = resource("/assets/crawlmode/lang/en_us.json");
+
+        assertEquals(List.of(), ARSENAL.armour().stream().map(ArmourSet::id).filter(id ->
+                Stream.of("equipment/" + id + ".json", "textures/entity/equipment/humanoid/" + id + ".png",
+                        "textures/entity/equipment/humanoid_leggings/" + id + ".png")
+                        .anyMatch(file -> resource("/assets/crawlmode/" + file).isEmpty())
+                        || !lang.contains("\"tooltip.crawlmode.set." + id + "\"")).toList());
     }
 
     @Test
@@ -62,5 +76,25 @@ class ArsenalContentTest {
                 Stream.of(LootTier.values()).flatMap(tier -> loot.entries(tier).stream()).map(LootItem::id)).collect(Collectors.toSet());
 
         assertEquals(List.of(), allItems().stream().filter(id -> !found.contains("crawlmode:" + id)).toList());
+    }
+
+    private static List<String> enchantments() throws IOException, URISyntaxException {
+        Path folder = Path.of(ArsenalContentTest.class.getResource("/data/crawlmode/enchantment").toURI());
+        try (Stream<Path> files = Files.list(folder)) {
+            return files.map(file -> file.getFileName().toString().replace(".json", "")).sorted().toList();
+        }
+    }
+
+    @Test
+    void thirtyEnchantmentsAreExplainedAndCanBeFoundInALootBox() throws IOException, URISyntaxException {
+        String lang = resource("/assets/crawlmode/lang/en_us.json");
+        LootTables loot = LootTables.shipped();
+        Set<String> found = Stream.of(LootTier.values()).flatMap(tier -> loot.entries(tier).stream())
+                .flatMap(item -> item.enchants().keySet().stream()).collect(Collectors.toSet());
+
+        assertEquals(30, enchantments().size());
+        assertEquals(List.of(), enchantments().stream().filter(id -> !found.contains("crawlmode:" + id)
+                || !lang.contains("\"enchantment.crawlmode." + id + "\"")
+                || !lang.contains("\"enchantment.crawlmode." + id + ".desc\"")).toList());
     }
 }

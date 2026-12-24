@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crawlmode:deep_end"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crawlmode:deep_end"
+      }
+    ]
+  }
+}

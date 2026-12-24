@@ -60,6 +60,10 @@ page | Room Service
 Your chests keep things from Floor to Floor. The pot serves food, then needs a minute.
 {name entity.crawlmode.wick} gives advice, {name entity.crawlmode.madam_pica} takes coins. The door puts you back where you came in.
 
+page | Leaving the Show
+You may leave and come back. So may the server. While nobody plays, the Floor Timer waits.
+After a restart you stand where you entered the Floor. The dead stay dead. What you built or dropped is gone. Use your chests.
+
 page | Loot Boxes
 Achievements, Bosses and Sponsors pay in boxes: copper, silver, gold, radiant, and far below midnight and jackpot.
 Hold one and use it in your Safe Room. Anywhere else it goes pop, and so does your prize. Yes, even if you say please.
@@ -87,6 +91,11 @@ Nothing touches you while you choose. After a minute the Host picks. Do not let 
 page | Named Weapons
 Some weapons have a name and a trick. Swing them as usual, or use them for the trick, which then cools down.
 The item tells you what it does. Read that before the fight. Reading during the fight is a different show.
+
+page | Trinkets
+Wear a Trinket and it works by itself. You wear one. We had a contestant with two. Briefly.
+Use it to put it on. It settles for five seconds. Take it off on the Character Sheet.
+A full set of armour does something too.
 
 page | Things That Burst
 Use one to throw it. It hurts monsters and it hurts you. It spares other Crawlers and the Floor. Do not ask why you are the exception.

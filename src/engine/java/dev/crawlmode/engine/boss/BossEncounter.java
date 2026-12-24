@@ -6,6 +6,7 @@ import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.Gate;
 import dev.crawlmode.engine.floorgen.Stairwell;
+import dev.crawlmode.engine.save.Saved;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -14,7 +15,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-public final class BossEncounter {
+public final class BossEncounter implements Saved<BossEncounter.Snapshot> {
+    public record Snapshot(Set<String> dead) {
+        public Snapshot {
+            dead = Set.copyOf(dead);
+        }
+    }
+
     private final FloorLayout layout;
     private final FactionAreas areas;
     private final BossPlan plan;
@@ -64,5 +71,20 @@ public final class BossEncounter {
 
     public Set<Integer> reachableAreas() {
         return Reachability.areas(layout, areas, dead);
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        return new Snapshot(dead);
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        dead.clear();
+        revealed.clear();
+        for (String factionId : snapshot.dead()) {
+            dead.add(factionId);
+            plan.of(factionId).orElseThrow().reveals().ifPresent(revealed::add);
+        }
     }
 }

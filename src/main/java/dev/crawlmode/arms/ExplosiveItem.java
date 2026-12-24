@@ -2,10 +2,12 @@ package dev.crawlmode.arms;
 
 import dev.crawlmode.combat.Show;
 import dev.crawlmode.engine.arms.Explosive;
+import dev.crawlmode.engine.arms.Payload;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -38,6 +40,12 @@ final class ExplosiveItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (player instanceof ServerPlayer thrower && explosive.payload() instanceof Payload.Cue cue
+                && ThrownExplosive.waitingForTheCueOf(thrower) >= cue.most()) {
+            thrower.sendOverlayMessage(Component.translatable("message.crawlmode.enough_cues", cue.most()));
+            thrower.inventoryMenu.sendAllDataToRemote();
+            return InteractionResult.FAIL;
+        }
         if (level instanceof ServerLevel server) {
             Projectile.spawnProjectileFromRotation((l, owner, item) -> new ThrownExplosive(server, owner, item),
                     server, stack, player, THROW_LIFT_DEGREES, THROW_SPEED, 0.5F);
@@ -51,6 +59,7 @@ final class ExplosiveItem extends Item {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
             Consumer<Component> lines, TooltipFlag flag) {
         ArmsTooltip.describe(this, explosive.figures(), lines);
-        lines.accept(Component.translatable("tooltip.crawlmode.own_blast").withStyle(ChatFormatting.RED));
+        lines.accept(explosive.selfShare() > 0 ? Component.translatable("tooltip.crawlmode.own_blast").withStyle(ChatFormatting.RED)
+                : Component.translatable("tooltip.crawlmode.no_own_blast").withStyle(ChatFormatting.BLUE));
     }
 }

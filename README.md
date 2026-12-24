@@ -35,7 +35,7 @@ You need Minecraft **26.3**, NeoForge **26.3.0.118** or newer for 26.3, and the 
 4. Start the server with `./run.sh` (Windows: `run.bat`). The first start stops and asks you to read the [Minecraft EULA](https://aka.ms/MinecraftEULA). If you accept it, set `eula=true` in `eula.txt` and start again.
 5. Every player installs the mod as above and joins.
 
-A restart of the server, or leaving a single-player world, ends a running Crawl. The next start begins a new one with a new countdown. Plan to finish in one sitting: nine Floors of up to 45 minutes each.
+You do not have to finish in one sitting. A restart of the server, or leaving a single-player world, stops the Crawl, and the next start goes on where it was: your Floor, the time left, your Level, Spells and Safe Room chests. You stand at the arrival of your Floor again; dead monsters and Bosses stay dead, but blocks you placed on a Floor and items lying there are gone. An update of the mod ends a running Crawl.
 
 ## How to play
 

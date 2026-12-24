@@ -2,7 +2,9 @@ package dev.crawlmode.arms;
 
 import dev.crawlmode.combat.Show;
 import dev.crawlmode.engine.arms.ArmourSet;
+import dev.crawlmode.engine.arms.SetPower;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
@@ -27,28 +29,31 @@ import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 
-final class StuntDouble {
-    private static final ArmourSet SET = Arms.ARSENAL.armour();
+final class ArmourSets {
     private static final int ENCHANTABILITY = 14;
     private static final float TOUGHNESS = 1.5F;
 
-    private StuntDouble() {}
+    private ArmourSets() {}
 
-    static ArmorMaterial material() {
-        return new ArmorMaterial(SET.durability(),
-                Map.of(ArmorType.HELMET, SET.helmet(), ArmorType.CHESTPLATE, SET.chestplate(),
-                        ArmorType.LEGGINGS, SET.leggings(), ArmorType.BOOTS, SET.boots()),
+    static ArmorMaterial material(ArmourSet set) {
+        return new ArmorMaterial(set.durability(),
+                Map.of(ArmorType.HELMET, set.helmet(), ArmorType.CHESTPLATE, set.chestplate(),
+                        ArmorType.LEGGINGS, set.leggings(), ArmorType.BOOTS, set.boots()),
                 ENCHANTABILITY, SoundEvents.ARMOR_EQUIP_LEATHER, TOUGHNESS, 0, ItemTags.REPAIRS_LEATHER_ARMOR,
-                ResourceKey.create(EquipmentAssets.ROOT_ID, Arms.id(SET.id())));
+                ResourceKey.create(EquipmentAssets.ROOT_ID, Arms.id(set.id())));
     }
 
-    static int piecesWorn(LivingEntity wearer) {
+    static int piecesWorn(LivingEntity wearer, Class<? extends SetPower> power) {
         return (int) Stream.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)
-                .filter(slot -> wearer.getItemBySlot(slot).getItem() instanceof Piece).count();
+                .filter(slot -> wearer.getItemBySlot(slot).getItem() instanceof Piece piece && power.isInstance(piece.set.power())).count();
+    }
+
+    static <T extends SetPower> Optional<T> powerOf(LivingEntity wearer, Class<T> power) {
+        return ArmourSet.isComplete(piecesWorn(wearer, power)) ? Optional.of(Arms.ARSENAL.power(power)) : Optional.empty();
     }
 
     static double ownBlast(LivingEntity thrower, double damage) {
-        return SET.ownBlast(damage, piecesWorn(thrower));
+        return powerOf(thrower, SetPower.Rescue.class).map(rescue -> rescue.ownBlast(damage)).orElse(damage);
     }
 
     static void register(BiPredicate<UUID, Integer> rescue) {
@@ -58,7 +63,7 @@ final class StuntDouble {
                 return;
             }
             float life = crawler.getHealth() + crawler.getAbsorptionAmount();
-            if (event.getNewDamage() >= life && rescue.test(crawler.getUUID(), piecesWorn(crawler))) {
+            if (event.getNewDamage() >= life && rescue.test(crawler.getUUID(), piecesWorn(crawler, SetPower.Rescue.class))) {
                 event.setNewDamage(Math.max(0, life - 1));
                 Show.puff(crawler.level(), ParticleTypes.TOTEM_OF_UNDYING, crawler.getBoundingBox().getCenter(), 60, 0.4, 0.4);
                 Show.sound(crawler, SoundEvents.TOTEM_USE, 1.0F, 1.2F);
@@ -68,14 +73,17 @@ final class StuntDouble {
     }
 
     static final class Piece extends Item {
-        Piece(ArmorType type, Item.Properties properties) {
-            super(properties.humanoidArmor(material(), type).rarity(Rarity.EPIC));
+        private final ArmourSet set;
+
+        Piece(ArmourSet set, ArmorType type, Item.Properties properties) {
+            super(properties.humanoidArmor(material(set), type).rarity(Rarity.EPIC));
+            this.set = set;
         }
 
         @Override
         public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
                 Consumer<Component> lines, TooltipFlag flag) {
-            ArmsTooltip.set(this, SET, lines);
+            ArmsTooltip.set(this, set, lines);
         }
     }
 }

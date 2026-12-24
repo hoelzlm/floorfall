@@ -205,3 +205,113 @@ gold gear crawlmode:cardboard_colleague_tome weight=1
 gold gear crawlmode:open_season_tome weight=1
 radiant gear crawlmode:long_story_tome weight=1
 radiant gear crawlmode:cardboard_colleague_tome weight=1
+
+# More explosives, potions and Trinkets, one block for all tiers. The armour sets join on Floors 2 to 5.
+copper gear crawlmode:plus_one weight=1 count=2
+copper gear crawlmode:flash_photography weight=1 count=2
+copper gear crawlmode:short_drink weight=1
+copper gear crawlmode:wallflower weight=1
+copper gear crawlmode:magnetic_personality weight=1
+copper gear crawlmode:squeaky_toy weight=1
+silver gear crawlmode:plus_one weight=1 count=3
+silver gear crawlmode:rolling_stock weight=1 count=3
+silver gear crawlmode:extended_family weight=1 count=2
+silver gear crawlmode:group_therapy weight=1 count=3
+silver gear crawlmode:eager_intern weight=1 count=3
+silver gear crawlmode:liquid_courage weight=1 count=2
+silver gear crawlmode:spicy_regret weight=1 count=2
+silver gear crawlmode:triple_espresso weight=1 count=2
+silver gear crawlmode:magnetic_personality weight=1
+silver gear crawlmode:catchers_mitt weight=1
+silver gear crawlmode:banana_stand weight=1
+silver gear crawlmode:extended_warranty weight=1
+silver gear crawlmode:squeaky_toy weight=1
+gold gear crawlmode:on_my_cue weight=1 count=4
+gold gear crawlmode:prop_department weight=1 count=4
+gold gear crawlmode:tip_jar weight=1 count=4
+gold gear crawlmode:gas_leak weight=1 count=4
+gold gear crawlmode:extended_family weight=1 count=5
+gold gear crawlmode:stone_cold_sober weight=1 count=3
+gold gear crawlmode:wallflower weight=1 count=3
+gold gear crawlmode:rear_view_mirror weight=1
+gold gear crawlmode:treat_pouch weight=1
+gold gear crawlmode:crazy_straw weight=1
+gold gear crawlmode:overtime_card weight=1
+gold gear crawlmode:insurance_policy weight=1
+gold gear crawlmode:pogo_spring weight=1
+radiant gear crawlmode:gas_leak weight=1 count=8
+radiant gear crawlmode:on_my_cue weight=1 count=8
+radiant gear crawlmode:eager_intern weight=1 count=8
+radiant gear crawlmode:perfect_record weight=1
+radiant gear crawlmode:overtime_card weight=1
+radiant gear crawlmode:insurance_policy weight=1
+radiant gear crawlmode:pogo_spring weight=1
+radiant gear crawlmode:rear_view_mirror weight=1
+midnight gear crawlmode:gas_leak weight=1 count=10
+midnight gear crawlmode:on_my_cue weight=1 count=10
+midnight gear crawlmode:tip_jar weight=1 count=10
+midnight gear crawlmode:stone_cold_sober weight=1 count=5
+midnight gear crawlmode:liquid_courage weight=1 count=5
+midnight gear crawlmode:perfect_record weight=1
+midnight gear crawlmode:overtime_card weight=1
+midnight gear crawlmode:insurance_policy weight=1
+midnight gear crawlmode:pogo_spring weight=1
+midnight gear crawlmode:treat_pouch weight=1
+midnight gear crawlmode:rear_view_mirror weight=1
+midnight gear crawlmode:double_act_helmet weight=1 enchant=minecraft:protection:4
+midnight gear crawlmode:double_act_chestplate weight=1 enchant=minecraft:protection:4
+midnight gear crawlmode:double_act_leggings weight=1 enchant=minecraft:protection:4
+midnight gear crawlmode:double_act_boots weight=1 enchant=minecraft:protection:4
+midnight gear crawlmode:deep_end_helmet weight=1 enchant=minecraft:protection:4
+midnight gear crawlmode:deep_end_chestplate weight=1 enchant=minecraft:protection:4
+midnight gear crawlmode:deep_end_leggings weight=1 enchant=minecraft:protection:4
+midnight gear crawlmode:deep_end_boots weight=1 enchant=minecraft:protection:4
+jackpot gear crawlmode:gas_leak weight=1 count=14
+jackpot gear crawlmode:on_my_cue weight=1 count=14
+jackpot gear crawlmode:tip_jar weight=1 count=14
+jackpot gear crawlmode:stone_cold_sober weight=1 count=7
+jackpot gear crawlmode:liquid_courage weight=1 count=7
+jackpot gear crawlmode:perfect_record weight=1
+jackpot gear crawlmode:overtime_card weight=1
+jackpot gear crawlmode:insurance_policy weight=1
+jackpot gear crawlmode:pogo_spring weight=1
+jackpot gear crawlmode:treat_pouch weight=1
+jackpot gear crawlmode:rear_view_mirror weight=1
+jackpot gear crawlmode:double_act_helmet weight=1 enchant=minecraft:protection:4 enchant=minecraft:unbreaking:3
+jackpot gear crawlmode:double_act_chestplate weight=1 enchant=minecraft:protection:4 enchant=minecraft:unbreaking:3
+jackpot gear crawlmode:double_act_leggings weight=1 enchant=minecraft:protection:4 enchant=minecraft:unbreaking:3
+jackpot gear crawlmode:double_act_boots weight=1 enchant=minecraft:protection:4 enchant=minecraft:unbreaking:3
+jackpot gear crawlmode:deep_end_helmet weight=1 enchant=minecraft:protection:4 enchant=minecraft:unbreaking:3
+jackpot gear crawlmode:deep_end_chestplate weight=1 enchant=minecraft:protection:4 enchant=minecraft:unbreaking:3
+jackpot gear crawlmode:deep_end_leggings weight=1 enchant=minecraft:protection:4 enchant=minecraft:unbreaking:3
+jackpot gear crawlmode:deep_end_boots weight=1 enchant=minecraft:protection:4 enchant=minecraft:unbreaking:3
+
+# More Crawl Enchantments, one block for all tiers. Splash Zone joins on Floor 5, Hot Under the Collar on Floor 9.
+copper gear minecraft:stone_sword weight=1 enchant=crawlmode:low_blow:1
+copper gear minecraft:stone_axe weight=1 enchant=crawlmode:opening_night:1
+copper gear minecraft:leather_leggings weight=1 enchant=crawlmode:elbow_room:1
+copper gear minecraft:bow weight=1 enchant=crawlmode:front_row:1
+silver gear minecraft:iron_sword weight=1 enchant=crawlmode:arms_length:1 enchant=crawlmode:slow_clap:1
+silver gear minecraft:iron_axe weight=1 enchant=crawlmode:job_security:1
+silver gear minecraft:iron_helmet weight=1 enchant=crawlmode:applause:1
+silver gear minecraft:iron_leggings weight=1 enchant=crawlmode:duck_and_cover:1
+silver gear minecraft:iron_boots weight=1 enchant=crawlmode:step_it_up:1
+silver gear minecraft:bow weight=1 enchant=crawlmode:confetti:1
+gold gear minecraft:diamond_sword weight=1 enchant=crawlmode:on_a_roll:1 enchant=crawlmode:low_blow:2
+gold gear minecraft:diamond_axe weight=1 enchant=crawlmode:opening_night:2 enchant=crawlmode:job_security:2
+gold gear minecraft:diamond_helmet weight=1 enchant=crawlmode:applause:2 enchant=minecraft:protection:2
+gold gear minecraft:diamond_chestplate weight=1 enchant=crawlmode:show_must_go_on:2 enchant=minecraft:protection:2
+gold gear minecraft:diamond_leggings weight=1 enchant=crawlmode:elbow_room:2 enchant=crawlmode:duck_and_cover:2
+gold gear minecraft:diamond_boots weight=1 enchant=crawlmode:step_it_up:1 enchant=minecraft:feather_falling:2
+gold gear minecraft:crossbow weight=1 enchant=crawlmode:confetti:2 enchant=crawlmode:front_row:2
+radiant gear minecraft:netherite_sword weight=1 enchant=crawlmode:arms_length:2 enchant=crawlmode:on_a_roll:2
+radiant gear minecraft:netherite_axe weight=1 enchant=crawlmode:slow_clap:3 enchant=crawlmode:low_blow:2
+radiant gear minecraft:netherite_chestplate weight=1 enchant=crawlmode:show_must_go_on:3 enchant=minecraft:protection:4
+radiant gear minecraft:netherite_boots weight=1 enchant=crawlmode:step_it_up:1 enchant=crawlmode:exit_strategy:2
+radiant gear minecraft:bow weight=1 enchant=crawlmode:confetti:3 enchant=crawlmode:bottomless:2
+midnight gear minecraft:netherite_sword weight=1 enchant=crawlmode:opening_night:3 enchant=crawlmode:on_a_roll:2 enchant=minecraft:sharpness:5
+midnight gear minecraft:netherite_leggings weight=1 enchant=crawlmode:elbow_room:2 enchant=crawlmode:duck_and_cover:3 enchant=minecraft:protection:4
+midnight gear minecraft:crossbow weight=1 enchant=crawlmode:confetti:3 enchant=crawlmode:seeking:2 enchant=minecraft:quick_charge:3
+jackpot gear minecraft:netherite_sword weight=1 enchant=crawlmode:arms_length:2 enchant=crawlmode:on_a_roll:2 enchant=crawlmode:job_security:2 enchant=minecraft:sharpness:5
+jackpot gear minecraft:netherite_helmet weight=1 enchant=crawlmode:applause:2 enchant=crawlmode:house_lights:1 enchant=minecraft:protection:4
+jackpot gear minecraft:bow weight=1 enchant=crawlmode:confetti:3 enchant=crawlmode:front_row:3 enchant=crawlmode:bottomless:3 enchant=minecraft:power:5
