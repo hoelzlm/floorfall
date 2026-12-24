@@ -271,6 +271,10 @@ final class SparringBout {
                 continue;
             }
             Vec3 off = crawler.position().subtract(enemy.position()).multiply(1, 0, 1);
+            Optional<Vec3> hothouse = HothouseManners.answer(crawler, enemy, off);
+            if (hothouse.isPresent()) {
+                return hothouse;
+            }
             switch (act.orElseThrow()) {
                 case SLAM, DETONATE, WHIRL, TOSS, JET, RIPPLE -> {
                     if (off.length() < SAFE_DISTANCE) {

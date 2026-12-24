@@ -124,10 +124,14 @@ public final class AbilityMissile extends ThrowableProjectile {
                 victim.damageCooldownTime = 0;
             }
             DamageSource source = damageSources().mobProjectile(this, owner);
+            if (ability.kind() == AbilityKind.HOTHOUSE_SCENT) {
+                if (owner instanceof Mob sprayer && victim.hurtServer(level, source, (float) ability.damage())) {
+                    Scent.spray(level, sprayer, victim, ability);
+                }
+                return;
+            }
             boolean hurt = AbilityStrikes.hurt(level, owner, victim, source, ability, ability.damage());
-            if (hurt && ability.kind() == AbilityKind.HOTHOUSE_SCENT && owner instanceof Mob sprayer) {
-                Scent.spray(level, sprayer, victim, ability);
-            } else if (hurt && ability.kind() == AbilityKind.GRASP) {
+            if (hurt && ability.kind() == AbilityKind.GRASP) {
                 GraspingHand.pull(owner, victim);
             } else if (hurt && isRoped()) {
                 double pull = Math.min(HARDEST_PULL, victim.distanceTo(owner) * PULL_PER_BLOCK);
