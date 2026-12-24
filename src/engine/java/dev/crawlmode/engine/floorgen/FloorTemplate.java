@@ -69,9 +69,13 @@ public final class FloorTemplate {
     private final Marker marker;
     private final List<Marker> seals;
     private final Map<Furniture, List<Marker>> furniture;
+    private final Headers headers;
+
+    private record Headers(int walls, boolean turns, Track track) {}
 
     private FloorTemplate(String name, Role role, int height, Map<Character, String> palette, char[][][] grid, Marker marker,
-            List<Marker> seals, Map<Furniture, List<Marker>> furniture) {
+            List<Marker> seals, Map<Furniture, List<Marker>> furniture, Headers headers) {
+        this.headers = headers;
         this.name = name;
         this.role = role;
         this.height = height;
@@ -92,6 +96,24 @@ public final class FloorTemplate {
 
     public int height() {
         return height;
+    }
+
+    public Optional<Track> track() {
+        return Optional.ofNullable(headers.track());
+    }
+
+    public FloorTemplate lyingAlong(Set<Side> open) {
+        boolean across = open.contains(Side.NORTH) && open.contains(Side.SOUTH) && !(open.contains(Side.WEST) && open.contains(Side.EAST));
+        return headers.turns() && across ? turned() : this;
+    }
+
+    private FloorTemplate turned() {
+        Map<Character, String> blocks = new HashMap<>();
+        palette.forEach((symbol, block) -> blocks.put(symbol, QuarterTurn.of(block)));
+        Map<Furniture, List<Marker>> places = new EnumMap<>(Furniture.class);
+        furniture.forEach((kind, found) -> places.put(kind, QuarterTurn.of(found)));
+        return new FloorTemplate(name, role, height, Map.copyOf(blocks), QuarterTurn.of(grid), marker, seals, Map.copyOf(places),
+                new Headers(headers.walls(), false, headers.track() == null ? null : headers.track().turned()));
     }
 
     public Optional<Marker> stairwellMarker() {
@@ -148,7 +170,7 @@ public final class FloorTemplate {
     }
 
     private boolean walledOff(int x, int y, int z, Set<Side> open) {
-        return role == Role.VILLAGE && y > 0 && y <= VILLAGE_WALL
+        return role == Role.VILLAGE && y > 0 && y <= headers.walls()
                 && (z == 0 && !open.contains(Side.NORTH) || z == SIZE - 1 && !open.contains(Side.SOUTH)
                 || x == 0 && !open.contains(Side.WEST) || x == SIZE - 1 && !open.contains(Side.EAST));
     }
@@ -170,6 +192,9 @@ public final class FloorTemplate {
         String[] lines = text.split("\\R");
         char[][][] grid = null;
         Marker marker = null;
+        int walls = VILLAGE_WALL;
+        boolean turns = false;
+        Track track = null;
         List<Marker> seals = new ArrayList<>();
         List<Marker> cells = new ArrayList<>();
         List<Furniture> kinds = new ArrayList<>();
@@ -190,6 +215,12 @@ public final class FloorTemplate {
                         throw new FloorTemplateFormatException("Height must be positive");
                     }
                     grid = new char[height][SIZE][SIZE];
+                }
+                case "walls" -> walls = Integer.parseInt(need(parts, 2, line)[1]);
+                case "turns" -> turns = true;
+                case "track" -> {
+                    need(parts, 3, line);
+                    track = new Track(Side.EAST, Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
                 }
                 case "palette" -> {
                     need(parts, 3, line);
@@ -273,6 +304,9 @@ public final class FloorTemplate {
         if (role != Role.STAIRWELL_ROOM && !seals.isEmpty()) {
             throw new FloorTemplateFormatException("Only stairwell rooms may have a seal: " + name);
         }
+        if (track != null && role != Role.ROOM && role != Role.CORRIDOR || turns && role == Role.STAIRWELL_ROOM) {
+            throw new FloorTemplateFormatException("Only rooms and corridors have a track, and stairwell rooms do not turn: " + name);
+        }
         Map<Furniture, List<Marker>> furniture = new EnumMap<>(Furniture.class);
         for (char reserved : palette.keySet()) {
             if (Furniture.marks(reserved, role)) {
@@ -291,7 +325,8 @@ public final class FloorTemplate {
                 throw new FloorTemplateFormatException(name + " needs " + required + " " + kind + " marker(s), found " + found);
             }
         }
-        return new FloorTemplate(name, role, height, Map.copyOf(palette), grid, marker, List.copyOf(seals), Map.copyOf(furniture));
+        return new FloorTemplate(name, role, height, Map.copyOf(palette), grid, marker, List.copyOf(seals), Map.copyOf(furniture),
+                new Headers(walls, turns, track));
     }
 
     private static String[] need(String[] parts, int count, String line) {
