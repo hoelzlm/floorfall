@@ -1,0 +1,3 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+always | Traders bring better things the deeper you go. They also carry a bigger purse. Coincidence, they say.

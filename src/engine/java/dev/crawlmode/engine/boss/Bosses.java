@@ -4,26 +4,28 @@ import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.faction.Ability;
-import dev.crawlmode.engine.faction.AbilityKind;
 import dev.crawlmode.engine.faction.Faction;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.GearSlot;
 import dev.crawlmode.engine.faction.OptionLine;
+import dev.crawlmode.engine.floorgen.FloorFile;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 public final class Bosses {
     public static final String MOB_TAG = "crawlmode_boss:";
     public static final String RANK_KEY = "boss";
     public static final int SHORTEST_SIGNATURE_WINDUP = 20;
+    public static final LootTier LEAST_TIER = LootTier.GOLD;
     private static final int FEWEST_PHASES = 2;
     private static final Set<String> BOSS_OPTIONS = Set.of("entity", "name", "health", "damage", "tier", "reveals", "bar",
             "signature", "mainhand", "offhand", "head", "chest", "legs", "feet");
@@ -35,18 +37,26 @@ public final class Bosses {
         this.byFaction = byFaction;
     }
 
+    public static Bosses shipped(Factions factions) {
+        return load(FloorFile.BOSSES.ofEveryFloor(), factions);
+    }
+
     public static Bosses load(Reader reader, Factions factions) {
+        return load(List.of(DataFile.of("bosses", reader)), factions);
+    }
+
+    private static Bosses load(List<DataFile> files, Factions factions) {
         Map<String, BossDef> defs = new LinkedHashMap<>();
-        DataFile.of("bosses", reader).forEachLine(line -> parseLine(OptionLine.parse(line), factions, defs));
+        files.forEach(file -> file.forEachLine(line -> parseLine(OptionLine.parse(line), factions, defs)));
         requireABossPerFaction(defs, factions);
         defs.values().forEach(Bosses::requirePhases);
-        requireOwnSignatures(defs.values());
+        requireOwnSignatures(List.copyOf(defs.values()), factions);
         return new Bosses(Collections.unmodifiableMap(defs));
     }
 
     private static void parseLine(OptionLine line, Factions factions, Map<String, BossDef> defs) {
         if (line.tokens().size() < 2) {
-            throw new DataFormatException("expected 'boss <faction> ...' or 'phase <faction> ...'");
+            throw new DataFormatException("expected 'boss', 'phase' or 'trophy' and a faction");
         }
         String factionId = line.tokens().get(1);
         if (factions.faction(factionId) == null) {
@@ -65,6 +75,13 @@ public final class Bosses {
                 }
                 defs.put(factionId, withPhase(boss, parsePhase(line, factions)));
             }
+            case "trophy" -> {
+                BossDef boss = defs.get(factionId);
+                if (boss == null) {
+                    throw new DataFormatException("a trophy of '" + factionId + "' needs its 'boss' line above");
+                }
+                defs.put(factionId, withTrophy(boss, line.tokens()));
+            }
             default -> throw new DataFormatException("unknown line type '" + line.tokens().getFirst() + "'");
         }
     }
@@ -78,8 +95,8 @@ public final class Bosses {
         } catch (IllegalArgumentException e) {
             throw new DataFormatException("unknown tier '" + options.text("tier") + "'");
         }
-        if (tier != LootTier.GOLD && tier != LootTier.RADIANT) {
-            throw new DataFormatException("a boss rewards a gold or radiant Loot Box");
+        if (tier.compareTo(LEAST_TIER) < 0) {
+            throw new DataFormatException("a boss rewards a " + LEAST_TIER.key() + " Loot Box or better");
         }
         Map<GearSlot, String> gear = new EnumMap<>(GearSlot.class);
         for (GearSlot slot : GearSlot.values()) {
@@ -94,7 +111,7 @@ public final class Bosses {
         }
         return new BossDef(factionId, options.id("entity"), options.text("name"), options.count("health"), options.count("damage"),
                 tier, options.has("reveals") && options.flag("reveals"), BossBar.parse(options.text("bar")), signature, List.of(),
-                Map.copyOf(gear));
+                Map.copyOf(gear), List.of());
     }
 
     private static BossPhase parsePhase(OptionLine line, Factions factions) {
@@ -125,7 +142,20 @@ public final class Bosses {
         List<BossPhase> phases = new ArrayList<>(boss.phases());
         phases.add(phase);
         return new BossDef(boss.factionId(), boss.entity(), boss.name(), boss.health(), boss.damage(), boss.tier(),
-                boss.revealsStairwell(), boss.bar(), boss.signature(), List.copyOf(phases), boss.gear());
+                boss.revealsStairwell(), boss.bar(), boss.signature(), List.copyOf(phases), boss.gear(), boss.trophies());
+    }
+
+    private static BossDef withTrophy(BossDef boss, List<String> tokens) {
+        if (tokens.size() != 3) {
+            throw new DataFormatException("expected 'trophy <faction> <item>'");
+        }
+        String item = tokens.get(2);
+        if (boss.trophies().contains(item)) {
+            throw new DataFormatException("'" + item + "' is a trophy already");
+        }
+        List<String> trophies = Stream.concat(boss.trophies().stream(), Stream.of(item)).toList();
+        return new BossDef(boss.factionId(), boss.entity(), boss.name(), boss.health(), boss.damage(), boss.tier(),
+                boss.revealsStairwell(), boss.bar(), boss.signature(), boss.phases(), boss.gear(), trophies);
     }
 
     private static void requirePhases(BossDef boss) {
@@ -146,20 +176,33 @@ public final class Bosses {
         }
     }
 
-    private static void requireOwnSignatures(Iterable<BossDef> bosses) {
-        Map<AbilityKind, String> owners = new HashMap<>();
+    private static void requireOwnSignatures(List<BossDef> bosses, Factions factions) {
         for (BossDef boss : bosses) {
-            String other = owners.put(boss.signature().kind(), boss.factionId());
-            if (other != null) {
-                throw new DataFormatException(boss.factionId() + ": shares its signature attack with " + other);
+            for (BossDef other : bosses) {
+                if (boss == other || !areCompared(floorOf(boss, factions), floorOf(other, factions))) {
+                    continue;
+                }
+                if (boss.signature().kind() == other.signature().kind()) {
+                    throw new DataFormatException(boss.factionId() + ": shares its signature attack with " + other.factionId());
+                }
+                if (boss.phases().stream().flatMap(phase -> phase.attacks().stream())
+                        .anyMatch(attack -> attack.kind() == other.signature().kind())) {
+                    throw new DataFormatException(boss.factionId() + ": uses the signature attack of " + other.factionId());
+                }
             }
         }
-        for (BossDef boss : bosses) {
-            boss.phases().stream().flatMap(phase -> phase.attacks().stream()).map(Ability::kind)
-                    .filter(kind -> !owners.getOrDefault(kind, boss.factionId()).equals(boss.factionId())).findFirst().ifPresent(kind -> {
-                        throw new DataFormatException(boss.factionId() + ": uses the signature attack of " + owners.get(kind));
-                    });
-        }
+    }
+
+    private static int floorOf(BossDef boss, Factions factions) {
+        return factions.faction(boss.factionId()).floor();
+    }
+
+    private static boolean areCompared(int floor, int other) {
+        return floor == other || !borrows(floor) && !borrows(other);
+    }
+
+    private static boolean borrows(int floor) {
+        return FloorSpec.forFloor(floor).filter(FloorSpec::borrowed).isPresent();
     }
 
     private static void requireABossPerFaction(Map<String, BossDef> defs, Factions factions) {

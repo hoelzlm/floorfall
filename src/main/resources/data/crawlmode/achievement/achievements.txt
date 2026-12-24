@@ -2,7 +2,7 @@
 # Add an entry here to add an Achievement; no code needed for existing triggers.
 # Triggers: kill.grunt, kill.elite, kill.shaman, kill.boss, reach.stairwell,
 #           Silly triggers (death.*, kill.*, eat.*, jump.N, kill.any.N) come from SillyTriggers.
-#           reach.descent-window, death.fall, lootbox.poof, crawl.won.
+#           reach.floor.<number>, kill.boss.<faction>, reach.descent-window, death.fall, lootbox.poof, crawl.won.
 # Counted triggers end in the number they need, any number from 1: level.N, spells.known.N, spells.rank.N,
 #           kill.signature.N (different Signature Weapons killed with), kill.explosion.N, hurt.own-blast.N (survived),
 #           viewers.N, crates.opened.N, kill.boss.N, calling.begun.1, goods.bought.N, coins.spent.N, pet.hatched.N, pet.rests.N.
@@ -50,7 +50,8 @@ wasted-box | lootbox.poof | copper | You right-clicked a Loot Box in the open! I
 # --- Bosses, the Calling and the way out ---
 
 boss-hat-trick | kill.boss.3 | silver | THREE Bosses! Somewhere a very large vacancy has just been advertised! Three, in fact! Box!
-clean-sweep | kill.boss.9 | radiant | ALL NINE BOSSES! There is nobody left to manage this dungeon, contestant! I had to answer the phone myself!
+clean-sweep | kill.boss.9 | radiant | NINE Bosses! The board of directors is down to a quorum, contestant! I had to answer the phone myself!
+empty-throne-room | kill.boss.18 | radiant | EIGHTEEN Bosses! We are running out of dressing rooms to clear! Please, contestant, think of the catering!
 career-change | calling.begun.1 | copper | You have a Calling! Your mother can finally tell the neighbours what you do! Perhaps not in detail! Box!
 roll-credits | crawl.won | radiant | You WON the Crawl! Here is the last box. It opens in a Safe Room only, and yours is gone. Frame it!
 
@@ -59,6 +60,8 @@ roll-credits | crawl.won | radiant | You WON the Crawl! Here is the last box. It
 growing-pains | level.5 | copper | Level 5! You have outgrown your first obituary, so we are writing a longer one! Box!
 double-digits | level.10 | silver | Level 10! Two whole digits! The monsters have started to whisper your name, mostly wrong!
 main-attraction | level.20 | gold | Level 20! You are no longer the warm-up act, contestant! Gold for the main attraction!
+season-regular | level.35 | gold | Level 35! You are in the opening credits now, contestant! Your name is spelled wrong, but it is THERE!
+living-legend | level.50 | radiant | Level 50! We had to order a bigger poster! And a bigger ambulance, for whoever meets you next!
 
 # --- Spells ---
 
@@ -82,6 +85,7 @@ self-delivery | hurt.own-blast.1 | copper | You threw it, you forgot it, you met
 
 household-name | viewers.100000 | silver | One hundred thousand viewers! There is a sandwich named after you, and it is terrible!
 prime-time | viewers.1000000 | gold | A MILLION viewers! Somebody moved the news for you, contestant! The news!
+everybody-watches | viewers.5000000 | radiant | FIVE million viewers! Whole streets are empty tonight! Well. More empty!
 free-sample | crates.opened.1 | copper | Your first Sponsor Crate! You have sold out, and it took no time at all! I am so proud!
 
 # --- Trading ---

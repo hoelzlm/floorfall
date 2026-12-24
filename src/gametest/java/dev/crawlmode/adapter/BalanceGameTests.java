@@ -41,11 +41,12 @@ final class BalanceGameTests {
     private static final int MAX_TICKS = SparringBout.TIME_LIMIT * 4;
     private static final int APART = 32;
     private static final int PER_ROW = 8;
-    private static final int RINGS = 40;
+    private static final int RINGS = 80;
     private static final BlockPos FIRST = new BlockPos(1000, 120, 1000);
     private static final double CAREFUL = 0.75;
     private static final double CARELESS = 0;
     private static final int ROUNDS = Integer.getInteger("crawlmode.balance.rounds", 1);
+    private static final int ONLY_FLOOR = Integer.getInteger("crawlmode.balance.floor", 0);
     private static final int ROUNDS_PER_ROOM = Math.max(ROUNDS, 5);
     private static final int ROUNDS_PER_BOSS = Math.max(ROUNDS, 2);
     private static final String HEALTH_BARS = "health bars lost";
@@ -106,7 +107,7 @@ final class BalanceGameTests {
             }
             Match match = new Match(gear + (attention == CARELESS ? " careless" : "") + " vs " + String.join(" + ", opponents), rounds);
             matches.add(match);
-            waiting.addAll(rounds);
+            rounds.forEach(Stream.of(opponents).anyMatch(name -> name.endsWith(Bosses.RANK_KEY)) ? waiting::addFirst : waiting::addLast);
             return match;
         }
 
@@ -171,11 +172,12 @@ final class BalanceGameTests {
     static void fightsAreAsHardAsIntended(GameTestHelper helper) {
         Card card = new Card(helper);
         List<Runnable> judges = new ArrayList<>();
-        List<SparringGear> arriving = List.of(SparringGear.IRON, SparringGear.FLOOR_2, SparringGear.FLOOR_3);
-        List<SparringGear> later = List.of(SparringGear.FLOOR_1, SparringGear.FLOOR_2_LATE, SparringGear.FLOOR_3_LATE);
         for (FloorSpec spec : FloorSpec.ALL) {
-            SparringGear gear = arriving.get(spec.floor() - 1);
-            SparringGear better = later.get(spec.floor() - 1);
+            if (ONLY_FLOOR != 0 && ONLY_FLOOR != spec.floor()) {
+                continue;
+            }
+            SparringGear gear = SparringGear.arriving(spec);
+            SparringGear better = SparringGear.later(spec);
             for (Faction faction : FactionMobs.factions().forFloor(spec.floor())) {
                 String grunt = foe(faction, Rank.GRUNT);
                 String elite = foe(faction, Rank.ELITE);
@@ -216,11 +218,11 @@ final class BalanceGameTests {
         Crawls.apocalypse(helper.getLevel().getServer());
         for (int i = 0; i < crawlers.size(); i++) {
             CellPos cell = rooms.get(i * 5 % rooms.size()).pos();
-            SparringBout bout = new SparringBout(SparringGear.IRON, List.of(), CAREFUL);
+            SparringBout bout = new SparringBout(SparringGear.arriving(spec), List.of(), CAREFUL);
             SparringBout.Ring ring = new SparringBout.Ring(helper, crawlers.get(i).level(), crawlers.get(i),
                     new BlockPos(cell.originX(), FloorLayout.FLOOR_Y, cell.originZ()));
             card.rings.put(ring, bout);
-            card.matches.add(new Match("IRON in the room at " + ring.corner().toShortString(), List.of(bout)));
+            card.matches.add(new Match("arriving in the room at " + ring.corner().toShortString(), List.of(bout)));
             bout.enter(ring);
         }
         card.fight(() -> {

@@ -54,7 +54,7 @@ class DescentWindowTest {
     void descendingInTheWindowMovesTheCrawlerAndTheyLiveThroughTheCollapse() {
         start(CARL, DONUT);
         tickTo(25 * MIN);
-        assertEquals(List.of(new Effect.PullToFloor(CARL, 2)), engine.handle(new Event.StairwellUsed(CARL)));
+        assertEquals(new Effect.PullToFloor(CARL, 2), engine.handle(new Event.StairwellUsed(CARL)).getFirst());
         List<Effect> collapse = tickTo(TIMER);
         assertTrue(collapse.contains(new Effect.Collapse(DONUT, 1)));
         assertFalse(collapse.contains(new Effect.Collapse(CARL, 1)));

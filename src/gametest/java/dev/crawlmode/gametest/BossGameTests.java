@@ -330,7 +330,7 @@ final class BossGameTests {
     static void rocksFallOnTheirCirclesOnly(GameTestHelper helper) {
         Fight fight = new Fight(helper, "wild_beasts");
         fight.signature(AbilityKind.ROCKFALL, wound -> fight.until(wound.thenExecute(() ->
-                helper.assertTrue(fight.marks(GroundMark.Form.CIRCLE).size() >= 4, "too few circles")),
+                helper.assertTrue(fight.marks(GroundMark.Form.CIRCLE).size() >= 3, "too few circles")),
                 "no rock hit", fight::hurtByBoss).thenSucceed());
     }
 

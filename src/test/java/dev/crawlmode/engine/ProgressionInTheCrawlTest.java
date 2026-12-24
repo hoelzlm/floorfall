@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.ProgressionRules;
 import dev.crawlmode.engine.progression.Stat;
@@ -146,7 +147,7 @@ class ProgressionInTheCrawlTest {
     void winningClearsTheProgress() {
         CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA);
         List<Effect> effects = List.of();
-        for (int floor = 1; floor <= CrawlEngine.FINAL_FLOOR; floor++) {
+        for (int floor = 1; floor <= FloorSpec.last().floor(); floor++) {
             openWindow(engine);
             effects = engine.handle(new Event.StairwellUsed(ANA));
             clock.advance(CrawlConfig.DEFAULT_FLOOR_TIMER_TICKS);
@@ -198,7 +199,7 @@ class ProgressionInTheCrawlTest {
     @Test
     void killsAfterTheLastFloorCollapsedCountForNothing() {
         CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA);
-        for (int floor = 1; floor <= CrawlEngine.FINAL_FLOOR; floor++) {
+        for (int floor = 1; floor <= FloorSpec.last().floor(); floor++) {
             clock.advance(CrawlConfig.DEFAULT_FLOOR_TIMER_TICKS);
             engine.tick();
         }

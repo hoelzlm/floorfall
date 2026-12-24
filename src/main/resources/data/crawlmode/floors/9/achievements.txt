@@ -1,0 +1,3 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+final-act | reach.floor.9 | radiant | Floor 9! Hardly anybody gets this far! We printed programmes for it and everything! Box!

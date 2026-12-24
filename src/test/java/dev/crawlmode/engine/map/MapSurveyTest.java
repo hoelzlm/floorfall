@@ -9,10 +9,6 @@ import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.engine.floorgen.Side;
 import dev.crawlmode.engine.floorgen.TemplateLibrary;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -57,12 +53,8 @@ class MapSurveyTest {
     }
 
     private static Stream<FloorTemplate> templates(int floor) {
-        try (InputStream in = MapSurveyTest.class.getResourceAsStream(FloorSpec.forFloor(floor).orElseThrow().templatesResource())) {
-            TemplateLibrary library = TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-            return Stream.of(library.rooms(), library.corridors(), library.villages(), library.stairwellRooms()).flatMap(List::stream);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        TemplateLibrary library = TemplateLibrary.shipped(FloorSpec.forFloor(floor).orElseThrow());
+        return Stream.of(library.rooms(), library.corridors(), library.villages(), library.stairwellRooms()).flatMap(List::stream);
     }
 
     private static FloorTemplate template(int floor, String name) {

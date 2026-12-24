@@ -1,6 +1,7 @@
 package dev.crawlmode.engine.faction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -87,6 +88,18 @@ class AbilityRoutineTest {
         int first = steps.indexOf(new AbilityStep.WindUp(SPIT, true));
         assertEquals(List.of(first + 10), strikes(steps));
         assertEquals(9, steps.stream().filter(new AbilityStep.WindUp(SPIT, false)::equals).count());
+    }
+
+    @Test
+    void aHushedMonsterBreaksOffItsWindupAndUsesNothingForAWhile() {
+        AbilityRoutine routine = routine(SPIT);
+        run(routine, 8);
+        assertTrue(routine.isWindingUp());
+
+        routine.hush(40);
+
+        assertTrue(run(routine, 40).stream().allMatch(new AbilityStep.Rest()::equals));
+        assertFalse(strikes(run(routine, 150)).isEmpty());
     }
 
     @Test

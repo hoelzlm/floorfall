@@ -1,0 +1,5 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+silver gear crawlmode:paper_cuts_tome weight=1
+silver gear crawlmode:no_refunds_tome weight=1
+gold gear crawlmode:career_change_tome weight=1

@@ -2,6 +2,8 @@ package dev.crawlmode.engine.faction;
 
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
+import dev.crawlmode.engine.floorgen.FloorFile;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -35,11 +37,34 @@ public final class Factions {
 
     private record Draft(String id, String name, int floor, Map<Rank, MobDef> mobs) {}
 
+    public static Factions shipped() {
+        for (FloorSpec spec : FloorSpec.ALL) {
+            DataFile file = FloorFile.FACTIONS.of(spec);
+            file.forEachLine(line -> {
+                OptionLine parsed = OptionLine.parse(line);
+                if (parsed.tokens().getFirst().equals("faction") && parsed.optionsFrom(2).count("floor") != spec.floor()) {
+                    throw new DataFormatException("a Faction in this folder lives on floor=" + spec.floor());
+                }
+            });
+        }
+        Factions factions = load(FloorFile.FACTIONS.ofEveryFloor());
+        for (FloorSpec spec : FloorSpec.ALL) {
+            if (factions.forFloor(spec.floor()).isEmpty()) {
+                throw new DataFormatException(FloorFile.FACTIONS.of(spec).path() + ": no Factions");
+            }
+        }
+        return factions;
+    }
+
     public static Factions load(Reader reader) {
+        return load(List.of(DataFile.of("factions", reader)));
+    }
+
+    public static Factions load(List<DataFile> files) {
         Map<String, Draft> drafts = new LinkedHashMap<>();
         Map<String, Ability> abilities = new LinkedHashMap<>();
         Map<String, Offshoot> offshoots = new LinkedHashMap<>();
-        DataFile.of("factions", reader).forEachLine(line -> parseLine(OptionLine.parse(line), abilities, offshoots, drafts));
+        files.forEach(file -> file.forEachLine(line -> parseLine(OptionLine.parse(line), abilities, offshoots, drafts)));
         Map<String, Faction> result = new LinkedHashMap<>();
         Map<Integer, Integer> perFloor = new LinkedHashMap<>();
         for (Draft d : drafts.values()) {

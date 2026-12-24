@@ -7,6 +7,7 @@ import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.audience.AudienceView;
 import dev.crawlmode.engine.audience.KillStyle;
 import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.progression.ProgressionRules;
 import java.io.StringReader;
 import java.util.ArrayList;
@@ -161,7 +162,7 @@ class AudienceInTheCrawlTest {
     void theAudienceLeavesTheWinner() {
         CrawlEngine engine = crawl(ANA);
         List<Effect> effects = List.of();
-        for (int floor = 1; floor <= CrawlEngine.FINAL_FLOOR; floor++) {
+        for (int floor = 1; floor <= FloorSpec.last().floor(); floor++) {
             engine.handle(new Event.FloorSkipped(OptionalInt.empty()));
             engine.tick();
             effects = engine.handle(new Event.StairwellUsed(ANA));

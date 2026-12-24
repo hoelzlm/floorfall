@@ -12,12 +12,14 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 final class ArmsBench {
     private static final int WALL_X = 8;
+    private static final int TOUGH = 200;
 
     private ArmsBench() {}
 
@@ -39,6 +41,35 @@ final class ArmsBench {
 
     static InteractionResult use(ServerPlayer crawler) {
         return crawler.gameMode.useItem(crawler, crawler.level(), crawler.getMainHandItem(), InteractionHand.MAIN_HAND);
+    }
+
+    static InteractionResult useOffHand(ServerPlayer crawler) {
+        return crawler.gameMode.useItem(crawler, crawler.level(), crawler.getOffhandItem(), InteractionHand.OFF_HAND);
+    }
+
+    static void turn(ServerPlayer crawler, float yaw, float pitch) {
+        crawler.setYRot(yaw);
+        crawler.setYHeadRot(yaw);
+        crawler.setXRot(pitch);
+    }
+
+    static boolean coolsDown(ServerPlayer crawler) {
+        return crawler.getCooldowns().isOnCooldown(crawler.getMainHandItem());
+    }
+
+    static void strikeBack(ServerPlayer crawler, Mob monster, float damage) {
+        crawler.damageCooldownTime = 0;
+        crawler.hurtServer(crawler.level(), crawler.damageSources().mobAttack(monster), damage);
+    }
+
+    static Mob tough(Mob monster) {
+        monster.getAttribute(Attributes.MAX_HEALTH).setBaseValue(TOUGH);
+        monster.setHealth(TOUGH);
+        return monster;
+    }
+
+    static float lost(Mob monster) {
+        return monster.getMaxHealth() - monster.getHealth();
     }
 
     static Mob monster(GameTestHelper helper, int x, int z) {

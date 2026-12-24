@@ -1,11 +1,12 @@
 package dev.crawlmode.engine.handbook;
 
 import dev.crawlmode.engine.CrawlConfig;
-import dev.crawlmode.engine.CrawlEngine;
 import dev.crawlmode.engine.EliminationConfig;
 import dev.crawlmode.engine.aids.StairwellAids;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
+import dev.crawlmode.engine.floorgen.FloorFile;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.SafeRoomDoorPlanner;
 import dev.crawlmode.engine.magic.SpellRules;
 import dev.crawlmode.engine.progression.ProgressionRules;
@@ -16,12 +17,14 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class Handbook {
     public static final String RESOURCE = "/data/crawlmode/handbook/pages.txt";
     private static final String PAGE = "page";
+    private static final String FLOOR_PAGES = "floor-pages";
     private static final String KEY = "key ";
     private static final String NAME = "name ";
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{([^{}]+)}");
@@ -36,12 +39,18 @@ public final class Handbook {
     private Handbook() {}
 
     public static Handbook shipped() {
-        return load(DataFile.read(RESOURCE));
+        return load(DataFile.read(RESOURCE), FloorFile.HANDBOOK::of);
     }
 
-    public static Handbook load(DataFile file) {
+    public static Handbook load(DataFile file, Function<FloorSpec, DataFile> ofFloor) {
         Handbook handbook = new Handbook();
-        file.forEachLine(handbook::read);
+        file.forEachLine(line -> {
+            if (line.equals(FLOOR_PAGES)) {
+                FloorSpec.ALL.forEach(spec -> ofFloor.apply(spec).forEachLine(handbook::read));
+            } else {
+                handbook.read(line);
+            }
+        });
         if (handbook.drafts.isEmpty()) {
             throw new DataFormatException(file.path() + ": needs at least one page");
         }
@@ -84,7 +93,7 @@ public final class Handbook {
         Set<String> holding = Set.of(settings.elimination() == EliminationConfig.Mode.PERMANENT ? "permanent" : "respawn",
                 singlePlayer ? "alone" : "together");
         Map<String, String> facts = Map.ofEntries(
-                Map.entry("floors", String.valueOf(CrawlEngine.FINAL_FLOOR)),
+                Map.entry("floors", String.valueOf(FloorSpec.last().floor())),
                 Map.entry("floor-minutes", CrawlSettings.number(settings.floorTimerMinutes())),
                 Map.entry("window-minutes", String.valueOf(CrawlConfig.DESCENT_WINDOW_MINUTES)),
                 Map.entry("doors", String.valueOf(SafeRoomDoorPlanner.DOORS_PER_FLOOR)),

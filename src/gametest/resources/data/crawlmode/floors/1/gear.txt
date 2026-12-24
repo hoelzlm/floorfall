@@ -1,0 +1,4 @@
+# What a Crawler typically wears and which Level it has when it arrives on this Floor and later on it. See ADR 0004.
+
+arriving level=1 mainhand=minecraft:iron_sword chest=minecraft:iron_chestplate legs=minecraft:iron_leggings head=minecraft:iron_helmet feet=minecraft:iron_boots
+later level=5 mainhand=minecraft:iron_sword chest=minecraft:iron_chestplate legs=minecraft:iron_leggings head=minecraft:iron_helmet feet=minecraft:iron_boots enchant=mainhand:minecraft:sharpness:2 enchant=chest:minecraft:protection:2

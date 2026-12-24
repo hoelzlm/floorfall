@@ -1,0 +1,4 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+always | Last Floor. I will not say good luck. You are long past luck.
+always | One more Stairwell and you are out, contestant. Do not get sentimental about it. I will manage.

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.content.DataFormatException;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.StringReader;
@@ -183,7 +184,7 @@ class SafeRoomRulesTest {
                 SafeRoomRules.load(new StringReader(RULES)));
         engine.handle(new Event.CrawlerJoined(CARL));
         engine.handle(new Event.ApocalypseCommanded());
-        for (int floor = 0; floor < 2; floor++) {
+        for (int floor = 1; floor < FloorSpec.last().floor(); floor++) {
             clock.advance(22 * minute);
             engine.tick();
             engine.handle(new Event.StairwellUsed(CARL));

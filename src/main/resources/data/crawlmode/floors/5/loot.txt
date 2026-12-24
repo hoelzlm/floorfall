@@ -1,0 +1,8 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+silver gear minecraft:diamond_boots weight=2 enchant=minecraft:protection:3
+gold gear minecraft:netherite_boots weight=3 enchant=minecraft:protection:3
+
+gold gear crawlmode:crowd_work_tome weight=1
+gold gear crawlmode:rented_critic_tome weight=1
+radiant gear crawlmode:group_rate_tome weight=1
