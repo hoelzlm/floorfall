@@ -1,5 +1,6 @@
 # Loot Box tables. See LootTables for the format. Rolls grow with the tier.
 # Custom enchants use the crawlmode: namespace.
+# from-floor: the first Floor where anybody pays with this tier. Before it the best tier that Floor knows takes its place.
 
 copper rolls 2
 copper gear minecraft:stone_sword weight=3
@@ -134,6 +135,59 @@ radiant gear crawlmode:red_rescue weight=1 count=5
 radiant gear crawlmode:blue_refill weight=1 count=5
 radiant gear crawlmode:stunt_double_chestplate weight=2 enchant=minecraft:protection:3
 radiant gear crawlmode:stunt_double_leggings weight=2 enchant=minecraft:protection:3
+
+midnight from-floor 5
+midnight rolls 6
+midnight gear minecraft:netherite_sword weight=2 enchant=minecraft:sharpness:5 enchant=crawlmode:blazing:3
+midnight gear minecraft:netherite_axe weight=2 enchant=crawlmode:upstart:3 enchant=crawlmode:spoilsport:2 enchant=minecraft:unbreaking:3
+midnight gear minecraft:trident weight=2 enchant=crawlmode:seeking:2 enchant=minecraft:impaling:5 enchant=minecraft:unbreaking:3
+midnight gear minecraft:bow weight=2 enchant=crawlmode:seeking:2 enchant=crawlmode:bottomless:3 enchant=minecraft:power:5
+midnight gear minecraft:netherite_helmet weight=2 enchant=crawlmode:house_lights:1 enchant=minecraft:protection:4 enchant=minecraft:unbreaking:3
+midnight gear minecraft:netherite_chestplate weight=2 enchant=crawlmode:plot_armour:3 enchant=minecraft:protection:4
+midnight gear minecraft:netherite_leggings weight=2 enchant=crawlmode:no_shoes_policy:2 enchant=minecraft:protection:4
+midnight gear minecraft:netherite_boots weight=2 enchant=crawlmode:spring_heels:2 enchant=crawlmode:exit_strategy:2 enchant=minecraft:protection:4
+midnight gear crawlmode:overdue_notice weight=3 enchant=minecraft:unbreaking:3
+midnight gear crawlmode:party_line weight=3 enchant=minecraft:unbreaking:3
+midnight gear crawlmode:long_goodbye weight=2 enchant=minecraft:unbreaking:3
+midnight gear crawlmode:curtain_call_tome weight=2
+midnight gear crawlmode:loose_ceiling_tome weight=2
+midnight gear crawlmode:borrowed_hounds_tome weight=2
+midnight gear crawlmode:drain_plug_tome weight=2
+midnight food minecraft:enchanted_golden_apple weight=3 count=2
+midnight aid seekers_draught weight=2
+midnight gear crawlmode:pet_egg weight=3
+midnight gear crawlmode:group_hug weight=2 count=8
+midnight gear crawlmode:red_rescue weight=2 count=6
+midnight gear crawlmode:blue_refill weight=2 count=6
+midnight gear crawlmode:stunt_double_chestplate weight=2 enchant=minecraft:protection:4
+midnight gear crawlmode:stunt_double_leggings weight=2 enchant=minecraft:protection:4
+midnight gear crawlmode:final_verdict weight=3 enchant=minecraft:unbreaking:3
+midnight gear crawlmode:understudy weight=3 enchant=minecraft:unbreaking:3
+
+jackpot from-floor 8
+jackpot rolls 7
+jackpot gear minecraft:netherite_sword weight=3 enchant=minecraft:sharpness:5 enchant=crawlmode:blazing:3 enchant=minecraft:unbreaking:3 enchant=minecraft:looting:3
+jackpot gear minecraft:mace weight=3 enchant=crawlmode:blazing:3 enchant=crawlmode:shoulder_charge:2 enchant=minecraft:unbreaking:3
+jackpot gear minecraft:trident weight=2 enchant=crawlmode:seeking:2 enchant=minecraft:impaling:5 enchant=minecraft:loyalty:3 enchant=minecraft:unbreaking:3
+jackpot gear minecraft:bow weight=2 enchant=crawlmode:seeking:2 enchant=crawlmode:bottomless:3 enchant=minecraft:unbreaking:3 enchant=minecraft:power:5
+jackpot gear minecraft:netherite_helmet weight=2 enchant=crawlmode:house_lights:1 enchant=minecraft:protection:4 enchant=minecraft:unbreaking:3 enchant=minecraft:mending:1
+jackpot gear minecraft:netherite_chestplate weight=3 enchant=crawlmode:rebound:3 enchant=crawlmode:plot_armour:3 enchant=minecraft:protection:4 enchant=minecraft:unbreaking:3
+jackpot gear minecraft:netherite_leggings weight=2 enchant=crawlmode:no_shoes_policy:2 enchant=minecraft:protection:4 enchant=minecraft:unbreaking:3 enchant=minecraft:mending:1
+jackpot gear minecraft:netherite_boots weight=2 enchant=crawlmode:spring_heels:2 enchant=crawlmode:exit_strategy:2 enchant=minecraft:protection:4 enchant=minecraft:unbreaking:3
+jackpot gear crawlmode:overdue_notice weight=3 enchant=minecraft:unbreaking:3 enchant=minecraft:mending:1
+jackpot gear crawlmode:party_line weight=3 enchant=minecraft:unbreaking:3 enchant=minecraft:mending:1
+jackpot gear crawlmode:bellringer weight=2 enchant=minecraft:unbreaking:3 enchant=minecraft:mending:1
+jackpot gear crawlmode:grudgekeeper weight=2 enchant=minecraft:sharpness:5 enchant=minecraft:unbreaking:3
+jackpot gear crawlmode:curtain_call_tome weight=2
+jackpot gear crawlmode:loose_ceiling_tome weight=2
+jackpot food minecraft:enchanted_golden_apple weight=4 count=4
+jackpot aid seekers_draught weight=2
+jackpot gear crawlmode:pet_egg weight=2
+jackpot gear crawlmode:group_hug weight=2 count=12
+jackpot gear crawlmode:red_rescue weight=2 count=10
+jackpot gear crawlmode:blue_refill weight=2 count=10
+jackpot gear crawlmode:final_verdict weight=3 enchant=minecraft:unbreaking:3
+jackpot gear crawlmode:understudy weight=3 enchant=minecraft:unbreaking:3
 
 # More Spell Tomes, one block for all tiers. The others join on the Floor whose loot.txt names them.
 copper gear crawlmode:fine_print_tome weight=1

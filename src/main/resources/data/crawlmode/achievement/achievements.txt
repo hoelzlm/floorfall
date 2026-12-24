@@ -1,4 +1,5 @@
-# Achievements. Format: id | trigger | tier | Host line   (tier: copper, silver, gold, radiant)
+# Achievements. Format: id | trigger | tier | Host line   (tier: copper, silver, gold, radiant, midnight, jackpot;
+# a tier the Floor does not know yet is paid with the best it knows, see from-floor in loot/tables.txt)
 # Add an entry here to add an Achievement; no code needed for existing triggers.
 # Triggers: kill.grunt, kill.elite, kill.shaman, kill.boss, reach.stairwell,
 #           Silly triggers (death.*, kill.*, eat.*, jump.N, kill.any.N) come from SillyTriggers.
@@ -51,9 +52,9 @@ wasted-box | lootbox.poof | copper | You right-clicked a Loot Box in the open! I
 
 boss-hat-trick | kill.boss.3 | silver | THREE Bosses! Somewhere a very large vacancy has just been advertised! Three, in fact! Box!
 clean-sweep | kill.boss.9 | radiant | NINE Bosses! The board of directors is down to a quorum, contestant! I had to answer the phone myself!
-empty-throne-room | kill.boss.18 | radiant | EIGHTEEN Bosses! We are running out of dressing rooms to clear! Please, contestant, think of the catering!
+empty-throne-room | kill.boss.18 | midnight | EIGHTEEN Bosses! We are running out of dressing rooms to clear! Please, contestant, think of the catering!
 career-change | calling.begun.1 | copper | You have a Calling! Your mother can finally tell the neighbours what you do! Perhaps not in detail! Box!
-roll-credits | crawl.won | radiant | You WON the Crawl! Here is the last box. It opens in a Safe Room only, and yours is gone. Frame it!
+roll-credits | crawl.won | jackpot | You WON the Crawl! Here is the last box. It opens in a Safe Room only, and yours is gone. Frame it!
 
 # --- Levels ---
 
@@ -74,6 +75,7 @@ encore | spells.rank.5 | gold | A Spell at its highest rank! You did one thing o
 
 brand-loyalty | kill.signature.1 | copper | A kill with a Signature Weapon! It has a name, it has a temper, and now it has a victim!
 arms-collector | kill.signature.3 | silver | Kills with three different Signature Weapons! Commitment issues have never looked this good!
+walking-armoury | kill.signature.9 | midnight | Kills with NINE different Signature Weapons! You are not a contestant any more, you are an armoury with legs! Careful with this box, it bites!
 
 # --- Explosives ---
 

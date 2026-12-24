@@ -27,6 +27,10 @@ final class LootEnchantmentGameTests {
                 gold gear minecraft:diamond_sword weight=1 enchant=crawlmode:blazing:1 enchant=crawlmode:weeping:1
                 radiant rolls 1
                 radiant gear minecraft:diamond_sword weight=1 enchant=crawlmode:blazing:2 enchant=minecraft:sharpness:5
+                midnight rolls 1
+                midnight food minecraft:bread weight=1
+                jackpot rolls 1
+                jackpot food minecraft:bread weight=1
                 """));
         try {
             ContentCheck.requireFittingEnchantments(helper.getLevel().registryAccess(), tables);

@@ -6,3 +6,4 @@ radiant gear minecraft:netherite_chestplate weight=3 enchant=minecraft:protectio
 gold gear crawlmode:hostile_takeover_tome weight=1
 radiant gear crawlmode:hostile_takeover_tome weight=1
 radiant gear crawlmode:rented_critic_tome weight=1
+midnight gear crawlmode:hostile_takeover_tome weight=2

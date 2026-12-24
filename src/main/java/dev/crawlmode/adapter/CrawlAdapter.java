@@ -67,6 +67,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 
@@ -160,6 +161,7 @@ public final class CrawlAdapter {
         LootBoxAdapter.register(modBus, CrawlAdapter::pass);
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> TemplateFloorAdapter.deleteLeftovers(e.getServer()));
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onServerStarting);
+        NeoForge.EVENT_BUS.addListener((ServerStoppingEvent event) -> everyoneLeaves());
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onServerStopped);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onPlayerLoggedOut);
@@ -382,6 +384,13 @@ public final class CrawlAdapter {
         ContentCheck.requireFittingEnchantments(server.registryAccess(), "the shops", shops.goods());
     }
 
+    static void everyoneLeaves() {
+        if (engine != null) {
+            List.copyOf(server.getPlayerList().getPlayers())
+                    .forEach(player -> apply(engine.handle(new Event.CrawlerLeft(player.getUUID()))));
+        }
+    }
+
     private static void onServerStopped(ServerStoppedEvent event) {
         if (timerHud != null) {
             timerHud.clear();
@@ -457,7 +466,10 @@ public final class CrawlAdapter {
                 case Effect.ShowWinScreen win -> WinAdapter.showWinScreen(server, win);
                 case Effect.GiveLootBox box -> LootBoxAdapter.give(server, box);
                 case Effect.ConsumeLootBox consume -> LootBoxAdapter.consume(server, consume);
-                case Effect.LootBoxOpening opening -> LootBoxAdapter.animate(server, opening);
+                case Effect.LootBoxOpening opening -> LootBoxAdapter.open(server, opening);
+                case Effect.RevealPrize reveal -> LootBoxAdapter.reveal(server, reveal);
+                case Effect.HandOutPrizes rest -> LootBoxAdapter.handOut(server, rest);
+                case Effect.LootBoxBursts bursts -> LootBoxAdapter.burst(server, bursts);
                 case Effect.GrantLoot grant -> LootBoxAdapter.grant(server, grant);
                 case Effect.EnterSafeRoom enter -> SafeRoomAdapter.enter(server, enter);
                 case Effect.HandOverSafeRoomContents handOver -> SafeRoomAdapter.handOver(server, handOver);

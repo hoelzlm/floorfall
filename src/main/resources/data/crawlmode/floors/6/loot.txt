@@ -6,3 +6,4 @@ radiant gear minecraft:netherite_sword weight=3 enchant=minecraft:sharpness:5
 gold gear crawlmode:commercial_break_tome weight=1
 radiant gear crawlmode:commercial_break_tome weight=1
 radiant gear crawlmode:crowd_work_tome weight=1
+midnight gear crawlmode:commercial_break_tome weight=2
