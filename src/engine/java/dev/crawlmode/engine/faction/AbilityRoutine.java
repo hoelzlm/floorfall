@@ -139,14 +139,16 @@ public final class AbilityRoutine {
         }
         return switch (ability.kind()) {
             case SHOOT, LOB, CHARGE, SLAM, JET, DETONATE, FADE, SCATTER, GRASP, POUNCE, TOSS, ERUPT, WHIRL, RIPPLE,
-                    LEAP, DIVE, VOLLEY, SWARM, PUDDLE, LASSO, TOPPLE, RAMPAGE -> around.hasTarget()
+                    LEAP, DIVE, VOLLEY, SWARM, PUDDLE, LASSO, TOPPLE, RAMPAGE,
+                    HOTHOUSE_CLAMP, HOTHOUSE_SWALLOW, HOTHOUSE_SHELTER, HOTHOUSE_LATCH, HOTHOUSE_SHEAR, HOTHOUSE_SCENT -> around.hasTarget()
                     && around.targetDistance() >= ability.minRange()
                     && around.targetDistance() <= ability.maxRange()
                     && around.seesTarget();
             case HEAL -> around.allyWithin(ability.radius(), true);
-            case RALLY -> around.hasTarget() && around.allyWithin(ability.radius(), false);
+            case HOTHOUSE_NECTAR -> around.healthShare() < 1 || around.allyWithin(ability.maxRange(), true);
+            case RALLY, HOTHOUSE_THREAD -> around.hasTarget() && around.allyWithin(ability.radius(), false);
             case HATCH -> metACrawlerAt != NEVER && now - metACrawlerAt >= ability.specials().after();
-            case BROOD, OVERLOAD, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT -> around.hasTarget();
+            case BROOD, OVERLOAD, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR -> around.hasTarget();
             case CLUTCH -> around.hasTarget() && around.helpers() < FEWEST_EGGS;
             case HOWL -> around.hasTarget() && around.helpers() == 0;
         };

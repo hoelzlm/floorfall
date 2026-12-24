@@ -69,7 +69,7 @@ class SillyTriggersTest {
         var a = Achievements.load(new InputStreamReader(
                 SillyTriggersTest.class.getResourceAsStream("/data/crawlmode/achievement/achievements.txt")));
         Set<String> triggers = new HashSet<>();
-        a.all().forEach(x -> triggers.add(x.trigger()));
+        Achievements.shipped().all().forEach(x -> triggers.add(x.trigger()));
         long counted = a.all().stream().filter(x -> Stream.of(Feat.values()).anyMatch(f -> f.reaches(x.trigger(), Integer.MAX_VALUE))).count();
         long others = a.all().size() - counted;
         assertTrue(others >= 28 && others <= 34, "size " + others);

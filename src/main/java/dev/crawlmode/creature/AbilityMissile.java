@@ -11,6 +11,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
@@ -30,6 +31,7 @@ public final class AbilityMissile extends ThrowableProjectile {
             SynchedEntityData.defineId(AbilityMissile.class, EntityDataSerializers.BOOLEAN);
 
     private Ability ability;
+    private Mob tiedTo;
 
     public AbilityMissile(EntityType<? extends AbilityMissile> type, Level level) {
         super(type, level);
@@ -45,6 +47,17 @@ public final class AbilityMissile extends ThrowableProjectile {
         missile.getEntityData().set(FALLS, ability.kind() == AbilityKind.LOB || ability.kind() == AbilityKind.PUDDLE);
         missile.getEntityData().set(ROPED, ability.kind() == AbilityKind.LASSO);
         level.addFreshEntity(missile);
+    }
+
+    static AbilityMissile tie(ServerLevel level, LivingEntity owner, Ability ability, Mob ward) {
+        AbilityMissile strand = new AbilityMissile(CreatureTypes.MISSILE.get(), level);
+        strand.tiedTo = ward;
+        strand.setOwner(owner);
+        strand.setPos(ward.getBoundingBox().getCenter());
+        strand.getEntityData().set(LOOK, ability.look());
+        strand.getEntityData().set(ROPED, true);
+        level.addFreshEntity(strand);
+        return strand;
     }
 
     public String look() {
@@ -80,6 +93,14 @@ public final class AbilityMissile extends ThrowableProjectile {
 
     @Override
     public void tick() {
+        if (tiedTo != null) {
+            if (tiedTo.isAlive() && getOwner() != null && getOwner().isAlive()) {
+                setPos(tiedTo.getBoundingBox().getCenter());
+            } else {
+                discard();
+            }
+            return;
+        }
         if (level() instanceof ServerLevel && ability != null
                 && (ability.kind() == AbilityKind.GRASP || ability.kind() == AbilityKind.SWARM)) {
             GraspingHand.steer(this);
@@ -104,7 +125,9 @@ public final class AbilityMissile extends ThrowableProjectile {
             }
             DamageSource source = damageSources().mobProjectile(this, owner);
             boolean hurt = AbilityStrikes.hurt(level, owner, victim, source, ability, ability.damage());
-            if (hurt && ability.kind() == AbilityKind.GRASP) {
+            if (hurt && ability.kind() == AbilityKind.HOTHOUSE_SCENT && owner instanceof Mob sprayer) {
+                Scent.spray(level, sprayer, victim, ability);
+            } else if (hurt && ability.kind() == AbilityKind.GRASP) {
                 GraspingHand.pull(owner, victim);
             } else if (hurt && isRoped()) {
                 double pull = Math.min(HARDEST_PULL, victim.distanceTo(owner) * PULL_PER_BLOCK);

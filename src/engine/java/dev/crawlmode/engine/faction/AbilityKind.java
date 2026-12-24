@@ -28,6 +28,14 @@ public enum AbilityKind {
     SWARM("swarm", true, Set.of("range", "damage", "speed", "look")),
     PUDDLE("puddle", true, Set.of("range", "damage", "radius", "speed", "look", "lasts")),
     LASSO("lasso", true, Set.of("range", "damage", "speed", "look")),
+    HOTHOUSE_CLAMP("hothouse_clamp", true, Set.of("range", "damage", "active")),
+    HOTHOUSE_SWALLOW("hothouse_swallow", true, Set.of("range", "damage", "active", "breaks")),
+    HOTHOUSE_NECTAR("hothouse_nectar", false, Set.of("range", "damage", "radius", "look", "lasts", "effect")),
+    HOTHOUSE_SHELTER("hothouse_shelter", true, Set.of("range", "active")),
+    HOTHOUSE_THREAD("hothouse_thread", false, Set.of("radius", "active", "look", "effect")),
+    HOTHOUSE_LATCH("hothouse_latch", true, Set.of("range", "damage", "speed", "active", "lasts")),
+    HOTHOUSE_SHEAR("hothouse_shear", true, Set.of("range", "damage")),
+    HOTHOUSE_SCENT("hothouse_scent", true, Set.of("range", "damage", "radius", "speed", "look", "lasts", "effect")),
     TOPPLE("topple", true, Set.of("range", "damage", "radius", "active")),
     OVERLOAD("overload", true, Set.of("damage", "radius", "breaks", "stun")),
     RAMPAGE("rampage", true, Set.of("range", "damage", "speed", "active", "stun")),
@@ -36,7 +44,10 @@ public enum AbilityKind {
     IMPALE("impale", true, Set.of("damage", "radius", "speed", "active", "stun")),
     DECOYS("decoys", true, Set.of("damage", "speed", "count", "look", "active", "breaks", "stun")),
     ROCKFALL("rockfall", true, Set.of("damage", "radius", "count", "look")),
-    LAST_LIGHT("last_light", true, Set.of("damage", "radius", "count"));
+    LAST_LIGHT("last_light", true, Set.of("damage", "radius", "count")),
+    HOTHOUSE_RUNNERS("hothouse_runners", true, Set.of("damage", "radius", "count", "active")),
+    HOTHOUSE_INHALE("hothouse_inhale", true, Set.of("damage", "radius", "active")),
+    HOTHOUSE_BELL_JAR("hothouse_bell_jar", true, Set.of("damage", "radius", "stun"));
 
     private final String key;
     private final boolean attack;
@@ -58,7 +69,7 @@ public enum AbilityKind {
 
     public boolean isSignature() {
         return switch (this) {
-            case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT -> true;
+            case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR -> true;
             default -> false;
         };
     }

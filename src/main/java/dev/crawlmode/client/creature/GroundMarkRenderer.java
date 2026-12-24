@@ -23,6 +23,12 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
     private static final Identifier LANE = texture("lane");
     private static final Identifier CIRCLE = texture("circle");
     private static final Identifier CIRCLE_FILL = texture("circle_fill");
+    private static final Identifier GLASS = texture("hothouse_glass");
+    private static final Identifier KNOB = texture("hothouse_knob");
+    private static final float FALLS_FROM = 9;
+    private static final float LANDS_AT = 0.4F;
+    private static final float JAR_HEIGHT = 1.15F;
+    private static final int PANES = 12;
     private static final Identifier REFUGE = texture("refuge");
     private static final Identifier REFUGE_FILL = texture("refuge_fill");
 
@@ -77,6 +83,8 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             flat(state, poseStack, collector, LANE,
                     new Sheet(state.halfWidth, 0, state.length * state.progress, repeats * state.progress, ABOVE_MARK));
             poseStack.popPose();
+        } else if (state.form == GroundMark.Form.JAR) {
+            jar(state, poseStack, collector);
         } else {
             boolean refuge = state.form == GroundMark.Form.REFUGE;
             float reach = state.halfWidth;
@@ -85,6 +93,38 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             flat(state, poseStack, collector, refuge ? REFUGE_FILL : CIRCLE_FILL, new Sheet(filled, -filled, filled, 1, ABOVE_MARK));
         }
         super.submit(state, poseStack, collector, camera);
+    }
+
+    private static void jar(State state, PoseStack poseStack, SubmitNodeCollector collector) {
+        float fallen = Math.min(1, state.progress / LANDS_AT);
+        float lifted = FALLS_FROM * (1 - fallen * fallen);
+        poseStack.pushPose();
+        poseStack.translate(0, lifted, 0);
+        dome(state, poseStack, collector, GLASS, state.halfWidth, new float[][] {
+                {1, 0}, {1, 0.65F}, {0.92F, 0.85F}, {0.7F, 1.02F}, {0.35F, 1.12F}, {0.08F, JAR_HEIGHT}});
+        dome(state, poseStack, collector, KNOB, state.halfWidth, new float[][] {
+                {0.08F, JAR_HEIGHT}, {0.16F, JAR_HEIGHT + 0.08F}, {0.16F, JAR_HEIGHT + 0.18F}, {0, JAR_HEIGHT + 0.26F}});
+        poseStack.popPose();
+    }
+
+    private static void dome(State state, PoseStack poseStack, SubmitNodeCollector collector, Identifier texture, float size, float[][] rings) {
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, buffer) -> {
+            for (int ring = 0; ring + 1 < rings.length; ring++) {
+                for (int pane = 0; pane < PANES; pane++) {
+                    pane(buffer, pose, state, size, rings[ring], pane, 0, ring == 0);
+                    pane(buffer, pose, state, size, rings[ring], pane + 1, 1, ring == 0);
+                    pane(buffer, pose, state, size, rings[ring + 1], pane + 1, 1, false);
+                    pane(buffer, pose, state, size, rings[ring + 1], pane, 0, false);
+                }
+            }
+        });
+    }
+
+    private static void pane(VertexConsumer buffer, PoseStack.Pose pose, State state, float size, float[] ring, int pane, int u, boolean foot) {
+        double turn = pane * 2 * Math.PI / PANES;
+        buffer.addVertex(pose, (float) Math.cos(turn) * ring[0] * size, ring[1] * size, (float) Math.sin(turn) * ring[0] * size)
+                .setColor(-1).setUv(u, foot ? 1 : 1 - ring[1] / (JAR_HEIGHT + 0.26F))
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(state.lightCoords).setNormal(0, 1, 0);
     }
 
     private record Sheet(float halfWidth, float from, float to, float repeats, float height) {}

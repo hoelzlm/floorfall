@@ -33,6 +33,9 @@ abstract class Signature {
             case DECOYS -> new ShellGame(boss, ability);
             case ROCKFALL -> new Rockfall(boss, ability);
             case LAST_LIGHT -> new LastLight(boss, ability);
+            case HOTHOUSE_RUNNERS -> new RunnerRoots(boss, ability);
+            case HOTHOUSE_INHALE -> new DeepBreath(boss, ability);
+            case HOTHOUSE_BELL_JAR -> new BellJar(boss, ability);
             default -> throw new IllegalArgumentException(ability.kind() + " is no signature attack");
         };
     }

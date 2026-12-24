@@ -14,7 +14,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public final class GroundMark extends Entity {
-    public enum Form { CIRCLE, LANE, REFUGE }
+    public enum Form { CIRCLE, LANE, REFUGE, JAR }
 
     private static final EntityDataAccessor<Integer> FORM = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TICKS = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.INT);

@@ -12,7 +12,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -29,6 +31,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class CrawlCreature extends Monster {
     private static final int NO_ACT = 0;
+    private static final double IN_THE_BELLY = 0.4;
     private static final EntityDataAccessor<Integer> ACT =
             SynchedEntityData.defineId(CrawlCreature.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ACT_TICKS =
@@ -42,6 +45,7 @@ public class CrawlCreature extends Monster {
     private BossLook look = BossLook.NONE;
     private Grounds grounds = Grounds.OPEN;
     private boolean held;
+    private boolean busy;
 
     public CrawlCreature(EntityType<? extends CrawlCreature> type, Level level) {
         super(type, level);
@@ -116,6 +120,25 @@ public class CrawlCreature extends Monster {
             setTarget(null);
             getNavigation().stop();
         }
+    }
+
+    void keepBusy(boolean busy) {
+        this.busy = busy;
+    }
+
+    @Override
+    public boolean isWithinMeleeAttackRange(LivingEntity target) {
+        return !busy && super.isWithinMeleeAttackRange(target);
+    }
+
+    @Override
+    public boolean canRiderInteract() {
+        return true;
+    }
+
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
+        return new Vec3(0, dimensions.height() * IN_THE_BELLY, 0);
     }
 
     void hold(boolean held) {

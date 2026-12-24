@@ -2,18 +2,18 @@
 
 arrival: Floor 6! Lush, warm, fertile! Our gardeners were lovely people. The plants say so too!
 
-boss.entrance.ghost_bandits_6: The Hollow King of Thieves! He is about to play a little shell game. Only the real one has a lit crown!
-boss.entrance.ghost_bandits_6: Hold on to your pockets, here is the Hollow King! Many kings, one glowing crown. Point at it with something sharp!
-boss.entrance.wild_beasts_6: The ground is shaking, so the Mother of Tusks is up! When she stamps, the ceiling joins in. Mind the marked spots!
-boss.entrance.wild_beasts_6: Mother of Tusks, everybody! She raised a hundred beasts and one landslide. Stand in the gaps, contestant!
-boss.entrance.ash_cult_6: Dim the lights for the Pale Prophet! No, really, he will. When it gets dark, run for the lamplight!
-boss.entrance.ash_cult_6: The Pale Prophet has one sermon and it ends in fire! The front row seats are the lit circles. Take one!
-boss.phase.ghost_bandits_6: He took off his face! Why did he take off his face? Keep filming!
-boss.phase.wild_beasts_6: Now she is bleeding, and the little ones saw it. Oh, you should not have let them see it!
-boss.phase.ash_cult_6: The Prophet has started page two! It is much hotter than page one!
-boss.reset.ghost_bandits_6: The Hollow King has stolen his health back! Technically it was his!
-boss.reset.wild_beasts_6: Mother of Tusks has slept it off! She is well rested, and she remembers you!
-boss.reset.ash_cult_6: The Prophet has relit every lamp you put out! He would like to start again from page one!
-boss.sendoff.ghost_bandits_6: You cannot kill a ghost, they said! And yet there is a very empty coat on my floor!
-boss.sendoff.wild_beasts_6: Timber! The Mother of Tusks is down, and the whole Floor just jumped an inch!
-boss.sendoff.ash_cult_6: Lights out, Prophet! He always said it would end like this. He was right once!
+boss.entrance.hothouse_hungry_beds: First prize in every show it ever ate! The Prize Specimen! When the lines light up, stand BETWEEN the roots!
+boss.entrance.hothouse_hungry_beds: Three heads, one pot, no manners! The Prize Specimen, everybody! Watch the lines. Then watch the OTHER lines!
+boss.entrance.hothouse_damp_order: All rise for His Dampness! He is about to take a very deep breath, contestant. Run, or get behind something!
+boss.entrance.hothouse_damp_order: Smell that? That is His Dampness, and he has not aired since spring! When he breathes in, do NOT go with it!
+boss.entrance.hothouse_glass_keepers: The Grand Collector! He has one of everything, except you! If a circle follows you, take it to HIM!
+boss.entrance.hothouse_glass_keepers: Ooh, the Grand Collector has brought the big jar! Funny thing about jars. They do not care who is under them!
+boss.phase.hothouse_hungry_beds: It is taking cuttings! Of ITSELF! They are adorable! They are biting you!
+boss.phase.hothouse_damp_order: His Dampness has called the choir! They only know one hymn, and it itches!
+boss.phase.hothouse_glass_keepers: The specimen case is open! I repeat, the specimen case is open, and it was NOT a museum of friends!
+boss.reset.hothouse_hungry_beds: Watered, fed and good as new! The Prize Specimen thanks you for the break!
+boss.reset.hothouse_damp_order: His Dampness has soaked it all up again! He is a sponge, contestant! Practically!
+boss.reset.hothouse_glass_keepers: The Collector has tidied himself up, and he left an empty space with your name under it!
+boss.sendoff.hothouse_hungry_beds: Compost! Beautiful, beautiful compost! And look, it was standing on the way down!
+boss.sendoff.hothouse_damp_order: He has burst! Nobody breathe! No, really, nobody breathe for about a minute!
+boss.sendoff.hothouse_glass_keepers: The Collector is out of the collection! Every bug in the building is applauding. That is a LOT of legs!

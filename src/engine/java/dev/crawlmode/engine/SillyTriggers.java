@@ -32,7 +32,10 @@ public final class SillyTriggers {
             "minecraft:sheep", "kill.sheep",
             "minecraft:cat", "kill.cat",
             "minecraft:bat", "kill.bat",
-            "minecraft:pig", "kill.pig");
+            "minecraft:pig", "kill.pig",
+            ModId.of("hothouse_novice_stub"), "kill.hothouse-stub",
+            ModId.of("hothouse_prize_specimen"), "kill.hothouse-prize",
+            ModId.of("hothouse_grand_collector"), "kill.hothouse-collector");
 
     private static final Map<String, String> EATS = Map.of(
             "minecraft:rotten_flesh", "eat.rotten-flesh",
