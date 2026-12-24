@@ -44,7 +44,13 @@ public sealed interface Effect {
 
     record ConsumeLootBox(UUID crawler, LootTier tier) implements Effect {}
 
-    record LootBoxOpening(UUID crawler, LootTier tier) implements Effect {}
+    record LootBoxOpening(UUID crawler, LootTier tier, int ticksToFirstPrize) implements Effect {}
+
+    record RevealPrize(UUID crawler, LootItem prize, boolean last) implements Effect {}
+
+    record HandOutPrizes(UUID crawler, List<LootItem> prizes) implements Effect {}
+
+    record LootBoxBursts(UUID crawler, LootTier tier) implements Effect {}
 
     record GrantLoot(UUID crawler, LootTier tier, List<LootItem> items) implements Effect {}
 

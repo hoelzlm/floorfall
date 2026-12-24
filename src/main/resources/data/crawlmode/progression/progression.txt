@@ -17,12 +17,16 @@ award | kill.elite | 24
 award | kill.shaman | 32
 award | boss.gold | 170
 award | boss.radiant | 240
+award | boss.midnight | 330
+award | boss.jackpot | 450
 award | descent | 150
 # Achievement awards are the same on every Floor.
 award | achievement.copper | 15
 award | achievement.silver | 30
 award | achievement.gold | 60
 award | achievement.radiant | 100
+award | achievement.midnight | 160
+award | achievement.jackpot | 250
 
 # floor | number | factor on kills, Bosses and the descent from that Floor
 

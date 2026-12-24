@@ -207,8 +207,12 @@ The gift of a **Sponsor**, falling on a parachute near the **Crawler** it is for
 _Avoid_: Airdrop, supply drop, **Loot Box** (that is inside)
 
 **Loot Box**:
-A tiered container of rewards handed out by the **System**, kept unopened in a **Crawler**'s inventory and opened only inside the **Safe Room**.
+A tiered container of rewards handed out by the **System**, kept unopened in a **Crawler**'s inventory and opened only inside the **Safe Room**; used anywhere else it bursts and everything in it is lost. From worst to best the tiers are copper, silver, gold, radiant, midnight and jackpot. The last two come only from a given **Floor** on; before it the **System** hands out the best tier the **Floor** allows instead.
 _Avoid_: Chest, crate, drop
+
+**Unboxing**:
+The show of a **Loot Box** being opened in the **Safe Room**: it lands, rattles, opens and gives its prizes one after the other. A second click, leaving, dying or logging out ends it early and hands out the rest at once. What is in the box is settled when it begins.
+_Avoid_: Opening animation, reveal
 
 **Crawl Enchantment**:
 An enchantment that exists only in the **Crawl**, found on gear from **Loot Boxes** and never offered by an enchanting table. A plain sentence under its name on the item says what it does; some exclude each other.
@@ -266,7 +270,7 @@ _In-fiction name_: **Boxling**, a small walking box with teeth.
 _Avoid_: Familiar, minion, tamed mob
 
 **Pet Egg**:
-The item a **Pet** hatches from when used, found in gold and radiant **Loot Boxes**, the ones **Bosses** pay with. Useless, but not spent, while the **Crawler** already has a **Pet**.
+The item a **Pet** hatches from when used, found in **Loot Boxes** from gold up, the ones **Bosses** pay with. Useless, but not spent, while the **Crawler** already has a **Pet**.
 _In-fiction name_: **Rattling Egg**.
 _Avoid_: Spawn egg
 

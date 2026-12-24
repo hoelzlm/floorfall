@@ -71,6 +71,7 @@ public final class GameTestRegistry {
 
     private static Consumer<GameTestHelper> function(Method test) {
         return helper -> {
+            FinishedTests.forget(helper);
             try {
                 test.invoke(null, helper);
             } catch (InvocationTargetException e) {

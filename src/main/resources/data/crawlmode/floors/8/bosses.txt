@@ -8,6 +8,6 @@ boss dune_dingoes_8 entity=crawlmode:dingo_king name="Dingo King" health=2400 da
 phase dune_dingoes_8 from=100 ability=war_howl_8 ability=royal_charge_8 ability=royal_geyser_8 guarded=true
 phase dune_dingoes_8 from=50 ability=royal_charge_8 ability=war_howl_8 ability=royal_stamp_8 ability=royal_geyser_8 guarded=true pace=125
 
-boss rust_wasps_8 entity=crawlmode:hive_queen name="Hive Queen" health=3450 damage=12 tier=radiant bar=red signature=impale_8
+boss rust_wasps_8 entity=crawlmode:hive_queen name="Hive Queen" health=3450 damage=12 tier=jackpot bar=red signature=impale_8
 phase rust_wasps_8 from=100 ability=impale_8 ability=queen_fan_8
 phase rust_wasps_8 from=55 ability=impale_8 ability=queen_swarm_8 ability=queen_fan_8 summon=hive_drone_8 summon=hive_drone_8 pace=115
