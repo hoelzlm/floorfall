@@ -2,6 +2,7 @@ package dev.crawlmode.train;
 
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.combat.Monsters;
+import dev.crawlmode.combat.Targets;
 import dev.crawlmode.engine.ModId;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.train.Service;
@@ -9,6 +10,7 @@ import dev.crawlmode.engine.train.TrainLine;
 import dev.crawlmode.engine.train.TrainRun;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Consumer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -53,6 +55,7 @@ public final class NightTrain extends Entity {
 
     private final Set<Integer> struck = new HashSet<>();
     private TrainRun run;
+    private Consumer<LivingEntity> greeting;
 
     public NightTrain(EntityType<? extends NightTrain> type, Level level) {
         super(type, level);
@@ -87,6 +90,10 @@ public final class NightTrain extends Entity {
         train.getEntityData().set(HALF_WIDTH, (float) halfWidth);
         level.addFreshEntity(train);
         return train;
+    }
+
+    public static void call(ServerLevel level, Vec3 start, float yaw, double way, double halfWidth, Consumer<LivingEntity> greeting) {
+        appear(level, start, yaw, way, halfWidth, Service.CALLED).greeting = greeting;
     }
 
     private static boolean isWithin(TrainLine line, Entity entity, double reach) {
@@ -135,6 +142,24 @@ public final class NightTrain extends Entity {
         } else if (run != null) {
             sound(level, age);
             level.getEntitiesOfClass(LivingEntity.class, track(), victim -> isInTheWay(victim, age)).forEach(victim -> strike(level, victim));
+        } else if (greeting != null) {
+            greet(level, age);
+        }
+    }
+
+    private void greet(ServerLevel level, int age) {
+        Vec3 ahead = Vec3.directionFromRotation(0, heading());
+        AABB track = new AABB(position(), position().add(ahead.scale(way()))).inflate(halfWidth(), 0, halfWidth())
+                .expandTowards(0, TrainRun.HEIGHT, 0);
+        for (LivingEntity monster : level.getEntitiesOfClass(LivingEntity.class, track, Monsters::isMonster)) {
+            Vec3 to = monster.position().subtract(position());
+            double along = to.x * ahead.x + to.z * ahead.z;
+            boolean onTrack = along >= 0 && along <= way() && Math.abs(to.x * ahead.z - to.z * ahead.x) <= halfWidth() + monster.getBbWidth() / 2;
+            if (onTrack && !struck.contains(monster.getId()) && service().isPassing(age, along, monster.getBbWidth() / 2)
+                    && Targets.isOpen(level, position().add(ahead.scale(along)).add(0, 1, 0), monster)) {
+                struck.add(monster.getId());
+                greeting.accept(monster);
+            }
         }
     }
 

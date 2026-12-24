@@ -12,3 +12,8 @@ phase night_burrowers from=25 ability=night_breach ability=night_quake ability=n
 boss night_couplers entity=crawlmode:night_big_shunt name="Big Shunt" health=1550 damage=6 tier=radiant bar=red signature=night_turntable
 phase night_couplers from=100 ability=night_turntable ability=night_coupling_throw ability=night_full_steam
 phase night_couplers from=50 ability=night_turntable ability=night_scrap_field ability=night_full_steam ability=night_coupling_throw summon=night_stowaway summon=night_stowaway pace=125
+
+# The weapon each Boss leaves to its killer. They are in no Loot Box.
+trophy night_shift crawlmode:right_of_way
+trophy night_burrowers crawlmode:sinking_feeling
+trophy night_couplers crawlmode:red_tape

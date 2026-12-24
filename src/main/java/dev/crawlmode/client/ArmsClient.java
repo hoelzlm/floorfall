@@ -19,6 +19,7 @@ public final class ArmsClient {
     @SubscribeEvent
     static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(Arms.THROWN_EXPLOSIVE.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(Arms.BANANA_PEEL.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(Arms.HOOK.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(Arms.COIN.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(Arms.YOYO.get(), context -> new ThrownItemRenderer<>(context, YOYO_SCALE, false));

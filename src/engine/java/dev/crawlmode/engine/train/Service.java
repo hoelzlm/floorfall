@@ -2,7 +2,8 @@ package dev.crawlmode.engine.train;
 
 public enum Service {
     NIGHT_LINE(100, 14, 1.3),
-    EXPRESS(0, 7, 1.6);
+    EXPRESS(0, 7, 1.6),
+    CALLED(20, 7, 1.6);
 
     private final int notice;
     private final double length;

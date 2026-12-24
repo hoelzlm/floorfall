@@ -4,6 +4,8 @@
     "crawlmode:blast",
     "crawlmode:spell",
     "crawlmode:calling",
-    "crawlmode:night_train"
+    "crawlmode:night_train",
+    "crawlmode:breath",
+    "crawlmode:outfit"
   ]
 }

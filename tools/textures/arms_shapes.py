@@ -138,6 +138,29 @@ def talk_to_the_hand():
     return boxes
 
 
+def right_of_way():
+    """A dispatcher's paddle: a red and white disc on a pole, with a signal lamp on top."""
+    boxes = [("darkwood", (7.1, -10, 7.1), (8.9, 16, 8.9)), ("leather", (6.8, -3, 6.8), (9.2, 4, 9.2)), ("brass", (6.7, -11.5, 6.7), (9.3, -9.5, 9.3)),
+             ("brass", (6.6, 13.5, 6.6), (9.4, 15.5, 9.4)), ("brass", (6.4, 29.5, 6.4), (9.6, 30.5, 9.6)), ("sign", (6.6, 30.5, 6.6), (9.4, 33.5, 9.4)),
+             ("lampcore", (7.2, 31.2, 6.4), (8.8, 32.8, 9.6)), ("brass", (6.8, 33.5, 6.8), (9.2, 34.3, 9.2))]
+    for n, (low, high, half) in enumerate(((15.5, 17, 4), (17, 18.6, 5.8), (18.6, 26.4, 7.2), (26.4, 28, 5.8), (28, 29.5, 4))):
+        boxes.append(("sign", (8 - half, low, 7.3), (8 + half, high, 8.7)))
+    boxes += [("white", (2.6, 19, 6.9), (13.4, 26, 9.1)), ("white", (4.2, 17.6, 6.9), (11.8, 19, 9.1)), ("white", (4.2, 26, 6.9), (11.8, 27.4, 9.1)),
+              ("sign", (1.6, 21.2, 6.6), (14.4, 23.8, 9.4))]
+    return boxes
+
+
+def sinking_feeling():
+    """A platelayer's shovel that bites: the blade has teeth and a star of pink feelers on its socket."""
+    boxes = [("wood", (7.1, -8, 7.1), (8.9, 15, 8.9)), ("tape", (6.9, 2, 6.9), (9.1, 7, 9.1)), ("darkwood", (4, -10.5, 7), (12, -8.5, 9)),
+             ("iron", (4, -8.5, 7.2), (5.2, -5.5, 8.8)), ("iron", (10.8, -8.5, 7.2), (12, -5.5, 8.8)), ("iron", (5.2, -6.6, 7.2), (10.8, -5.4, 8.8)),
+             ("iron", (6.4, 12, 6.4), (9.6, 17, 9.6)), ("iron", (2.4, 16.5, 7.4), (13.6, 27, 8.6)), ("soot", (2, 16, 7), (3.4, 26, 9.6)),
+             ("soot", (12.6, 16, 7), (14, 26, 9.6)), ("steel", (3.2, 27, 7.5), (12.8, 28.4, 8.5)), ("steel", (7.4, 17, 8.6), (8.6, 25, 9.2))]
+    boxes += [("ivory", (x, 28.4, 7.4), (x + 1.4, 31.4 - abs(x - 7.3) * 0.35, 8.6)) for x in (3.4, 5.35, 7.3, 9.25, 11.2)]
+    boxes += [("foamlight", (7.4, 15, 9.6), (8.6, 18.4, 10.2), ("z", turn, (8, 15, 9.9))) for turn in (0, 45, -45, 22.5, -22.5)]
+    return boxes
+
+
 LONG = {"gui": ([15, -20, -45], [-1.2, -1.2, 0], 0.52), "fixed": ([0, 180, 45], [0, 0, 0], 0.6)}
 WEAPONS = {
     "dead_lift": (dead_lift, {**GRIP_FORWARD, "gui": ([25, 0, -45], [0, 0, 0], 0.5), "firstperson_righthand": ([15, 0, 62], [2, 8.5, -2], 0.4)}),
@@ -147,6 +170,9 @@ WEAPONS = {
     "rain_check": (rain_check, {**GRIP_FORWARD, "gui": ([-18, 20, -35], [-1.6, -1.2, 0], 0.52), "firstperson_righthand": ([0, -90, 12], [2.4, 3, -1.5], 0.4)}),
     "personal_space": (personal_space, {"gui": ([0, -20, -45], [0, 0, 0], 0.46), "thirdperson_righthand": ([0, -90, 4], [0, 3, 1], 1.05),
                                         "firstperson_righthand": ([0, -90, 66], [1.4, 3.6, -3], 0.6)}),
+    "right_of_way": (right_of_way, {**GRIP_FORWARD, "gui": ([12, -25, -40], [-2.4, -2.6, 0], 0.46), "firstperson_righthand": ([0, 0, 0], [1.4, 1.6, -1], 0.42),
+                                    "thirdperson_righthand": ([0, 0, 0], [0, 4, 1], 0.72)}),
+    "sinking_feeling": (sinking_feeling, {**GRIP_FORWARD, "gui": ([12, -25, -45], [-2.4, -2.4, 0], 0.5)}),
     "power_chord": (power_chord, {**GRIP_FORWARD, "gui": ([10, 20, -45], [-2.6, -2.4, 0], 0.5)}),
     "door_policy": (door_policy, {**SHIELD, "firstperson_righthand": ([0, -8, 0], [-0.5, 5, -1], 0.42), "gui": ([12, -28, 0], [0, -0.5, 0], 0.5)}),
     "talk_to_the_hand": (talk_to_the_hand, {**SHIELD, "gui": ([10, -25, 0], [0.4, -0.8, 0], 0.58)}),

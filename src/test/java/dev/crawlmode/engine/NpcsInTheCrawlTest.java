@@ -244,6 +244,15 @@ class NpcsInTheCrawlTest {
     }
 
     @Test
+    void aTipJarMultipliesTheCoinsOfAMonsterButNotOfABoss() {
+        CrawlEngine engine = crawl(ANA);
+        assertEquals(List.of(new Effect.DropCoins(ANA, MONSTER, 3)),
+                engine.handle(new Event.MonsterLooted(ANA, MONSTER, Rank.GRUNT.key(), 3)));
+        assertEquals(List.of(new Effect.DropCoins(ANA, MONSTER, 20)),
+                engine.handle(new Event.MonsterLooted(ANA, MONSTER, Bosses.RANK_KEY, 3)));
+    }
+
+    @Test
     void monstersDropCoinsByRankAndFloor() {
         CrawlEngine engine = crawl(ANA);
         assertEquals(List.of(new Effect.DropCoins(ANA, MONSTER, 1)),

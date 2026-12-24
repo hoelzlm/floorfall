@@ -2,6 +2,8 @@
   "values": [
     "crawlmode:signature",
     "crawlmode:spell",
-    "crawlmode:calling"
+    "crawlmode:calling",
+    "crawlmode:breath",
+    "crawlmode:outfit"
   ]
 }
