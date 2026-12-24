@@ -39,6 +39,11 @@ game-over: Game over, contestant! A dazzling failure. Shall we begin again, or w
 crawl-over: You are late, contestant! The Crawl is over and they are sweeping up the confetti. The world is yours again, until somebody starts the next one!
 crawl-over: Ooh, awkward! The show has already ended. Stay up here in the fresh air, the next season will find you soon enough!
 
+crawl-lost: Dreadful news, contestant! The recording of your last Crawl is beyond saving, so that season is cancelled. Do look surprised when the new one starts!
+crawl-lost: Technical difficulties! Your old Crawl has gone off the air for good. What you carry is yours, and the next season is already in the schedule!
+
+encore: Look who is back in the winners' lounge! Another Crawl, champion, or do you quit while you are ahead?
+
 win: Congratulations, survivor! You passed the last stairwell. The audience weeps. So do I, a little. Take your loot and go.
 win: Incredible! Against all odds and several of my best traps, you have won the Crawl. Off you go, with your spoils!
 lootbox.poof: You opened a Loot Box in the open? Nothing happens. The box simply... pops. Safe Rooms exist for a reason, contestant!

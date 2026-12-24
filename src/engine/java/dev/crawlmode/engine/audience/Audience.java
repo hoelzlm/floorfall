@@ -4,6 +4,8 @@ import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
+import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.save.Saved;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -18,13 +20,28 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
-public final class Audience {
+public final class Audience implements Saved<Audience.Snapshot> {
     private static final double SECONDS_PER_MINUTE = 60;
     private static final String BORED = "bored";
     private static final String MILESTONE = "milestone";
 
     private record Repeats(double count, long at) {}
+
+    private record SavedGift(String sponsor, LootTier tier) {}
+
+    private record SavedFollowing(double viewers, double idleSeconds, long lastGain, long lastAudienceLine, long lastOtherLine,
+            int milestonesReached, Map<Moment, Repeats> repeats, List<Long> recentKills, Set<String> weapons,
+            Map<String, Double> wonForSponsor, Map<String, Integer> gifts, List<SavedGift> onTheWay) {}
+
+    public record Snapshot(Map<UUID, SavedFollowing> byCrawler, long ticksToSecond, long lastTick) {
+        public static final Snapshot NONE = new Snapshot(Map.of(), 0, 0);
+
+        public Snapshot {
+            byCrawler = Map.copyOf(byCrawler);
+        }
+    }
 
     private static final class Following {
         private double viewers;
@@ -308,5 +325,51 @@ public final class Audience {
         return new AudienceView(Math.round(following.viewers), rising ? Trend.RISING : falling ? Trend.FALLING : Trend.STEADY,
                 next, following.gifts.entrySet().stream()
                         .map(e -> new AudienceView.Backer(e.getKey().brand(), e.getKey().colour(), e.getValue())).toList());
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        Map<UUID, SavedFollowing> all = new HashMap<>();
+        byCrawler.forEach((crawler, following) -> all.put(crawler, saved(following)));
+        return new Snapshot(all, ticksToSecond, lastTick);
+    }
+
+    private static SavedFollowing saved(Following following) {
+        Map<String, Double> won = new LinkedHashMap<>();
+        following.wonForSponsor.forEach((sponsor, viewers) -> won.put(sponsor.id(), viewers));
+        Map<String, Integer> gifts = new LinkedHashMap<>();
+        following.gifts.forEach((sponsor, count) -> gifts.put(sponsor.id(), count));
+        return new SavedFollowing(following.viewers, following.idleSeconds, following.lastGain, following.lastAudienceLine,
+                following.lastOtherLine, following.milestonesReached, Map.copyOf(following.repeats),
+                List.copyOf(following.recentKills), Set.copyOf(following.weapons), won, gifts,
+                Stream.concat(following.crates.values().stream(), following.onTheWay.stream())
+                        .map(gift -> new SavedGift(gift.sponsor().id(), gift.tier())).toList());
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        ticksToSecond = snapshot.ticksToSecond();
+        lastTick = snapshot.lastTick();
+        byCrawler.clear();
+        snapshot.byCrawler().forEach((crawler, saved) -> {
+            Following following = new Following();
+            following.viewers = saved.viewers();
+            following.idleSeconds = saved.idleSeconds();
+            following.lastGain = saved.lastGain();
+            following.lastAudienceLine = saved.lastAudienceLine();
+            following.lastOtherLine = saved.lastOtherLine();
+            following.milestonesReached = saved.milestonesReached();
+            following.repeats.putAll(saved.repeats());
+            following.recentKills.addAll(saved.recentKills());
+            following.weapons.addAll(saved.weapons());
+            saved.wonForSponsor().forEach((sponsor, viewers) -> following.wonForSponsor.put(sponsor(sponsor), viewers));
+            saved.gifts().forEach((sponsor, count) -> following.gifts.put(sponsor(sponsor), count));
+            saved.onTheWay().forEach(gift -> following.onTheWay.add(new SponsorGift(sponsor(gift.sponsor()), gift.tier())));
+            byCrawler.put(crawler, following);
+        });
+    }
+
+    private Sponsor sponsor(String id) {
+        return rules.sponsors().stream().filter(sponsor -> sponsor.id().equals(id)).findFirst().orElseThrow();
     }
 }

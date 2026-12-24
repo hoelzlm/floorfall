@@ -6,10 +6,12 @@ import dev.crawlmode.creature.Territory;
 import dev.crawlmode.engine.boss.BossDef;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.faction.Factions;
+import dev.crawlmode.engine.faction.Fallen;
 import dev.crawlmode.engine.faction.GearSlot;
 import dev.crawlmode.engine.faction.MobDef;
 import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.space.Body;
 import java.util.List;
 import java.util.Optional;
@@ -46,9 +48,14 @@ final class FactionMobs {
         return new Body(size.width(), size.height());
     }
 
-    static void spawnAll(ServerLevel level, List<PlannedSpawn> spawns) {
-        for (PlannedSpawn spawn : spawns) {
-            spawn(level, spawn);
+    static void spawnAll(ServerLevel level, CellPos cell, List<PlannedSpawn> spawns, Fallen fallen) {
+        for (int number = 0; number < spawns.size(); number++) {
+            if (!fallen.isEmptied(cell, number)) {
+                Mob mob = spawn(level, spawns.get(number));
+                if (mob != null) {
+                    mob.addTag(Fallen.tag(cell, number));
+                }
+            }
         }
     }
 

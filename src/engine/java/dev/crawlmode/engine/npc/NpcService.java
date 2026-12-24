@@ -1,12 +1,18 @@
 package dev.crawlmode.engine.npc;
 
 import dev.crawlmode.engine.Effect;
+import dev.crawlmode.engine.save.Saved;
 import dev.crawlmode.engine.trade.ShopRules;
 import dev.crawlmode.engine.trade.Trading;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
-public final class NpcService {
+public final class NpcService implements Saved<NpcService.Snapshot> {
+    public record Snapshot(Tips.Snapshot tips, Trading.Snapshot trading) {
+        public static final Snapshot NONE = new Snapshot(new Tips.Snapshot(Map.of()), new Trading.Snapshot(Map.of()));
+    }
+
     private final Npcs npcs;
     private final Tips tips;
     private final Trading trading;
@@ -31,5 +37,16 @@ public final class NpcService {
     public List<Effect> end(UUID crawler) {
         tips.forget(crawler);
         return trading.end(crawler);
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        return new Snapshot(tips.snapshot(), trading.snapshot());
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        tips.restore(snapshot.tips());
+        trading.restore(snapshot.trading());
     }
 }

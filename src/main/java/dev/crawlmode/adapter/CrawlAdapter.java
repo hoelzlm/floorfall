@@ -38,6 +38,7 @@ import dev.crawlmode.engine.npc.Npcs;
 import dev.crawlmode.engine.pet.PetRules;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.ProgressionRules;
+import dev.crawlmode.engine.save.SaveFormat;
 import dev.crawlmode.engine.settings.CrawlSettings;
 import dev.crawlmode.engine.trade.ShopRules;
 import dev.crawlmode.npc.NpcTypes;
@@ -46,7 +47,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Random;
+import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -79,6 +82,7 @@ public final class CrawlAdapter {
     private static MinecraftServer server;
     private static TimerHud timerHud;
     private static EliminationBridge elimination;
+    private static SaveAdapter save;
 
     private CrawlAdapter() {}
 
@@ -167,9 +171,14 @@ public final class CrawlAdapter {
         }, CrawlAdapter::pass);
         LootBoxAdapter.register(modBus, CrawlAdapter::pass);
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> TemplateFloorAdapter.deleteLeftovers(e.getServer()));
-        NeoForge.EVENT_BUS.addListener(CrawlAdapter::onServerStarting);
+        NeoForge.EVENT_BUS.addListener((ServerStartingEvent event) -> start(event.getServer()));
         NeoForge.EVENT_BUS.addListener((ServerStoppingEvent event) -> everyoneLeaves());
-        NeoForge.EVENT_BUS.addListener(CrawlAdapter::onServerStopped);
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> stop());
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.SaveToFile event) -> {
+            if (save != null) {
+                save.playerSaved();
+            }
+        });
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onServerTick);
@@ -331,21 +340,21 @@ public final class CrawlAdapter {
         player.teleport(new TeleportTransition(level, Vec3.atBottomCenterOf(spawn), Vec3.ZERO, 0f, 0f, TeleportTransition.DO_NOTHING));
     }
 
-    private static void onServerStarting(ServerStartingEvent event) {
-        server = event.getServer();
+    static void start(MinecraftServer starting) {
+        server = starting;
         TemplateFloorAdapter.init(server);
-        SafeRoomAdapter.deleteLeftovers(server);
         LootTables lootTables = LootTables.shipped();
         SafeRoomRules safeRoomRules = SafeRoomAdapter.loadRules();
         AudienceRules audienceRules = AudienceAdapter.loadRules();
         requireKnownContent(lootTables, safeRoomRules, audienceRules);
-        Clock clock = () -> server.getTickCount();
         CrawlSettings settings = SettingsFile.read();
         LOGGER.info("Crawl settings: {}", settings.describe());
         CrawlConfig config = settings.crawlConfig();
         ProgressionRules progressionRules = ProgressionAdapter.loadRules();
         Arsenal arsenal = Arsenal.shipped();
-        engine = new CrawlEngine(clock, config, DataFileHostLineSource.shipped(new Random()::nextInt),
+        save = new SaveAdapter(server, new TreeMap<>(SafeRoomAdapter.plannedDoors()).toString(), () -> engine.snapshot(),
+                TemplateFloorAdapter::traces, SafeRoomAdapter::saveRooms);
+        continueOrBegin(() -> planned(new CrawlEngine(save.clock(), config, DataFileHostLineSource.shipped(new Random()::nextInt),
                 lootTables, new Random()::nextInt, settings.eliminationConfig(server.isSingleplayer()),
                 safeRoomRules)
                 .withAchievements(Achievements.shipped())
@@ -359,15 +368,47 @@ public final class CrawlAdapter {
                 .withDifficulty(settings.difficulty())
                 .withHandbook(Handbook.shipped().write(settings, server.isSingleplayer(), progressionRules, SpellAdapter.rules()))
                 .withNpcs(NpcAdapter.loadService())
-                .withPets(NpcTypes.PET_RULES);
-        SafeRoomAdapter.plannedDoors().forEach((floor, doors) -> {
-            engine.handle(new Event.SafeRoomDoorsPlanned(floor, doors));
-            LOGGER.info("Safe Room Doors reached the engine: floor {} count {}", floor, doors.size());
-        });
-        TemplateFloorAdapter.surveys().forEach((floor, tiles) -> engine.handle(new Event.FloorSurveyed(floor, tiles)));
+                .withPets(NpcTypes.PET_RULES)));
         timerHud = new TimerHud(config.floorTimerTicks());
         elimination = new EliminationBridge(() -> server, e -> engine.handle(e), CrawlAdapter::apply);
+        SafeRoomAdapter.deleteLeftovers(server, engine.safeRooms());
+        engine.safeRooms().forEach(crawler -> SafeRoomAdapter.reopen(server, crawler));
+        apply(engine.resume());
         LOGGER.info("Crawl engine ready");
+    }
+
+    private static void continueOrBegin(Supplier<CrawlEngine> newEngine) {
+        switch (save.read().orElse(null)) {
+            case null -> engine = newEngine.get();
+            case SaveFormat.Reading.Unusable unusable -> beginAfterALostCrawl(unusable.reason(), newEngine);
+            case SaveFormat.Reading.Whole whole -> {
+                try {
+                    save.continueAt(whole.save().now());
+                    engine = newEngine.get();
+                    engine.restore(whole.save().crawl());
+                    TemplateFloorAdapter.restore(whole.save().floors());
+                    LOGGER.info("The saved Crawl goes on");
+                } catch (RuntimeException e) {
+                    TemplateFloorAdapter.init(server);
+                    beginAfterALostCrawl("it does not fit this version of the mod: " + e, newEngine);
+                }
+            }
+        }
+    }
+
+    private static void beginAfterALostCrawl(String reason, Supplier<CrawlEngine> newEngine) {
+        save.setAside(reason);
+        save.continueAt(0);
+        engine = newEngine.get().afterALostCrawl();
+    }
+
+    private static CrawlEngine planned(CrawlEngine planned) {
+        SafeRoomAdapter.plannedDoors().forEach((floor, doors) -> {
+            planned.handle(new Event.SafeRoomDoorsPlanned(floor, doors));
+            LOGGER.info("Safe Room Doors reached the engine: floor {} count {}", floor, doors.size());
+        });
+        TemplateFloorAdapter.surveys().forEach((floor, tiles) -> planned.handle(new Event.FloorSurveyed(floor, tiles)));
+        return planned;
     }
 
     private static void requireKnownContent(LootTables lootTables, SafeRoomRules safeRoomRules,
@@ -395,24 +436,26 @@ public final class CrawlAdapter {
         if (engine != null) {
             List.copyOf(server.getPlayerList().getPlayers())
                     .forEach(player -> apply(engine.handle(new Event.CrawlerLeft(player.getUUID()))));
+            save.saveEverything();
         }
     }
 
-    private static void onServerStopped(ServerStoppedEvent event) {
+    static void stop() {
         if (timerHud != null) {
             timerHud.clear();
         }
         timerHud = null;
         TemplateFloorAdapter.clear();
         SafeRoomAdapter.clear();
+        save = null;
         engine = null;
         server = null;
     }
 
     private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (engine != null && event.getEntity() instanceof ServerPlayer player) {
-            SafeRoomAdapter.leaveGoneRoom(server, player);
-            if (Floors.numberOf(player.level()).isPresent()) {
+            boolean roomIsGone = SafeRoomAdapter.leaveGoneRoom(server, player);
+            if (roomIsGone || Floors.numberOf(player.level()).isPresent()) {
                 apply(engine.handle(new Event.CrawlerFoundOnFloor(player.getUUID())));
             }
             apply(engine.handle(new Event.CrawlerJoined(player.getUUID())));
@@ -424,6 +467,7 @@ public final class CrawlAdapter {
             apply(engine.handle(new Event.CrawlerLeft(player.getUUID())));
             PetAdapter.dismiss(server, player.getUUID());
             timerHud.remove(player.getUUID());
+            save.saveEverything();
         }
     }
 
@@ -435,6 +479,7 @@ public final class CrawlAdapter {
             PetAdapter.tick(server, engine::pet);
             BossAdapter.tick(server, e -> apply(engine.handle(e)));
             FloorMapAdapter.tick(server, e -> apply(engine.handle(e)));
+            save.tick();
         }
     }
 
@@ -447,6 +492,7 @@ public final class CrawlAdapter {
     }
 
     private static void apply(List<Effect> effects) {
+        save.noticed(effects);
         for (Effect effect : effects) {
             if (elimination != null && elimination.applyEffect(effect)) {
                 continue;

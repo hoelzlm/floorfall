@@ -34,6 +34,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
@@ -102,10 +103,7 @@ final class BossRewardGameTests {
         }
 
         boolean opensItsGates() {
-            FloorLayout layout = TemplateFloorAdapter.layoutFor(boss().level()).orElseThrow();
-            int area = layout.cellAt(boss().getX(), boss().getZ()).orElseThrow().area();
-            return layout.gates().stream().filter(gate -> gate.parentArea() == area).flatMap(gate -> GateGeometry.blocks(layout, gate).stream())
-                    .noneMatch(at -> BossAdapter.isClosedGateBlock(1, at.x(), at.y(), at.z()));
+            return gatesAreOpen(boss().level(), boss().position());
         }
 
         int trophies() {
@@ -148,6 +146,35 @@ final class BossRewardGameTests {
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aBeatenBossStaysDeadAfterARestart(GameTestHelper helper) {
+        Hall hall = Hall.enter(helper);
+        AtomicReference<Vec3> lair = new AtomicReference<>();
+        AtomicReference<Hall> after = new AtomicReference<>();
+        hall.fighting().thenExecute(() -> lair.set(hall.boss().position()))
+                .thenWaitUntil(hall::beat)
+                .thenWaitUntil(() -> helper.assertTrue(hall.boss().isRemoved(), "the Boss is not gone"))
+                .thenIdle(40)
+                .thenExecute(() -> Restart.cleanly(helper.getLevel().getServer(), () -> after.set(new Hall(helper,
+                        MockCrawlers.comeBackWhereTheyLeft(helper, hall.crawler()), hall.found()))))
+                .thenWaitUntil(() -> helper.assertTrue(after.get() != null, "not back yet"))
+                .thenExecute(() -> {
+                    ServerPlayer crawler = after.get().crawler();
+                    helper.assertValueEqual(after.get().boxes(), ITS_OWN_AND_THE_ACHIEVEMENTS, "Loot Boxes");
+                    helper.assertValueEqual(after.get().trophies(), 1, "Trophies");
+                    crawler.setPermanentlyInvulnerable(true);
+                    crawler.teleportTo(lair.get().x, lair.get().y, lair.get().z);
+                    hall.found().set(null);
+                })
+                .thenIdle(100)
+                .thenExecute(() -> {
+                    after.get().look();
+                    helper.assertTrue(hall.found().get() == null, "the Boss is back");
+                    helper.assertTrue(gatesAreOpen(after.get().crawler().level(), lair.get()), "a gate behind the dead Boss is closed again");
+                })
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
     static void aBossCountsAsNoEliteButUpstartKnowsIt(GameTestHelper helper) {
         Hall hall = Hall.enter(helper);
         hall.fighting().thenWaitUntil(() -> {
@@ -161,6 +188,13 @@ final class BossRewardGameTests {
             LivingDeathEvent death = new LivingDeathEvent(hall.boss(), crawler.damageSources().playerAttack(crawler));
             helper.assertValueEqual(AchievementAdapter.eventFor(death), Optional.empty(), "event for a Boss kill");
         }).thenSucceed();
+    }
+
+    private static boolean gatesAreOpen(Level level, Vec3 lair) {
+        FloorLayout layout = TemplateFloorAdapter.layoutFor(level).orElseThrow();
+        int area = layout.cellAt(lair.x, lair.z).orElseThrow().area();
+        return layout.gates().stream().filter(gate -> gate.parentArea() == area).flatMap(gate -> GateGeometry.blocks(layout, gate).stream())
+                .noneMatch(at -> BossAdapter.isClosedGateBlock(1, at.x(), at.y(), at.z()));
     }
 
     private record Border(Cell village, int dx, int dz) {

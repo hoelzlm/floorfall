@@ -124,7 +124,8 @@ class FloorMapLifecycleTest {
         engine.handle(new Event.CrawlerDied(CARL));
         engine.handle(new Event.CrawlerLeft(CARL));
 
-        assertEquals(List.of(new Effect.Spectate(CARL)), engine.handle(new Event.CrawlerJoined(CARL)));
+        assertEquals(List.of(new Effect.Spectate(CARL), new Effect.OfferGameOverChoice(CARL)),
+                engine.handle(new Event.CrawlerJoined(CARL)));
     }
 
     @Test

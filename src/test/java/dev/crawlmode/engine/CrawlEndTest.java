@@ -218,7 +218,7 @@ class CrawlEndTest {
     void aStrangerFoundOnAFloorOfAnotherCrawlIsRestoredBeforeTheyJoinThisOne() {
         CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA);
 
-        assertEquals(List.of(new Effect.RestoreWorld(BEN)), engine.handle(new Event.CrawlerFoundOnFloor(BEN)));
+        assertEquals(List.of(new Effect.RestoreWorld(BEN), says(BEN, "crawl-lost")), engine.handle(new Event.CrawlerFoundOnFloor(BEN)));
         assertEquals(List.of(), engine.handle(new Event.CrawlerFoundOnFloor(ANA)));
     }
 
