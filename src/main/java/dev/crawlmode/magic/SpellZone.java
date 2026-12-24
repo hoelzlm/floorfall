@@ -1,5 +1,9 @@
 package dev.crawlmode.magic;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -22,6 +26,8 @@ public final class SpellZone extends Entity {
     private static final EntityDataAccessor<Integer> COUNT = SynchedEntityData.defineId(SpellZone.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> RADIUS = SynchedEntityData.defineId(SpellZone.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Vector3fc> REACH = SynchedEntityData.defineId(SpellZone.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Integer> FOLLOWS = SynchedEntityData.defineId(SpellZone.class, EntityDataSerializers.INT);
+    private static final int NOBODY = -1;
     private static final double VISIBLE_BLOCKS = 96;
     private static final double GOLDEN_ANGLE = 2.399963;
 
@@ -33,8 +39,12 @@ public final class SpellZone extends Entity {
         void tick(ServerLevel level, ServerPlayer caster, SpellZone zone);
     }
 
+    private final List<SpellZone> alongside = new ArrayList<>();
     private ServerPlayer caster;
     private Act act;
+    private Consumer<SpellZone> ending = zone -> {};
+    private String spell = "";
+    private boolean busy;
 
     public SpellZone(EntityType<? extends SpellZone> type, Level level) {
         super(type, level);
@@ -68,6 +78,64 @@ public final class SpellZone extends Entity {
         caster = by;
         act = everyTick;
         return this;
+    }
+
+    SpellZone following(Entity entity) {
+        getEntityData().set(FOLLOWS, entity.getId());
+        return this;
+    }
+
+    SpellZone castAs(String id) {
+        spell = id;
+        return this;
+    }
+
+    SpellZone ending(Consumer<SpellZone> act) {
+        ending = act;
+        return this;
+    }
+
+    void alongside(SpellZone other) {
+        alongside.add(other);
+    }
+
+    ServerPlayer caster() {
+        return caster;
+    }
+
+    void onceAtATime(Runnable act) {
+        if (!busy) {
+            busy = true;
+            act.run();
+            busy = false;
+        }
+    }
+
+    static List<SpellZone> of(ServerLevel level, ServerPlayer caster, String spell) {
+        return List.copyOf(level.getEntities(Magic.ZONE.get(), zone -> zone.caster == caster && zone.spell.equals(spell)));
+    }
+
+    static void leaveWith(ServerLevel level, ServerPlayer caster) {
+        List.copyOf(level.getEntities(Magic.ZONE.get(), zone -> zone.caster == caster)).forEach(SpellZone::discard);
+    }
+
+    public Optional<Entity> followed() {
+        int id = getEntityData().get(FOLLOWS);
+        return id == NOBODY ? Optional.empty() : Optional.ofNullable(level().getEntity(id));
+    }
+
+    private boolean lostItsEntity() {
+        return getEntityData().get(FOLLOWS) != NOBODY && followed().filter(Entity::isAlive).isEmpty();
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        boolean first = !isRemoved();
+        super.remove(reason);
+        if (first && !level().isClientSide()) {
+            ending.accept(this);
+            alongside.forEach(SpellZone::discard);
+        }
     }
 
     public ZoneKind kind() {
@@ -107,6 +175,7 @@ public final class SpellZone extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(KIND, 0);
+        builder.define(FOLLOWS, NOBODY);
         builder.define(COLOUR, 0xFFFFFF);
         builder.define(LIFE, 1);
         builder.define(COUNT, 0);
@@ -117,11 +186,12 @@ public final class SpellZone extends Entity {
     @Override
     public void tick() {
         super.tick();
+        followed().ifPresent(leader -> setPos(leader.position()));
         if (!(level() instanceof ServerLevel level)) {
             return;
         }
-        boolean abandoned = act != null && (caster.isRemoved() || caster.level() != level || caster.isSpectator());
-        if (tickCount > life() || abandoned) {
+        boolean abandoned = act != null && (caster.isRemoved() || !caster.isAlive() || caster.level() != level || caster.isSpectator());
+        if (tickCount > life() || abandoned || lostItsEntity()) {
             discard();
         } else if (act != null) {
             act.tick(level, caster, this);

@@ -94,11 +94,23 @@ class SpellRulesTest {
     @Test
     void theShippedSpellsCoverEveryShapeAndLookDifferent() {
         List<SpellDef> spells = SpellRules.shipped().spells();
-        assertEquals(12, spells.size());
+        assertEquals(36, spells.size());
         assertEquals(EnumSet.allOf(SpellShape.class), spells.stream().map(SpellDef::shape).collect(Collectors.toSet()));
         Set<Integer> colours = new HashSet<>();
         spells.forEach(spell -> assertTrue(colours.add(spell.colour()), spell.id() + " shares its colour"));
         assertEquals(5, SpellRules.shipped().maxRank());
+    }
+
+    @Test
+    void noSpellKeepsMonstersOutOfTheFightForGood() {
+        double mostSpellPower = 1.25;
+        for (SpellDef spell : SpellRules.shipped().spells()) {
+            if (EnumSet.of(SpellShape.PAUSE, SpellShape.CRITTER, SpellShape.TURN, SpellShape.VEIL, SpellShape.GUM).contains(spell.shape())) {
+                for (int rank = 1; rank <= SpellRules.shipped().maxRank(); rank++) {
+                    assertTrue(spell.strength(rank, mostSpellPower).powerTicks() < spell.cooldownTicks(rank), spell.id() + " at rank " + rank);
+                }
+            }
+        }
     }
 
     @Test

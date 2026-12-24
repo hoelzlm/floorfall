@@ -5,7 +5,7 @@ phase marble_goblins_7 from=100 ability=column_drop_7 ability=warlord_sweep_7 ab
 phase marble_goblins_7 from=55 ability=column_drop_7 ability=keg_toss_7 ability=warlord_sweep_7 summon=warlord_runt_7 summon=warlord_runt_7 pace=115
 phase marble_goblins_7 from=25 ability=column_drop_7 ability=keg_toss_7 ability=warlord_sweep_7 pace=135
 
-boss brass_constructs_7 entity=crawlmode:clockwork_colossus name="The Clockwork Colossus" health=1980 damage=8 tier=radiant bar=yellow signature=overload_7
+boss brass_constructs_7 entity=crawlmode:clockwork_colossus name="The Clockwork Colossus" health=1980 damage=8 tier=midnight bar=yellow signature=overload_7
 phase brass_constructs_7 from=100 ability=overload_7 ability=colossus_stomp_7 ability=colossus_rivets_7
 phase brass_constructs_7 from=50 ability=overload_7 ability=colossus_steam_7 ability=colossus_stomp_7 ability=colossus_rivets_7 pace=125
 

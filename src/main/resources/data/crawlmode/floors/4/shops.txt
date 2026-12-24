@@ -2,7 +2,7 @@
 
 stock madam_pica item=crawlmode:red_rescue count=3 price=82 left=4
 stock madam_pica item=crawlmode:blue_refill count=3 price=68 left=3
-stock madam_pica item=crawlmode:group_hug count=3 price=130 left=2
+stock madam_pica item=crawlmode:group_rate_tome price=430 left=1
 stock madam_pica item=minecraft:golden_apple count=2 price=110 left=2
 stock madam_pica aid=revealing_lantern price=250 left=1
 stock madam_pica item=minecraft:diamond_leggings price=560 left=1 enchant=minecraft:protection:3

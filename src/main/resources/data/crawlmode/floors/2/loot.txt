@@ -1,1 +1,5 @@
 # See "How to fill a Floor" in docs/adr/0004.
+
+silver gear crawlmode:musical_chairs_tome weight=1
+silver gear crawlmode:office_cold_tome weight=1
+gold gear crawlmode:closing_time_tome weight=1

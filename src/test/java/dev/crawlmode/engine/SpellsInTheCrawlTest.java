@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.magic.KnownSpell;
 import dev.crawlmode.engine.magic.Refusal;
@@ -28,6 +29,7 @@ class SpellsInTheCrawlTest {
     private static final String ZAP = "zap";
     private static final String HUM = "hum";
     private static final String ICE = "ice";
+    private static final String BOW = "bow";
     private static final int FULL_MANA = 40;
     private static final int ZAP_COST = 10;
     private static final int ZAP_COOLDOWN = 40;
@@ -38,6 +40,7 @@ class SpellsInTheCrawlTest {
             spell | zap | Zap | bolt | ff8800 | cost=10+2 cooldown=2 power=5+1 range=30 count=1 | Goes zap.
             spell | hum | Hum | mend | 00ff88 | cost=4 cooldown=1 power=3 radius=5 | Goes hum.
             spell | ice | Ice | nova | 0088ff | cost=4 cooldown=1 power=3 radius=5 seconds=2 | Goes cold.
+            spell | bow | Bow | ovation | 88ffff | cost=4 cooldown=2 power=5 range=8 | Goes on.
             """;
 
     private final FakeClock clock = new FakeClock();
@@ -256,6 +259,33 @@ class SpellsInTheCrawlTest {
         assertEquals(ZAP, book(engine.handle(new Event.SpellsCycled(ANA, -1))).selected().orElseThrow().id());
         assertEquals(ICE, book(engine.handle(new Event.SpellsCycled(ANA, -1))).selected().orElseThrow().id());
         assertEquals(ZAP, book(engine.handle(new Event.SpellsCycled(ANA, 1))).selected().orElseThrow().id());
+    }
+
+    @Test
+    void aSpellIsChosenByItsName() {
+        CrawlEngine engine = anaKnows(ZAP, HUM, ICE);
+        assertEquals(ICE, book(engine.handle(new Event.SpellChosen(ANA, ICE))).selected().orElseThrow().id());
+        assertEquals(ICE, last(engine.handle(new Event.SpellCastAsked(ANA)), Effect.CastSpell.class).orElseThrow().spell());
+    }
+
+    @Test
+    void anUnknownSpellCannotBeChosen() {
+        CrawlEngine engine = anaKnows(ZAP, HUM);
+        assertEquals(List.of(), engine.handle(new Event.SpellChosen(ANA, ICE)));
+        assertEquals(List.of(), engine.handle(new Event.SpellChosen(BEN, ZAP)));
+        assertEquals(ZAP, last(engine.handle(new Event.SpellCastAsked(ANA)), Effect.CastSpell.class).orElseThrow().spell());
+    }
+
+    @Test
+    void aSpellForTheCrowdGrowsWithTheAudience() {
+        CrawlEngine engine = waiting(EliminationConfig.DEFAULT, ANA).withAudience(
+                AudienceRules.load(new StringReader(DataFile.read("/data/crawlmode/audience/audience.txt").text())));
+        engine.handle(new Event.ApocalypseCommanded());
+        engine.handle(new Event.SpellTomeRead(ANA, BOW));
+        assertEquals(5, last(engine.handle(new Event.SpellCastAsked(ANA)), Effect.CastSpell.class).orElseThrow().strength().power(), 1e-9);
+        clock.advance(ZAP_COOLDOWN);
+        engine.handle(new Event.BossKilled(ANA, LootTier.GOLD, 0, 0, List.of()));
+        assertEquals(9.474, last(engine.handle(new Event.SpellCastAsked(ANA)), Effect.CastSpell.class).orElseThrow().strength().power(), 1e-3);
     }
 
     @Test

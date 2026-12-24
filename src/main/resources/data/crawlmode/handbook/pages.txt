@@ -29,7 +29,7 @@ page | Your Keys
 {key key.crawlmode.floor_map_zoom}: zoom the map
 {key key.crawlmode.character_sheet}: Character Sheet
 {key key.crawlmode.cast_spell}: cast your Spell
-{key key.crawlmode.next_spell}: next Spell
+{key key.crawlmode.next_spell}: next Spell; hold: all
 {key key.crawlmode.previous_spell}: previous Spell
 {key key.crawlmode.calling}: your Calling
 {key key.use}: use, open, throw, talk
@@ -61,7 +61,7 @@ Your chests keep things from Floor to Floor. The pot serves food, then needs a m
 {name entity.crawlmode.wick} gives advice, {name entity.crawlmode.madam_pica} takes coins. The door puts you back where you came in.
 
 page | Loot Boxes
-Achievements, Bosses and Sponsors pay in boxes: copper, silver, gold and radiant.
+Achievements, Bosses and Sponsors pay in boxes: copper, silver, gold, radiant, and far below midnight and jackpot.
 Hold one and use it in your Safe Room. Anywhere else it goes pop, and so does your prize. Yes, even if you say please.
 
 page | Levels
@@ -101,7 +101,7 @@ Faction monsters drop Crawl Coins. {name entity.crawlmode.madam_pica} takes them
 New Floor, new stock. They buy nothing from you. They have seen where you keep it.
 
 page | A Small Friend
-Gold and radiant boxes may hold a {name item.crawlmode.pet_egg}. Use it, and a Boxling hatches.
+Gold boxes and better may hold a {name item.crawlmode.pet_egg}. Use it, and a Boxling hatches.
 It follows, bites and grows with your Level. It never dies. Beaten, it shuts its lid and sulks for a minute.
 
 # floor-pages: here stand the pages of each Floor, from its handbook.txt.

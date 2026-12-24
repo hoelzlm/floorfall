@@ -31,6 +31,10 @@ class AchievementsTest {
             gold food minecraft:bread weight=1
             radiant rolls 1
             radiant food minecraft:bread weight=1
+            midnight rolls 1
+            midnight food minecraft:bread weight=1
+            jackpot rolls 1
+            jackpot food minecraft:bread weight=1
             """));
 
     private static CrawlEngine engine(FakeClock clock, String data) {

@@ -115,6 +115,10 @@ class ContentReferencesTest {
                 gold gear minecraft:bow weight=1 enchant=crawlmode:seeking:2
                 radiant rolls 1
                 radiant food minecraft:bread weight=1
+                midnight rolls 1
+                midnight food minecraft:bread weight=1
+                jackpot rolls 1
+                jackpot food minecraft:bread weight=1
                 """;
         ContentReferences references = new ContentReferences().loot(
                 LootTables.load(new StringReader(loot)), List.of(new DataFile("loot.txt", loot)));
