@@ -51,6 +51,8 @@ public final class Arms {
     public static final DeferredHolder<EntityType<?>, EntityType<CoinProjectile>> COIN = thrown("coin", CoinProjectile::new);
     public static final DeferredHolder<EntityType<?>, EntityType<BoomerangProjectile>> BOOMERANG =
             thrown("boomerang", BoomerangProjectile::new);
+    public static final DeferredHolder<EntityType<?>, EntityType<RicochetProjectile>> RICOCHET =
+            thrown("ricochet", RicochetProjectile::new);
     public static final DeferredHolder<EntityType<?>, EntityType<YoYoProjectile>> YOYO = thrown("yoyo", YoYoProjectile::new);
     public static final DeferredHolder<EntityType<?>, EntityType<SwapProjectile>> SWAP = thrown("swap", SwapProjectile::new);
 

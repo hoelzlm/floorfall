@@ -1,664 +1,3327 @@
-// Floor 2 templates (industrial maze: white floors, cinderblock walls, dim orange lights).
-// Generated once from a script, then hand-tuned as plain text. Format documented in FloorTemplate.
-// Templates are separated by lines of "---".
-name hall_machines
-role room
-height 7
-palette # minecraft:stone_bricks
-palette F minecraft:white_concrete
-palette T minecraft:gray_concrete
-palette C minecraft:smooth_stone
-palette P minecraft:cut_copper
-palette L minecraft:shroomlight
-palette M minecraft:blast_furnace
-palette V minecraft:orange_terracotta
-palette G minecraft:iron_bars
+// The Drowned Arcade: a flooded shopping arcade. Basins lie one block below the walkway, ~ is filled by the tide.
+name arcade_fountain_court
+role village
+height 9
+depth 1
+palette # minecraft:smooth_sandstone
+palette A minecraft:prismarine
+palette B minecraft:polished_diorite
+palette C minecraft:dark_prismarine
+palette D minecraft:water
+palette E minecraft:chiseled_tuff_bricks
+palette F minecraft:polished_diorite_slab[type=bottom]
+palette G minecraft:dark_oak_stairs[facing=east]
+palette H minecraft:waxed_exposed_cut_copper
+palette I minecraft:dark_oak_stairs[facing=west]
+palette J minecraft:waxed_oxidized_cut_copper
+palette K minecraft:prismarine_wall
+palette L minecraft:stripped_mangrove_wood
+palette M minecraft:sea_lantern
+palette N minecraft:flowering_azalea_leaves[persistent=true]
+palette O minecraft:waxed_oxidized_cut_copper_slab[type=bottom]
+palette P minecraft:waxed_weathered_copper_lantern[hanging=true]
+palette Q minecraft:waxed_weathered_copper_chain
+palette R minecraft:glass
+palette S minecraft:light_blue_stained_glass
+dweller T minecraft:tropical_fish
+dweller U minecraft:cod
+palette V minecraft:light_blue_concrete
+walling C##C#
+layer -1
+................
+................
+..AAA...........
+..AAA...........
+..AAA...........
+................
+................
+................
+................
+................
+................
+...........AAA..
+...........AAA..
+...........AAA..
+................
+................
 layer 0
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-layer 1-2
-######nnnn######
-#..............#
-#......P.......#
-#..MM......MM..#
-#..MM......MM..#
-#..............#
-w..............e
-w..............e
-w..............e
-w..............e
-#..............#
-#..MM......MM..#
-#..MM......MM..#
-#......P.......#
-#..............#
-######ssss######
-layer 3
-######nnnn######
-#..............#
-#..............#
-#..P.......P...#
-#..............#
-#..............#
-w..............e
-w..............e
-w..............e
-w..............e
-#..............#
-#..P.......P...#
-#..............#
-#..............#
-#..............#
-######ssss######
-layer 4-5
-################
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-################
-layer 6
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCLCCCCLCCCCLCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCLCCCCLCCCCLCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCLCCCCLCCCCLCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCLCCCCLCCCCLCCC
-CCCCCCCCCCCCCCCC
----
-name hall_partitions
-role room
-height 7
-palette # minecraft:stone_bricks
-palette F minecraft:white_concrete
-palette T minecraft:gray_concrete
-palette C minecraft:smooth_stone
-palette P minecraft:cut_copper
-palette L minecraft:shroomlight
-palette M minecraft:blast_furnace
-palette V minecraft:orange_terracotta
-palette G minecraft:iron_bars
-layer 0
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-layer 1-2
-######nnnn######
-#..............#
-#....#....#....#
-#....#....#....#
-#.####....####.#
-#..............#
-w..............e
-w..............e
-w..............e
-w..............e
-#..............#
-#.####....####.#
-#....#....#....#
-#....#....#....#
-#..............#
-######ssss######
-layer 3
-######nnnn######
-#..............#
-#....#....#....#
-#....#....#....#
-#.####....####.#
-#..............#
-w..............e
-w..............e
-w..............e
-w..............e
-#..............#
-#.####....####.#
-#....#....#....#
-#....#....#....#
-#..............#
-######ssss######
-layer 4-5
-################
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-################
-layer 6
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCLCCCCLCCCCL
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCLCCCCLCCCCL
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCLCCCCLCCCCL
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCLCCCCLCCCCL
----
-name hall_vat
-role room
-height 7
-palette # minecraft:stone_bricks
-palette F minecraft:white_concrete
-palette T minecraft:gray_concrete
-palette C minecraft:smooth_stone
-palette P minecraft:cut_copper
-palette L minecraft:shroomlight
-palette M minecraft:blast_furnace
-palette V minecraft:orange_terracotta
-palette G minecraft:iron_bars
-layer 0
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-layer 1-2
-######nnnn######
-#..............#
-#P............P#
-#P............P#
-#..............#
-#....GGGGGG....#
-w....GVVVVG....e
-w....GVVVVG....e
-w....GVVVVG....e
-w....GVVVVG....e
-#....GGGGGG....#
-#..............#
-#P............P#
-#P............P#
-#..............#
-######ssss######
-layer 3
-######nnnn######
-#..............#
-#P............P#
-#P............P#
-#..............#
-#....GGGGGG....#
-w....GVVVVG....e
-w....GVVVVG....e
-w....GVVVVG....e
-w....GVVVVG....e
-#....GGGGGG....#
-#..............#
-#P............P#
-#P............P#
-#..............#
-######ssss######
-layer 4-5
-################
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-################
-layer 6
-CCLCCCCCLCCCCLCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCLCCCCCLCCCCLCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCLCCCCCLCCCCLCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCLCCCCCLCCCCLCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
----
-name hall_conveyors
-role room
-height 7
-palette # minecraft:stone_bricks
-palette F minecraft:white_concrete
-palette T minecraft:gray_concrete
-palette C minecraft:smooth_stone
-palette P minecraft:cut_copper
-palette L minecraft:shroomlight
-palette M minecraft:blast_furnace
-palette V minecraft:orange_terracotta
-palette G minecraft:iron_bars
-layer 0
-FFFFFFFTTFFFFFFF
-FFFFFFFTTFFFFFFF
-FFFFFFFTTFFFFFFF
-FFFFFFFTTFFFFFFF
-FFFFFFFTTFFFFFFF
-FFFFFFFTTFFFFFFF
-FFFFFFFTTFFFFFFF
-TTTTTTTTTTTTTTTT
-TTTTTTTTTTTTTTTT
-FFFFFFFTTFFFFFFF
-FFFFFFFTTFFFFFFF
-FFFFFFFTTFFFFFFF
-FFFFFFFTTFFFFFFF
-FFFFFFFTTFFFFFFF
-FFFFFFFTTFFFFFFF
-FFFFFFFTTFFFFFFF
-layer 1-2
-######nnnn######
-#..............#
-#...P......P...#
-#..............#
-#......MM......#
-#......MM......#
-w..............e
-w..............e
-w..............e
-w..............e
-#......MM......#
-#......MM......#
-#..............#
-#...P......P...#
-#..............#
-######ssss######
-layer 3
-######nnnn######
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-w..............e
-w..............e
-w..............e
-w..............e
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-######ssss######
-layer 4-5
-################
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-################
-layer 6
-CCCCCCCCCCCCCCCC
-LCCCCLCCCCCLCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-LCCCCLCCCCCLCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-LCCCCLCCCCCLCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-LCCCCLCCCCCLCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
----
-name boiler_room
-role stairwell_room
-height 7
-palette # minecraft:stone_bricks
-palette F minecraft:white_concrete
-palette T minecraft:gray_concrete
-palette C minecraft:smooth_stone
-palette P minecraft:cut_copper
-palette L minecraft:shroomlight
-palette A minecraft:polished_andesite
-palette B minecraft:stone_bricks
-palette G minecraft:cracked_stone_bricks
-palette R minecraft:cut_copper
-palette H minecraft:chiseled_stone_bricks
-palette S minecraft:stone_brick_stairs[facing=south]
-palette v minecraft:cut_copper_stairs[facing=south]
-palette ^ minecraft:cut_copper_stairs[facing=north]
-palette > minecraft:cut_copper_stairs[facing=east]
-palette < minecraft:cut_copper_stairs[facing=west]
-palette Y minecraft:lantern[hanging=true]
-palette % minecraft:copper_block
-palette X minecraft:air
-layer 0
-FFFFFFFFFFFFFFFF
-FFFAFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
+BCBCBCBCBCBCBCBC
+CBCBCBCBCBCBCBCB
+BCDDDCBCBCBCBCBC
+CBDEDBCBCBCBCBCB
+BCDDDCBCBCBCBCBC
+CBCBCBCBCBCBCBCB
+BCBCBCBCBCBCBCBC
+CBCBCBCBCBCBCBCB
+BCBCBCBCBCBCBCBC
+CBCBCBCBCBCBCBCB
+BCBCBCBCBCBCBCBC
+CBCBCBCBCBCDDDCB
+BCBCBCBCBCBDEDBC
+CBCBCBCBCBCDDDCB
+BCBCBCBCBCBCBCBC
+CBCBCBCBCBCBCBCB
 layer 1
-######nnnn######
-#TBXGTvvvvTTTTT#
-#TRSBTTTTTTTTTT#
-#TGTBTTTTTTTTTT#
-#TBTGTTTTTTTTTT#
-#TTTTTTTTTTTTTT#
-w>TTTTTTTTTTTT<e
-w>TTTTTTTTTTTT<e
-w>TTTTTTTTTTTT<e
-w>TTTTTTTTTTTT<e
-#TTTTTTTTTTTTTT#
-#TTTTTTTTTTTTTT#
-#TTTTTTTTTTTTTT#
-#TTTTTTTTTTTTTT#
-#TTTTT^^^^TTTTT#
-######ssss######
+C..............C
+.FFFFF..........
+.F...F..........
+.F.E.F.....GHI..
+.F...F..........
+.FFFFF..........
+................
+...........t....
+..........####..
+................
+..........FFFFF.
+..........F...F.
+...H......F.E.F.
+..........F...F.
+..........FFFFF.
+C..............C
 layer 2
-######nnnn######
-#TB.BT....TTTTT#
-#TG.RTvvvvTTTTT#
-#TBSGTTTTTTTTTT#
-#TRTBTTTTTTTTTT#
-#TTTTTTTTTTTTTT#
-w.>TTTTTTTTTT<.e
-w.>TTTTTTTTTT<.e
-w.>TTTTTTTTTT<.e
-w.>TTTTTTTTTT<.e
-#TTTTTTTTTTTTTT#
-#TTTTTTTTTTTTTT#
-#TTTTTTTTTTTTTT#
-#TTTTT^^^^TTTTT#
-#TTTTT....TTTTT#
-######ssss######
+J..............J
+................
+................
+...K........L...
+................
+................
+................
+................
+................
+................
+................
+................
+...L........K...
+................
+................
+J..............J
 layer 3
-######nnnn######
-#.G.B..........#
-#.B.G..........#
-#.B.R..........#
-#.G%B......P...#
-#..............#
-w..............e
-w..............e
-w..............e
-w..............e
-#..............#
-#...P......P...#
-#..............#
-#..............#
-#..............#
-######ssss######
+J..............J
+................
+................
+...M........L...
+................
+................
+................
+................
+................
+................
+................
+................
+...L........M...
+................
+................
+J..............J
 layer 4
-################
-#.BYG..........#
-#.B.B..........#
-#.G.B..........#
-#.B%G......P...#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#...P......P...#
-#..............#
-#..............#
-#..............#
-################
+J..............J
+................
+............N...
+...O....P..NNN..
+............N...
+................
+................
+.............P..
+...P............
+................
+................
+...N............
+..NNN...P...O...
+...N............
+................
+J..............J
 layer 5
-################
-#.BBB..........#
-#.BBB..........#
-#.BBB..........#
-#.BHB......P...#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#...P......P...#
-#..............#
-#..............#
-#..............#
-################
+JJJJJJJJJJJJJJJJ
+J..............J
+J..............J
+J.......Q......J
+J..............J
+J..............J
+J..............J
+J............Q.J
+J..Q...........J
+J..............J
+J..............J
+J..............J
+J.......Q......J
+J..............J
+J..............J
+JJJJJJJJJJJJJJJJ
 layer 6
-CCLCCCCCLCCCCLCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCLCCCCCLCCCCLCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCLCCCCCLCCCCLCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCLCCCCCLCCCCLCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
+JJJJJJJJJJJJJJJJ
+JRRRRJSRRRJRRSRJ
+JRRRRJRRRRJRSRRJ
+JRRRSJRRRRJSRRRJ
+JRRSRJRRRRJRRRRJ
+JJJJJJJJJJJJJJJJ
+JSRRRJRRSRJRRRRJ
+JRRRRJRSRRJRRRSJ
+JRRRRJSRRRJRRSRJ
+JRRRRJRRRRJRSRRJ
+JJJJJJJJJJJJJJJJ
+JRRSRJRRRRJRRRRJ
+JRSRRJRRRSJRRRRJ
+JSRRRJRRSRJRRRRJ
+JRRRRJRSRRJRRRSJ
+JJJJJJJJJJJJJJJJ
+layer 7
+################
+#DDDDDDDDDDDDDD#
+#DDDDDDDDDDDDDD#
+#DDTDDDDDDDDDDD#
+#DDDDDDDDDDDUDD#
+#DDDDDDDDDDDDDD#
+#DDDDDDDDDDDDDD#
+#DDDDDDDDDDDDDD#
+#DDDDDDDDDDDDDD#
+#DDDDDDDDDDDDDD#
+#DDDDDDDDDDDDDD#
+#DDDDDDDDDDDDDD#
+#DDDDDDTDDDDDDD#
+#DDDDDDDDDDDDUD#
+#DDDDDDDDDDDDDD#
+################
+layer 8
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVMMVVVMMVVVMMVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVMMVVVMMVVVMMVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVMMVVVMMVVVMMVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
 ---
-name corridor_grey
-role corridor
-height 6
-palette # minecraft:stone_bricks
-palette F minecraft:white_concrete
-palette T minecraft:gray_concrete
-palette C minecraft:smooth_stone
-palette P minecraft:cut_copper
-palette L minecraft:shroomlight
-palette M minecraft:blast_furnace
-palette V minecraft:orange_terracotta
-palette G minecraft:iron_bars
+name arcade_shop_row
+role village
+height 9
+palette # minecraft:white_terracotta
+palette A minecraft:smooth_sandstone
+palette B minecraft:cut_sandstone
+palette C minecraft:dark_prismarine
+palette D minecraft:mangrove_planks
+palette E minecraft:dark_oak_planks
+palette F minecraft:pumpkin
+palette G minecraft:hay_block
+palette H minecraft:melon
+palette I minecraft:lapis_block
+palette J minecraft:decorated_pot
+palette K minecraft:bookshelf
+palette L minecraft:polished_diorite
+palette M minecraft:dark_oak_slab[type=bottom]
+palette N minecraft:cake
+palette O minecraft:potted_red_tulip
+palette P minecraft:honeycomb_block
+palette Q minecraft:white_wool
+palette R minecraft:magenta_wool
+palette S minecraft:amethyst_block
+palette T minecraft:waxed_exposed_cut_copper
+palette U minecraft:glass
+palette V minecraft:ochre_froglight
+palette W minecraft:waxed_weathered_copper_lantern[hanging=true]
+palette Y minecraft:waxed_cut_copper_slab[type=top]
+palette Z minecraft:waxed_weathered_cut_copper_slab[type=top]
+palette b minecraft:waxed_weathered_copper_chain
+palette h minecraft:light_blue_stained_glass
+palette i minecraft:water
+dweller j minecraft:tropical_fish
+dweller l minecraft:cod
+palette m minecraft:light_blue_concrete
+palette o minecraft:sea_lantern
+walling D##D#
 layer 0
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-layer 1-4
-######nnnn######
-######nnnn######
-######nnnn######
-######nnnn######
-######nnnn######
-######nnnn######
-wwwwww....eeeeee
-wwwwww....eeeeee
-wwwwww....eeeeee
-wwwwww....eeeeee
-######ssss######
-######ssss######
-######ssss######
-######ssss######
-######ssss######
-######ssss######
+ABABABACCBABABAB
+BABABABCCABABABA
+ABABABACCBABABAB
+BABABABCCABABABA
+ABABABACCBABABAB
+BABABABCCABABABA
+ABABABACCBABABAB
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+BABABABCCABABABA
+ABABABACCBABABAB
+BABABABCCABABABA
+ABABABACCBABABAB
+BABABABCCABABABA
+ABABABACCBABABAB
+BABABABCCABABABA
+layer 1
+D..............D
+.EEEEE....EEEEE.
+.EFGHE....EIJKE.
+.EEEEE....EEEEE.
+................
+...........LL...
+............t...
+...M............
+...M............
+................
+................
+................
+.EEEEE....EEEEE.
+.ENOPE....EQRSE.
+.EEEEE....EEEEE.
+D..............D
+layer 2-3
+T..............T
+.EEEEE....EEEEE.
+.E...E....E...E.
+.EUUUE....EUUUE.
+................
+................
+................
+................
+................
+................
+................
+................
+.EUUUE....EUUUE.
+.E...E....E...E.
+.EEEEE....EEEEE.
+T..............T
+layer 4
+T..............T
+.EEEEE....EEEEE.
+.EVVVE..W.EVVVE.
+.EEEEE....EEEEE.
+.YZYZY....ZYZYZ.
+................
+................
+................
+....W...........
+............W...
+................
+.YZYZY....ZYZYZ.
+.EEEEE....EEEEE.
+.EVVVE..W.EVVVE.
+.EEEEE....EEEEE.
+T..............T
 layer 5
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCLCCCCLCCCCCLC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCLCCCCLCCCCCLC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCLCCCCLCCCCCLC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCLCCCCLCCCCCLC
-CCCCCCCCCCCCCCCC
+TTTTTTTTTTTTTTTT
+T..............T
+T.......b......T
+TEEEEE....EEEEET
+T..............T
+T..............T
+T..............T
+T..............T
+T...b..........T
+T...........b..T
+T..............T
+T..............T
+TEEEEE....EEEEET
+T.......b......T
+T..............T
+TTTTTTTTTTTTTTTT
+layer 6
+TTTTTTTTTTTTTTTT
+TUUUUThUUUTUUhUT
+TUUUUTUUUUTUhUUT
+TUUUhTUUUUThUUUT
+TUUhUTUUUUTUUUUT
+TTTTTTTTTTTTTTTT
+ThUUUTUUhUTUUUUT
+TUUUUTUhUUTUUUhT
+TUUUUThUUUTUUhUT
+TUUUUTUUUUTUhUUT
+TTTTTTTTTTTTTTTT
+TUUhUTUUUUTUUUUT
+TUhUUTUUUhTUUUUT
+ThUUUTUUhUTUUUUT
+TUUUUTUhUUTUUUhT
+TTTTTTTTTTTTTTTT
+layer 7
+################
+#iiiiiiiiiiiiii#
+#iiiiiiiiiiiiii#
+#iijiiiiiiiiiii#
+#iiiiiiiiiiilii#
+#iiiiiiiiiiiiii#
+#iiiiiiiiiiiiii#
+#iiiiiiiiiiiiii#
+#iiiiiiiiiiiiii#
+#iiiiiiiiiiiiii#
+#iiiiiiiiiiiiii#
+#iiiiiiiiiiiiii#
+#iiiiiijiiiiiii#
+#iiiiiiiiiiiili#
+#iiiiiiiiiiiiii#
+################
+layer 8
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmoommmoommmoomm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmoommmoommmoomm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmoommmoommmoomm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
 ---
-name corridor_pipes
-role corridor
-height 6
-palette # minecraft:stone_bricks
-palette F minecraft:white_concrete
-palette T minecraft:gray_concrete
-palette C minecraft:smooth_stone
-palette P minecraft:cut_copper
-palette L minecraft:shroomlight
-palette M minecraft:blast_furnace
-palette V minecraft:orange_terracotta
-palette G minecraft:iron_bars
+name arcade_glass_hall
+role village
+height 9
+palette # minecraft:calcite
+palette A minecraft:cut_sandstone
+palette B minecraft:polished_tuff
+palette C minecraft:dark_prismarine
+palette D minecraft:waxed_oxidized_cut_copper
+palette E minecraft:sea_lantern
+palette F minecraft:dark_oak_planks
+palette G minecraft:dark_oak_stairs[facing=east]
+palette H minecraft:waxed_exposed_cut_copper
+palette I minecraft:dark_oak_stairs[facing=west]
+palette J minecraft:glass
+dweller K minecraft:tropical_fish
+palette L minecraft:water
+dweller M minecraft:pufferfish
+palette N minecraft:waxed_weathered_copper_lantern
+palette O minecraft:stripped_mangrove_wood
+palette P minecraft:waxed_weathered_copper_lantern[hanging=true]
+palette Q minecraft:flowering_azalea_leaves[persistent=true]
+palette R minecraft:waxed_weathered_copper_chain
+palette S minecraft:light_blue_stained_glass
+dweller T minecraft:cod
+palette U minecraft:light_blue_concrete
+walling C##C#
 layer 0
-FFFFFFTTTTFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFTTTTFFFFFF
-FFFFFFFFFFFFFFFF
-TFFFTFTTTTFFTFFF
-TFFFTFTTTTFFTFFF
-TFFFTFTTTTFFTFFF
-TFFFTFTTTTFFTFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFTTTTFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFF
-layer 1-4
-#####PnnnnP#####
-#####PnnnnP#####
-#####PnnnnP#####
-#####PnnnnP#####
-#####PnnnnP#####
-PPPPPPnnnnPPPPPP
-wwwwww....eeeeee
-wwwwww....eeeeee
-wwwwww....eeeeee
-wwwwww....eeeeee
-PPPPPPssssPPPPPP
-#####PssssP#####
-#####PssssP#####
-#####PssssP#####
-#####PssssP#####
-#####PssssP#####
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+layer 1
+C..............C
+................
+..DCCD....DCCD..
+..CEEC....CEEC..
+..CEEC....CEEC..
+..DCCD....DCCD..
+................
+..........t.....
+...........FFF..
+................
+..DCCD..........
+..CEEC..........
+..CEEC.....GHI..
+..DCCD..........
+................
+C..............C
+layer 2
+D..............D
+................
+..DJJD....DJJD..
+..JKLJ....JMLJ..
+..JLLJ....JLLJ..
+..DJJD....DJJD..
+................
+................
+.............N..
+................
+..DJJD..........
+..JKLJ..........
+..JLLJ......O...
+..DJJD..........
+................
+D..............D
+layer 3
+D..............D
+................
+..DJJD....DJJD..
+..JLLJ....JLLJ..
+..JLKJ....JLKJ..
+..DJJD....DJJD..
+................
+................
+................
+................
+..DJJD..........
+..JLLJ..........
+..JLKJ......O...
+..DJJD..........
+................
+D..............D
+layer 4
+D..............D
+................
+..DCCD..P.DCCD..
+..CEEC....CEEC..
+..CEEC....CEEC..
+..DCCD....DCCD..
+................
+..............P.
+..P.............
+................
+..DCCD..........
+..CEEC......Q...
+..CEEC.....QQQ..
+..DCCD..P...Q...
+................
+D..............D
 layer 5
+DDDDDDDDDDDDDDDD
+D..............D
+D.......R......D
+D..............D
+D..............D
+D..............D
+D..............D
+D.............RD
+D.R............D
+D..............D
+D..............D
+D..............D
+D..............D
+D.......R......D
+D..............D
+DDDDDDDDDDDDDDDD
+layer 6
+DDDDDDDDDDDDDDDD
+DJJJJDSJJJDJJSJD
+DJJJJDJJJJDJSJJD
+DJJJSDJJJJDSJJJD
+DJJSJDJJJJDJJJJD
+DDDDDDDDDDDDDDDD
+DSJJJDJJSJDJJJJD
+DJJJJDJSJJDJJJSD
+DJJJJDSJJJDJJSJD
+DJJJJDJJJJDJSJJD
+DDDDDDDDDDDDDDDD
+DJJSJDJJJJDJJJJD
+DJSJJDJJJSDJJJJD
+DSJJJDJJSJDJJJJD
+DJJJJDJSJJDJJJSD
+DDDDDDDDDDDDDDDD
+layer 7
+################
+#LLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLL#
+#LLKLLLLLLLLLLL#
+#LLLLLLLLLLLTLL#
+#LLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLL#
+#LLLLLLKLLLLLLL#
+#LLLLLLLLLLLLTL#
+#LLLLLLLLLLLLLL#
+################
+layer 8
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUEEUUUEEUUUEEUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUEEUUUEEUUUEEUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUEEUUUEEUUUEEUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+---
+name arcade_tea_garden
+role village
+height 9
+palette # minecraft:smooth_sandstone
+palette A minecraft:polished_tuff
+palette B minecraft:mangrove_planks
+palette C minecraft:mangrove_stairs[facing=west]
+palette D minecraft:dark_oak_fence
+palette E minecraft:mangrove_stairs[facing=east]
+palette F minecraft:waxed_exposed_cut_copper
+palette G minecraft:waxed_cut_copper
+palette H minecraft:dark_oak_planks
+palette I minecraft:waxed_weathered_cut_copper
+palette J minecraft:white_carpet
+palette K minecraft:stripped_mangrove_wood
+palette L minecraft:waxed_weathered_copper_lantern
+palette M minecraft:potted_fern
+palette N minecraft:cake
+palette O minecraft:bookshelf
+palette P minecraft:waxed_weathered_copper_lantern[hanging=true]
+palette Q minecraft:mangrove_leaves[persistent=true]
+palette R minecraft:waxed_weathered_copper_chain
+palette S minecraft:glass
+palette T minecraft:light_blue_stained_glass
+palette U minecraft:water
+dweller V minecraft:tropical_fish
+dweller W minecraft:cod
+palette Y minecraft:light_blue_concrete
+palette Z minecraft:sea_lantern
+walling B##B#
+layer 0
+A#A#A#A#A#A#A#A#
+#A#A#A#A#A#A#A#A
+A#A#A#A#A#A#A#A#
+#A#A#A#A#A#A#A#A
+A#A#A#A#A#A#A#A#
+#A#A#A#A#A#A#A#A
+A#A#A#A#A#A#A#A#
+#A#A#A#A#A#A#A#A
+A#A#A#A#A#A#A#A#
+#A#A#A#A#A#A#A#A
+A#A#A#A#A#A#A#A#
+#A#A#A#A#A#A#A#A
+A#A#A#A#A#A#A#A#
+#A#A#A#A#A#A#A#A
+A#A#A#A#A#A#A#A#
+#A#A#A#A#A#A#A#A
+layer 1
+B..............B
+................
+................
+..CDE......CDE..
+................
+................
+................
+................
+.F..............
+................
+................
+..........GGGGG.
+..CDE.......t...
+..........HHHHH.
+................
+B..............B
+layer 2
+I..............I
+................
+................
+...J........J...
+................
+................
+................
+................
+.K..............
+................
+................
+..........L.M.N.
+...J............
+..........HOHOH.
+................
+I..............I
+layer 3
+I..............I
+................
+................
+................
+................
+................
+................
+................
+.K..............
+................
+................
+................
+................
+..........OHOHO.
+................
+I..............I
+layer 4
+I..............I
+................
+........P.......
+................
+................
+................
+................
+.Q..............
+QQQP........P...
+.Q..............
+................
+................
+................
+........P.......
+................
+I..............I
+layer 5
+IIIIIIIIIIIIIIII
+I..............I
+I.......R......I
+I..............I
+I..............I
+I..............I
+I..............I
+I..............I
+I..R........R..I
+I..............I
+I..............I
+I..............I
+I..............I
+I.......R......I
+I..............I
+IIIIIIIIIIIIIIII
+layer 6
+IIIIIIIIIIIIIIII
+ISSSSITSSSISSTSI
+ISSSSISSSSISTSSI
+ISSSTISSSSITSSSI
+ISSTSISSSSISSSSI
+IIIIIIIIIIIIIIII
+ITSSSISSTSISSSSI
+ISSSSISTSSISSSTI
+ISSSSITSSSISSTSI
+ISSSSISSSSISTSSI
+IIIIIIIIIIIIIIII
+ISSTSISSSSISSSSI
+ISTSSISSSTISSSSI
+ITSSSISSTSISSSSI
+ISSSSISTSSISSSTI
+IIIIIIIIIIIIIIII
+layer 7
+################
+#UUUUUUUUUUUUUU#
+#UUUUUUUUUUUUUU#
+#UUVUUUUUUUUUUU#
+#UUUUUUUUUUUWUU#
+#UUUUUUUUUUUUUU#
+#UUUUUUUUUUUUUU#
+#UUUUUUUUUUUUUU#
+#UUUUUUUUUUUUUU#
+#UUUUUUUUUUUUUU#
+#UUUUUUUUUUUUUU#
+#UUUUUUUUUUUUUU#
+#UUUUUUVUUUUUUU#
+#UUUUUUUUUUUUWU#
+#UUUUUUUUUUUUUU#
+################
+layer 8
+YYYYYYYYYYYYYYYY
+YYYYYYYYYYYYYYYY
+YYZZYYYZZYYYZZYY
+YYYYYYYYYYYYYYYY
+YYYYYYYYYYYYYYYY
+YYYYYYYYYYYYYYYY
+YYYYYYYYYYYYYYYY
+YYZZYYYZZYYYZZYY
+YYYYYYYYYYYYYYYY
+YYYYYYYYYYYYYYYY
+YYYYYYYYYYYYYYYY
+YYYYYYYYYYYYYYYY
+YYZZYYYZZYYYZZYY
+YYYYYYYYYYYYYYYY
+YYYYYYYYYYYYYYYY
+YYYYYYYYYYYYYYYY
+---
+name arcade_promenade
+role room
+height 10
+depth 1
+palette # minecraft:calcite
+palette A minecraft:prismarine
+palette B minecraft:dark_prismarine
+palette C minecraft:sandstone
+palette D minecraft:smooth_sandstone
+palette E minecraft:cut_sandstone
+palette F minecraft:water
+palette G minecraft:prismarine_brick_stairs[facing=north,waterlogged=true]
+palette H minecraft:sea_lantern
+palette I minecraft:seagrass
+palette J minecraft:prismarine_brick_stairs[facing=south,waterlogged=true]
+palette K minecraft:polished_tuff
+palette L minecraft:waxed_weathered_cut_copper
+palette M minecraft:dark_oak_planks
+palette N minecraft:bookshelf
+palette O minecraft:waxed_exposed_cut_copper
+palette P minecraft:dark_oak_stairs[facing=west]
+palette Q minecraft:dark_oak_stairs[facing=east]
+palette R minecraft:barrel
+palette S minecraft:magenta_glazed_terracotta[facing=south]
+palette T minecraft:magenta_glazed_terracotta[facing=west]
+palette U minecraft:ochre_froglight
+palette V minecraft:stripped_mangrove_wood
+palette W minecraft:waxed_oxidized_cut_copper
+palette Y minecraft:magenta_glazed_terracotta[facing=east]
+palette Z minecraft:magenta_glazed_terracotta[facing=north]
+palette b minecraft:magenta_wool
+palette h minecraft:flowering_azalea_leaves[persistent=true]
+palette i minecraft:waxed_weathered_copper_lantern[hanging=true]
+palette j minecraft:waxed_weathered_copper_chain
+palette l minecraft:glass
+palette m minecraft:light_blue_stained_glass
+dweller o minecraft:tropical_fish
+dweller p minecraft:cod
+palette q minecraft:light_blue_concrete
+layer -1
+................
+................
+.....AABBAA.....
+.....ACAACA.....
+.....AACAAC.....
+.....AAAAAA.....
+.....ACBBCA.....
+................
+................
+.....ACBBCA.....
+.....AACAAC.....
+.....AAAAAA.....
+.....ACAACA.....
+.....AABBAC.....
+................
+................
+layer 0
+DEDEDEDEDEDEDEDE
+EDEDEDEDEDEDEDED
+DEDEDFFGGFFEDEDE
+EDEDEFFFFFFDEDED
+DEDEDHIFFFFEDEDE
+EDEDEFFFFFFDEDED
+DEDEDFFJJFFEDEDE
+EDEDEDEDEDEDEDED
+DEDEDEDEDEDEDEDE
+EDEDEFFGGFFDEDED
+DEDEDFFFFFFEDEDE
+EDEDEFFFFFHDEDED
+DEDEDFFFFIFEDEDE
+EDEDEFFJJFFDEDED
+DEDEDEDEDEDEDEDE
+EDEDEDEDEDEDEDED
+layer 1
+KKKKKLnnnnLKKKKK
+K...........MNMK
+K.O............K
+KP.............K
+K..B........B..K
+LP.............L
+w..............e
+w..............e
+w..............e
+w..............e
+L.............QL
+K..B........B..K
+K.............QK
+K............O.K
+KMRM...........K
+KKKKKLssssLKKKKK
+layer 2
+##ST#LnnnnL#UU##
+#...........MNM#
+U.V............U
+U..............U
+#..W........W..#
+L..............L
+w..............e
+w..............e
+w..............e
+w..............e
+L..............L
+#..W........W..#
+S..............T
+T............V.S
+#MRM...........#
+##TS#LssssL#UU##
+layer 3
+##YZ#LnnnnL#UU##
+#..............#
+U.V............U
+U..............U
+#..W........W..#
+L..............L
+w..............e
+w..............e
+w..............e
+w..............e
+L..............L
+#..W........W..#
+Y..............Z
+Z............V.Y
+#..............#
+##ZY#LssssL#UU##
+layer 4
+KbbbbLKKKKLbbbbK
+b..............b
+b.V............b
+b..............b
+b..W........W..b
+L..............L
+K..............K
+K..............K
+K..............K
+K..............K
+L..............L
+b..W........W..b
+b..............b
+b............V.b
+b..............b
+KbbbbLKKKKLbbbbK
+layer 5
+#####L####L#####
+#.h.....i......#
+#hhh...........#
+#.h............#
+#..W........W..#
+L..............L
+#..............#
+#...........i..#
+#..i...........#
+#..............#
+L..............L
+#..W........W..#
+#............h.#
+#...........hhh#
+#......i.....h.#
+#####L####L#####
+layer 6
+#####L####L#####
+#.......j......#
+#..............#
+#..............#
+#..B........B..#
+L..............L
+#..............#
+#...........j..#
+#..j...........#
+#..............#
+L..............L
+#..B........B..#
+#..............#
+#..............#
+#......j.......#
+#####L####L#####
+layer 7
+LLLLLLLLLLLLLLLL
+LllllLmlllLllmlL
+LllllLllllLlmllL
+LlllmLllllLmlllL
+LllmlLllllLllllL
+LLLLLLLLLLLLLLLL
+LmlllLllmlLllllL
+LllllLlmllLlllmL
+LllllLmlllLllmlL
+LllllLllllLlmllL
+LLLLLLLLLLLLLLLL
+LllmlLllllLllllL
+LlmllLlllmLllllL
+LmlllLllmlLllllL
+LllllLlmllLlllmL
+LLLLLLLLLLLLLLLL
+layer 8
+################
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFoFFFFFFFFFFF#
+#FFFFFFFFFFFpFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFoFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFoFFFFFFF#
+#FFFFFFFFFFFFpF#
+#FFFFFFFFFFFFFF#
+################
+layer 9
+qqqqqqqqqqqqqqqq
+qqqqqqqqqqqqqqqq
+qqHHqqqHHqqqHHqq
+qqqqqqqqqqqqqqqq
+qqqqqqqqqqqqqqqq
+qqqqqqqqqqqqqqqq
+qqqqqqqqqqqqqqqq
+qqHHqqqHHqqqHHqq
+qqqqqqqqqqqqqqqq
+qqqqqqqqqqqqqqqq
+qqqqqqqqqqqqqqqq
+qqqqqqqqqqqqqqqq
+qqHHqqqHHqqqHHqq
+qqqqqqqqqqqqqqqq
+qqqqqqqqqqqqqqqq
+qqqqqqqqqqqqqqqq
+---
+name arcade_tide_hall
+role room
+height 12
+depth 1
+palette # minecraft:prismarine_bricks
+palette A minecraft:prismarine
+palette B minecraft:dark_prismarine
+palette C minecraft:smooth_sandstone
+palette D minecraft:polished_tuff
+palette E minecraft:cut_sandstone
+palette F minecraft:prismarine_brick_stairs[facing=north]
+palette G minecraft:sea_lantern
+palette H minecraft:prismarine_brick_stairs[facing=west]
+palette I minecraft:prismarine_brick_stairs[facing=east]
+palette J minecraft:prismarine_brick_stairs[facing=south]
+palette K minecraft:waxed_oxidized_cut_copper
+palette L minecraft:waxed_exposed_cut_copper
+palette M minecraft:dark_oak_planks
+palette N minecraft:glass
+palette O minecraft:waxed_copper_door[facing=east,half=lower,hinge=left]
+palette P minecraft:barrel
+palette Q minecraft:dark_prismarine_stairs[facing=east]
+palette R minecraft:pearlescent_froglight
+palette S minecraft:stripped_mangrove_wood
+palette T minecraft:bookshelf
+palette U minecraft:waxed_copper_door[facing=east,half=upper,hinge=left]
+palette V minecraft:decorated_pot
+palette W minecraft:flowering_azalea_leaves[persistent=true]
+palette Y minecraft:waxed_oxidized_copper_bars
+palette Z minecraft:waxed_weathered_copper_lantern[hanging=true]
+palette b minecraft:potted_fern
+palette h minecraft:waxed_weathered_copper_chain
+palette i minecraft:light_blue_stained_glass
+palette j minecraft:water
+dweller l minecraft:tropical_fish
+dweller m minecraft:cod
+palette o minecraft:light_blue_concrete
+layer -1
+................
+................
+................
+...AAABBAA......
+...ACAAACA......
+...AAAAAAA......
+...AAACAAA......
+...BAAAAAB......
+...BCAAACB......
+...AAAAAAA......
+...AAACAAA......
+...AAAAAAA......
+...ACABBCA......
+................
+................
+................
+layer 0
+DEDEDEDEDEDEDEDE
+EDEDEDEDEDEDEDED
+DEDEDEDEDEDEDEDE
+EDE~~~FF~~EDGGED
+DED~~~~~~~DEGGDE
+EDE~~~~~~~EDEDED
+DED~~~~~~~DEDEDE
+EDEH~~~~~IEDEDED
+DEDH~~~~~IDEDEDE
+EDE~~~~~~~EDEDED
+DED~~~~~~~DEDEDE
+EDE~~~~~~~EDEDED
+DED~~~JJ~~DEDEDE
+EDEDEDEDEDEDEDED
+DEDEDEDEDEDEDEDE
+EDEDEDEDEDEDEDED
+layer 1
+BBBBBKnnnnKBBBBB
+B.L........MMMMB
+B..........KNNKB
+B..........N~~NB
+B..........O~~NB
+K..........KNNKK
+w..............e
+w..............e
+w..............e
+w..............e
+K...........K..K
+B..............B
+B............PPB
+BL......Q###...B
+B.......Q###K..B
+BBBBBKssssKBBBBB
+layer 2
+##RR#KnnnnK#AA##
+#.S........MTTM#
+A..........KNNKA
+A..........N~~NA
+#..........U~~N#
+K..........KNNKK
+w..............e
+w..............e
+w..............e
+w..............e
+K...........K..K
+#..............#
+R.............VR
+RS.......Q##...R
+#........Q##K..#
+##RR#KssssK#AA##
+layer 3
+##RR#KnnnnK#AA##
+#.S........MTTM#
+A..........KNNKA
+A..........N~~NA
+#..........N~~N#
+K..........KNNKK
+w..............e
+w..............e
+w..............e
+w..............e
+K...........K..K
+#..............#
+R..............R
+RS........Q#...R
+#.........Q#K..#
+##RR#KssssK#AA##
+layer 4
+BBBBBKBBBBKBBBBB
+B.S........MMMMB
+B..........KNNKB
+B..........N~~NB
+B..........N~~NB
+K..........KNNKK
+B...........MMMB
+B...........MMMB
+B...........MMMB
+B...........MMMB
+K...........MMBK
+B...........MMBB
+B...........MMBB
+BS.........QMMBB
+B..........QMMBB
+BBBBBKBBBBKBBBBB
+layer 5
+#####K####K#####
+#WWW.......Y...#
+#.W........Y...#
+#..........Y...#
+#..........Y...#
+K..........Y...K
+#...........Y..#
+#...........Y..#
+#...........Y..#
+#...........Y..#
+K...........Y..K
+#...........Y.M#
+#W..........Y..#
+#WW............#
+#W.............#
+#####K####K#####
+layer 6
+#####K####K#####
+#..............#
+#..............#
+#..............#
+#.......Z......#
+K...Z..........K
+#..............#
+#..............#
+#..............#
+#..............#
+K...Z..........K
+#.......Z.....b#
+#..............#
+#..............#
+#..............#
+#####K####K#####
+layer 7-8
+#####K####K#####
+#..............#
+#..............#
+#..............#
+#.......h......#
+K...h..........K
+#..............#
+#..............#
+#..............#
+#..............#
+K...h..........K
+#.......h......#
+#..............#
+#..............#
+#..............#
+#####K####K#####
+layer 9
+KKKKKKKKKKKKKKKK
+KNNNNKiNNNKNNiNK
+KNNNNKNNNNKNiNNK
+KNNNiKNNNNKiNNNK
+KNNiNKNNNNKNNNNK
+KKKKKKKKKKKKKKKK
+KiNNNKNNiNKNNNNK
+KNNNNKNiNNKNNNiK
+KNNNNKiNNNKNNiNK
+KNNNNKNNNNKNiNNK
+KKKKKKKKKKKKKKKK
+KNNiNKNNNNKNNNNK
+KNiNNKNNNiKNNNNK
+KiNNNKNNiNKNNNNK
+KNNNNKNiNNKNNNiK
+KKKKKKKKKKKKKKKK
+layer 10
+################
+#jjjjjjjjjjjjjj#
+#jjjjjjjjjjjjjj#
+#jjljjjjjjjjjjj#
+#jjjjjjjjjjjmjj#
+#jjjjjjjjjjjjjj#
+#jjjjjjjjjjjjjj#
+#jjjjjjljjjjjjj#
+#jjjjjjjjjjjjjj#
+#jjjjjjjjjjjjjj#
+#jjjjjjjjjjjjjj#
+#jjjjjjjjjjjjjj#
+#jjjjjjljjjjjjj#
+#jjjjjjjjjjjjmj#
+#jjjjjjjjjjjjjj#
+################
+layer 11
+oooooooooooooooo
+oooooooooooooooo
+ooGGoooGGoooGGoo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+ooGGoooGGoooGGoo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+ooGGoooGGoooGGoo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+---
+name arcade_department_store
+role room
+height 12
+depth 1
+palette # minecraft:white_terracotta
+palette A minecraft:dark_prismarine
+palette B minecraft:prismarine
+palette C minecraft:sandstone
+palette D minecraft:smooth_sandstone
+palette E minecraft:cut_sandstone
+palette F minecraft:prismarine_brick_slab[type=bottom,waterlogged=true]
+palette G minecraft:prismarine_brick_stairs[facing=west,waterlogged=true]
+palette H minecraft:water
+palette I minecraft:prismarine_brick_stairs[facing=east,waterlogged=true]
+palette J minecraft:dark_oak_planks
+palette K minecraft:waxed_cut_copper
+palette L minecraft:dark_oak_fence
+palette M minecraft:waxed_oxidized_cut_copper
+palette N minecraft:bookshelf
+palette O minecraft:smooth_stone
+palette P minecraft:polished_blackstone_stairs[facing=west]
+palette Q minecraft:white_wool
+palette R minecraft:light_blue_wool
+palette S minecraft:orange_glazed_terracotta[facing=south]
+palette T minecraft:orange_glazed_terracotta[facing=west]
+palette U minecraft:red_glazed_terracotta[facing=south]
+palette V minecraft:red_glazed_terracotta[facing=west]
+palette W minecraft:red_wool
+palette Y minecraft:orange_glazed_terracotta[facing=east]
+palette Z minecraft:orange_glazed_terracotta[facing=north]
+palette b minecraft:red_glazed_terracotta[facing=east]
+palette h minecraft:red_glazed_terracotta[facing=north]
+palette i minecraft:smooth_quartz
+palette j minecraft:waxed_weathered_copper_lantern[hanging=true]
+palette l minecraft:orange_wool
+palette m minecraft:waxed_oxidized_copper_bars
+palette o minecraft:cyan_wool
+palette p minecraft:green_wool
+palette q minecraft:blue_wool
+palette r minecraft:yellow_wool
+palette u minecraft:waxed_weathered_copper_chain
+palette v minecraft:glass
+palette x minecraft:light_blue_stained_glass
+dweller z minecraft:tropical_fish
+dweller 0 minecraft:cod
+palette 1 minecraft:light_blue_concrete
+palette 2 minecraft:sea_lantern
+layer -1
+................
+................
+................
+................
+................
+......AAAAAAAA..
+......AAAAAAAA..
+......AAABCBAA..
+......AAABBBAA..
+......AABCBAAA..
+......AABBCAAA..
+......AAAAAAAA..
+......AAAAAAAA..
+................
+................
+................
+layer 0
+DEDEDEDEDEDEDEDE
+EDEDEDEDEDEDEDED
+DEDEDEDEDEDEDEDE
+EDEDEDEDEDEDEDED
+DEDEDEDEDEDEDEDE
+EDEDEDFFFFFFFFED
+DEDEDEFFFFFFFFDE
+EDEDEDFFGHHHFFED
+DEDEDEFFGHHHFFDE
+EDEDEDFFHHHIFFED
+DEDEDEFFHHHIFFDE
+EDEDEDFFFFFFFFED
+DEDEDEFFFFFFFFDE
+EDEDEDEDEDEDEDED
+DEDEDEDEDEDEDEDE
+EDEDEDEDEDEDEDED
+layer 1
+JJJJJKnnnnKJJJJJ
+J...........L..J
+J..............J
+J...M.....M...MJ
+J..............J
+K..M...........K
+w..............e
+w..............e
+w..............e
+w..............e
+K..M...........K
+J..............J
+JN.............J
+JN..OOOP....QR.J
+JN..OOOP.......J
+JJJJJKssssKJJJJJ
+layer 2
+##ST#KnnnnK#UV##
+#...........W..#
+U..............V
+V...M.....M...MU
+#..............#
+K..M...........K
+w..............e
+w..............e
+w..............e
+w..............e
+K..M...........K
+#..............#
+SN.............T
+TN..OOP.....RQ.S
+#N..OOP........#
+##TS#KssssK#VU##
+layer 3
+##YZ#KnnnnK#bh##
+#...........i..#
+b.j.........j..h
+h...M.....M...Mb
+#..............#
+K..M...........K
+w..............e
+w..............e
+w..............e
+w.j............e
+K..M...........K
+#..............#
+Y..............Z
+Z...OP.........Y
+#...OP.........#
+##ZY#KssssK#hb##
+layer 4
+JWWWWKJJJJKWWWWJ
+WJJJJJJJJJJJJJJW
+WJJJJJJJJJJJJJJW
+WJJJJJJJJJJJJJJW
+WJJJ...........W
+KJJJ...........K
+JJJJ...........J
+JJJJ...........J
+JJJJ...........J
+JJJJ...........J
+KJJJ...........K
+WJJJ...........W
+WJJJ...........W
+WJJJP..........W
+WJJJP..........W
+JWWWWKJJJJKWWWWJ
+layer 5
+#####K####K#####
+#.....L..NlN.L.#
+#..............#
+#...mmmmmmmmmmm#
+#..m...........#
+KL.m...........K
+#..m...........#
+#..m...........#
+#..m...........#
+#o.m...........#
+KJ.m...........K
+#o.m...........#
+#..m...........#
+#..............#
+#..............#
+#####K####K#####
+layer 6
+#####K####K#####
+#.....p..NlN.q.#
+#..............#
+#..............#
+#..............#
+Kr.............K
+#.....j.....j..#
+#..............#
+#..............#
+#o.............#
+KJ.............K
+#o.............#
+#...........j..#
+#..............#
+#..............#
+#####K####K#####
+layer 7
+#####K####K#####
+#.....i......i.#
+#..............#
+#..............#
+#..............#
+Ki.............K
+#.....u.....u..#
+#..............#
+#..............#
+#..............#
+K..............K
+#..............#
+#...........u..#
+#..............#
+#..............#
+#####K####K#####
+layer 8
+#####K####K#####
+#..............#
+#..............#
+#..............#
+#..............#
+K..............K
+#.....u.....u..#
+#..............#
+#..............#
+#..............#
+K..............K
+#..............#
+#...........u..#
+#..............#
+#..............#
+#####K####K#####
+layer 9
+KKKKKKKKKKKKKKKK
+KvvvvKxvvvKvvxvK
+KvvvvKvvvvKvxvvK
+KvvvxKvvvvKxvvvK
+KvvxvKvvvvKvvvvK
+KKKKKKKKKKKKKKKK
+KxvvvKvvxvKvvvvK
+KvvvvKvxvvKvvvxK
+KvvvvKxvvvKvvxvK
+KvvvvKvvvvKvxvvK
+KKKKKKKKKKKKKKKK
+KvvxvKvvvvKvvvvK
+KvxvvKvvvxKvvvvK
+KxvvvKvvxvKvvvvK
+KvvvvKvxvvKvvvxK
+KKKKKKKKKKKKKKKK
+layer 10
+################
+#HHHHHHHHHHHHHH#
+#HHHHHHHHHHHHHH#
+#HHzHHHHHHHHHHH#
+#HHHHHHHHHHH0HH#
+#HHHHHHHHHHHHHH#
+#HHHHHHHHHHHHHH#
+#HHHHHHzHHHHHHH#
+#HHHHHHHHHHHHHH#
+#HHHHHHHHHHHHHH#
+#HHHHHHHHHHHHHH#
+#HHHHHHHHHHHHHH#
+#HHHHHHzHHHHHHH#
+#HHHHHHHHHHHH0H#
+#HHHHHHHHHHHHHH#
+################
+layer 11
+1111111111111111
+1111111111111111
+1122111221112211
+1111111111111111
+1111111111111111
+1111111111111111
+1111111111111111
+1122111221112211
+1111111111111111
+1111111111111111
+1111111111111111
+1111111111111111
+1122111221112211
+1111111111111111
+1111111111111111
+1111111111111111
+---
+name arcade_aquarium
+role room
+height 9
+depth 1
+palette # minecraft:dark_prismarine
+palette A minecraft:sea_lantern
+palette B minecraft:polished_deepslate
+palette C minecraft:polished_tuff
+palette D minecraft:sandstone
+palette E minecraft:prismarine_brick_slab[type=bottom,waterlogged=true]
+palette F minecraft:waxed_oxidized_cut_copper
+palette G minecraft:seagrass
+palette H minecraft:water
+palette I minecraft:kelp_plant
+palette J minecraft:tube_coral_block
+palette K minecraft:horn_coral_block
+palette L minecraft:dark_oak_slab[type=bottom]
+palette M minecraft:verdant_froglight
+palette N minecraft:glass
+dweller O minecraft:tropical_fish
+palette P minecraft:kelp[age=25]
+dweller Q minecraft:pufferfish
+dweller R minecraft:glow_squid
+dweller S minecraft:salmon
+palette T minecraft:light_blue_stained_glass
+dweller U minecraft:cod
+palette V minecraft:light_blue_concrete
+layer -1
+................
+................
+................
+................
+................
+................
+......AAAA......
+......AAAA......
+......AAAA......
+......AAAA......
+................
+................
+................
+................
+................
+................
+layer 0
+BCBCBCBCBCBCBCBC
+CDDDCBCBCBCBDDDB
+BDDDBCBCBCBCDDDC
+CDDDCBCBCBCBDDDB
+BCBCBCBCBCBCBCBC
+CBCBCBCBCBCBCBCB
+BCBCBCEEEEBCBCBC
+CBCBCBEEEECBCBCB
+BCBCBCEEEEBCBCBC
+CBCBCBEEEECBCBCB
+BCBCBCBCBCBCBCBC
+CBCBCBCBCBCBCBCB
+BDDDBCBCBCBCDDDC
+CDDDCBCBCBCBDDDB
+BDDDBCBCBCBCDDDC
+CBCBCBCBCBCBCBCB
+layer 1
+BBBBBFnnnnFBBBBB
+BGHIB......BJAKB
+BIHJBL.....BKGHB
+BJAKB......BHIHB
+BBBBF......FBBBB
+F..............F
+w..............e
+w..............e
+w..............e
+w..............e
+F..............F
+BBBBF......FBBBB
+BHIHB......BAKGB
+BHJAB.....LBGHIB
+BAKGB......BIHJB
+BBBBBFssssFBBBBB
+layer 2
+##MM#FnnnnF#BB##
+#HHIN......NHHH#
+BIHHN......NHHHB
+BHHHN......NHIHB
+#NNNF......FNNN#
+F..............F
+w..............e
+w..............e
+w..............e
+w..............e
+F..............F
+#NNNF......FNNN#
+MHIHN......NHHHM
+MHHHN......NHHIM
+#HHHN......NIHH#
+##MM#FssssF#BB##
+layer 3
+##MM#FnnnnF#BB##
+#OOPN......NQHH#
+BPHHN......NHHHB
+BHHHN......NHPHB
+#NNNF......FNNN#
+F..............F
+w..............e
+w..............e
+w..............e
+w..............e
+F..............F
+#NNNF......FNNN#
+MQPHN......NOOHM
+MHHHN......NHHPM
+#HHHN......NPHH#
+##MM#FssssF#BB##
+layer 4
+BBBBBFBBBBFBBBBB
+BHHRN......NHHSB
+BHHHN......NHHHB
+BHHHN......NHHHB
+BNNNF......FNNNB
+F..............F
+B..............B
+B..............B
+B..............B
+B..............B
+F..............F
+BNNNF......FNNNB
+BHHSN......NHHRB
+BHHHN......NHHHB
+BHHHN......NHHHB
+BBBBBFBBBBFBBBBB
+layer 5
+#####F####F#####
+#HHHN......NHHH#
+#HHHN......NHHH#
+#HHHN......NHHH#
+#NNNF......FNNN#
+F..............F
+#..............#
+#..............#
+#..............#
+#..............#
+F..............F
+#NNNF......FNNN#
+#HHHN......NHHH#
+#HHHN......NHHH#
+#HHHN......NHHH#
+#####F####F#####
+layer 6
+FFFFFFFFFFFFFFFF
+FNNNNFTNNNFNNTNF
+FNNNNFNNNNFNTNNF
+FNNNTFNNNNFTNNNF
+FNNTNFNNNNFNNNNF
+FFFFFFFFFFFFFFFF
+FTNNNFNNTNFNNNNF
+FNNNNFNTNNFNNNTF
+FNNNNFTNNNFNNTNF
+FNNNNFNNNNFNTNNF
+FFFFFFFFFFFFFFFF
+FNNTNFNNNNFNNNNF
+FNTNNFNNNTFNNNNF
+FTNNNFNNTNFNNNNF
+FNNNNFNTNNFNNNTF
+FFFFFFFFFFFFFFFF
+layer 7
+################
+#HHHHHHHHHHHHHH#
+#HHHHHHHHHHHHHH#
+#HHOHHHHHHHHHHH#
+#HHHHHHHHHHHUHH#
+#HHHHHHHHHHHHHH#
+#HHHHHHHHHHHHHH#
+#HHHHHHOHHHHHHH#
+#HHHHHHHHHHHHHH#
+#HHHHHHHHHHHHHH#
+#HHHHHHHHHHHHHH#
+#HHHHHHHHHHHHHH#
+#HHHHHHOHHHHHHH#
+#HHHHHHHHHHHHUH#
+#HHHHHHHHHHHHHH#
+################
+layer 8
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVAAVVVAAVVVAAVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVAAVVVAAVVVAAVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVAAVVVAAVVVAAVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+VVVVVVVVVVVVVVVV
+---
+name arcade_clock_court
+role room
+height 12
+depth 1
+palette # minecraft:tuff_bricks
+palette A minecraft:dark_prismarine
+palette B minecraft:polished_diorite
+palette C minecraft:waxed_weathered_cut_copper
+palette D minecraft:prismarine_brick_slab[type=bottom,waterlogged=true]
+palette E minecraft:polished_tuff
+palette F minecraft:waxed_exposed_cut_copper
+palette G minecraft:dark_oak_planks
+palette H minecraft:prismarine_wall
+palette I minecraft:chiseled_tuff_bricks
+palette J minecraft:pearlescent_froglight
+palette K minecraft:stripped_mangrove_wood
+palette L minecraft:waxed_weathered_copper_lantern
+palette M minecraft:waxed_oxidized_copper_golem_statue
+palette N minecraft:chiseled_tuff
+palette O minecraft:smooth_quartz
+palette P minecraft:sea_lantern
+palette Q minecraft:flowering_azalea_leaves[persistent=true]
+palette R minecraft:waxed_oxidized_cut_copper
+palette S minecraft:waxed_weathered_copper_lantern[hanging=true]
+palette T minecraft:waxed_weathered_copper_chain
+palette U minecraft:glass
+palette V minecraft:light_blue_stained_glass
+palette W minecraft:water
+dweller Y minecraft:tropical_fish
+dweller Z minecraft:cod
+palette b minecraft:light_blue_concrete
+layer -1
+................
+................
+................
+................
+......AAAA......
+.....AAAAAA.....
+....AAAAAAAA....
+....AAAAAAAA....
+....AAAAAAAA....
+....AAAAAAAA....
+.....AAAAAA.....
+......AAAA......
+................
+................
+................
+................
+layer 0
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABACCCCCCBABAB
+BABACCDDDDCCBABA
+ABACCDDDDDDCCBAB
+BABCDDDDDDDDCABA
+ABACDDDDDDDDCBAB
+BABCDDDDDDDDCABA
+ABACDDDDDDDDCBAB
+BABCCDDDDDDCCABA
+ABABCCDDDDCCABAB
+BABABCCCCCCABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+layer 1
+EEEEEFnnnnFEEEEE
+EGGG...........E
+EGGG.........F.E
+EGGG...........E
+E...H......H...E
+F..............F
+w..............e
+w..............e
+w..............e
+w..............e
+F..............F
+E...H......H...E
+E...........BBBE
+E.F.........BBBE
+E...........BBBE
+EEEEEFssssFEEEEE
+layer 2
+##II#FnnnnF#JJ##
+#GGG...........#
+JGGG.........K.J
+JGGG...........J
+#...L......L...#
+F..............F
+w..............e
+w..............e
+w..............e
+w..............e
+F..............F
+#...L......L...#
+I..............I
+I.K..........BBI
+#............BB#
+##II#FssssF#JJ##
+layer 3
+##II#FnnnnF#JJ##
+#AAA...........#
+JAAA.........K.J
+JAAA...........J
+#..............#
+F..............F
+w..............e
+w..............e
+w..............e
+w..............e
+F..............F
+#..............#
+I..............I
+I.K..........M.I
+#..............#
+##II#FssssF#JJ##
+layer 4
+ENNNNFEEEEFNNNNE
+NGGG...........N
+NGGO.........K.N
+NGOG...........N
+N..............N
+F..............F
+E..............E
+E..............E
+E..............E
+E..............E
+F..............F
+N..............N
+N..............N
+N.K............N
+N..............N
+ENNNNFEEEEFNNNNE
+layer 5
+#####F####F#####
+#GGG...........#
+#GGP.........K.#
+#GPG...........#
+#..............#
+F..............F
+#..............#
+#..............#
+#..............#
+#..............#
+F..............F
+#..............#
+#..............#
+#.K............#
+#..............#
+#####F####F#####
+layer 6
+#####F####F#####
+#AAA.........Q.#
+#AAO........QQQ#
+#AOA.........Q.#
+#..............#
+F..............F
+#..............#
+#..............#
+#..............#
+#..............#
+F..............F
+#..............#
+#.Q............#
+#QQQ...........#
+#.Q............#
+#####F####F#####
+layer 7
+#####F####F#####
+#RRR...........#
+#RRR...........#
+#RRR...........#
+#..............#
+F....S....S....F
+#..............#
+#..............#
+#..............#
+#..............#
+F....S....S....F
+#..............#
+#..............#
+#..............#
+#..............#
+#####F####F#####
+layer 8
+#####F####F#####
+#..............#
+#..............#
+#..............#
+#..............#
+F....T....T....F
+#..............#
+#..............#
+#..............#
+#..............#
+F....T....T....F
+#..............#
+#..............#
+#..............#
+#..............#
+#####F####F#####
+layer 9
+FFFFFFFFFFFFFFFF
+FUUUUFVUUUFUUVUF
+FUUUUFUUUUFUVUUF
+FUUUVFUUUUFVUUUF
+FUUVUFUUUUFUUUUF
+FFFFFFFFFFFFFFFF
+FVUUUFUUVUFUUUUF
+FUUUUFUVUUFUUUVF
+FUUUUFVUUUFUUVUF
+FUUUUFUUUUFUVUUF
+FFFFFFFFFFFFFFFF
+FUUVUFUUUUFUUUUF
+FUVUUFUUUVFUUUUF
+FVUUUFUUVUFUUUUF
+FUUUUFUVUUFUUUVF
+FFFFFFFFFFFFFFFF
+layer 10
+################
+#WWWWWWWWWWWWWW#
+#WWWWWWWWWWWWWW#
+#WWYWWWWWWWWWWW#
+#WWWWWWWWWWWZWW#
+#WWWWWWWWWWWWWW#
+#WWWWWWWWWWWWWW#
+#WWWWWWYWWWWWWW#
+#WWWWWWWWWWWWWW#
+#WWWWWWWWWWWWWW#
+#WWWWWWWWWWWWWW#
+#WWWWWWWWWWWWWW#
+#WWWWWWYWWWWWWW#
+#WWWWWWWWWWWWZW#
+#WWWWWWWWWWWWWW#
+################
+layer 11
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbPPbbbPPbbbPPbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbPPbbbPPbbbPPbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbPPbbbPPbbbPPbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+---
+name arcade_fallen_roof
+role room
+height 10
+depth 1
+palette # minecraft:mossy_stone_bricks
+palette A minecraft:tuff
+palette B minecraft:dark_prismarine
+palette C minecraft:mossy_cobblestone
+palette D minecraft:cut_sandstone
+palette E minecraft:prismarine_brick_slab[type=bottom,waterlogged=true]
+palette F minecraft:prismarine_brick_stairs[facing=west,waterlogged=true]
+palette G minecraft:water
+palette H minecraft:prismarine_brick_stairs[facing=east,waterlogged=true]
+palette I minecraft:cracked_stone_bricks
+palette J minecraft:waxed_oxidized_cut_copper
+palette K minecraft:prismarine
+palette L minecraft:waxed_weathered_cut_copper
+palette M minecraft:dark_oak_planks
+palette N minecraft:white_wool
+palette O minecraft:waxed_exposed_cut_copper
+palette P minecraft:glass
+palette Q minecraft:bookshelf
+palette R minecraft:verdant_froglight
+palette S minecraft:decorated_pot
+palette T minecraft:stripped_mangrove_wood
+palette U minecraft:light_blue_stained_glass
+palette V minecraft:waxed_oxidized_copper_grate
+palette W minecraft:azalea_leaves[persistent=true]
+palette Y minecraft:waxed_weathered_copper_chain
+palette Z minecraft:waxed_weathered_copper_lantern[hanging=true]
+dweller b minecraft:tropical_fish
+dweller h minecraft:cod
+palette i minecraft:light_blue_concrete
+palette j minecraft:sea_lantern
+layer -1
+................
+................
+................
+.......AAAA.....
+.....AAAAAAAA...
+....AAAAAAAAAA..
+....AAAAAAAAAA..
+....AAAAAAAAAA..
+....AAAAAAAAAA..
+....AAAAABAAAA..
+....AAAAAAAAAA..
+....AAAAAAABAA..
+.....AAAAAAAA...
+.......AAAA.....
+................
+................
+layer 0
+CDDDCDDDCDDDCDDD
+DDDDDDDDDDDDDDDD
+DDCDDDCDDDCDDDCD
+DDDDDDDEEEEDDDDD
+CDDDCEEEEEEEEDDD
+DDDDEEEEEEEEEEDD
+DDCDEEEEEEEEEECD
+DDDDEEEEEEEEEEDD
+CDDDEEEEEEEEEEDD
+DDDDEEEEEFGGEEDD
+DDCDEEEEEGGGEECD
+DDDDEEEEEGGHEEDD
+CDDDCEEEEEEEEDDD
+DDDDDDDEEEEDDDDD
+DDCDDDCDDDCDDDCD
+DDDDDDDDDDDDDDDD
+layer 1
+IIIIIJnnnnJIIIII
+ICAKL..........I
+ILCAK.......MM.I
+IKLCA........N.I
+IAKL...........I
+JC.............J
+w..............e
+w..............e
+w..............e
+w..............e
+J..............J
+I..............I
+I.OP........LLLI
+I.P.........LLLI
+I............LLI
+IIIIIJssssJIIIII
+layer 2
+##QQ#JnnnnJ#RR##
+#LCAK..........#
+RKLC........SM.R
+RAKL...........R
+#C.............#
+J..............J
+w..............e
+w..............e
+w..............e
+w..............e
+J..............J
+#..............#
+Q.T............Q
+Q.U..........V.Q
+#............LL#
+##QQ#JssssJ#RR##
+layer 3
+##QQ#JnnnnJ#RR##
+#KLC...........#
+RAK............R
+RC.............R
+#..............#
+J..............J
+w..............e
+w..............e
+w..............e
+w..............e
+J..............J
+#..............#
+Q.T............Q
+Q..............Q
+#.............L#
+##QQ#JssssJ#RR##
+layer 4
+ICCCCJIIIIJCCCCI
+CA.............C
+C..............C
+C..............C
+C..............C
+J..............J
+I..............I
+I..............I
+I..............I
+I..............I
+J..............J
+C.W...Y........C
+CWWW...........C
+C.W............C
+C..............C
+ICCCCJIIIIJCCCCI
+layer 5
+#####J####J#####
+#..............#
+#..............#
+#..............#
+#..............#
+J..............J
+#.....Y.....Z..#
+#..............#
+#..............#
+#...Z..........#
+J..............J
+#.....Y........#
+#..............#
+#..............#
+#..............#
+#####J####J#####
+layer 6
+#####J####J#####
+#..............#
+#..............#
+#..............#
+#..............#
+J.........Y....J
+#.....Y.....Y..#
+#..............#
+#..............#
+#...Y..........#
+J..........Y...J
+#.....Y........#
+#..............#
+#..............#
+#..............#
+#####J####J#####
+layer 7
+JJJJJJJJJJJJJJJJ
+JPPPPJUPPPJPPUPJ
+JPPPPJPPPPJPUPPJ
+JPPPUJPPPPJUPPPJ
+JPPUPJPPPPJPPPPJ
+JJJJJJJJJJJJJJJJ
+JUPPPJPPUPJPPPPJ
+JPPPPJPUPPJPPPUJ
+JPPPPJUPPPJPPUPJ
+JPPPPJPPPPJPUPPJ
+JJJJJJJJJJJJJJJJ
+JPPUPJPPPPJPPPPJ
+JPUPPJPPPUJPPPPJ
+JUPPPJPPUPJPPPPJ
+JPPPPJPUPPJPPPUJ
+JJJJJJJJJJJJJJJJ
+layer 8
+################
+#GGGGGGGGGGGGGG#
+#GGGGGGGGGGGGGG#
+#GGbGGGGGGGGGGG#
+#GGGGGGGGGGGhGG#
+#GGGGGGGGGGGGGG#
+#GGGGGGGGGGGGGG#
+#GGGGGGbGGGGGGG#
+#GGGGGGGGGGGGGG#
+#GGGGGGGGGGGGGG#
+#GGGGGGGGGGGGGG#
+#GGGGGGGGGGGGGG#
+#GGGGGGbGGGGGGG#
+#GGGGGGGGGGGGhG#
+#GGGGGGGGGGGGGG#
+################
+layer 9
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iijjiiijjiiijjii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iijjiiijjiiijjii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iijjiiijjiiijjii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+---
+name arcade_food_court
+role room
+height 9
+depth 1
+palette # minecraft:yellow_terracotta
+palette A minecraft:prismarine
+palette B minecraft:smooth_sandstone
+palette C minecraft:polished_tuff
+palette D minecraft:prismarine_brick_slab[type=bottom,waterlogged=true]
+palette E minecraft:cut_sandstone
+palette F minecraft:dark_oak_planks
+palette G minecraft:mangrove_planks
+palette H minecraft:waxed_cut_copper
+palette I minecraft:barrel
+palette J minecraft:smoker
+palette K minecraft:waxed_oxidized_cut_copper
+palette L minecraft:waxed_weathered_cut_copper
+palette M minecraft:dark_oak_fence
+palette N minecraft:mangrove_stairs[facing=west]
+palette O minecraft:mangrove_stairs[facing=east]
+palette P minecraft:ochre_froglight
+palette Q minecraft:yellow_glazed_terracotta[facing=south]
+palette R minecraft:yellow_glazed_terracotta[facing=west]
+palette S minecraft:cake
+palette T minecraft:waxed_weathered_copper_lantern
+palette U minecraft:white_carpet
+palette V minecraft:yellow_glazed_terracotta[facing=east]
+palette W minecraft:yellow_glazed_terracotta[facing=north]
+palette Y minecraft:orange_wool
+palette Z minecraft:red_wool
+palette b minecraft:white_wool
+palette h minecraft:yellow_wool
+palette i minecraft:waxed_weathered_copper_lantern[hanging=true]
+palette j minecraft:cyan_wool
+palette l minecraft:waxed_weathered_copper_chain
+palette m minecraft:glass
+palette o minecraft:light_blue_stained_glass
+palette p minecraft:water
+dweller q minecraft:tropical_fish
+dweller r minecraft:cod
+palette u minecraft:light_blue_concrete
+palette v minecraft:sea_lantern
+layer -1
+................
+................
+................
+................
+....AAAAAAAA....
+....AAAAAAAA....
+....AAAAAAAA....
+....AAAAAAAA....
+....AAAAAAAA....
+....AAAAAAAA....
+....AAAAAAAA....
+....AAAAAAAA....
+................
+................
+................
+................
+layer 0
+BCBCBCBCBCBCBCBC
+CBCBCBCBCBCBCBCB
+BCBCBCBCBCBCBCBC
+CBCBCBCBCBCBCBCB
+BCBCDDDEEDDDBCBC
+CBCBDDDDDDDDCBCB
+BCBCDFDDDDFDBCBC
+CBCBDDDDDDDDCBCB
+BCBCDDDDDDDDBCBC
+CBCBDDDDDDDDCBCB
+BCBCDFDDDDDDBCBC
+CBCBDDDEEDDDCBCB
+BCBCBCBCBCBCBCBC
+CBCBCBCBCBCBCBCB
+BCBCBCBCBCBCBCBC
+CBCBCBCBCBCBCBCB
+layer 1
+GGGGGHnnnnHGGGGG
+GIJIJ......IJIJG
+G..............G
+GKLL........LLKG
+G..............G
+H..............H
+w....M....M....e
+w..............e
+w..............e
+w..............e
+H....M.........H
+G..............G
+GKLL...........G
+G...........NMOG
+GIJIJ..........G
+GGGGGHssssHGGGGG
+layer 2
+##PP#HnnnnH#QR##
+#..............#
+Q..............R
+RKST........STKQ
+#..............#
+H..............H
+w....U....U....e
+w..............e
+w..............e
+w..............e
+H....U.........H
+#..............#
+PKST...........P
+P............U.P
+#..............#
+##PP#HssssH#RQ##
+layer 3
+##PP#HnnnnH#VW##
+#..............#
+V..............W
+WK............KV
+#..............#
+H..............H
+w..............e
+w..............e
+w..............e
+w..............e
+H..............H
+#..............#
+PK.............P
+P..............P
+#..............#
+##PP#HssssH#WV##
+layer 4
+GYYYYHGGGGHYYYYG
+YZbZb......hbhbY
+YbZbZ...i..bhbhY
+YZbZb......hbhbY
+Y..............Y
+H..............H
+G..............G
+G..............G
+G...i..........G
+G..............G
+H...........i..H
+Y..............Y
+Yjbjb..........Y
+Ybjbj..........Y
+Yjbjb..........Y
+GYYYYHGGGGHYYYYG
+layer 5
+#####H####H#####
+#..............#
+#.......l......#
+#..............#
+#..............#
+H..............H
+#..............#
+#..............#
+#...l..........#
+#..............#
+H...........l..H
+#..............#
+#..............#
+#..............#
+#..............#
+#####H####H#####
+layer 6
+HHHHHHHHHHHHHHHH
+HmmmmHommmHmmomH
+HmmmmHmmmmHmommH
+HmmmoHmmmmHommmH
+HmmomHmmmmHmmmmH
+HHHHHHHHHHHHHHHH
+HommmHmmomHmmmmH
+HmmmmHmommHmmmoH
+HmmmmHommmHmmomH
+HmmmmHmmmmHmommH
+HHHHHHHHHHHHHHHH
+HmmomHmmmmHmmmmH
+HmommHmmmoHmmmmH
+HommmHmmomHmmmmH
+HmmmmHmommHmmmoH
+HHHHHHHHHHHHHHHH
+layer 7
+################
+#pppppppppppppp#
+#pppppppppppppp#
+#ppqppppppppppp#
+#ppppppppppprpp#
+#pppppppppppppp#
+#pppppppppppppp#
+#ppppppqppppppp#
+#pppppppppppppp#
+#pppppppppppppp#
+#pppppppppppppp#
+#pppppppppppppp#
+#ppppppqppppppp#
+#pppppppppppprp#
+#pppppppppppppp#
+################
+layer 8
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuvvuuuvvuuuvvuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuvvuuuvvuuuvvuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuvvuuuvvuuuvvuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+---
+name arcade_tunnel
+role corridor
+height 9
+palette # minecraft:polished_deepslate
+palette A minecraft:polished_tuff
+palette B minecraft:sandstone
+palette C minecraft:tuff
+palette D minecraft:dark_prismarine
+palette E minecraft:waxed_oxidized_cut_copper
+palette F minecraft:brain_coral_block
+palette G minecraft:seagrass
+palette H minecraft:sea_lantern
+palette I minecraft:water
+palette J minecraft:glass
+palette K minecraft:fire_coral_block
+palette L minecraft:kelp_plant
+dweller M minecraft:tropical_fish
+palette N minecraft:kelp[age=25]
+dweller O minecraft:cod
+palette P minecraft:light_blue_stained_glass
+palette Q minecraft:light_blue_concrete
+layer 0
+#A#A#A#A#A#A#A#A
+ABBBBBA#A#BBBBB#
+#BCBBB#A#ACBBBCA
+ABBBBBA#A#BBBBB#
+#BBBCB#A#ABBCBBA
+ABBBBBA#A#BBBBB#
+#A#A#A#A#A#A#A#A
+A#A#A#A#A#A#A#A#
+#A#A#A#A#A#A#A#A
+A#A#A#A#A#A#A#A#
+#BCBBB#A#ACBBBCA
+ABBBBBA#A#BBBBB#
+#BBBCB#A#ABBCBBA
+ABBBBBA#A#BBBBB#
+#BCBBB#A#ACBBBCA
+A#A#A#A#A#A#A#A#
+layer 1
+DDDDDEnnnnEDDDDD
+DFGHIJ....JHIIID
+DKFGHJ....JGHIID
+DLKFGJ....JFGHID
+DILKFJ....JKFGHD
+EJJJJE....EJJJJE
+w..............e
+w..............e
+w..............e
+w..............e
+EJJJJE....EJJJJE
+DLKFGJ....JFGHID
+DILKFJ....JKFGHD
+DIILKJ....JLKFGD
+DIIILJ....JILKFD
+DDDDDEssssEDDDDD
+layer 2
+#####EnnnnE#####
+#IIIIJ....JIIII#
+#IIIIJ....JIIII#
+#LIIIJ....JIIII#
+#ILIIJ....JIIII#
+EJJJJE....EJJJJE
+w..............e
+w..............e
+w..............e
+w..............e
+EJJJJE....EJJJJE
+#LIIIJ....JIIII#
+#ILIIJ....JIIII#
+#IILIJ....JLIII#
+#IIILJ....JILII#
+#####EssssE#####
+layer 3
+#####EnnnnE#####
+#IIIIJ....JIIII#
+#IMIIJ....JIMII#
+#NIIIJ....JIIII#
+#INIIJ....JIIII#
+EJJJJE....EJJJJE
+w..............e
+w..............e
+w..............e
+w..............e
+EJJJJE....EJJJJE
+#NIIIJ....JIIII#
+#IMIIJ....JIMII#
+#IINIJ....JNIII#
+#IIINJ....JINII#
+#####EssssE#####
+layer 4
+DDDDDEDDDDEDDDDD
+DIIIIJ....JIIIID
+DIIIIJ....JIIIID
+DIMOIJ....JIMOID
+DIIIIJ....JIIIID
+EJJJJE....EJJJJE
+D..............D
+D..............D
+D..............D
+D..............D
+EJJJJE....EJJJJE
+DIIIIJ....JIIIID
+DIIIIJ....JIIIID
+DIMOIJ....JIMOID
+DIIIIJ....JIIIID
+DDDDDEDDDDEDDDDD
+layer 5
+#####E####E#####
+#IIIIE....EIIII#
+#IIIIE....EIIII#
+#IIIIE....EIIII#
+#IIIIE....EIIII#
+EEEEEE....EEEEEE
+#..............#
+#..............#
+#..............#
+#..............#
+EEEEEE....EEEEEE
+#IIIIE....EIIII#
+#IIIIE....EIIII#
+#IIIIE....EIIII#
+#IIIIE....EIIII#
+#####E####E#####
+layer 6
+EEEEEEEEEEEEEEEE
+EJJJJEPJJJEJJPJE
+EJJJJEJJJJEJPJJE
+EJJJPEJJJJEPJJJE
+EJJPJEJJJJEJJJJE
+EEEEEEEEEEEEEEEE
+EPJJJEJJPJEJJJJE
+EJJJJEJPJJEJJJPE
+EJJJJEPJJJEJJPJE
+EJJJJEJJJJEJPJJE
+EEEEEEEEEEEEEEEE
+EJJPJEJJJJEJJJJE
+EJPJJEJJJPEJJJJE
+EPJJJEJJPJEJJJJE
+EJJJJEJPJJEJJJPE
+EEEEEEEEEEEEEEEE
+layer 7
+################
+#IIIIIIIIIIIIII#
+#IIIIIIIIIIIIII#
+#IIMIIIIIIIIIII#
+#IIIIIIIIIIIOII#
+#IIIIIIIIIIIIII#
+#IIIIIIIIIIIIII#
+#IIIIIIIIIIIIII#
+#IIIIIIIIIIIIII#
+#IIIIIIIIIIIIII#
+#IIIIIIIIIIIIII#
+#IIIIIIIIIIIIII#
+#IIIIIIMIIIIIII#
+#IIIIIIIIIIIIOI#
+#IIIIIIIIIIIIII#
+################
+layer 8
+QQQQQQQQQQQQQQQQ
+QQQQQQQQQQQQQQQQ
+QQHHQQQHHQQQHHQQ
+QQQQQQQQQQQQQQQQ
+QQQQQQQQQQQQQQQQ
+QQQQQQQQQQQQQQQQ
+QQQQQQQQQQQQQQQQ
+QQHHQQQHHQQQHHQQ
+QQQQQQQQQQQQQQQQ
+QQQQQQQQQQQQQQQQ
+QQQQQQQQQQQQQQQQ
+QQQQQQQQQQQQQQQQ
+QQHHQQQHHQQQHHQQ
+QQQQQQQQQQQQQQQQ
+QQQQQQQQQQQQQQQQ
+QQQQQQQQQQQQQQQQ
+---
+name arcade_canal_walk
+role corridor
+height 9
+depth 1
+palette # minecraft:smooth_sandstone
+palette A minecraft:sandstone
+palette B minecraft:sea_lantern
+palette C minecraft:prismarine
+palette D minecraft:dark_prismarine
+palette E minecraft:cut_sandstone
+palette F minecraft:water
+palette G minecraft:prismarine_brick_stairs[facing=east,waterlogged=true]
+palette H minecraft:prismarine_brick_stairs[facing=west,waterlogged=true]
+palette I minecraft:seagrass
+palette J minecraft:waxed_weathered_cut_copper
+palette K minecraft:waxed_oxidized_cut_copper
+palette L minecraft:waxed_weathered_copper_lantern[hanging=true]
+palette M minecraft:waxed_weathered_copper_chain
+palette N minecraft:glass
+palette O minecraft:light_blue_stained_glass
+dweller P minecraft:tropical_fish
+dweller Q minecraft:cod
+palette R minecraft:light_blue_concrete
+layer -1
+................
+.ABCAC....ACCAC.
+.CCCCC....CCCCC.
+.CCACD....DCACC.
+.ACCAC....ACCAC.
+.CCCCC....CCCCC.
+................
+................
+................
+................
+.ACCAC....ACCAC.
+.CCCCC....CCCCC.
+.CCACD....DCACC.
+.ACCAC....ACCAC.
+.CCCCC....CCCBC.
+................
+layer 0
+#E#E#E#E#E#E#E#E
+EFFFFFE#E#FFFFF#
+#FFFFF#E#EFFFFFE
+EFFEFGE#E#HFEFF#
+#FIFFF#E#EFIFFFE
+EFFFFFE#E#FFFFF#
+#E#E#E#E#E#E#E#E
+E#E#E#E#E#E#E#E#
+#E#E#E#E#E#E#E#E
+E#E#E#E#E#E#E#E#
+#FFFFF#E#EFFFFFE
+EFFFFFE#E#FFFFF#
+#FFEFG#E#EHFEFFE
+EFIFFFE#E#FIFFF#
+#FFFFF#E#EFFFFFE
+E#E#E#E#E#E#E#E#
+layer 1
+DDDDDJnnnnJDDDDD
+D..............D
+D..............D
+D..D........D..D
+D..............D
+J..............J
+w..............e
+w..............e
+w..............e
+w..............e
+J..............J
+D..............D
+D..D........D..D
+D..............D
+D..............D
+DDDDDJssssJDDDDD
+layer 2-3
+#####JnnnnJ#####
+#..............#
+#..............#
+#..K........K..#
+#..............#
+J..............J
+w..............e
+w..............e
+w..............e
+w..............e
+J..............J
+#..............#
+#..K........K..#
+#..............#
+#..............#
+#####JssssJ#####
+layer 4
+DDDDDJDDDDJDDDDD
+D..............D
+D..............D
+D..K...L....K..D
+D..............D
+J..............J
+D..............D
+D..L...........D
+D...........L..D
+D..............D
+J..............J
+D..............D
+D..K....L...K..D
+D..............D
+D..............D
+DDDDDJDDDDJDDDDD
+layer 5
+#####J####J#####
+#..............#
+#..............#
+#..D...M....D..#
+#..............#
+J..............J
+#..............#
+#..M...........#
+#...........M..#
+#..............#
+J..............J
+#..............#
+#..D....M...D..#
+#..............#
+#..............#
+#####J####J#####
+layer 6
+JJJJJJJJJJJJJJJJ
+JNNNNJONNNJNNONJ
+JNNNNJNNNNJNONNJ
+JNNNOJNNNNJONNNJ
+JNNONJNNNNJNNNNJ
+JJJJJJJJJJJJJJJJ
+JONNNJNNONJNNNNJ
+JNNNNJNONNJNNNOJ
+JNNNNJONNNJNNONJ
+JNNNNJNNNNJNONNJ
+JJJJJJJJJJJJJJJJ
+JNNONJNNNNJNNNNJ
+JNONNJNNNOJNNNNJ
+JONNNJNNONJNNNNJ
+JNNNNJNONNJNNNOJ
+JJJJJJJJJJJJJJJJ
+layer 7
+################
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFPFFFFFFFFFFF#
+#FFFFFFFFFFFQFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFFFFFFFFF#
+#FFFFFFPFFFFFFF#
+#FFFFFFFFFFFFQF#
+#FFFFFFFFFFFFFF#
+################
+layer 8
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRBBRRRBBRRRBBRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRBBRRRBBRRRBBRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRBBRRRBBRRRBBRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+---
+name arcade_window_lane
+role corridor
+height 9
+depth 1
+palette # minecraft:white_terracotta
+palette A minecraft:dark_prismarine
+palette B minecraft:polished_diorite
+palette C minecraft:prismarine_brick_slab[type=bottom,waterlogged=true]
+palette D minecraft:dark_oak_planks
+palette E minecraft:waxed_exposed_cut_copper
+palette F minecraft:smooth_quartz
+palette G minecraft:chiseled_bookshelf
+palette H minecraft:decorated_pot
+palette I minecraft:bookshelf
+palette J minecraft:glass
+palette K minecraft:red_wool
+palette L minecraft:melon
+palette M minecraft:hay_block
+palette N minecraft:jukebox
+palette O minecraft:pumpkin
+palette P minecraft:gold_block
+palette Q minecraft:amethyst_block
+palette R minecraft:white_wool
+palette S minecraft:cyan_wool
+palette T minecraft:pearlescent_froglight
+palette U minecraft:ochre_froglight
+palette V minecraft:waxed_weathered_copper_lantern[hanging=true]
+palette W minecraft:light_blue_stained_glass
+palette Y minecraft:waxed_weathered_copper_chain
+palette Z minecraft:water
+dweller b minecraft:tropical_fish
+dweller h minecraft:cod
+palette i minecraft:light_blue_concrete
+palette j minecraft:sea_lantern
+layer -1
+................
+................
+......AA........
+......AA........
+......AA........
+......AA........
+................
+................
+................
+................
+......AA........
+......AA........
+......AA........
+......AA........
+................
+................
+layer 0
+BABABABABABABABA
+ABABABABABABABAB
+BABABACCBABABABA
+ABABABCCABABABAB
+BABABACCBABABABA
+ABABABCCABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABACCBABABABA
+ABABABCCABABABAB
+BABABACCBABABABA
+ABABABCCABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+layer 1
+DDDDDEnnnnEDDDDD
+DDDDDD....DDDDDD
+DDDDFD....DFDDDD
+DDDDFD....DFDDDD
+DDFFFD....DFFFDD
+EDDDDD....DDDDDE
+w..............e
+w..............e
+w..............e
+w..............e
+EDDDDD....DDDDDE
+DDFFFD....DFFFDD
+DDDDFD....DFDDDD
+DDDDFD....DFDDDD
+DDDDDD....DDDDDD
+DDDDDEssssEDDDDD
+layer 2
+#####EnnnnE#####
+#GHIGJ....JHIGH#
+#H..KJ....JL..H#
+#I........JM..I#
+#GNKNJ....JOLMG#
+EJJJJD....DJJJJE
+w..............e
+w..............e
+w..............e
+w..............e
+EJJJJD....DJJJJE
+#HPQQJ....JRRSH#
+#I..HJ....JS..I#
+#G..PJ....JF..G#
+#HHIGJ....JHIGH#
+#####EssssE#####
+layer 3
+#####EnnnnE#####
+#DDDDJ....JDDDD#
+#D...J....J...D#
+#D........J...D#
+#D...J....J...D#
+EJJJJD....DJJJJE
+w..............e
+w..............e
+w..............e
+w..............e
+EJJJJD....DJJJJE
+#D...J....J...D#
+#D...J........D#
+#D...J....J...D#
+#DDDDJ....JDDDD#
+#####EssssE#####
+layer 4
+DDDDDEDDDDEDDDDD
+DTTTTD....DTTTTD
+DTTTTD....DTTTTD
+DTTTTD....DTTTTD
+DTTTTD....DTTTTD
+EDDDDD....DDDDDE
+D..............D
+D..............D
+D..............D
+D..............D
+EDDDDD....DDDDDE
+DUUUUD....DUUUUD
+DUUUUD....DUUUUD
+DUUUUD....DUUUUD
+DUUUUD....DUUUUD
+DDDDDEDDDDEDDDDD
+layer 5
+#####E####E#####
+#....D....D....#
+#....D....D....#
+#....D....D....#
+#....D....D....#
+EDDDDD....DDDDDE
+#..............#
+#......V.......#
+#..............#
+#..............#
+EDDDDD....DDDDDE
+#....D....D....#
+#....D....D....#
+#....D....D....#
+#....D....D....#
+#####E####E#####
+layer 6
+EEEEEEEEEEEEEEEE
+EJJJJEWJJJEJJWJE
+EJJJJEJJJJEJWJJE
+EJJJWEJJJJEWJJJE
+EJJWJEJJJJEJJJJE
+EEEEEEEEEEEEEEEE
+EWJJJEJJWJEJJJJE
+EJJJJEJYJJEJJJWE
+EJJJJEWJJJEJJWJE
+EJJJJEJJJJEJWJJE
+EEEEEEEEEEEEEEEE
+EJJWJEJJJJEJJJJE
+EJWJJEJJJWEJJJJE
+EWJJJEJJWJEJJJJE
+EJJJJEJWJJEJJJWE
+EEEEEEEEEEEEEEEE
+layer 7
+################
+#ZZZZZZZZZZZZZZ#
+#ZZZZZZZZZZZZZZ#
+#ZZbZZZZZZZZZZZ#
+#ZZZZZZZZZZZhZZ#
+#ZZZZZZZZZZZZZZ#
+#ZZZZZZZZZZZZZZ#
+#ZZZZZZZZZZZZZZ#
+#ZZZZZZZZZZZZZZ#
+#ZZZZZZZZZZZZZZ#
+#ZZZZZZZZZZZZZZ#
+#ZZZZZZZZZZZZZZ#
+#ZZZZZZbZZZZZZZ#
+#ZZZZZZZZZZZZhZ#
+#ZZZZZZZZZZZZZZ#
+################
+layer 8
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iijjiiijjiiijjii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iijjiiijjiiijjii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iijjiiijjiiijjii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+---
+name arcade_pump_cellar
+role stairwell_room
+height 10
+palette # minecraft:bricks
+palette A minecraft:polished_deepslate
+palette B minecraft:polished_tuff
+palette C minecraft:waxed_weathered_cut_copper
+palette D minecraft:prismarine_bricks
+palette E minecraft:tuff_bricks
+palette X minecraft:air
+palette F minecraft:chiseled_tuff_bricks
+palette G minecraft:prismarine_brick_stairs[facing=south]
+palette H minecraft:stone_brick_stairs[facing=south]
+palette I minecraft:prismarine_brick_stairs[facing=east]
+palette J minecraft:prismarine_brick_stairs[facing=west]
+palette K minecraft:prismarine_brick_stairs[facing=north]
+palette L minecraft:waxed_weathered_copper_grate
+palette M minecraft:smooth_sandstone
+palette N minecraft:cut_sandstone
+palette O minecraft:prismarine_brick_slab[type=bottom,waterlogged=true]
+palette P minecraft:water
+palette Q minecraft:waxed_oxidized_cut_copper
+palette % minecraft:cracked_stone_bricks
+palette R minecraft:waxed_oxidized_copper_bars
+palette S minecraft:waxed_weathered_copper_lantern[hanging=true]
+palette T minecraft:waxed_weathered_copper
+palette U minecraft:waxed_oxidized_copper_chain
+palette V minecraft:waxed_oxidized_copper_grate
+palette W minecraft:waxed_oxidized_copper_bulb[lit=true]
+palette Y minecraft:waxed_weathered_copper_chain
+palette Z minecraft:glass
+palette b minecraft:light_blue_stained_glass
+dweller h minecraft:tropical_fish
+dweller i minecraft:cod
+palette j minecraft:light_blue_concrete
+palette l minecraft:sea_lantern
+layer 0
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+ABABABABABABABAB
+BABABABABABABABA
+layer 1
+BBBBBCnnnnCBBBBB
+BDEXFDGGGGDDDDDB
+BDEHEDDDDDDDDDDB
+BDFDEDDDDDDDDDDB
+BDEDEDDDDDDDDDDB
+CDDDDDDDDDDDDDDC
+wIDDDDDDDDDDDDJe
+wIDDDDDDDDDDDDJe
+wIDDDDDDDDDDDDJe
+wIDDDDDDDDDDDDJe
+CDDDDDDDDDDDDDDC
+BDDDDDDDDDDDDDDB
+BDDDDDDDDDDDDDDB
+BDDDDDDDDDDDDDDB
+BDDDDDKKKKDDDDDB
+BBBBBCssssCBBBBB
+layer 2
+##LL#CnnnnC#####
+#ME.EM....NMNMN#
+#NE.FNGGGGMNMNM#
+#MEHEMNMNMNMNMN#
+#NFNENMNMNMNMNM#
+CMNMNMNMNMNMNMNC
+w.INMNMNMNMNMJ.e
+w.IMNMNMNMNMNJ.e
+w.INMNMNMNMNMJ.e
+w.IMNMNMNMNMNJ.e
+CNMNMNMNMNMNMNMC
+#MOOOMNMNMNMPPD#
+LNOOONMNMNMNPPDL
+LMOOOMKKKKNMPPDL
+#NMNMN....MNMNM#
+##LL#CssssC#####
+layer 3
+##LL#CnnnnC#####
+#.F.E.......QQQ#
+#.E.E.......QQQ#
+#.E.F.......QQQ#
+#.E%E..........#
+C..............C
+w..............e
+w..............e
+w..............e
+w..............e
+C..............C
+#..............#
+L....R.........L
+L..............L
+#..............#
+##LL#CssssC#####
+layer 4
+BBBBBCBBBBCBBBBB
+B.ESE.......TTTB
+B.F.E.......TTTB
+B.E.E.......TTTB
+B.E%F..........B
+C..............C
+B..............B
+B..............B
+B..............B
+B..............B
+C..............C
+B..............B
+B..............B
+B..............B
+B..............B
+BBBBBCBBBBCBBBBB
+layer 5
+#####C####C#####
+#.EEF.........U#
+#.EFE.......VW.#
+#.FEE..........#
+#.EEE..........#
+C..............C
+#..............#
+#..............#
+#.......S...S..#
+#..............#
+C..S...........C
+#..............#
+#..............#
+#..............#
+#..............#
+#####C####C#####
+layer 6
+#####C####C#####
+#.............U#
+#..............#
+#..............#
+#..............#
+C..............C
+#..............#
+#..............#
+#.......Y...Y..#
+#..............#
+C..Y...........C
+#..............#
+#..............#
+#..............#
+#..............#
+#####C####C#####
+layer 7
 CCCCCCCCCCCCCCCC
+CZZZZCbZZZCZZbZC
+CZZZZCZZZZCZbZZC
+CZZZbCZZZZCbZZZC
+CZZbZCZZZZCZZZZC
 CCCCCCCCCCCCCCCC
+CbZZZCZZbZCZZZZC
+CZZZZCZbZZCZZZbC
+CZZZZCbZZZCZZbZC
+CZZZZCZZZZCZbZZC
 CCCCCCCCCCCCCCCC
-CLCCCCLCCCCLCCCC
+CZZbZCZZZZCZZZZC
+CZbZZCZZZbCZZZZC
+CbZZZCZZbZCZZZZC
+CZZZZCZbZZCZZZbC
 CCCCCCCCCCCCCCCC
+layer 8
+################
+#PPPPPPPPPPPPPP#
+#PPPPPPPPPPPPPP#
+#PPhPPPPPPPPPPP#
+#PPPPPPPPPPPiPP#
+#PPPPPPPPPPPPPP#
+#PPPPPPPPPPPPPP#
+#PPPPPPPPPPPPPP#
+#PPPPPPPPPPPPPP#
+#PPPPPPPPPPPPPP#
+#PPPPPPPPPPPPPP#
+#PPPPPPPPPPPPPP#
+#PPPPPPhPPPPPPP#
+#PPPPPPPPPPPPiP#
+#PPPPPPPPPPPPPP#
+################
+layer 9
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjlljjjlljjjlljj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjlljjjlljjjlljj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjlljjjlljjjlljj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+---
+name arcade_drained_well
+role stairwell_room
+height 10
+palette # minecraft:polished_tuff
+palette A minecraft:polished_deepslate
+palette B minecraft:dark_prismarine
+palette C minecraft:waxed_oxidized_cut_copper
+palette D minecraft:prismarine_bricks
+palette E minecraft:dark_prismarine_stairs[facing=south]
+palette F minecraft:chiseled_tuff_bricks
+palette X minecraft:air
+palette G minecraft:stone_brick_stairs[facing=south]
+palette H minecraft:dark_prismarine_stairs[facing=east]
+palette I minecraft:dark_prismarine_stairs[facing=west]
+palette J minecraft:dark_prismarine_stairs[facing=north]
+palette K minecraft:pearlescent_froglight
+palette L minecraft:cut_sandstone
+palette M minecraft:smooth_sandstone
+palette N minecraft:prismarine_brick_slab[type=bottom,waterlogged=true]
+palette O minecraft:sea_lantern
+palette % minecraft:cracked_stone_bricks
+palette P minecraft:dark_oak_stairs[facing=west]
+palette Q minecraft:waxed_weathered_copper_lantern[hanging=true]
+palette R minecraft:prismarine_wall
+palette S minecraft:waxed_weathered_copper_chain
+palette T minecraft:glass
+palette U minecraft:light_blue_stained_glass
+palette V minecraft:water
+dweller W minecraft:tropical_fish
+dweller Y minecraft:cod
+palette Z minecraft:light_blue_concrete
+layer 0
+A#A#A#A#A#A#A#A#
+#A#A#A#A#A#A#A#A
+A#A#A#A#A#A#A#A#
+#A#A#A#A#A#A#A#A
+A#A#A#A#A#A#A#A#
+#A#A#A#A#A#A#A#A
+A#A#A#A#A#A#A#A#
+#A#A#A#A#A#A#A#A
+A#A#A#A#A#A#A#A#
+#A#A#A#A#A#A#A#A
+A#A#A#A#A#A#A#A#
+#A#A#A#A#A#A#A#A
+A#A#A#A#A#A#A#A#
+#A#A#A#A#A#A#A#A
+A#A#A#A#A#A#A#A#
+#A#A#A#A#A#A#A#A
+layer 1
+BBBBBCnnnnCBBBBB
+BDDDDDEEEEDFXBDB
+BDDDDDDDDDDBGBDB
+BDDDDDDDDDDBDFDB
+BDDDDDDDDDDBDBDB
+CDDDDDDDDDDDDDDC
+wHDDDDDDDDDDDDIe
+wHDDDDDDDDDDDDIe
+wHDDDDDDDDDDDDIe
+wHDDDDDDDDDDDDIe
+CDDDDDDDDDDDDDDC
+BDDDDDDDDDDDDDDB
+BDDDDDDDDDDDDDDB
+BDDDDDDDDDDDDDDB
+BDDDDDJJJJDDDDDB
+BBBBBCssssCBBBBB
+layer 2
+##KK#CnnnnC#LL##
+#LMLML....MB.BM#
+LMLMLMEEEELF.BLL
+LLMLMLMLMLMBGBML
+#MLMLMLMLMLBLFL#
+CLMLMLMLMLMLMLMC
+w.HMLMNNNNLMLI.e
+w.HLMLNONNMLMI.e
+w.HMLMNNONLMLI.e
+w.HLMLNNNNMLMI.e
+CMLMLMLMLMLMLMLC
+#LMLMLMLMLMLMLM#
+KMLMLMLMLMLMLMLK
+KLMLMLJJJJMLMLMK
+#MLMLM....LMLML#
+##KK#CssssC#LL##
+layer 3
+##KK#CnnnnC#LL##
+#..........B.F.#
+L.F........B.B.L
+L..........F.B.L
+#..........B%B.#
+C.P............C
+w..............e
+w..............e
+w..............e
+w..............e
+C.P............C
+#..............#
+K..F........F..K
+K..............K
+#..............#
+##KK#CssssC#LL##
+layer 4
+BBBBBCBBBBCBBBBB
+B..........BQB.B
+B.R........B.F.B
+B..........B.B.B
+B..........F%B.B
+C..............C
+B..............B
+B..............B
+B..............B
+B..............B
+C..............C
+B..............B
+B..R........R..B
+B..............B
+B..............B
+BBBBBCBBBBCBBBBB
+layer 5
+#####C####C#####
+#..........FBB.#
+#.O........BFB.#
+#....Q.....BBF.#
+#..........BBB.#
+C..............C
+#..............#
+#..........Q...#
+#..............#
+#..............#
+C...Q..........C
+#..............#
+#..O........O..#
+#..............#
+#..............#
+#####C####C#####
+layer 6
+#####C####C#####
+#..............#
+#..............#
+#....S.........#
+#..............#
+C..............C
+#..............#
+#..........S...#
+#..............#
+#..............#
+C...S..........C
+#..............#
+#..............#
+#..............#
+#..............#
+#####C####C#####
+layer 7
 CCCCCCCCCCCCCCCC
+CTTTTCUTTTCTTUTC
+CTTTTCTTTTCTUTTC
+CTTTUCTTTTCUTTTC
+CTTUTCTTTTCTTTTC
 CCCCCCCCCCCCCCCC
-CLCCCCLCCCCLCCCC
+CUTTTCTTUTCTTTTC
+CTTTTCTUTTCTTTUC
+CTTTTCUTTTCTTUTC
+CTTTTCTTTTCTUTTC
 CCCCCCCCCCCCCCCC
+CTTUTCTTTTCTTTTC
+CTUTTCTTTUCTTTTC
+CUTTTCTTUTCTTTTC
+CTTTTCTUTTCTTTUC
 CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CLCCCCLCCCCLCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCC
-CLCCCCLCCCCLCCCC
+layer 8
+################
+#VVVVVVVVVVVVVV#
+#VVVVVVVVVVVVVV#
+#VVWVVVVVVVVVVV#
+#VVVVVVVVVVVYVV#
+#VVVVVVVVVVVVVV#
+#VVVVVVVVVVVVVV#
+#VVVVVVVVVVVVVV#
+#VVVVVVVVVVVVVV#
+#VVVVVVVVVVVVVV#
+#VVVVVVVVVVVVVV#
+#VVVVVVVVVVVVVV#
+#VVVVVVWVVVVVVV#
+#VVVVVVVVVVVVYV#
+#VVVVVVVVVVVVVV#
+################
+layer 9
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZOOZZZOOZZZOOZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZOOZZZOOZZZOOZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZOOZZZOOZZZOOZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ
+ZZZZZZZZZZZZZZZZ

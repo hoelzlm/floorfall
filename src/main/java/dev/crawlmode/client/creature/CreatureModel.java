@@ -34,6 +34,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
     private final ModelPart orbit;
     private final boolean hasArms;
     private final RuinPoses ruinPoses;
+    private final ArcadePoses arcadePoses;
     private final BossPoses bossPoses;
     private final RailPoses railPoses;
 
@@ -57,6 +58,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         wheel = parts.apply("wheel");
         orbit = parts.apply("orbit");
         ruinPoses = new RuinPoses(parts);
+        arcadePoses = new ArcadePoses(parts);
         bossPoses = new BossPoses(parts);
         railPoses = new RailPoses(parts);
     }
@@ -83,6 +85,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         strike(state);
         act(state);
         ruinPoses.pose(state);
+        arcadePoses.pose(state);
         bossPoses.pose(state);
         railPoses.pose(state);
     }

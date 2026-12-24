@@ -12,6 +12,7 @@ import java.util.UUID;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
@@ -26,6 +27,7 @@ final class AbilityDriver implements Surroundings {
     private final Mob mob;
     private final AbilityRoutine routine;
     private final RuinActs ruinActs;
+    private final ArcadeActs arcadeActs;
     private final RailActs railActs;
     private final Set<UUID> rammed = new HashSet<>();
     private final Maneuvers maneuvers;
@@ -35,6 +37,7 @@ final class AbilityDriver implements Surroundings {
     AbilityDriver(Mob mob, List<Ability> abilities, Hatchery hatchery) {
         this.mob = mob;
         this.ruinActs = new RuinActs(mob);
+        this.arcadeActs = new ArcadeActs(mob);
         this.railActs = new RailActs(mob);
         this.maneuvers = new Maneuvers(mob);
         this.hatchery = hatchery;
@@ -43,6 +46,12 @@ final class AbilityDriver implements Surroundings {
 
     void tick(ServerLevel level) {
         carryOut(level, routine.tick(this));
+    }
+
+    void press(double damage) {
+        if (routine.press(damage)) {
+            mob.playSound(SoundEvents.SHIELD_BREAK.value(), 1, 0.7F);
+        }
     }
 
     void hush(int ticks) {
@@ -74,6 +83,7 @@ final class AbilityDriver implements Surroundings {
                 playSound(ability);
             }
         }
+        arcadeActs.windUp(level, ability, first);
         railActs.windUp(level, ability, first);
         if (mob.tickCount % WINDUP_PARTICLES_EVERY == 0) {
             AbilityStrikes.particles(level, ability, mob.getEyePosition(), 2, mob.getBbWidth() / 3, 0.02);
@@ -83,9 +93,11 @@ final class AbilityDriver implements Surroundings {
     private static boolean soundsBeforeStrike(Ability ability) {
         return switch (ability.kind()) {
             case CHARGE, DETONATE, LOB, FADE, POUNCE, ERUPT, WHIRL, HEAL, RALLY, HATCH, BROOD, LEAP, DIVE, PUDDLE,
-                    RAIL_PENALTY, RAIL_HALT, RAIL_REGROUP, RAIL_BURROW, RAIL_SINKHOLE, RAIL_TRAP, RAIL_GUARD, RAIL_WIRE -> true;
+                    RAIL_PENALTY, RAIL_HALT, RAIL_REGROUP, RAIL_BURROW, RAIL_SINKHOLE, RAIL_TRAP, RAIL_GUARD, RAIL_WIRE,
+                    DRAG, GUARD, CONDUCT, LURE -> true;
             case SHOOT, SLAM, JET, SCATTER, GRASP, TOSS, RIPPLE, VOLLEY, SWARM, LASSO, TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT,
-                    RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE -> false;
+                    RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE,
+                    BUBBLE, CLAMP, BOUNCE, CRESCENDO, SWEEP, CAROM, BREAKER -> false;
         };
     }
 
@@ -132,8 +144,10 @@ final class AbilityDriver implements Surroundings {
                 mob.discard();
             }
             case FADE, SCATTER, GRASP, POUNCE, TOSS, ERUPT, WHIRL, RIPPLE -> ruinActs.strike(level, ability);
+            case BUBBLE, DRAG, GUARD, CLAMP, BOUNCE, CONDUCT, LURE, CRESCENDO -> arcadeActs.strike(level, ability);
             case RAIL_PENALTY, RAIL_HALT, RAIL_REGROUP, RAIL_BURROW, RAIL_SINKHOLE, RAIL_TRAP, RAIL_GUARD, RAIL_WIRE -> railActs.strike(level, ability);
-            case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE ->
+            case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE,
+                    SWEEP, CAROM, BREAKER ->
                     throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case HEAL -> allies(ability.radius(), true).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
             case RALLY -> allies(ability.radius(), false).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
@@ -146,10 +160,11 @@ final class AbilityDriver implements Surroundings {
             case JET -> spray(level, ability);
             case LEAP, DIVE -> maneuvers.sustain(level, ability);
             case FADE, SCATTER, GRASP, POUNCE, TOSS, ERUPT, WHIRL, RIPPLE -> ruinActs.sustain(level, ability);
+            case BUBBLE, DRAG, GUARD, CLAMP, BOUNCE, CONDUCT, LURE, CRESCENDO -> arcadeActs.sustain(level, ability);
             case RAIL_PENALTY, RAIL_HALT, RAIL_REGROUP, RAIL_BURROW, RAIL_GUARD, RAIL_WIRE -> railActs.sustain(level, ability);
             case SHOOT, LOB, SLAM, DETONATE, HEAL, RALLY, HATCH, BROOD, VOLLEY, SWARM, PUDDLE, LASSO,
                     TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT,
-                    RAIL_SINKHOLE, RAIL_TRAP, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE -> {}
+                    RAIL_SINKHOLE, RAIL_TRAP, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE, SWEEP, CAROM, BREAKER -> {}
         }
     }
 

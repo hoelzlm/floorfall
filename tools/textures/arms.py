@@ -20,7 +20,7 @@ MATERIALS = {
     "copper": (216, 122, 78), "rope": (206, 176, 118), "leather": (150, 92, 50), "clay": (170, 92, 54), "brick": (166, 72, 56),
     "smoke": (128, 130, 142), "smokelight": (186, 188, 198), "violet": (140, 74, 210), "pink": (246, 142, 196),
     "glass": (206, 228, 236), "cork": (188, 142, 88), "ruby": (232, 40, 62), "sapphire": (52, 104, 240), "white": (244, 244, 248),
-    "green": (92, 176, 72), "visor": (72, 200, 222), "soot": (48, 44, 56),
+    "green": (92, 176, 72), "visor": (72, 200, 222), "soot": (48, 44, 56), "coral": (236, 104, 78), "pearl": (240, 226, 244),
 }
 NAMES = list(MATERIALS)
 
@@ -173,6 +173,15 @@ def return_to_sender(s):
                (12 + 5 * math.cos(b), 12 + 5 * math.sin(b)))
     s.disc("steel", 12, 12, 5.8)
     s.rect("paper", 8, 9, 16, 15)
+
+
+def compound_interest(s):
+    s.line("rope", 2.4, (12, 22), (12, 13.4))
+    s.line("coral", 2.6, (12, 14), (7, 10.6), (6, 4))
+    s.line("coral", 2.6, (12, 14), (17, 10.6), (18, 4))
+    s.line("paper", 1.1, (6, 4.6), (12, 8.6), (18, 4.6))
+    s.disc("pearl", 12, 7, 3)
+    s.disc("gold", 12, 14.4, 1.8)
 
 
 def small_change(s):
@@ -381,6 +390,7 @@ ITEMS = {
     "return_to_sender": (return_to_sender, False, (
         (4, 5, "ink"), (5, 6, "ink"), (6, 7, "ink"), (11, 5, "ink"), (10, 6, "ink"), (9, 7, "ink"),
         (7, 8, "red"), (8, 8, "red"), (7, 9, "red"), (8, 9, "red"))),
+    "compound_interest": (compound_interest, (0.95, 0.92), ()),
     "small_change": (small_change, False, ((6, 10, "gold"), (7, 9, "gold"), (8, 10, "gold"), (7, 11, "gold"))),
     "cause": (cause, (0.95, 0.9), ()),
     "effect": (effect, (0.95, 0.9), ()),

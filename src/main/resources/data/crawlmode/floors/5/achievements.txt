@@ -1,3 +1,6 @@
 # See "How to fill a Floor" in docs/adr/0004.
 
-window-shopping | reach.floor.5 | silver | Floor 5! Half the way down, and you have not bought a single souvenir! Take a box!
+window-shopping | reach.floor.5 | silver | Floor 5! More than half the way down, and you have not bought a single souvenir! Take a box!
+man-overboard | kill.boss.arcade_salvage_crew | gold | Old Ballast is scrap! I am told the anchor alone is worth more than you are! Box!
+end-of-the-ride | kill.boss.arcade_shoplifters | gold | You stopped the carousel! There are children crying somewhere, and I have never been prouder! Box!
+the-fat-eel-sings | kill.boss.arcade_chorus | radiant | The Prima Donna has left the building through the floor! What a voice, what a mess, what a BOX!

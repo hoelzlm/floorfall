@@ -38,11 +38,15 @@
         "translate": "block.minecraft.bed.no_sleep"
       }
     },
-    "minecraft:visual/ambient_light_color": "#0a0a0a",
-    "minecraft:visual/cloud_color": "#ccffffff",
-    "minecraft:visual/cloud_height": 192.33,
-    "minecraft:visual/fog_color": "#c0d8ff",
-    "minecraft:visual/sky_color": "#78a7ff"
+    "minecraft:visual/ambient_light_color": "#1c2f33",
+    "minecraft:visual/fog_color": "#1f6f7d",
+    "minecraft:visual/sky_color": "#1f6f7d",
+    "minecraft:visual/sky_light_color": "#9fe8e0",
+    "minecraft:visual/sky_light_factor": 0.6,
+    "minecraft:visual/fog_start_distance": 10.0,
+    "minecraft:visual/fog_end_distance": 110.0,
+    "minecraft:visual/water_fog_color": "#1b7a88",
+    "minecraft:visual/water_fog_end_distance": 60.0
   },
   "coordinate_scale": 1.0,
   "default_clock": "minecraft:overworld",
@@ -59,5 +63,5 @@
     "max_inclusive": 7,
     "min_inclusive": 0
   },
-  "timelines": "#minecraft:in_overworld"
+  "has_fixed_time": true
 }

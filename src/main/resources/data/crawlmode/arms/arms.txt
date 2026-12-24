@@ -10,6 +10,7 @@ weapon party_line        ability=chain     attack=3  speed=1.6 durability=350 co
 weapon cold_shoulder     ability=frost     attack=3  speed=1.6 durability=350 cooldown=7  power=6  reach=7 seconds=5
 weapon long_goodbye      ability=hook      attack=4  speed=1.4 durability=350 cooldown=5  power=6  reach=20
 weapon return_to_sender  ability=boomerang attack=5  speed=1.6 durability=400 cooldown=3  power=8  reach=14
+weapon compound_interest ability=ricochet  attack=5  speed=1.6 durability=450 cooldown=4  power=7  reach=32 bounces=4 gain=3
 weapon small_change      ability=scatter   attack=2  speed=2.4 durability=300 cooldown=2  power=4  reach=12 pieces=6
 
 # Held: they work as long as the use key is down, seconds is the longest.
