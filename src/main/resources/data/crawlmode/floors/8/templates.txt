@@ -319,7 +319,7 @@ palette u minecraft:iron_trapdoor[facing=south,half=bottom,open=true]
 palette v minecraft:stripped_dark_oak_wood
 palette x minecraft:white_candle[candles=3,lit=true]
 palette z minecraft:decorated_pot
-palette 0 minecraft:light[level=8]
+palette 0 minecraft:light[level=11]
 palette 1 minecraft:lantern
 palette 2 minecraft:soul_lantern[hanging=true]
 palette 3 minecraft:spruce_fence[north=true]
@@ -419,19 +419,19 @@ EEEEEEEEEEEEEEEE
 layer 5
 vvvvvvvvvvvvvvvv
 v.xFz..........v
-vo0....0....0..v
+vo0...0...0...0v
 v..............v
 v.............1v
 v......2.......v
-v.....2.2......v
-v.0....2....0..v
+v.0...2.2.0...0v
+v......2.......v
 v..............v
 v.............ov
-v..............v
-E..............E
-E.0....0....0..E
+v.0...0...0...0v
 E..............E
 E..............E
+E..............E
+E.0...0...0...0E
 EEEEEEEEEEEEEEEE
 layer 6
 EEEEEEEEEEEEEEEE

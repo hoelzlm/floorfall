@@ -13,6 +13,7 @@ public class CreatureRenderState extends LivingEntityRenderState {
     public boolean airborne;
     public float opacity = 1;
     public float depth;
+    public float lying;
     public boolean boss;
     public float collapse;
     public BossLook look = BossLook.NONE;

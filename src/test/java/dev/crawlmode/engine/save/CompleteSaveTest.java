@@ -46,6 +46,7 @@ class CompleteSaveTest {
             Map.entry("arms.Arsenal", DATA),
             Map.entry("LootTables", DATA),
             Map.entry("backlot.SetChange", "lives as long as one change of scenery; a Floor is rebuilt with its first set after a restart"),
+            Map.entry("backlot.PlayDead", "lives as long as a monster, and those come back whole after a restart"),
             Map.entry("arms.LineOptions", "one line of a data file"),
             Map.entry("audience.AudienceRules", DATA),
             Map.entry("calling.CallingRules", DATA),
