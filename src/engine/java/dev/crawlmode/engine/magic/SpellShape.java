@@ -64,6 +64,10 @@ public enum SpellShape {
         return this == OVATION;
     }
 
+    boolean givesHealthBack() {
+        return this == MEND || this == REBOUND;
+    }
+
     static Optional<SpellShape> fromKey(String key) {
         return Stream.of(values()).filter(shape -> shape.name().toLowerCase(Locale.ROOT).equals(key)).findFirst();
     }

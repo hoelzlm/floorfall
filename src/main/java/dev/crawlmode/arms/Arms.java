@@ -115,6 +115,10 @@ public final class Arms {
                 builder -> builder.sized(0.25F, 0.25F).clientTrackingRange(6).updateInterval(2).noLootTable());
     }
 
+    public static boolean isDraught(ItemStack stack) {
+        return stack.getItem() instanceof DraughtItem;
+    }
+
     public static void register(IEventBus modBus, CrawlHooks hooks) {
         ARSENAL.weapons().forEach(weapon ->
                 ITEMS.registerItem(weapon.id(), properties -> new SignatureWeaponItem(weapon, properties)));

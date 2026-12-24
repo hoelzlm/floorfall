@@ -47,7 +47,7 @@ You do not have to finish in one sitting. A restart of the server, or leaving a 
 - **Loot Boxes.** Open them in your Safe Room. Anywhere else they burst and the prize is gone.
 - **Getting stronger.** Kills, descents and Achievements give experience. Each Level gives points to spend on the Character Sheet.
 - **Bosses.** Every Faction has one, three to a Floor. A Boss waits in its own room, fights in phases and shows each attack before it lands: get off the marks on the ground. Every Boss has one big trick of its own, and some leave it dazed if you answer them well. Beating a Boss gives a gold or radiant Loot Box and opens a gate, and one Boss per Floor gives away a Stairwell. Alone and with the gear of its Floor, plan one to two minutes and bring potions.
-- **Your Calling.** On Floor 3 you choose one of three Callings, offered for how you have played so far. A Calling changes your Stats, gives you a Passive that works by itself, and a Spell or an item to start with. Nothing can touch you while you choose, but after a minute the Host chooses for you.
+- **Your Calling.** On Floor 3 you choose one of three Callings, offered for how you have played so far. A Calling changes your Stats, gives you a Passive that works by itself, and a Spell or an item to start with. Nothing can touch you while you choose, but after a minute the Host chooses for you. There are 30 of them, and on Floor 6 yours grows: you choose one of two improvements.
 - **Winning.** Take a Stairwell on Floor 9, the last one. You go home with what you carry and what is in your Safe Room chests.
 - **Dying.** By default you are out and watch the others. Alone, you can choose a fresh Crawl in the chat.
 
@@ -60,7 +60,7 @@ You do not have to finish in one sitting. A restart of the server, or leaving a 
 | `K` | Character Sheet |
 | `R` | Cast the chosen Spell |
 | `V` / `B` | Next / previous Spell |
-| `H` | Choose your Calling on Floor 3, later read what it does |
+| `H` | Choose your Calling on Floor 3 and its improvement on Floor 6, later read what it does |
 
 Change them under *Options > Controls > Key Binds*. Everything else (opening, throwing, talking, reading) is the normal use button.
 

@@ -26,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 
 final class HexSpells {
     private static final int SIGN_SIZE = 1;
+    private static final String STAFF = "calling:staff";
     private static final int CHICKEN_WANDERS_EVERY = 30;
     private static final double CHICKEN_WADDLES = 0.7;
     private static final int CONTRACT_LOOKS_EVERY = 5;
@@ -122,23 +123,36 @@ final class HexSpells {
         hired.ifPresent(worker -> {
             int ticks = strength.powerTicks();
             SpellZone.of(level, caster, spell.id()).forEach(SpellZone::discard);
-            SpellZone contract = runner(level, caster, spell, ticks).acting(caster, (world, owner, zone) -> {
-                if (!worker.isAlive()) {
-                    zone.discard();
-                } else if (zone.tickCount % CONTRACT_LOOKS_EVERY == 1) {
-                    giveOrders(world, worker);
-                }
-            });
-            Hexes.lay(worker, Hex.TURNED, contract, ticks, strength);
-            contract.ending(zone -> {
-                worker.setTarget(null);
-                level.getEntitiesOfClass(Mob.class, worker.getBoundingBox().inflate(CONTRACT_REACH), rival -> rival.getTarget() == worker)
-                        .forEach(rival -> rival.setTarget(null));
-            });
-            worker.setTarget(null);
-            label(level, contract, Sign.HANDSHAKE, worker, ticks);
+            employ(level, caster, worker, spell.id(), spell.colour(), ticks, strength);
         });
         return hired.isPresent();
+    }
+
+    static void hire(ServerLevel level, ServerPlayer employer, Mob worker, int colour, int ticks, int most) {
+        List<SpellZone> staff = SpellZone.of(level, employer, STAFF);
+        staff.stream().sorted(Comparator.comparingInt((SpellZone contract) -> contract.tickCount).reversed())
+                .limit(Math.max(0, staff.size() - most + 1)).forEach(SpellZone::discard);
+        employ(level, employer, worker, STAFF, colour, ticks, new SpellStrength(0, 0, 0, 0, 0, 0, 0));
+    }
+
+    private static void employ(ServerLevel level, ServerPlayer caster, Mob worker, String as, int colour, int ticks,
+            SpellStrength strength) {
+        SpellZone contract = SpellZone.show(level, ZoneKind.UNSEEN, caster.position(), colour, 1, ticks).castAs(as)
+                .following(caster).acting(caster, (world, owner, zone) -> {
+            if (!worker.isAlive()) {
+                zone.discard();
+            } else if (zone.tickCount % CONTRACT_LOOKS_EVERY == 1) {
+                giveOrders(world, worker);
+            }
+        });
+        Hexes.lay(worker, Hex.TURNED, contract, ticks, strength);
+        contract.ending(zone -> {
+            worker.setTarget(null);
+            level.getEntitiesOfClass(Mob.class, worker.getBoundingBox().inflate(CONTRACT_REACH), rival -> rival.getTarget() == worker)
+                    .forEach(rival -> rival.setTarget(null));
+        });
+        worker.setTarget(null);
+        label(level, contract, Sign.HANDSHAKE, worker, ticks);
     }
 
     private static void giveOrders(ServerLevel level, Mob worker) {

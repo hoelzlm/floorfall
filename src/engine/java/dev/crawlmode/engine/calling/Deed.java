@@ -14,7 +14,27 @@ public enum Deed {
     CLOSE_CALL,
     ROOM,
     SILLY,
-    MEAL;
+    MEAL,
+    BURNING_KILL,
+    JUMP,
+    BLOCK,
+    PURCHASE,
+    SPONSOR_CRATE,
+    ELITE_KILL,
+    WEAPON_KIND,
+    UNBOXING,
+    BARE_SKIN,
+    DRINK,
+    BOSS_KILL,
+    PET_KILL,
+    TALK,
+    OUT_OF_MANA,
+    FALL,
+    SPELL_KILL,
+    LITTER,
+    HIT,
+    DOUBLE_KILL,
+    SPRINT;
 
     String key() {
         return name().toLowerCase(Locale.ROOT).replace('_', '-');

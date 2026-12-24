@@ -11,9 +11,11 @@ import dev.crawlmode.engine.audience.KillStyle;
 import dev.crawlmode.engine.calling.CallingOffer;
 import dev.crawlmode.engine.calling.CallingRules;
 import dev.crawlmode.engine.calling.CallingView;
+import dev.crawlmode.engine.calling.Deed;
 import dev.crawlmode.engine.calling.Passive;
 import dev.crawlmode.engine.calling.Punch;
 import dev.crawlmode.engine.content.DataFile;
+import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.magic.KnownSpell;
 import dev.crawlmode.engine.magic.Refusal;
@@ -23,6 +25,7 @@ import dev.crawlmode.engine.progression.ProgressionRules;
 import dev.crawlmode.engine.progression.Stat;
 import java.io.StringReader;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.UUID;
@@ -40,9 +43,11 @@ class CallingsInTheCrawlTest {
             tome | 2
             bosses | 0.25
             spell | zap | Zap | bolt | ff8800 | cost=10 cooldown=20 power=5 range=30 count=1 | Goes zap.
+            spell | hug | Hug | mend | ff8800 | cost=10 cooldown=1 power=5 radius=3 | Heals.
             """;
     private static final String CALLINGS = """
             floor | 3
+            grows | 6
             seconds | 60
             close-call | 0.25 | 10
             ranged | minecraft:bow
@@ -50,15 +55,38 @@ class CallingsInTheCrawlTest {
             luck | the wheel stopped there
             newcomers | fists scholar crowd
             calling | boom | Boom | ff8800 | own-blast=3 | you blew yourself up {count} times | vigor+5 might+2 | minecraft:tnt*4 | cannonball throw=1 power=3 radius=4 most=18 | Goes far.
+            improvement | boom | high | High | lift=2 | Goes up.
+            improvement | boom | far | Far | throw=2 | Goes far.
             calling | burst | Burst | ff8800 | explosion-kill=2 | you blew up {count} | vigor+5 | minecraft:tnt | chain-burst share=0.5 least=4 most=20 radius=4 | Pops.
+            improvement | burst | slow | Slow | fuse=3 | Waits.
+            improvement | burst | near | Near | pull=1 | Pulls.
             calling | scholar | Scholar | ff8800 | spell-cast=2 | you cast {count} Spells | wits+5 | spell=zap | encore mana=8 | Again.
+            improvement | scholar | rich | Rich | mana=20 cools=0.5 | Pays.
+            improvement | scholar | any | Any | after=4 | Any kill.
             calling | fists | Fists | ff8800 | bare-kill=2 | you hit {count} | might+5 | minecraft:apple | combo power=5 every=3 seconds=3 finish=2 | Hits.
+            improvement | fists | long | Long | every=5 finish=4 | Five.
+            improvement | fists | round | Round | sweep=3 | Round.
             calling | snoop | Snoop | ff8800 | room=2 | you saw {count} rooms | agility+5 | minecraft:apple | unseen notice=5 sneaking=2 surprise=3 | Hides.
+            improvement | snoop | gone | Gone | forget=8 | Gone.
+            improvement | snoop | loud | Loud | notice=9 | Loud.
             calling | dogs | Dogs | ff8800 | kill=2 | you killed {count} | might+5 | minecraft:apple | pack power=4 seconds=10 most=3 | Barks.
+            improvement | dogs | one | One | most=1 | One.
+            improvement | dogs | many | Many | most=6 | Many.
             calling | patient | Patient | ff8800 | close-call=2 | you nearly died {count} times | vigor+5 | minecraft:apple | defiance below=0.4 share=0.5 | Heals.
+            improvement | patient | sick | Sick | share=0.9 | Sick.
+            improvement | patient | mad | Mad | share=0 rage=1 | Mad.
             calling | uncle | Uncle | ff8800 | ranged-kill=2 | you shot {count} | agility+5 | minecraft:bow | ricochet jumps=2 range=10 keeps=0.8 | Bounces.
+            improvement | uncle | tall | Tall | jumps=6 | Tall.
+            improvement | uncle | true | True | jumps=1 | True.
             calling | crowd | Crowd | ff8800 | silly=1 | you did {count} silly thing | presence+5 | minecraft:apple | showtime kills=3 within=6 radius=10 seconds=5 bosses=0.25 | Shines.
+            improvement | crowd | short | Short | kills=2 | Short.
+            improvement | crowd | still | Still | spellbound=1 | Still.
             calling | eater | Eater | ff8800 | meal=2 | you ate {count} meals | vigor+5 | minecraft:apple | belch power=6 radius=5 heal=2 | Burps.
+            improvement | eater | hic | Hic | hiccups=2 | Hic.
+            improvement | eater | loudly | Loudly | reach=9 | Loudly.
+            calling | donor | Donor | ff8800 | out-of-mana=2 | you had no Mana {count} times | wits+5 | minecraft:apple | donor per=0.5 least=4 | Bleeds.
+            improvement | donor | rare | Rare | stronger=1 | Stronger.
+            improvement | donor | slow_pay | Slow | over=5 | Slowly.
             """;
 
     private final FakeClock clock = new FakeClock();
@@ -184,6 +212,59 @@ class CallingsInTheCrawlTest {
             repeat(6, () -> film(engine, pair[0]));
             assertTrue(ids(choosing(walkToFloorThree(engine))).contains(pair[1]), pair[1]);
         }
+    }
+
+    private static CrawlEngine filming(FakeClock clock, String deed) {
+        String line = "calling | star | Star | ff8800 | %s=2 | {count} | vigor+5 | minecraft:apple | pack power=4 seconds=10 most=3 | Is seen.\n"
+                .formatted(deed) + "improvement | star | a | A | most=1 | A.\nimprovement | star | b | B | most=2 | B.\n";
+        CrawlEngine engine = new CrawlEngine(clock, new CrawlConfig(72_000))
+                .withProgression(ProgressionRules.load(new StringReader(DataFile.read("/data/crawlmode/progression/progression.txt").text())))
+                .withSpells(SpellRules.load(new StringReader(SPELLS)))
+                .withCallings(CallingRules.load(new StringReader(CALLINGS + line)));
+        engine.handle(new Event.CrawlerJoined(ANA));
+        engine.handle(new Event.ApocalypseCommanded());
+        return engine;
+    }
+
+    private void assertEarnsAnOffer(String deed, Event... twice) {
+        CrawlEngine engine = filming(clock, deed);
+        for (Event event : twice) {
+            engine.handle(event);
+        }
+        assertTrue(choosing(visit(engine, 3)).offers().contains(new CallingOffer("star", "two")), deed);
+    }
+
+    private void assertEarnsAnOffer(String deed, Event event) {
+        assertEarnsAnOffer(deed, event, event);
+    }
+
+    @Test
+    void theNewDeedsAreOnFilmToo() {
+        assertEarnsAnOffer("jump", new Event.Counted(ANA, "jump"));
+        assertEarnsAnOffer("elite-kill", new Event.MobKilled(ANA, Rank.GRUNT), new Event.MobKilled(ANA, Rank.ELITE),
+                new Event.MobKilled(ANA, Rank.SHAMAN));
+        assertEarnsAnOffer("weapon-kind", new Event.KilledWith(ANA, "a:axe"), new Event.KilledWith(ANA, "a:axe"),
+                new Event.KilledWith(ANA, "a:spoon"));
+        assertEarnsAnOffer("boss-kill", new Event.BossKilled(ANA, LootTier.GOLD, 0, 0, List.of()));
+        assertEarnsAnOffer("spell-kill", new Event.KillSeen(ANA, KillStyle.SPELL, 1));
+        assertEarnsAnOffer("double-kill", new Event.KillSeen(ANA, KillStyle.WEAPON, 1), new Event.KillSeen(ANA, KillStyle.WEAPON, 1),
+                new Event.KillSeen(ANA, KillStyle.WEAPON, 1));
+        assertEarnsAnOffer("hit", new Event.CrawlerHurt(ANA, 0.8, false));
+        for (Deed deed : List.of(Deed.BURNING_KILL, Deed.BLOCK, Deed.BARE_SKIN, Deed.DRINK, Deed.PET_KILL, Deed.FALL, Deed.LITTER,
+                Deed.SPRINT)) {
+            assertEarnsAnOffer(deed.name().toLowerCase(Locale.ROOT).replace('_', '-'), new Event.Filmed(ANA, deed));
+        }
+    }
+
+    @Test
+    void aCastWithoutManaIsOnFilm() {
+        CrawlEngine engine = filming(clock, "out-of-mana");
+        engine.handle(new Event.SpellTomeRead(ANA, "zap"));
+        while (last(castZap(engine, 0), Effect.SpellRefused.class).isEmpty()) {
+            engine.handle(new Event.SpellResolved(ANA, "zap", true));
+        }
+        castZap(engine, 0);
+        assertTrue(choosing(visit(engine, 3)).offers().contains(new CallingOffer("star", "two")));
     }
 
     @Test
@@ -382,7 +463,7 @@ class CallingsInTheCrawlTest {
         KnownSpell zap = last(effects, Effect.ShowSpellbook.class).orElseThrow().book().spells().getFirst();
         assertEquals(0, zap.cooldownLeft());
         assertEquals(mana + 8, engine.characterSheet(ANA).orElseThrow().mana());
-        assertInstanceOf(Passive.Encore.class, last(effects, Effect.PassiveStrikes.class).orElseThrow().calling().passive());
+        assertInstanceOf(Passive.Encore.class, last(effects, Effect.PassiveStrikes.class).orElseThrow().passive());
         assertTrue(last(engine.handle(new Event.KillSeen(ANA, KillStyle.WEAPON, 1)), Effect.PassiveStrikes.class).isEmpty());
     }
 
@@ -398,7 +479,7 @@ class CallingsInTheCrawlTest {
     @Test
     void everyKillCallsAHoundOfThePack() {
         assertInstanceOf(Passive.Pack.class, last(called("dogs").handle(new Event.KillSeen(ANA, KillStyle.WEAPON, 1)),
-                Effect.PassiveStrikes.class).orElseThrow().calling().passive());
+                Effect.PassiveStrikes.class).orElseThrow().passive());
     }
 
     @Test
@@ -456,6 +537,194 @@ class CallingsInTheCrawlTest {
         assertFalse(engine.isChoosingCalling(ANA));
         assertEquals(new CallingView.None(), view(back, ANA).orElseThrow());
         assertEquals(List.of(), engine.handle(new Event.CallingChosen(ANA, "fists")));
+    }
+
+    private List<Effect> visit(CrawlEngine engine, int floor) {
+        return engine.handle(new Event.FloorChosen(ANA, floor));
+    }
+
+    private CrawlEngine growing(String calling) {
+        CrawlEngine engine = called(calling);
+        assertEquals(new CallingView.Growing(calling, MINUTE), view(visit(engine, 6), ANA).orElseThrow());
+        return engine;
+    }
+
+    @Test
+    void aCallingGrowsOnFloorSixAndNotBefore() {
+        CrawlEngine engine = called("fists");
+        assertEquals(Optional.empty(), view(visit(engine, 5), ANA));
+        assertFalse(engine.isChoosingCalling(ANA));
+        List<Effect> effects = visit(engine, 6);
+        assertEquals(new CallingView.Growing("fists", MINUTE), view(effects, ANA).orElseThrow());
+        assertTrue(engine.isChoosingCalling(ANA));
+        assertTrue(effects.stream().anyMatch(effect -> effect instanceof Effect.HostSays says
+                && says.line().text().startsWith("calling.grows Fists")));
+        assertEquals(3, ((Passive.Combo) engine.passive(ANA).orElseThrow()).every());
+    }
+
+    @Test
+    void theChosenImprovementChangesThePassiveForGood() {
+        CrawlEngine engine = growing("fists");
+        assertEquals(List.of(), engine.handle(new Event.CallingChosen(ANA, "high")));
+        List<Effect> effects = engine.handle(new Event.CallingChosen(ANA, "long"));
+        assertEquals(new CallingView.Grown("fists", "long"), view(effects, ANA).orElseThrow());
+        assertEquals("long", last(effects, Effect.CallingGrows.class).orElseThrow().improvement());
+        assertTrue(last(effects, Effect.CallingBegins.class).isEmpty());
+        assertTrue(last(effects, Effect.GrantLoot.class).isEmpty());
+        assertEquals(new Passive.Combo(5, 5, 3, 4, 0), engine.passive(ANA).orElseThrow());
+        assertFalse(engine.isChoosingCalling(ANA));
+        assertEquals(List.of(), engine.handle(new Event.CallingChosen(ANA, "round")));
+        assertEquals(Optional.empty(), view(visit(engine, 7), ANA));
+    }
+
+    @Test
+    void theHostPicksAnImprovementAfterAMinute() {
+        CrawlEngine engine = growing("dogs");
+        clock.advance(MINUTE - 1);
+        engine.tick();
+        assertTrue(engine.isChoosingCalling(ANA));
+        clock.advance(1);
+        assertEquals(new CallingView.Grown("dogs", "one"), view(engine.tick(), ANA).orElseThrow());
+    }
+
+    @Test
+    void whoComesToFloorSixWithoutACallingChoosesTheCallingFirst() {
+        CrawlEngine engine = crawl();
+        assertInstanceOf(CallingView.Choosing.class, view(visit(engine, 8), ANA).orElseThrow());
+        List<Effect> effects = engine.handle(new Event.CallingChosen(ANA, "fists"));
+        assertEquals(new CallingView.Growing("fists", MINUTE), view(effects, ANA).orElseThrow());
+        assertTrue(last(effects, Effect.CallingBegins.class).isPresent());
+    }
+
+    @Test
+    void rejoiningKeepsTheOpenImprovementAndTheChosenOne() {
+        CrawlEngine engine = growing("fists");
+        clock.advance(20 * SECOND);
+        engine.tick();
+        engine.handle(new Event.CrawlerLeft(ANA));
+        clock.advance(5 * MINUTE);
+        engine.tick();
+        assertEquals(new CallingView.Growing("fists", 40 * SECOND), view(engine.handle(new Event.CrawlerJoined(ANA)), ANA).orElseThrow());
+        engine.handle(new Event.CallingChosen(ANA, "round"));
+        engine.handle(new Event.CrawlerLeft(ANA));
+        assertEquals(new CallingView.Grown("fists", "round"), view(engine.handle(new Event.CrawlerJoined(ANA)), ANA).orElseThrow());
+    }
+
+    @Test
+    void anOpenImprovementEndsWithTheCrawler() {
+        CrawlEngine engine = growing("fists");
+        assertEquals(new CallingView.None(), view(engine.handle(new Event.CrawlerDied(ANA)), ANA).orElseThrow());
+        assertFalse(engine.isChoosingCalling(ANA));
+        assertEquals(List.of(), engine.handle(new Event.CallingChosen(ANA, "long")));
+        clock.advance(2 * MINUTE);
+        assertTrue(last(engine.tick(), Effect.CallingGrows.class).isEmpty());
+        engine.handle(new Event.ApocalypseCommanded());
+        engine.handle(new Event.ApocalypseCommanded());
+        assertTrue(engine.passive(ANA).isEmpty());
+        assertFalse(engine.isChoosingCalling(ANA));
+    }
+
+    @Test
+    void anOpenImprovementEndsWithAWin() {
+        CrawlEngine engine = growing("fists");
+        visit(engine, FloorSpec.last().floor());
+        engine.handle(new Event.FloorSkipped(OptionalInt.empty()));
+        engine.tick();
+        assertEquals(new CallingView.None(), view(engine.handle(new Event.StairwellUsed(ANA)), ANA).orElseThrow());
+        assertFalse(engine.isChoosingCalling(ANA));
+        assertEquals(List.of(), engine.handle(new Event.CallingChosen(ANA, "long")));
+    }
+
+    @Test
+    void anOperatorGivesAnImprovementOfTheCrawlersOwnCalling() {
+        CrawlEngine engine = called("fists");
+        assertEquals(List.of(), engine.handle(new Event.CallingGranted(ANA, "high")));
+        assertEquals(new CallingView.Grown("fists", "long"),
+                view(engine.handle(new Event.CallingGranted(ANA, "long")), ANA).orElseThrow());
+        assertEquals(List.of(), engine.handle(new Event.CallingGranted(ANA, "round")));
+    }
+
+    @Test
+    void aSupportActCountsAnyKillSoonAfterASpell() {
+        CrawlEngine engine = called("scholar");
+        engine.handle(new Event.CallingGranted(ANA, "any"));
+        engine.handle(new Event.SpellCastAsked(ANA));
+        engine.handle(new Event.SpellResolved(ANA, "zap", true));
+        clock.advance(4 * SECOND);
+        assertTrue(last(engine.handle(new Event.KillSeen(ANA, KillStyle.WEAPON, 1)), Effect.PassiveStrikes.class).isPresent());
+        clock.advance(1);
+        assertTrue(last(engine.handle(new Event.KillSeen(ANA, KillStyle.WEAPON, 1)), Effect.PassiveStrikes.class).isEmpty());
+    }
+
+    @Test
+    void aHeadlinerTakesOnlyAShareOfACooldown() {
+        CrawlEngine engine = called("scholar");
+        engine.handle(new Event.CallingGranted(ANA, "rich"));
+        engine.handle(new Event.SpellCastAsked(ANA));
+        engine.handle(new Event.SpellResolved(ANA, "zap", true));
+        List<Effect> effects = engine.handle(new Event.KillSeen(ANA, KillStyle.SPELL, 1));
+        assertEquals(10 * SECOND, last(effects, Effect.ShowSpellbook.class).orElseThrow().book().spells().getFirst().cooldownLeft());
+    }
+
+    private CrawlEngine donorWithoutMana() {
+        CrawlEngine engine = crawl();
+        engine.handle(new Event.CallingGranted(ANA, "donor"));
+        engine.handle(new Event.SpellTomeRead(ANA, "zap"));
+        while (engine.characterSheet(ANA).orElseThrow().mana() >= 10) {
+            castZap(engine, 0);
+        }
+        clock.advance(20 * SECOND);
+        return engine;
+    }
+
+    private List<Effect> castZap(CrawlEngine engine, double health) {
+        clock.advance(20 * SECOND);
+        return engine.handle(new Event.SpellCastAsked(ANA, health));
+    }
+
+    @Test
+    void aDonorPaysForMissingManaWithHealthOnceTheSpellTookHold() {
+        CrawlEngine engine = donorWithoutMana();
+        int mana = engine.characterSheet(ANA).orElseThrow().mana();
+        double price = 0.5 * (10 - mana);
+        assertEquals(Refusal.NOT_ENOUGH_MANA, last(castZap(engine, price + 3.9), Effect.SpellRefused.class).orElseThrow().reason());
+        List<Effect> cast = castZap(engine, price + 4);
+        assertTrue(last(cast, Effect.CastSpell.class).isPresent());
+        assertTrue(last(cast, Effect.PayInBlood.class).isEmpty());
+        assertEquals(price, last(engine.handle(new Event.SpellResolved(ANA, "zap", true)), Effect.PayInBlood.class)
+                .orElseThrow().health());
+        assertEquals(0, engine.characterSheet(ANA).orElseThrow().mana());
+    }
+
+    @Test
+    void aSpellThatDoesNothingCostsADonorNothing() {
+        CrawlEngine engine = donorWithoutMana();
+        int mana = engine.characterSheet(ANA).orElseThrow().mana();
+        castZap(engine, 20);
+        assertTrue(last(engine.handle(new Event.SpellResolved(ANA, "zap", false)), Effect.PayInBlood.class).isEmpty());
+        assertEquals(mana, engine.characterSheet(ANA).orElseThrow().mana());
+    }
+
+    @Test
+    void bloodBuysNoHealing() {
+        CrawlEngine engine = donorWithoutMana();
+        engine.handle(new Event.SpellTomeRead(ANA, "hug"));
+        engine.handle(new Event.SpellChosen(ANA, "hug"));
+        assertEquals(Refusal.NOT_ENOUGH_MANA, last(castZap(engine, 20), Effect.SpellRefused.class).orElseThrow().reason());
+    }
+
+    private double powerOfZap(CrawlEngine engine) {
+        double power = last(castZap(engine, 20), Effect.CastSpell.class).orElseThrow().strength().power();
+        engine.handle(new Event.SpellResolved(ANA, "zap", false));
+        return power;
+    }
+
+    @Test
+    void aSpellPaidWithRareBloodIsStronger() {
+        CrawlEngine engine = donorWithoutMana();
+        double before = powerOfZap(engine);
+        engine.handle(new Event.CallingGranted(ANA, "rare"));
+        assertEquals(2 * before, powerOfZap(engine), 0.01);
     }
 
     @Test
