@@ -50,7 +50,7 @@ public final class SpringLeaves {
         thrownAt.put(crawler.getUUID(), now);
         crawler.setIgnoreFallDamageFromCurrentImpulse(true, crawler.position());
         crawler.setDeltaMovement(crawler.getDeltaMovement().multiply(1, 0, 1).add(0, THROW, 0));
-        crawler.needsSync = true;
+        crawler.syncVelocity = true;
         level.playSound(null, below, SoundEvents.SLIME_BLOCK_FALL, SoundSource.BLOCKS, 1, 1.4F);
         level.sendParticles(ParticleTypes.COMPOSTER, crawler.getX(), crawler.getY() + 0.1, crawler.getZ(), 12, 0.4, 0.1, 0.4, 0.05);
     }

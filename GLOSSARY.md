@@ -324,3 +324,15 @@ Something to drink that restores at once or changes the drinker for a while. All
 **Rescue**:
 Surviving a deadly blow with half a heart thanks to a full **Armour Set**, with a long cooldown that leaving the game does not reset but a new **Crawl** does. The collapse of a **Floor** cannot be survived this way.
 _Avoid_: Totem, extra life
+
+**Spring Leaf**:
+A slime block between the leaves of the Hothouse that throws a **Crawler** up to a ledge and spares it the fall. Whoever sneaks is not thrown.
+_Avoid_: Bounce pad, trampoline, jump pad
+
+**Stub**:
+What is left of a Damp Novice. It grows into a second Novice in the shade, and withers under open sky.
+_Avoid_: Corpse, egg, spore
+
+**Scent**:
+The mark a Scent Warden sprays on a **Crawler**. Every insect near hunts who wears it, faster and harder, until it wears off or water washes it away.
+_Avoid_: Perfume, aggro, taunt

@@ -15,7 +15,7 @@ final class HothouseGameTests {
         var sneaking = arena.companion(8.5, 6.5);
         sneaking.setShiftKeyDown(true);
         helper.succeedWhen(() -> {
-            helper.assertTrue(arena.crawler().getDeltaMovement().y > SpringLeaves.THROW / 2, "the spring leaf did not throw");
+            helper.assertTrue(MockCrawlers.timesMoved(arena.crawler(), motion -> motion.y > SpringLeaves.THROW / 2) > 0, "the spring leaf did not throw");
             helper.assertTrue(arena.crawler().isIgnoringFallDamageFromCurrentImpulse(), "the way down from a spring leaf hurts");
             helper.assertTrue(sneaking.getDeltaMovement().y <= 0, "thrown although sneaking");
         });

@@ -7,3 +7,7 @@ gold gear crawlmode:commercial_break_tome weight=1
 radiant gear crawlmode:commercial_break_tome weight=1
 radiant gear crawlmode:crowd_work_tome weight=1
 midnight gear crawlmode:commercial_break_tome weight=2
+
+gold gear crawlmode:wallflower weight=2 count=2
+gold gear crawlmode:firewater_jug weight=2 count=4
+radiant gear crawlmode:pogo_spring weight=1

@@ -45,12 +45,12 @@ final class RunnerRoots extends Signature {
                 RuinActs.fling(victim, new Vec3(0, LIFT, 0));
             }
         }
-        BlockParticleOption roots = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MANGROVE_ROOTS.defaultBlockState());
+        BlockParticleOption roots = new BlockParticleOption(ParticleTypes.DUST_PILLAR, Blocks.MANGROVE_ROOTS.defaultBlockState());
         for (Lane lane : wave) {
             for (double along = mob.getBbWidth() / 2; along < LENGTH; along += STEP) {
                 Vec3 at = new Vec3(lane.x() + lane.towardsX() * along, boss.floorHeight() + 0.4, lane.z() + lane.towardsZ() * along);
                 if (boss.lairBox().contains(at)) {
-                    level.sendParticles(roots, at.x, at.y, at.z, 7, ability.radius() / 2, 0.5, ability.radius() / 2, 0.1);
+                    level.sendParticles(roots, at.x, at.y, at.z, 12, ability.radius() / 3, 0.1, ability.radius() / 3, 0.05);
                 }
             }
         }

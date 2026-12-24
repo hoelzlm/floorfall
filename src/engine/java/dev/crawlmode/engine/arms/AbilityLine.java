@@ -44,6 +44,10 @@ final class AbilityLine {
                     options.number("share"), options.whole("most"));
             case "postpone" -> new LastingAbility.Postpone(options.number("seconds"), options.number("share"),
                     options.number("forgives"));
+            case "rally" -> new GardenAbility.Rally(options.number("power"), options.number("reach"),
+                    options.number("grows"), options.number("seconds"));
+            case "jar" -> new GardenAbility.Jar(options.number("power"), options.number("reach"),
+                    options.number("seconds"), options.number("shards"));
             default -> throw new DataFormatException("unknown ability '" + name + "'");
         };
     }

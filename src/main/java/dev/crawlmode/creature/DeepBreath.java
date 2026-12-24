@@ -50,7 +50,7 @@ final class DeepBreath extends Signature {
                 Vec3 pull = way.normalize().scale(Breath.pull(way.length()));
                 Vec3 kept = before.multiply(1, 0, 1).scale(victim.onGround() ? GROUND_DRAG : AIR_DRAG);
                 victim.setDeltaMovement(kept.add(pull).add(0, victim.onGround() ? 0 : before.y, 0));
-                victim.needsSync = true;
+                victim.syncVelocity = true;
             }
         }
     }

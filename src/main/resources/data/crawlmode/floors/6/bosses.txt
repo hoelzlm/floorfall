@@ -13,3 +13,7 @@ boss hothouse_glass_keepers entity=crawlmode:hothouse_grand_collector name="The 
 phase hothouse_glass_keepers from=100 ability=hothouse_under_glass ability=hothouse_pinning ability=hothouse_net_sweep
 phase hothouse_glass_keepers from=60 ability=hothouse_under_glass ability=hothouse_pinning ability=hothouse_net_sweep ability=hothouse_net_leap summon=hothouse_exhibit summon=hothouse_exhibit pace=115
 phase hothouse_glass_keepers from=25 ability=hothouse_under_glass ability=hothouse_pinning ability=hothouse_net_leap ability=hothouse_net_sweep pace=130
+
+trophy hothouse_hungry_beds crawlmode:grassroots_movement
+trophy hothouse_damp_order crawlmode:final_verdict
+trophy hothouse_glass_keepers crawlmode:glass_ceiling

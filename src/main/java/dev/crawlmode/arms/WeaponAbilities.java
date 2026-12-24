@@ -4,6 +4,7 @@ import dev.crawlmode.combat.Show;
 import dev.crawlmode.combat.Targets;
 import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.arms.Aim;
+import dev.crawlmode.engine.arms.GardenAbility;
 import dev.crawlmode.engine.arms.HeldAbility;
 import dev.crawlmode.engine.arms.LastingAbility;
 import dev.crawlmode.engine.arms.Sight;
@@ -44,6 +45,7 @@ final class WeaponAbilities {
             case HeldAbility held -> throw new IllegalArgumentException("held, not performed at once: " + held);
             case TrickAbility trick -> Tricks.perform(trick, level, crawler, stack);
             case LastingAbility lasting -> LastingAbilities.perform(lasting, level, crawler, stack);
+            case GardenAbility garden -> Outcome.of(GardenArms.perform(garden, level, crawler));
             case WeaponAbility.Slam slam -> Outcome.of(slam(slam, level, crawler));
             case WeaponAbility.Lunge lunge -> Outcome.of(lunge(lunge, level, crawler));
             case WeaponAbility.Reap reap -> Outcome.of(reap(reap, level, crawler));

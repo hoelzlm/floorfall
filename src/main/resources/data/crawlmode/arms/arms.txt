@@ -26,6 +26,7 @@ weapon cutting_remark    ability=hush      attack=4  speed=1.8 durability=450 co
 weapon rain_check        ability=updraft   attack=5  speed=1.6 durability=400 cooldown=8  power=4  reach=4 seconds=4
 weapon trading_places    ability=swap      attack=5  speed=2.0 durability=400 cooldown=5  power=7  reach=18
 weapon loose_cannon      ability=recoil    attack=6  speed=1.0 durability=400 cooldown=6  power=16 reach=8 kick=1.1
+weapon grassroots_movement ability=rally   attack=8  speed=1.2 durability=600 cooldown=7  power=9  reach=6 grows=4 seconds=2.5
 weapon power_chord       ability=chord     attack=8  speed=1.1 durability=600 cooldown=4  power=12 reach=6 beat=0.8 slack=0.25
 
 # What they do lasts for a while or waits for something.
@@ -34,6 +35,7 @@ weapon effect            ability=settle    attack=5  speed=2.2 durability=450 co
 weapon understudy        ability=perform   attack=7  speed=1.6 durability=600 cooldown=5  power=7  reach=5 heal=6
 weapon stage_left        ability=vanish    attack=5  speed=2.6 durability=450 cooldown=14 power=18 seconds=4
 weapon red_tape          ability=bind      attack=5  speed=1.6 durability=450 cooldown=12 reach=10 seconds=10 share=50 most=5
+weapon glass_ceiling     ability=jar       attack=6  speed=1.2 durability=500 cooldown=9  power=12 reach=12 seconds=3 shards=3.5
 weapon borrowed_time     ability=postpone  attack=8  speed=1.1 durability=600 cooldown=45 seconds=6 share=50 forgives=3
 
 explosive short_fuse        effect=blast   power=18 radius=4.5 self=0.5 fuse=2

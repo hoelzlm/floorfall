@@ -393,7 +393,7 @@ final class BossGameTests {
         fight.signature(AbilityKind.HOTHOUSE_INHALE, wound -> fight.until(fight.until(wound.thenExecute(() -> fight.standNearBoss(4)),
                 "nobody is pulled", () -> {
                     Vec3 way = fight.boss.position().subtract(fight.crawler.position()).horizontal().normalize();
-                    return !fight.boss.isWindingUp() && fight.crawler.getDeltaMovement().horizontal().dot(way) > 0.03;
+                    return !fight.boss.isWindingUp() && MockCrawlers.timesMoved(fight.crawler, motion -> motion.horizontal().dot(way) > 0.03) > 10;
                 }), "the breath hurts nobody", fight::hurtByBoss).thenSucceed());
     }
 

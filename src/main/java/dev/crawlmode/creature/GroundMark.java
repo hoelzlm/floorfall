@@ -35,6 +35,10 @@ public final class GroundMark extends Entity {
         return mark;
     }
 
+    public static void jar(ServerLevel level, Vec3 centre, double radius, int ticks) {
+        circle(level, Form.JAR, centre, radius, ticks);
+    }
+
     static GroundMark lane(ServerLevel level, Lane lane, double y, int ticks) {
         GroundMark mark = new GroundMark(CreatureTypes.GROUND_MARK.get(), level);
         mark.aim(lane, y);
