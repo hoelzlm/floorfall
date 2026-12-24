@@ -72,7 +72,8 @@ public final class ContentReferences {
     public ContentReferences bosses(Bosses bosses, List<DataFile> files) {
         List<BossDef> defs = bosses.all();
         return add(Kind.ENTITY, defs.stream().map(BossDef::entity), files)
-                .add(Kind.ITEM, defs.stream().flatMap(boss -> boss.gear().values().stream()), files);
+                .add(Kind.ITEM, defs.stream().flatMap(boss -> boss.gear().values().stream()), files)
+                .add(Kind.ITEM, defs.stream().flatMap(boss -> boss.trophies().stream()), files);
     }
 
     private static String placeOf(String id, List<DataFile> files) {

@@ -56,6 +56,10 @@ _Avoid_: Captain, mage
 The top rank of a **Faction**, optional and not guarding a **Stairwell**. Defeating it opens a larger area of the **Floor** and may reveal a **Stairwell**.
 _Avoid_: Guardian, miniboss
 
+**Trophy**:
+A weapon a **Boss** leaves to the **Crawler** who defeats it, handed over at once and not in a **Loot Box**. Some **Signature Weapons** exist only as Trophies.
+_Avoid_: Boss drop, unique drop
+
 **Lair**:
 The room a **Boss** stands in. It never leaves it, takes harm only from **Crawlers** and pets that stand inside it, and heals and starts over when no **Crawler** has been inside for five seconds, or when it cannot find the one who is.
 _Avoid_: Arena, boss room (in rules)

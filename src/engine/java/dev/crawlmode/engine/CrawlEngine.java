@@ -273,6 +273,7 @@ public final class CrawlEngine {
                     .flatMap(entry -> pointToStairwell(entry.getKey(), entry.getValue(), revealed).stream()).toList();
             case Event.LootBoxGranted granted -> eliminated.contains(granted.crawler()) ? List.of() : giveLootBox(granted);
             case Event.LootBoxOpened opened -> openLootBox(opened);
+            case Event.TrophyWon won -> eliminated.contains(won.crawler()) ? List.of() : handOverTrophy(won);
             case Event.StairwellUsed used -> descend(used.crawler());
             case Event.LandingsScanned scanned -> scanLandings(scanned.standing());
             case Event.FloorSkipped skipped -> skipFloor(skipped);
@@ -935,6 +936,14 @@ public final class CrawlEngine {
         } else {
             effects.addAll(said("lootbox.granted", granted.crawler()));
         }
+        return effects;
+    }
+
+    private List<Effect> handOverTrophy(Event.TrophyWon won) {
+        List<Effect> effects = new ArrayList<>();
+        effects.add(new Effect.GrantLoot(won.crawler(), won.tier(),
+                won.items().stream().map(id -> new LootItem(LootItem.Kind.GEAR, id, 1, Map.of())).toList()));
+        effects.addAll(said("boss.trophy", won.crawler()));
         return effects;
     }
 

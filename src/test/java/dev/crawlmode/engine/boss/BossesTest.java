@@ -148,6 +148,21 @@ class BossesTest {
     }
 
     @Test
+    void aTrophyLineNamesWhatTheBossLeavesToItsKiller() throws Exception {
+        Bosses bosses = Bosses.load(new StringReader(VALID + "trophy sour_llamas crawlmode:cutting_remark\n"), factions());
+
+        assertEquals(List.of("crawlmode:cutting_remark"), bosses.of("sour_llamas").trophies());
+        assertEquals(List.of(), bosses.of("marble_goblins").trophies());
+    }
+
+    @Test
+    void rejectsATrophyThatIsIncompleteRepeatedOrOfNobody() {
+        rejects(VALID + "trophy sour_llamas\n", "line 10: expected 'trophy <faction> <item>'");
+        rejects(VALID + "trophy sour_llamas mod:a\ntrophy sour_llamas mod:a\n", "line 11: 'mod:a' is a trophy already");
+        rejects("trophy sour_llamas mod:a\n" + VALID, "line 1: a trophy of 'sour_llamas' needs its 'boss' line above");
+    }
+
+    @Test
     void rejectsAFactionWithoutABoss() {
         String text = VALID.lines().skip(3).reduce("", (a, b) -> a + b + "\n");
         assertThrows(DataFormatException.class, () -> Bosses.load(new StringReader(text), factions()));
