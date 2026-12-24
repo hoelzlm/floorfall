@@ -4,6 +4,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.faction.FactionAreas;
+import dev.crawlmode.engine.faction.Fallen;
 import dev.crawlmode.engine.faction.SpawnPlanner;
 import dev.crawlmode.engine.floorgen.Cell;
 import dev.crawlmode.engine.floorgen.CellPos;
@@ -22,6 +23,7 @@ import dev.crawlmode.engine.map.MapSurvey;
 import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.map.Material;
 import dev.crawlmode.engine.npc.Npc;
+import dev.crawlmode.engine.save.FloorTraces;
 import dev.crawlmode.npc.NpcTypes;
 import java.io.IOException;
 import java.util.HashMap;
@@ -30,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
@@ -50,6 +53,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
@@ -71,6 +75,7 @@ final class TemplateFloorAdapter {
         private final long seed;
         private final List<TraderSpot> traders;
         private final Set<BlockPos> placed = new HashSet<>();
+        private final Fallen fallen = new Fallen();
         private boolean stairwellsOpen;
 
         FloorState(FloorSpec spec, FloorLayout layout, FactionAreas areas, long seed) {
@@ -103,6 +108,10 @@ final class TemplateFloorAdapter {
 
         Set<BlockPos> placed() {
             return placed;
+        }
+
+        Fallen fallen() {
+            return fallen;
         }
 
         boolean stairwellsOpen() {
@@ -150,6 +159,8 @@ final class TemplateFloorAdapter {
 
     static void register(Consumer<Event> events) {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, TemplateFloorAdapter::remember);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (LivingDeathEvent event) ->
+                stateOf(event.getEntity().level()).ifPresent(floor -> floor.fallen().died(event.getEntity().entityTags())));
         NeoForge.EVENT_BUS.addListener((BreakBlockEvent event) -> {
             BlockPos p = event.getPos();
             Level level = event.getPlayer().level();
@@ -188,6 +199,19 @@ final class TemplateFloorAdapter {
         for (FloorSpec spec : FloorSpec.ALL) {
             initFloor(server, spec);
         }
+    }
+
+    static Map<Integer, FloorTraces> traces() {
+        Map<Integer, FloorTraces> traces = new TreeMap<>();
+        FLOORS.forEach((floor, state) -> traces.put(floor, new FloorTraces(BossAdapter.snapshot(floor), state.fallen().snapshot())));
+        return traces;
+    }
+
+    static void restore(Map<Integer, FloorTraces> traces) {
+        traces.forEach((floor, saved) -> {
+            FLOORS.get(floor).fallen().restore(saved.monsters());
+            BossAdapter.restore(floor, saved.bosses());
+        });
     }
 
     static void openStairwells(MinecraftServer server, int floor) {
@@ -349,8 +373,8 @@ final class TemplateFloorAdapter {
                 }
             }
         }
-        FactionMobs.spawnAll(level, SpawnPlanner.forCell(cell, floor.areas(), BossAdapter.bossCells(floor.spec().floor()),
-                FactionMobs::bodyOf, floor.seed()));
+        FactionMobs.spawnAll(level, pos, SpawnPlanner.forCell(cell, floor.areas(), BossAdapter.bossCells(floor.spec().floor()),
+                FactionMobs::bodyOf, floor.seed()), floor.fallen());
         BossAdapter.onCellBuilt(level, floor.spec().floor(), cell);
         SafeRoomAdapter.onCellBuilt(level, floor.spec().floor(), pos);
         for (TraderSpot spot : floor.traders()) {

@@ -8,7 +8,7 @@ import java.util.Optional;
 import java.util.Set;
 
 public final class Fallen implements Saved<Fallen.Snapshot> {
-    private static final String TAG = "crawlmode_place:";
+    public static final String TAG = "crawlmode_place:";
     private static final String SEPARATOR = "/";
 
     private record Place(CellPos cell, int number) {}

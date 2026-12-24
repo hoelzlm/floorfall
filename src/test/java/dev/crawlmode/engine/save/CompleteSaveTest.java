@@ -32,7 +32,7 @@ class CompleteSaveTest {
     private static final String ENGINE = "dev.crawlmode.engine.";
     private static final String HOW_TO_SAVE = """
 
-            A Crawl survives a restart (ADR 0020), so everything in src/engine that changes while it runs has to be saved.
+            A Crawl survives a restart (ADR 0021), so everything in src/engine that changes while it runs has to be saved.
             For a new module: implement Saved<Snapshot>, a record of plain values whose components have the names of the fields
             they keep, and add it to CrawlEngine.Snapshot, CrawlEngine.snapshot() and CrawlEngine.restore().
             For a new field in an old module: add a component of the same name to its Snapshot, or to the Saved... record of the

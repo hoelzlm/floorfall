@@ -2,9 +2,17 @@ package dev.crawlmode.engine.save;
 
 import dev.crawlmode.engine.Clock;
 
-public record CrawlClock(Clock sinceServerStart, long savedTicks) implements Clock {
+public final class CrawlClock implements Clock {
+    private final Clock server;
+    private final long ahead;
+
+    public CrawlClock(Clock server, long savedTicks) {
+        this.server = server;
+        this.ahead = savedTicks - server.nowTicks();
+    }
+
     @Override
     public long nowTicks() {
-        return savedTicks + sinceServerStart.nowTicks();
+        return server.nowTicks() + ahead;
     }
 }

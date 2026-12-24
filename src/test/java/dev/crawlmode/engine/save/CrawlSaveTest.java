@@ -109,6 +109,15 @@ class CrawlSaveTest {
     }
 
     @Test
+    void theClockGoesOnFromTheSavedTickWhateverTheServerCounts() {
+        afterRestart.advance(5000);
+        CrawlClock crawlTime = new CrawlClock(afterRestart, 700);
+        afterRestart.advance(3);
+
+        assertEquals(703, crawlTime.nowTicks());
+    }
+
+    @Test
     void theCountdownToTheApocalypseGoesOnWhereItStopped() {
         CrawlEngine engine = RichCrawl.engine(clock);
         join(engine, ANA);
