@@ -1,6 +1,7 @@
 package dev.crawlmode.arms;
 
 import dev.crawlmode.combat.Monsters;
+import dev.crawlmode.combat.PointBlank;
 import dev.crawlmode.combat.Show;
 import dev.crawlmode.combat.Targets;
 import dev.crawlmode.creature.CreatureCombat;
@@ -11,6 +12,7 @@ import dev.crawlmode.engine.arms.Payload;
 import dev.crawlmode.engine.space.Vector;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -119,6 +121,24 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
         }
     }
 
+    private void fly() {
+        Optional<EntityHitResult> touching = carrier == null && endsOnContact()
+                ? PointBlank.hit(this, this::canHitEntity) : Optional.empty();
+        touching.ifPresentOrElse(this::hitTargetOrDeflectSelf, super::tick);
+    }
+
+    private boolean endsOnContact() {
+        return switch (kind()) {
+            case Payload.Cling ignored -> true;
+            case Payload.Burn ignored -> true;
+            case Payload.Smoke ignored -> true;
+            case Payload.Gas ignored -> true;
+            case Payload.Heal ignored -> true;
+            case Payload.Disarm ignored -> true;
+            case null, default -> false;
+        };
+    }
+
     private void tickServer(ServerLevel level) {
         if (bomb == null) {
             if (!(getItem().getItem() instanceof ExplosiveItem item)) {
@@ -134,7 +154,7 @@ public final class ThrownExplosive extends ThrowableItemProjectile {
         if (settled) {
             settledTicks++;
         } else {
-            super.tick();
+            fly();
         }
         if (isRemoved() || lingeringTicks > 0) {
             return;

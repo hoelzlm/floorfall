@@ -28,6 +28,25 @@ class AbilityRulesTest {
     }
 
     @Test
+    void threeCutsWalkAheadAndTheLastIsTheDeepest() {
+        ColdAbility.Mince mince = new ColdAbility.Mince(9, 7.5, 18);
+
+        assertTrue(mince.falls(0, 2, 0) && mince.falls(1, 4, 1.5) && mince.falls(2, 7.5, -1.5));
+        assertFalse(mince.falls(0, 4, 0) || mince.falls(2, 8, 0) || mince.falls(0, -1, 0) || mince.falls(1, 4, 2));
+        assertEquals(9, mince.damage(1));
+        assertEquals(18, mince.damage(2));
+    }
+
+    @Test
+    void aSnowballGathersDamageForEveryBlockItRolls() {
+        ColdAbility.RollUp rollUp = new ColdAbility.RollUp(6, 16, 0.5);
+
+        assertEquals(6, rollUp.damage(0));
+        assertEquals(10, rollUp.damage(8));
+        assertEquals(14, rollUp.damage(30));
+    }
+
+    @Test
     void theBeamHurtsMoreTheLongerItStaysOnOneMonster() {
         HeldAbility.Beam beam = new HeldAbility.Beam(2, 20, 4, 0.5);
 

@@ -90,8 +90,8 @@ public final class BlastFreezer {
 
     private void chill(ServerPlayer crawler) {
         double harm = Math.min(BlastFreeze.SHARE_OF_HEALTH * crawler.getMaxHealth(), crawler.getHealth() - LEFT_AT_LEAST);
-        if (harm > 0) {
-            crawler.hurtServer(level, level.damageSources().freeze(), (float) harm);
+        if (harm > 0 && !crawler.hurtServer(level, level.damageSources().freeze(), (float) harm)) {
+            return;
         }
         crawler.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, BlastFreeze.CRAWLERS_ARE_NUMB_FOR, NUMBNESS));
         crawler.setTicksFrozen(Math.max(crawler.getTicksFrozen(), FROSTED));

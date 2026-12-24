@@ -51,6 +51,9 @@ final class StalkGoal extends MeleeAttackGoal {
         CreatureCombat.hush(hound, HOLDS_ITS_TEMPER);
         hound.getLookControl().setLookAt(target, 30, 30);
         double away = hound.distanceTo(target);
+        if (watchedFor == 1) {
+            hound.getNavigation().stop();
+        }
         if (away > COMES_NO_CLOSER_THAN) {
             hound.getNavigation().moveTo(target, 1);
         } else if (away > BACKS_OFF_WITHIN) {

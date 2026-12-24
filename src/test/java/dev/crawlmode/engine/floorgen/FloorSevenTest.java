@@ -1,6 +1,7 @@
 package dev.crawlmode.engine.floorgen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.DoorPos;
@@ -31,6 +32,11 @@ class FloorSevenTest {
     private static final int LAIR_PLANE = 8;
     private static final int SEEDS = 100;
     private static final int STEPS_TO_WARMTH = 12;
+
+    @Test
+    void theFloorBorrowsNothing() {
+        assertFalse(SPEC.borrowed());
+    }
 
     @Test
     void coldStorageHasTwentyTemplatesOfEveryKindAndBorrowsNothing() {
