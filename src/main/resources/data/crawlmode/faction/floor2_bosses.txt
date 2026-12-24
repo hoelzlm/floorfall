@@ -11,3 +11,8 @@ phase dune_dingoes from=50 ability=royal_charge ability=war_howl ability=royal_s
 boss rust_wasps entity=crawlmode:hive_queen name="Hive Queen" health=1150 damage=7 tier=radiant bar=red signature=impale
 phase rust_wasps from=100 ability=impale ability=queen_fan
 phase rust_wasps from=55 ability=impale ability=queen_swarm ability=queen_fan summon=hive_drone summon=hive_drone pace=115
+
+# The weapon each Boss leaves to its killer. Those of Floors 1 to 3 are in no Loot Box.
+trophy mash_grubs crawlmode:loose_cannon
+trophy dune_dingoes crawlmode:power_chord
+trophy rust_wasps crawlmode:rain_check

@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.server.level.ServerLevel;
@@ -107,6 +108,13 @@ final class BossRewardGameTests {
                     .noneMatch(at -> BossAdapter.isClosedGateBlock(1, at.x(), at.y(), at.z()));
         }
 
+        int trophies() {
+            List<String> own = BossAdapter.loadBosses().of(revealer()).trophies();
+            return crawler.getInventory().getNonEquipmentItems().stream()
+                    .filter(stack -> own.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()))
+                    .mapToInt(ItemStack::getCount).sum();
+        }
+
         int boxes() {
             ItemStack box = LootBoxAdapter.stack(LootTier.GOLD);
             return crawler.getInventory().getNonEquipmentItems().stream().filter(stack -> ItemStack.isSameItem(stack, box))
@@ -124,6 +132,7 @@ final class BossRewardGameTests {
                 .thenExecute(() -> {
                     CrawlCreature boss = hall.boss();
                     helper.assertValueEqual(hall.boxes(), ITS_OWN_AND_THE_ACHIEVEMENTS, "Loot Boxes");
+                    helper.assertValueEqual(hall.trophies(), 1, "Trophies");
                     helper.assertTrue(hall.opensItsGates(), "a gate behind the Boss is still closed");
                     List<String> hints = MockCrawlers.received(hall.crawler(), HostLinePayload.class).stream().map(HostLinePayload::text)
                             .filter(text -> text.contains("Stairwell") && text.contains("map")).toList();

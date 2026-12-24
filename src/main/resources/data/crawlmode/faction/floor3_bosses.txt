@@ -12,3 +12,8 @@ boss ash_cult entity=crawlmode:pale_prophet name="The Pale Prophet" health=1250 
 phase ash_cult from=100 ability=prophets_embers ability=last_light ability=prophets_ash
 phase ash_cult from=60 ability=last_light ability=prophets_toll ability=prophets_ash ability=prophets_embers summon=prophets_wick summon=prophets_wick pace=115
 phase ash_cult from=25 ability=last_light ability=prophets_toll ability=prophets_ash ability=prophets_embers pace=130
+
+# The weapon each Boss leaves to its killer. Those of Floors 1 to 3 are in no Loot Box.
+trophy ghost_bandits crawlmode:trading_places
+trophy wild_beasts crawlmode:personal_space
+trophy ash_cult crawlmode:limelight

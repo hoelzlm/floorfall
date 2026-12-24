@@ -51,7 +51,7 @@ public final class Arsenal {
         LineOptions options = new LineOptions(parts, 2);
         switch (parts[0]) {
             case "weapon" -> {
-                WeaponAbility ability = ability(options);
+                WeaponAbility ability = AbilityLine.read(options);
                 weapons.add(new SignatureWeapon(id, options.number("attack"), options.number("speed"),
                         options.whole("durability"), options.whole("cooldown"), ability));
             }
@@ -70,25 +70,6 @@ public final class Arsenal {
         if (!ids.add(id)) {
             throw new DataFormatException("'" + id + "' is defined twice");
         }
-    }
-
-    private static WeaponAbility ability(LineOptions options) {
-        String name = options.text("ability");
-        return switch (name) {
-            case "slam" -> new WeaponAbility.Slam(options.number("power"), options.number("reach"));
-            case "lunge" -> new WeaponAbility.Lunge(options.number("power"), options.number("reach"));
-            case "reap" -> new WeaponAbility.Reap(options.number("power"), options.number("reach"),
-                    options.number("heal"), options.whole("most"));
-            case "vent" -> new WeaponAbility.Vent(options.number("power"), options.number("reach"), options.whole("most"));
-            case "chain" -> new WeaponAbility.Chain(options.number("power"), options.number("reach"),
-                    options.number("jump"), options.whole("most"));
-            case "frost" -> new WeaponAbility.Frost(options.number("power"), options.number("reach"), options.number("seconds"));
-            case "hook" -> new WeaponAbility.Hook(options.number("power"), options.number("reach"));
-            case "boomerang" -> new WeaponAbility.Boomerang(options.number("power"), options.number("reach"));
-            case "scatter" -> new WeaponAbility.Scatter(options.number("power"), options.number("reach"),
-                    options.whole("pieces"));
-            default -> throw new DataFormatException("unknown ability '" + name + "'");
-        };
     }
 
     private static Payload payload(LineOptions options) {

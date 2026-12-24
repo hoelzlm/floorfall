@@ -2,11 +2,9 @@ package dev.crawlmode.engine.arms;
 
 import java.util.List;
 
-public sealed interface WeaponAbility {
-    double power();
-
-    double reach();
-
+public sealed interface WeaponAbility permits WeaponAbility.Slam, WeaponAbility.Lunge, WeaponAbility.Reap, WeaponAbility.Vent,
+        WeaponAbility.Chain, WeaponAbility.Frost, WeaponAbility.Hook, WeaponAbility.Boomerang, WeaponAbility.Scatter,
+        HeldAbility, TrickAbility, LastingAbility {
     List<Double> figures();
 
     record Slam(double power, double reach) implements WeaponAbility {

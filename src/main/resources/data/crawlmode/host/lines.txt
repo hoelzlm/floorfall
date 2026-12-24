@@ -157,6 +157,10 @@ boss.sendoff.ghost_bandits: You cannot kill a ghost, they said! And yet there is
 boss.sendoff.wild_beasts: Timber! The Mother of Tusks is down, and the whole Floor just jumped an inch!
 boss.sendoff.ash_cult: Lights out, Prophet! He always said it would end like this. He was right once!
 
+# When a Boss leaves its own weapon to its killer.
+boss.trophy: Oh, it dropped something! Finders keepers, contestant! The last owner will not be needing it!
+boss.trophy: One careful previous owner, slightly deceased! That weapon is in your inventory, and nowhere else in the dungeon!
+
 # {direction} becomes where the revealed Stairwell lies from the Crawler: north, north-east and so on.
 boss.stairwell: And look what fell out of that Boss: a hint! There is a Stairwell somewhere to the {direction}. I coloured your map in, roughly!
 boss.stairwell: A hidden Stairwell to the {direction}, contestant! I marked the neighbourhood on your map. The house number is your problem!
