@@ -180,6 +180,7 @@ final class TrickWeaponGameTests {
         Mob ahead = ArmsBench.tough(ArmsBench.monster(helper, 4, 4));
         Mob aside = ArmsBench.tough(ArmsBench.monster(helper, 4, 7));
         helper.setBlock(new BlockPos(6, 1, 4), Blocks.GLASS);
+        helper.setBlock(new BlockPos(6, 2, 4), Blocks.GLASS);
         Mob behindTheWall = ArmsBench.tough(ArmsBench.monster(helper, 7, 4));
         ArmsBench.use(crawler);
         helper.assertTrue(ArmsBench.coolsDown(crawler), "no cooldown");
@@ -218,5 +219,28 @@ final class TrickWeaponGameTests {
         ArmsBench.assertHurt(helper, List.of(boss));
         helper.assertFalse(boss.hasEffect(MobEffects.SLOWNESS), "a Boss wades");
         helper.succeed();
+    }
+
+    @CrawlGameTest
+    static void sinkingFeelingOpensUnderTheMonsterAimedAtAndNotFarBehindIt(GameTestHelper helper) {
+        ServerPlayer crawler = crawler(helper, "sinking_feeling");
+        ArmsBench.turn(crawler, crawler.getYRot(), 0);
+        for (int y = 1; y <= 3; y++) {
+            helper.setBlock(new BlockPos(8, y, 4), Blocks.AIR);
+        }
+        Mob near = ArmsBench.tough(ArmsBench.monster(helper, 2, 4));
+        ArmsBench.use(crawler);
+        ArmsBench.assertHurt(helper, List.of(near));
+        helper.succeed();
+    }
+
+    @CrawlGameTest
+    static void aBlockAtTheKneeDoesNotStopTheTrain(GameTestHelper helper) {
+        ServerPlayer crawler = crawler(helper, "right_of_way");
+        ArmsBench.turn(crawler, crawler.getYRot(), 0);
+        helper.setBlock(new BlockPos(3, 1, 4), Blocks.STONE);
+        Mob beyond = ArmsBench.tough(ArmsBench.monster(helper, 5, 4));
+        ArmsBench.use(crawler);
+        helper.succeedWhen(() -> ArmsBench.assertHurt(helper, List.of(beyond)));
     }
 }

@@ -147,7 +147,7 @@ def right_of_way():
         boxes.append(("sign", (8 - half, low, 7.3), (8 + half, high, 8.7)))
     boxes += [("white", (2.6, 19, 6.9), (13.4, 26, 9.1)), ("white", (4.2, 17.6, 6.9), (11.8, 19, 9.1)), ("white", (4.2, 26, 6.9), (11.8, 27.4, 9.1)),
               ("sign", (1.6, 21.2, 6.6), (14.4, 23.8, 9.4))]
-    return boxes
+    return [(skin, (low[0], low[1] - 4, low[2]), (high[0], high[1] - 4, high[2])) for skin, low, high in boxes]
 
 
 def sinking_feeling():

@@ -7,6 +7,7 @@ import dev.crawlmode.creature.CreatureCombat;
 import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.arms.TrickAbility;
 import dev.crawlmode.train.NightTrain;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -28,7 +29,10 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 final class Tricks {
     private static final float DEADLY = 1.0e6F;
-    private static final double KNEE_HIGH = 0.5;
+    private static final double CHEST_HIGH = 1.3;
+    private static final double OFF_THE_WALL = 0.5;
+    private static final double AIMED_AT = 0.4;
+    private static final double DEEPEST = 6;
     private static final double SHORTEST_LINE = 2;
     private static final float SWAP_SPEED = 2.0F;
     private static final float[] NOTE_PITCHES = {0.5F, 0.75F, 1.0F, 1.5F};
@@ -151,7 +155,7 @@ final class Tricks {
 
     private static Outcome dispatch(TrickAbility.Dispatch dispatch, ServerLevel level, ServerPlayer crawler) {
         Vec3 ahead = Vec3.directionFromRotation(0, crawler.getYRot());
-        Vec3 from = crawler.position().add(0, KNEE_HIGH, 0);
+        Vec3 from = crawler.position().add(0, CHEST_HIGH, 0);
         double way = Targets.untilBlocked(crawler, from, from.add(ahead.scale(dispatch.reach()))).distanceTo(from);
         if (way < SHORTEST_LINE) {
             return Outcome.MISSED;
@@ -170,7 +174,9 @@ final class Tricks {
         Vec3 eye = crawler.getEyePosition();
         Vec3 look = crawler.getLookAngle();
         Vec3 hit = Targets.untilBlocked(crawler, eye, eye.add(look.scale(engulf.reach())));
-        Vec3 throat = hit.subtract(look.scale(KNEE_HIGH));
+        Vec3 aimed = Targets.monstersBetween(level, eye, hit, AIMED_AT).stream().min(Comparator.comparingDouble(crawler::distanceToSqr))
+                .map(Targets::middle).orElse(hit.subtract(look.scale(OFF_THE_WALL)));
+        Vec3 throat = Targets.untilBlocked(crawler, aimed, aimed.subtract(0, DEEPEST, 0)).add(0, OFF_THE_WALL, 0);
         List<LivingEntity> sinking = Targets.monstersInTheOpen(level, throat, engulf.width());
         for (LivingEntity monster : sinking) {
             WeaponAbilities.strike(level, monster, crawler, crawler, engulf.power());
