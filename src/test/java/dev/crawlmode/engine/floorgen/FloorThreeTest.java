@@ -13,8 +13,6 @@ import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.faction.SpawnPlanner;
-import java.io.StringReader;
-import java.nio.charset.StandardCharsets;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -29,19 +27,15 @@ class FloorThreeTest {
     private static final TemplateLibrary LIBRARY = library();
 
     private static Factions factions() {
-        return Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
+        return Factions.shipped();
     }
 
     private static Bosses bosses() {
-        return Bosses.load(new StringReader(FloorSpec.readFactionData("bosses")), FACTIONS);
+        return Bosses.shipped(FACTIONS);
     }
 
     private static TemplateLibrary library() {
-        try (var in = FloorThreeTest.class.getResourceAsStream("/data/crawlmode/floor/floor3_templates.txt")) {
-            return TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-        } catch (Exception e) {
-            throw new IllegalStateException(e);
-        }
+        return TemplateLibrary.shipped(FloorSpec.forFloor(3).orElseThrow());
     }
 
     @Test

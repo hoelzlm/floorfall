@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.boss.BossMoment;
 import dev.crawlmode.engine.floorgen.CellPos;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.Stairwell;
 import dev.crawlmode.engine.map.MapCell;
 import java.util.ArrayList;
@@ -47,6 +48,12 @@ class CrawlEndTest {
         engine.tick();
         clock.advance(CrawlConfig.TICKS_PER_MINUTE);
         return engine.tick();
+    }
+
+    private void descendToTheLastFloor(CrawlEngine engine, UUID... crawlers) {
+        for (int floor = 1; floor < FloorSpec.last().floor(); floor++) {
+            descend(engine, crawlers);
+        }
     }
 
     private void descend(CrawlEngine engine, UUID... crawlers) {
@@ -128,8 +135,7 @@ class CrawlEndTest {
     @Test
     void theCollapseOfTheLastFloorEndsTheCrawl() {
         CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA, BEN);
-        descend(engine, ANA, BEN);
-        descend(engine, ANA, BEN);
+        descendToTheLastFloor(engine, ANA, BEN);
 
         assertFalse(collapse(engine).contains(new Effect.SealStairwells(4)));
         assertFalse(showsATimer(pass(engine, 5)));
@@ -152,8 +158,7 @@ class CrawlEndTest {
     @Test
     void theCrawlIsOverWhenTheLastOneInItWins() {
         CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA);
-        descend(engine, ANA);
-        descend(engine, ANA);
+        descendToTheLastFloor(engine, ANA);
         engine.handle(new Event.FloorSkipped(OptionalInt.of(1)));
         engine.tick();
         engine.handle(new Event.StairwellUsed(ANA));
@@ -173,8 +178,7 @@ class CrawlEndTest {
     @Test
     void whoWasOfflineWhenTheLastFloorCollapsedIsEliminatedOnRejoining() {
         CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA, BEN);
-        descend(engine, ANA, BEN);
-        descend(engine, ANA, BEN);
+        descendToTheLastFloor(engine, ANA, BEN);
         engine.handle(new Event.CrawlerLeft(ANA));
         collapse(engine);
 
@@ -198,8 +202,8 @@ class CrawlEndTest {
         engine.handle(new Event.CrawlerDied(BEN));
         engine.handle(new Event.CrawlerJoined(CLEO));
 
-        assertEquals(List.of(new Effect.DiscardFloor(1), new Effect.DiscardFloor(2), new Effect.DiscardFloor(3),
-                new Effect.RestoreWorld(ANA), new Effect.RestoreWorld(BEN), new Effect.BeginAnew()),
+        assertEquals(Stream.concat(FloorSpec.ALL.stream().map(spec -> new Effect.DiscardFloor(spec.floor())),
+                Stream.of(new Effect.RestoreWorld(ANA), new Effect.RestoreWorld(BEN), new Effect.BeginAnew())).toList(),
                 engine.handle(new Event.ApocalypseCommanded()));
         assertTrue(engine.mayTravelOut(ANA), "the way out of the old Floors must be open while they are cleared");
 
@@ -229,8 +233,7 @@ class CrawlEndTest {
         assertFalse(next.contains(new Effect.HideTimer(BEN)));
         assertFalse(pass(engine, 1).contains(new Effect.HideTimer(ANA)));
 
-        descend(engine, BEN);
-        descend(engine, BEN);
+        descendToTheLastFloor(engine, BEN);
         engine.handle(new Event.FloorSkipped(OptionalInt.of(1)));
         engine.tick();
         engine.handle(new Event.StairwellUsed(BEN));

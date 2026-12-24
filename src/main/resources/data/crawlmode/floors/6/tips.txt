@@ -1,0 +1,3 @@
+# See "How to fill a Floor" in ADR 0004.
+
+always | Halfway was a while ago. Nobody throws you a party for that. I baked nothing. I am sorry.

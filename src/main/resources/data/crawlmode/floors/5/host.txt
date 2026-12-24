@@ -1,0 +1,19 @@
+# See "How to fill a Floor" in ADR 0004.
+
+arrival: Floor 5! Everything must go, and most of it went under! Welcome to the shopping trip of your remaining life!
+
+boss.entrance.mash_grubs_5: Say hello to the Brood Mother! Every egg is a tiny surprise party. Smash the party before it starts!
+boss.entrance.mash_grubs_5: The Brood Mother! She is expecting, contestant! Triplets! You may want to visit the eggs first!
+boss.entrance.dune_dingoes_5: All rise for the Dingo King! While his pack is around him you will hardly scratch the man. So, dogs first!
+boss.entrance.dune_dingoes_5: The Dingo King holds court! Loyal pack, thick sand, terrible breath. Send the pack home and he is only a man with a spear!
+boss.entrance.rust_wasps_5: Eyes up! The Hive Queen! Let her aim for you, then do not be there. A stinger in the floor is hard to pull out!
+boss.entrance.rust_wasps_5: The Hive Queen descends! Wait for the dive, step away, and give her stuck behind my regards!
+boss.phase.mash_grubs_5: The Brood Mother is out of patience! And out of diapers!
+boss.phase.dune_dingoes_5: The King throws off his cloak! Under it, more King!
+boss.phase.rust_wasps_5: The Queen calls her drones! It is getting loud in here, contestant!
+boss.reset.mash_grubs_5: The Brood Mother has patched herself up with something sticky! Do not ask with what!
+boss.reset.dune_dingoes_5: The King licked his wounds! All of them! It took a while and we filmed it!
+boss.reset.rust_wasps_5: Walk away from a Queen and she grows right back! Royal jelly, contestant!
+boss.sendoff.mash_grubs_5: Pop! The Brood Mother is all over the place! I do mean all over!
+boss.sendoff.dune_dingoes_5: The King is dead! Long live whoever picks up that crown! The pack is looking at YOU!
+boss.sendoff.rust_wasps_5: The Hive Queen has buzzed off for good! Swat of the season!

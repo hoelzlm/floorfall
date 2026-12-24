@@ -3,8 +3,6 @@ package dev.crawlmode.gametest;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.MobDef;
-import dev.crawlmode.engine.floorgen.FloorSpec;
-import java.io.StringReader;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -27,7 +25,7 @@ final class FloorGameTests {
 
     @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
     static void factionMobSpawnsWithTheStatsOfItsData(GameTestHelper helper) {
-        Map<String, MobDef> mobsByName = Factions.load(new StringReader(FloorSpec.readFactionData("factions"))).forFloor(1).stream()
+        Map<String, MobDef> mobsByName = Factions.shipped().forFloor(1).stream()
                 .flatMap(faction -> faction.mobs().values().stream())
                 .collect(Collectors.toMap(MobDef::name, mob -> mob));
         ServerPlayer crawler = MockCrawlers.join(helper);

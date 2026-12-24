@@ -1,13 +1,15 @@
 # Progression: Levels, experience awards, Mana and what one point in a Stat does. Fields are separated by |.
-# Pace aimed at: Level 8 to 10 by the end of Floor 1, 18 to 20 by the end of Floor 2. ProgressionPaceTest checks it.
+# Pace aimed at: the Levels each Floor names in its floor.txt. ProgressionPaceTest checks it.
 
-max-level | 30
+max-level | 60
 points-per-level | 3
 # max-stat: how high a Crawler can raise one Stat with points.
 max-stat | 40
 
 # curve | experience from Level 1 to 2 | extra experience for each Level after that
 curve | 90 | 25
+# late-levels | the first of them | factor on what they cost, so the lower Floors give fewer Levels each
+late-levels | 28 | 2
 
 # award | source | experience on Floor 1. A Boss counts as a Boss only, not as an Elite too.
 award | kill.grunt | 11
@@ -23,9 +25,6 @@ award | achievement.gold | 60
 award | achievement.radiant | 100
 
 # floor | number | factor on kills, Bosses and the descent from that Floor
-floor | 1 | 1
-floor | 2 | 3
-floor | 3 | 5
 
 # mana | pool without Wits | regained per second without Wits
 mana | 40 | 1

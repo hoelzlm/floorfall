@@ -1,0 +1,4 @@
+# See "How to fill a Floor" in ADR 0004.
+
+silver gear minecraft:diamond_boots weight=2 enchant=minecraft:protection:3
+gold gear minecraft:netherite_boots weight=3 enchant=minecraft:protection:3

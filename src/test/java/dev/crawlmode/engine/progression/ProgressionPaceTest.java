@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.progression;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.LootTier;
@@ -11,10 +12,7 @@ import dev.crawlmode.engine.faction.SpawnPlanner;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.TemplateLibrary;
-import java.io.IOException;
-import java.io.InputStream;
 import java.io.StringReader;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -23,18 +21,14 @@ class ProgressionPaceTest {
     private static final UUID CRAWLER = UUID.fromString("00000000-0000-0000-0000-000000000001");
     private static final double SHARE_OF_MONSTERS_KILLED = 0.6;
     private static final int WORLDS = 20;
+    private static final int LEVELS_OF_LUCK = 2;
+    private static final Factions FACTIONS = Factions.shipped();
 
     private static List<PlannedSpawn> monstersOn(FloorSpec spec, long worldSeed) {
-        try (InputStream in = ProgressionPaceTest.class.getResourceAsStream(spec.templatesResource())) {
-            long seed = spec.seedFor(worldSeed);
-            FloorLayout layout = FloorLayout.generate(seed,
-                    TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8)), spec);
-            Factions factions = Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
-            FactionAreas areas = FactionAreas.assign(factions.forFloor(spec.floor()), layout.areaCount());
-            return layout.cells().stream().flatMap(cell -> SpawnPlanner.forCell(cell, areas, Bodies::of, seed).stream()).toList();
-        } catch (IOException e) {
-            throw new AssertionError(e);
-        }
+        long seed = spec.seedFor(worldSeed);
+        FloorLayout layout = FloorLayout.generate(seed, TemplateLibrary.shipped(spec), spec);
+        FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(spec.floor()), layout.areaCount());
+        return layout.cells().stream().flatMap(cell -> SpawnPlanner.forCell(cell, areas, Bodies::of, seed).stream()).toList();
     }
 
     private static void clear(Progression progression, FloorSpec spec, long worldSeed) {
@@ -50,26 +44,57 @@ class ProgressionPaceTest {
         return progression.sheet(CRAWLER).orElseThrow().level();
     }
 
+    private static Progression crawler() {
+        Progression progression = new Progression(ProgressionRules.load(new StringReader(ProgressionRulesTest.shippedText())));
+        progression.begin(CRAWLER);
+        return progression;
+    }
+
+    private static void play(Progression progression, FloorSpec spec, long world) {
+        clear(progression, spec, world);
+        progression.descended(CRAWLER, spec.floor());
+    }
+
+    private static void collectAchievements(Progression progression) {
+        List.of(LootTier.COPPER, LootTier.COPPER, LootTier.SILVER, LootTier.SILVER, LootTier.SILVER,
+                LootTier.SILVER, LootTier.GOLD, LootTier.GOLD).forEach(tier -> progression.achieved(CRAWLER, tier));
+    }
+
     @Test
-    void clearingMostOfAFloorReachesTheIntendedLevels() {
+    void clearingMostOfAFloorLeadsFromItsFirstLevelToItsLast() {
+        for (FloorSpec spec : FloorSpec.ALL) {
+            for (long world = 0; world < WORLDS; world++) {
+                Progression progression = crawler();
+                progression.raiseTo(CRAWLER, spec.fromLevel());
+                assertEquals(spec.fromLevel(), level(progression));
+                if (spec.floor() == 1) {
+                    collectAchievements(progression);
+                }
+                play(progression, spec, world);
+                int after = level(progression);
+                assertTrue(Math.abs(after - spec.toLevel()) <= LEVELS_OF_LUCK, "Floor " + spec.floor() + " world " + world + ": " + after);
+            }
+        }
+    }
+
+    @Test
+    void everyFloorBeginsAtTheLevelTheOneAboveEndsWith() {
+        assertEquals(1, FloorSpec.ALL.getFirst().fromLevel());
+        for (int floor = 1; floor < FloorSpec.ALL.size(); floor++) {
+            assertEquals(FloorSpec.ALL.get(floor - 1).toLevel(), FloorSpec.ALL.get(floor).fromLevel(), "Floor " + (floor + 1));
+        }
+    }
+
+    @Test
+    void aWholeCrawlEndsCloseBelowTheHighestLevel() {
+        int highest = ProgressionRules.load(new StringReader(ProgressionRulesTest.shippedText())).maxLevel();
         for (long world = 0; world < WORLDS; world++) {
-            Progression progression = new Progression(
-                    ProgressionRules.load(new StringReader(ProgressionRulesTest.shippedText())));
-            progression.begin(CRAWLER);
-            List.of(LootTier.COPPER, LootTier.COPPER, LootTier.SILVER, LootTier.SILVER, LootTier.SILVER,
-                    LootTier.SILVER, LootTier.GOLD, LootTier.GOLD).forEach(tier -> progression.achieved(CRAWLER, tier));
-            clear(progression, FloorSpec.ALL.get(0), world);
-            progression.descended(CRAWLER, 1);
-            int afterFloorOne = level(progression);
-            clear(progression, FloorSpec.ALL.get(1), world);
-            progression.descended(CRAWLER, 2);
-            int afterFloorTwo = level(progression);
-            clear(progression, FloorSpec.ALL.get(2), world);
-            int beforeTheWin = level(progression);
-            String levels = "world " + world + ": " + afterFloorOne + ", " + afterFloorTwo + ", " + beforeTheWin;
-            assertTrue(afterFloorOne >= 8 && afterFloorOne <= 10, levels);
-            assertTrue(afterFloorTwo >= 18 && afterFloorTwo <= 20, levels);
-            assertTrue(beforeTheWin >= 25 && beforeTheWin <= 30, levels);
+            Progression progression = crawler();
+            collectAchievements(progression);
+            for (FloorSpec spec : FloorSpec.ALL) {
+                play(progression, spec, world);
+            }
+            assertTrue(level(progression) >= FloorSpec.last().toLevel() - 5 && level(progression) <= highest, "world " + world + ": " + level(progression));
         }
     }
 }

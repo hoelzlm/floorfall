@@ -1,0 +1,14 @@
+# See "How to fill a Floor" in ADR 0004.
+
+boss marble_goblins_7 entity=crawlmode:goblin_warlord name="Goblin Warlord" health=2310 damage=8 tier=gold reveals=true bar=green signature=column_drop_7
+phase marble_goblins_7 from=100 ability=column_drop_7 ability=warlord_sweep_7 ability=keg_toss_7
+phase marble_goblins_7 from=55 ability=column_drop_7 ability=keg_toss_7 ability=warlord_sweep_7 summon=warlord_runt_7 summon=warlord_runt_7 pace=115
+phase marble_goblins_7 from=25 ability=column_drop_7 ability=keg_toss_7 ability=warlord_sweep_7 pace=135
+
+boss brass_constructs_7 entity=crawlmode:clockwork_colossus name="The Clockwork Colossus" health=1980 damage=8 tier=radiant bar=yellow signature=overload_7
+phase brass_constructs_7 from=100 ability=overload_7 ability=colossus_stomp_7 ability=colossus_rivets_7
+phase brass_constructs_7 from=50 ability=overload_7 ability=colossus_steam_7 ability=colossus_stomp_7 ability=colossus_rivets_7 pace=125
+
+boss sour_llamas_7 entity=crawlmode:llama_overlord name="Llama Overlord" health=2640 damage=8 tier=gold bar=pink signature=rampage_7
+phase sour_llamas_7 from=100 ability=rampage_7 ability=overlord_spit_7
+phase sour_llamas_7 from=55 ability=rampage_7 ability=overlord_batch_7 ability=overlord_spit_7 summon=overlord_lackey_7 summon=overlord_lackey_7 pace=120

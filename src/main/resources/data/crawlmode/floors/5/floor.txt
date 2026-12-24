@@ -1,0 +1,11 @@
+# See "How to fill a Floor" in ADR 0004.
+
+name | The Drowned Arcade
+areas | 4
+stairwells | 3 | 4
+levels | 33 | 38
+experience | 7.5
+coins | 5
+audience | 14
+least-box | silver
+borrowed

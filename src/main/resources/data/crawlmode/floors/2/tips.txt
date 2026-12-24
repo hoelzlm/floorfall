@@ -1,0 +1,4 @@
+# See "How to fill a Floor" in ADR 0004.
+
+always | Second Floor, and still in one piece. The monsters here hit harder and pay double. So do Madam Pica's prices, naturally.
+always | Watch what a monster does just before it strikes. It always gives itself away, and you always have time for one step to the side.

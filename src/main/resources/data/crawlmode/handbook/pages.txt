@@ -104,6 +104,8 @@ page | A Small Friend
 Gold and radiant boxes may hold a {name item.crawlmode.pet_egg}. Use it, and a Boxling hatches.
 It follows, bites and grows with your Level. It never dies. Beaten, it shuts its lid and sulks for a minute.
 
+floor-pages
+
 page | If You Die | permanent alone
 Then this Crawl is over, and the chat gives you a choice: a fresh Crawl, or the way out.
 A fresh one starts from nothing, new countdown included. We do keep the footage.

@@ -1,0 +1,19 @@
+# See "How to fill a Floor" in ADR 0004.
+
+arrival: Floor 4! Mind the gap, contestants! The trains stopped years ago. Whatever still runs down here is not a train!
+
+boss.entrance.marble_goblins_4: The Goblin Warlord! That marble column was holding up my dressing room! When he lifts it, contestant, step ASIDE, never back!
+boss.entrance.marble_goblins_4: Make way for the Goblin Warlord! He stole a pillar and swings it straight down. Be somewhere to the left of that!
+boss.entrance.brass_constructs_4: Gears, steam and no warranty! The Clockwork Colossus! If it starts winding itself up, hit it hard, or be elsewhere!
+boss.entrance.brass_constructs_4: The Clockwork Colossus is on its feet! Somebody has to jam that spring before it pops, and I nominate YOU!
+boss.entrance.sour_llamas_4: The Llama Overlord, contestants! He never brakes and he hates walls. I wonder what you could do with that!
+boss.entrance.sour_llamas_4: Out of the hay and into the spotlight, the Llama Overlord! Stand in front of something solid, then do not!
+boss.phase.marble_goblins_4: You made a Warlord angry! He is calling for backup and lifting with his back!
+boss.phase.brass_constructs_4: Something fell off the Colossus, and it runs FASTER without it! Engineering is a mystery!
+boss.phase.sour_llamas_4: The Overlord whistles for his gang! They are late, as always, and in a mood!
+boss.reset.marble_goblins_4: You left the Warlord on his own, so he had a nap and a snack! Good as new!
+boss.reset.brass_constructs_4: The Colossus has wound itself back up while you were gone! From the top, please!
+boss.reset.sour_llamas_4: The Overlord is chewing calmly again! All that hard work, contestant, digested!
+boss.sendoff.marble_goblins_4: Down goes the Warlord, and down goes my pillar! The Marble Goblins are hiring, contestant!
+boss.sendoff.brass_constructs_4: Ding! The Colossus has struck its last hour! Mind the loose cogs on your way out!
+boss.sendoff.sour_llamas_4: The Overlord has spat his last! The gang is already dividing up his hay!

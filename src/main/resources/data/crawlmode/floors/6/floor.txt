@@ -1,0 +1,11 @@
+# See "How to fill a Floor" in ADR 0004.
+
+name | The Hothouse
+areas | 4
+stairwells | 3 | 3
+levels | 38 | 43
+experience | 9
+coins | 6
+audience | 19
+least-box | silver
+borrowed

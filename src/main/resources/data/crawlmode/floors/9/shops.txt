@@ -1,0 +1,17 @@
+# See "How to fill a Floor" in ADR 0004.
+
+stock madam_pica item=crawlmode:red_rescue count=3 price=192 left=4
+stock madam_pica item=crawlmode:blue_refill count=3 price=158 left=3
+stock madam_pica item=crawlmode:group_hug count=6 price=305 left=2
+stock madam_pica item=minecraft:golden_apple count=4 price=260 left=2
+stock madam_pica aid=revealing_lantern price=550 left=1
+stock madam_pica item=minecraft:netherite_chestplate price=1500 left=1 enchant=crawlmode:plot_armour:3 enchant=minecraft:protection:4
+stock madam_pica item=crawlmode:grudgekeeper price=1600 left=1
+
+stock uncle_gullet item=minecraft:cooked_beef count=8 price=60 left=4
+stock uncle_gullet item=minecraft:arrow count=32 price=72 left=4
+stock uncle_gullet item=crawlmode:doorstep_surprise count=3 price=209 left=3
+stock uncle_gullet item=crawlmode:chimney_bomb count=3 price=134 left=3
+stock uncle_gullet aid=seekers_draught price=715 left=1
+stock uncle_gullet item=minecraft:diamond_boots price=894 left=1 enchant=crawlmode:exit_strategy:2 enchant=minecraft:protection:3
+stock uncle_gullet item=crawlmode:long_goodbye price=1550 left=1

@@ -10,15 +10,7 @@ loot-box | You are carrying a Loot Box, boxes held: {boxes}. Open them in here, 
 pet-egg | That egg of yours is rattling. It wants out. Hold it and use it, then try to look like a good parent.
 stat-points | Unspent Stat points: {points}. They do nothing in your pocket. Open your Character Sheet and put them somewhere.
 pet-resting | Your Boxling is not dead. It has shut its lid and it is sulking. Give it a minute or two and it will be back at your heels.
-floor.1 coins | Coins, I see, {coins} of them. Madam Pica in the corner will take them off you. She even gives something back, which is rare in her family.
-floor.1 no-coins | Everything with a Rank out there carries Crawl Coins. Hit it until it lets go. Shamans pay better than Grunts, and Bosses pay best of all.
-floor.1 no-pet | Boss Loot Boxes sometimes hold an egg. If yours rattles, keep it. Good company is hard to find down here. I should know.
-floor.1 | The rooms you start in are quiet. The ones further out are not. Now and then a wall there is only pretending to be one, so carry a pickaxe.
-floor.1 | Bosses hold the gates to the outer areas. Beat one and a gate opens, and sometimes the way to a Stairwell with it.
-floor.2 | Second Floor, and still in one piece. The monsters here hit harder and pay double. So do Madam Pica's prices, naturally.
-floor.2 | Watch what a monster does just before it strikes. It always gives itself away, and you always have time for one step to the side.
-floor.3 | Last Floor. There are villages down here, and nothing hostile sets foot in them. Uncle Gullet keeps a stall there. Count your fingers afterwards.
-floor.3 | One more Stairwell and you are out, contestant. Do not get sentimental about it. I will manage.
+floors
 window-closed | The Stairwells open {minutes-until-window} from now. Until then: eat, level, loot, in whichever order keeps you alive.
 no-pet | You are travelling alone. It is allowed. It is just quieter.
 pet | Your Boxling grows when you do. Do not let the lid fool you, it is all teeth in there.

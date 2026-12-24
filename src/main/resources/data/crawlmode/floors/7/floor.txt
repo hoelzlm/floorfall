@@ -1,0 +1,11 @@
+# See "How to fill a Floor" in ADR 0004.
+
+name | Cold Storage
+areas | 5
+stairwells | 5 | 6
+levels | 43 | 48
+experience | 9.5
+coins | 7
+audience | 25
+least-box | gold
+borrowed

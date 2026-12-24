@@ -12,13 +12,14 @@ import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.floorgen.Cell;
 import dev.crawlmode.engine.floorgen.CellPos;
+import dev.crawlmode.engine.floorgen.FloorFile;
 import dev.crawlmode.engine.floorgen.FloorLayout;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.engine.floorgen.Gate;
 import dev.crawlmode.engine.floorgen.Stairwell;
 import dev.crawlmode.engine.floorgen.TemplateLibrary;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
+import java.io.StringReader;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -33,27 +34,15 @@ class BossEncounterTest {
     private static final TemplateLibrary LIBRARY = library();
 
     private static Factions factions() {
-        try (var in = BossEncounterTest.class.getResourceAsStream("/data/crawlmode/faction/factions.txt")) {
-            return Factions.load(new InputStreamReader(in, StandardCharsets.UTF_8));
-        } catch (Exception e) {
-            throw new IllegalStateException(e);
-        }
+        return Factions.load(List.of(FloorFile.FACTIONS.of(FloorSpec.ALL.getFirst())));
     }
 
     private static Bosses bosses() {
-        try (var in = BossEncounterTest.class.getResourceAsStream("/data/crawlmode/faction/bosses.txt")) {
-            return Bosses.load(new InputStreamReader(in, StandardCharsets.UTF_8), FACTIONS);
-        } catch (Exception e) {
-            throw new IllegalStateException(e);
-        }
+        return Bosses.load(new StringReader(FloorFile.BOSSES.of(FloorSpec.ALL.getFirst()).text()), FACTIONS);
     }
 
     private static TemplateLibrary library() {
-        try (var in = BossEncounterTest.class.getResourceAsStream("/data/crawlmode/floor/floor1_templates.txt")) {
-            return TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-        } catch (Exception e) {
-            throw new IllegalStateException(e);
-        }
+        return TemplateLibrary.shipped(FloorSpec.ALL.getFirst());
     }
 
     private record Setup(FloorLayout layout, FactionAreas areas, BossPlan plan) {}

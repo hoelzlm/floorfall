@@ -5,7 +5,6 @@ import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.LootItem;
 import dev.crawlmode.engine.LootTier;
-import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.npc.Belongings;
 import dev.crawlmode.engine.npc.NpcService;
@@ -70,8 +69,8 @@ final class NpcAdapter {
     }
 
     static NpcService loadService() {
-        return new NpcService(NpcTypes.NPCS, Tips.load(DataFile.read(Tips.RESOURCE)),
-                ShopRules.load(DataFile.read(ShopRules.RESOURCE), NpcTypes.NPCS));
+        return new NpcService(NpcTypes.NPCS, Tips.shipped(),
+                ShopRules.shipped(NpcTypes.NPCS));
     }
 
     private static Belongings belongings(ServerPlayer crawler) {

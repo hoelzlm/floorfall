@@ -4,8 +4,6 @@ import dev.crawlmode.CrawlMode;
 import dev.crawlmode.engine.faction.Behaviour;
 import dev.crawlmode.engine.faction.Creature;
 import dev.crawlmode.engine.faction.Creatures;
-import dev.crawlmode.engine.floorgen.FloorSpec;
-import java.io.StringReader;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -19,11 +17,10 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class CreatureTypes {
-    public static final String DATA_KIND = "creatures";
     private static final double SEES_ITS_OWN_ROOM = 12;
     private static final double SEES_A_WHOLE_LAIR = 28;
     private static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(CrawlMode.MOD_ID);
-    private static final Creatures CREATURES = Creatures.load(new StringReader(FloorSpec.readFactionData(DATA_KIND)));
+    private static final Creatures CREATURES = Creatures.shipped();
     private static final Map<String, DeferredHolder<EntityType<?>, EntityType<CrawlCreature>>> TYPES = registerAll();
 
     public static final DeferredHolder<EntityType<?>, EntityType<AbilityMissile>> MISSILE =

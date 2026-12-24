@@ -1,0 +1,3 @@
+# See "How to fill a Floor" in ADR 0004.
+
+cold-feet | reach.floor.7 | gold | Floor 7! Cold feet are perfectly normal at this point! So is losing them! Box!

@@ -1,0 +1,3 @@
+# See "How to fill a Floor" in ADR 0004.
+
+always | If your armour is older than this Floor, replace it. Sentiment does not stop teeth.

@@ -13,7 +13,6 @@ import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.faction.Bodies;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
-import java.io.StringReader;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -22,24 +21,20 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class SafeRoomDoorPlannerTest {
-    private static final Factions FACTIONS = Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
-    private static final Bosses BOSSES = Bosses.load(new StringReader(FloorSpec.readFactionData("bosses")), FACTIONS);
+    private static final Factions FACTIONS = Factions.shipped();
+    private static final Bosses BOSSES = Bosses.shipped(FACTIONS);
 
     private record Floor(FloorSpec spec, FloorLayout layout, Set<CellPos> bossCells) {}
 
     private static Floor floor(FloorSpec spec, long seed) {
-        try (var in = SafeRoomDoorPlannerTest.class.getResourceAsStream(spec.templatesResource())) {
-            TemplateLibrary library = TemplateLibrary.parse(new String(in.readAllBytes()));
-            FloorLayout layout = FloorLayout.generate(seed, library, spec);
-            FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(spec.floor()), layout.areaCount());
-            BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(spec.floor()), BOSSES, Bodies::of, seed);
-            Set<CellPos> bossCells = plan.placements().stream()
-                    .map((BossPlacement p) -> CellPos.containing(p.x(), p.z()))
-                    .collect(Collectors.toSet());
-            return new Floor(spec, layout, bossCells);
-        } catch (Exception e) {
-            throw new IllegalStateException(e);
-        }
+        TemplateLibrary library = TemplateLibrary.shipped(spec);
+        FloorLayout layout = FloorLayout.generate(seed, library, spec);
+        FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(spec.floor()), layout.areaCount());
+        BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(spec.floor()), BOSSES, Bodies::of, seed);
+        Set<CellPos> bossCells = plan.placements().stream()
+                .map((BossPlacement p) -> CellPos.containing(p.x(), p.z()))
+                .collect(Collectors.toSet());
+        return new Floor(spec, layout, bossCells);
     }
 
     private static List<DoorPos> doors(Floor f) {

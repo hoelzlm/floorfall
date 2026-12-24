@@ -1,0 +1,7 @@
+# See "How to fill a Floor" in ADR 0004.
+
+coins | Coins, I see, {coins} of them. Madam Pica in the corner will take them off you. She even gives something back, which is rare in her family.
+no-coins | Everything with a Rank out there carries Crawl Coins. Hit it until it lets go. Shamans pay better than Grunts, and Bosses pay best of all.
+no-pet | Boss Loot Boxes sometimes hold an egg. If yours rattles, keep it. Good company is hard to find down here. I should know.
+always | The rooms you start in are quiet. The ones further out are not. Now and then a wall there is only pretending to be one, so carry a pickaxe.
+always | Bosses hold the gates to the outer areas. Beat one and a gate opens, and sometimes the way to a Stairwell with it.
