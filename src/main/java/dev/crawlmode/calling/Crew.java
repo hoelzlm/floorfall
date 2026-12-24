@@ -1,6 +1,7 @@
 package dev.crawlmode.calling;
 
 import dev.crawlmode.combat.Monsters;
+import dev.crawlmode.creature.Allegiance;
 import dev.crawlmode.engine.calling.Passive;
 import java.util.ArrayList;
 import java.util.List;
@@ -74,7 +75,7 @@ final class Crew {
 
     static Optional<ServerPlayer> killer(LivingDeathEvent event) {
         return event.getSource().getEntity() instanceof ServerPlayer crawler && Monsters.isMonster(event.getEntity())
-                ? Optional.of(crawler) : Optional.empty();
+                && !Allegiance.isUnpaid(event.getEntity()) ? Optional.of(crawler) : Optional.empty();
     }
 
     static Optional<LivingEntity> culprit(LivingDamageEvent.Post event) {

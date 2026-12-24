@@ -294,7 +294,7 @@ final class CallingGameTests {
         return downTo(helper, downTo(helper, start, walker, staysOnFloorOne), walker, staysOnFloorTwo);
     }
 
-    private static void choose(ServerPlayer crawler, String calling) {
+    static void choose(ServerPlayer crawler, String calling) {
         crawler.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new ChooseCallingPayload(calling)));
     }
 

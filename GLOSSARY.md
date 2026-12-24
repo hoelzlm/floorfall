@@ -178,6 +178,10 @@ _Avoid_: Skill tree, profile
 What a **Crawler** becomes on arriving on Floor 3, one of three offers or the **Host**'s pick after a minute: a change of **Stats**, a **Passive** and a starting **Spell** or item. It is kept until the **Crawl** ends for that Crawler, and there is only one.
 _Avoid_: Class, race, job, profession
 
+**Improvement**:
+One of the two directions a **Calling** can take when it grows on Floor 6: the same **Passive** played another way, chosen by the **Crawler** or after a minute by the **Host**. It cannot be changed later.
+_Avoid_: Upgrade, specialisation, subclass, talent
+
 **Passive**:
 What a **Calling** does by itself in every fight, without a key and without **Mana**. Each Calling has one of its own kind, and it can be seen when it acts.
 _Avoid_: Perk, trait, talent, ability (that is a Shaman's)
@@ -187,7 +191,7 @@ The record of how one **Crawler** has played in this **Crawl**, counted in deeds
 _Avoid_: Statistics, history, log
 
 **Truce**:
-The time a **Crawler** has an open choice of **Calling**: monsters do not notice them, nothing hurts them, and neither they nor their pets hurt anything.
+The time a **Crawler** has an open choice of **Calling** or **Improvement**: monsters do not notice them, nothing hurts them, and neither they nor their pets hurt anything.
 _Avoid_: Invulnerability, god mode, grace period
 
 **Audience**:
