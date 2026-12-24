@@ -44,5 +44,6 @@ final class TrinketItem extends Item {
             Consumer<Component> lines, TooltipFlag flag) {
         ArmsTooltip.describe(this, trinket.charm().figures(), lines);
         lines.accept(Component.translatable("tooltip.crawlmode.trinket").withStyle(ChatFormatting.BLUE));
+        lines.accept(Component.translatable("tooltip.crawlmode.trinket_off").withStyle(ChatFormatting.BLUE));
     }
 }
