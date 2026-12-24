@@ -1,0 +1,12 @@
+{"sheet": [64, 64], "glow": true, "parts": [
+  {"name": "body", "parent": null, "pivot": [0, 10, 0], "turn": [16, 0, 0], "boxes": [{"uv": [32, 0], "from": [-3, -8, -3], "size": [6, 8, 6], "inflate": 0.0}, {"uv": [0, 38], "from": [-3, -7, -3], "size": [6, 2, 6], "inflate": 0.4}]}, 
+  {"name": "wisp", "parent": "body", "pivot": [0, -1, 0], "turn": [14, 0, 0], "boxes": [{"uv": [38, 15], "from": [-3.0, 0, -3.0], "size": [6, 5, 6], "inflate": 0.0}, {"uv": [24, 38], "from": [-0.5, 0, 3.0], "size": [1, 5, 3], "inflate": 0.0}]}, 
+  {"name": "wisp_middle", "parent": "wisp", "pivot": [0, 4, 0], "turn": [18, 0, 0], "boxes": [{"uv": [26, 28], "from": [-2.0, 0, -2.0], "size": [4, 5, 4], "inflate": 0.0}, {"uv": [32, 38], "from": [-0.5, 0, 2.0], "size": [1, 5, 3], "inflate": 0.0}]}, 
+  {"name": "wisp_tip", "parent": "wisp_middle", "pivot": [0, 4, 0], "turn": [18, 0, 0], "boxes": [{"uv": [48, 38], "from": [-1.0, 0, -1.0], "size": [2, 5, 2], "inflate": 0.0}, {"uv": [40, 38], "from": [-0.5, 0, 1.0], "size": [1, 5, 3], "inflate": 0.0}]}, 
+  {"name": "head", "parent": "body", "pivot": [0, -7, 0], "turn": [-6, 0, 0], "boxes": [{"uv": [0, 0], "from": [-3.5, -6, -7], "size": [7, 6, 9], "inflate": 0.0}, {"uv": [0, 46], "from": [-2.5, -3, -10], "size": [5, 3, 3], "inflate": 0.0}]}, 
+  {"name": "jaw", "parent": "head", "pivot": [0, 0, -1], "turn": [10, 0, 0], "boxes": [{"uv": [0, 28], "from": [-2.5, 0, -8], "size": [5, 2, 8], "inflate": 0.0}]}, 
+  {"name": "crest", "parent": "head", "pivot": [0, -6, -3.5], "turn": [0, 0, 0], "boxes": [{"uv": [20, 15], "from": [-0.5, -4, 0], "size": [1, 4, 8], "inflate": 0.0}]}, 
+  {"name": "right_ear", "parent": "head", "pivot": [-3.5, -3.5, 0], "turn": [0, -30, 14], "boxes": [{"uv": [16, 46], "from": [-4, -3, 0], "size": [4, 5, 1], "inflate": 0.0}]}, 
+  {"name": "left_ear", "parent": "head", "pivot": [3.5, -3.5, 0], "turn": [0, 30, -14], "boxes": [{"uv": [26, 46], "from": [0, -3, 0], "size": [4, 5, 1], "inflate": 0.0}]}, 
+  {"name": "right_arm", "parent": "body", "pivot": [-3.5, -6, 0], "turn": [-40, 0, -34], "boxes": [{"uv": [0, 15], "from": [-0.5, -1, -2], "size": [1, 9, 4], "inflate": 0.0}]}, 
+  {"name": "left_arm", "parent": "body", "pivot": [3.5, -6, 0], "turn": [-40, 0, 34], "boxes": [{"uv": [10, 15], "from": [-0.5, -1, -2], "size": [1, 9, 4], "inflate": 0.0}]}]}

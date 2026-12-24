@@ -2,6 +2,7 @@ package dev.crawlmode.engine;
 
 import dev.crawlmode.engine.audience.KillStyle;
 import dev.crawlmode.engine.boss.BossMoment;
+import dev.crawlmode.engine.calling.Deed;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.Stairwell;
 import dev.crawlmode.engine.map.MapCell;
@@ -83,7 +84,11 @@ public sealed interface Event {
 
     record SpellTomeRead(UUID crawler, String spell) implements Event {}
 
-    record SpellCastAsked(UUID crawler) implements Event {}
+    record SpellCastAsked(UUID crawler, double health) implements Event {
+        public SpellCastAsked(UUID crawler) {
+            this(crawler, 0);
+        }
+    }
 
     record SpellsCycled(UUID crawler, int steps) implements Event {}
 
@@ -100,6 +105,8 @@ public sealed interface Event {
     record SponsorCrateDropped(UUID crawler, UUID crate) implements Event {}
 
     record SponsorCrateOpened(UUID crawler, UUID crate) implements Event {}
+
+    record Filmed(UUID crawler, Deed deed) implements Event {}
 
     record CallingChosen(UUID crawler, String calling) implements Event {}
 

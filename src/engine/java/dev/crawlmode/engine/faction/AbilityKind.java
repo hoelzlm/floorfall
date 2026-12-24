@@ -37,6 +37,17 @@ public enum AbilityKind {
     DECOYS("decoys", true, Set.of("damage", "speed", "count", "look", "active", "breaks", "stun")),
     ROCKFALL("rockfall", true, Set.of("damage", "radius", "count", "look")),
     LAST_LIGHT("last_light", true, Set.of("damage", "radius", "count")),
+    BUBBLE("bubble", true, Set.of("range", "damage", "speed", "look", "effect")),
+    DRAG("drag", true, Set.of("range", "damage", "radius", "speed", "active")),
+    GUARD("guard", true, Set.of("range", "active")),
+    CLAMP("clamp", true, Set.of("range", "damage", "active", "breaks", "stun")),
+    BOUNCE("bounce", true, Set.of("range", "damage", "speed", "look", "count")),
+    CONDUCT("conduct", true, Set.of("range", "damage", "radius")),
+    LURE("lure", true, Set.of("range", "damage", "speed", "active")),
+    CRESCENDO("crescendo", true, Set.of("range", "damage", "radius", "breaks", "stun")),
+    SWEEP("sweep", true, Set.of("damage", "radius", "active", "stun")),
+    CAROM("carom", true, Set.of("damage", "speed", "count", "active", "stun")),
+    BREAKER("breaker", true, Set.of("damage", "active", "count")),
     RAIL_PENALTY("rail_penalty", true, Set.of("range", "damage", "active")),
     RAIL_HALT("rail_halt", true, Set.of("range", "damage", "active")),
     RAIL_REGROUP("rail_regroup", true, Set.of("range", "radius", "count", "active")),
@@ -69,7 +80,8 @@ public enum AbilityKind {
 
     public boolean isSignature() {
         return switch (this) {
-            case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE -> true;
+            case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE,
+                    SWEEP, CAROM, BREAKER -> true;
             default -> false;
         };
     }

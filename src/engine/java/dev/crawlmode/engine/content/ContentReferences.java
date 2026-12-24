@@ -16,6 +16,8 @@ import dev.crawlmode.engine.faction.Creatures;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.MobDef;
 import dev.crawlmode.engine.faction.Offshoot;
+import dev.crawlmode.engine.floorgen.FloorTemplate;
+import dev.crawlmode.engine.floorgen.TemplateLibrary;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
@@ -74,6 +76,12 @@ public final class ContentReferences {
         return add(Kind.ENTITY, defs.stream().map(BossDef::entity), files)
                 .add(Kind.ITEM, defs.stream().flatMap(boss -> boss.gear().values().stream()), files)
                 .add(Kind.ITEM, defs.stream().flatMap(boss -> boss.trophies().stream()), files);
+    }
+
+    public ContentReferences dwellers(List<TemplateLibrary> libraries, List<DataFile> files) {
+        return add(Kind.ENTITY, libraries.stream()
+                .flatMap(library -> Stream.of(library.rooms(), library.corridors(), library.villages(), library.stairwellRooms()))
+                .flatMap(List::stream).flatMap(template -> template.dwellers().stream()).map(FloorTemplate.Dweller::entity), files);
     }
 
     private static String placeOf(String id, List<DataFile> files) {

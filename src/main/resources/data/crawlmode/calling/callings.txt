@@ -1,39 +1,152 @@
-# Callings: what a Crawler becomes on Floor 3. Fields are separated by |. Format: docs/adr/0004.
+# Callings: what a Crawler becomes on Floor 3, and how a Calling grows on Floor 6. Fields are separated by |.
+# Format: docs/adr/0004.
 
-# floor on whose arrival a Crawler chooses, and seconds before the Host chooses
+# floor on whose arrival a Crawler chooses, floor on whose arrival the Calling grows, seconds before the Host chooses
 floor | 3
+grows | 6
 seconds | 60
 # close-call | health share a hit leaves at most | seconds before the next one counts
 close-call | 0.25 | 10
 # ranged | weapons whose kills count as ranged-kill
 ranged | minecraft:bow minecraft:crossbow minecraft:trident
 # newcomers | Callings that fill the offers when the footage earns fewer than three
-newcomers | unlicensed_boxer encore_addict human_cannonball difficult_patient trick_shot_uncle
+newcomers | unlicensed_boxer encore_addict human_cannonball difficult_patient trick_shot_uncle professional_doormat clingy_ex serial_litterbug underdressed_dancer trampoline_instructor
 # The reasons on such an offer: late with no footage at all, luck otherwise.
 late | you came late and we have no footage of you
 luck | the wheel stopped there and nobody checked
 
 # calling | id | name | colour | deed=typical count | reason | Stats | gift | passive | text
-# Only a deed done at least its typical count earns an offer; the more times over, the better the fit.
-# Deeds: kill, bare-kill, ranged-kill, explosion-kill, spell-cast, own-blast, close-call, room, silly, meal.
-# Passives (seconds, blocks, points of damage; share, keeps and below are 0 to 1):
-# cannonball   own blasts throw at speed throw, landing hurts power per block fallen up to most, in radius
-# chain-burst  a monster killed by an explosion hurts others in radius for share of its health, least to most
-# encore       a Spell kill gives mana back and makes every Spell ready
-# combo        bare hands hit for power more; every so many hits within seconds the damage is times finish
-# unseen       monsters notice within notice blocks, or sneaking blocks; a first strike is times surprise
+# improvement | calling | id | name | measures of the passive that change | text
+# Every Calling has exactly two improvements. Only a deed done at least its typical count earns an offer; the more
+# times over, the better the fit.
+# Deeds: kill, bare-kill, ranged-kill, explosion-kill, spell-cast, own-blast, close-call, room, silly, meal,
+#   burning-kill, jump, block, purchase, sponsor-crate, elite-kill, weapon-kind, unboxing, bare-skin, drink, boss-kill,
+#   pet-kill, talk, out-of-mana, fall, spell-kill, litter, hit, double-kill, sprint (minutes).
+# Passives (seconds, blocks, points of damage; share, keeps, below and the like are 0 to 1; in brackets: only when set):
+# cannonball   own blasts throw at speed throw and lift, landing hurts power per block fallen up to most, in radius; [skips] more bounces
+# chain-burst  a monster killed by an explosion hurts others in radius after fuse, for share of its health, least to most; [pull] first
+# encore       a Spell kill gives mana back and takes cools of every cooldown; [after] any kill so soon after a Spell counts
+# combo        bare hands hit for power more; every so many hits within seconds the damage is times finish; [sweep] and hits all around
+# unseen       monsters notice within notice blocks, or sneaking blocks; a first strike is times surprise; [forget] a kill makes them forget
 # pack         a kill calls a hound that bites for power and stays seconds, at most most at a time
-# defiance     below this share of health, hits heal share of their damage
-# ricochet     arrows fly on to jumps more monsters within range and keep a share of the damage
-# showtime     so many kills within so many seconds frighten every monster in radius for seconds, a Boss for the share bosses of it
-# belch        eating hurts and pushes monsters in radius and heals
+# defiance     below this share of health, hits heal share of their damage; [rage] and hurt that much more
+# ricochet     arrows fly on to jumps more monsters within range and keep a share of the damage; [biggest] to the healthiest one
+# showtime     so many kills within so many seconds frighten every monster in radius for seconds, a Boss for the share bosses of it;
+#              [spellbound] they stand still instead
+# belch        eating hurts and pushes monsters in radius and heals; [hiccups] more follow; [reach] all of it goes straight ahead
+# wildfire     every so many seconds a blow sets a monster on fire for burn; fire jumps within radius; [panic] the burning run;
+#              [flash] a blow puts the fire out and hurts flash per second it had left, within reach
+# swoop        blows in mid-air are times as hard and throw you up again (bounce); [stack] more for each in a row; [pin] hold for seconds
+# bulwark      a shield saves up what it stops, up to most, and hurts all within reach when lowered; [beckon] raising it draws monsters;
+#              [reply] the next blow carries it instead, that many times over
+# hire         a crouching blow on a monster below this share of health hires it for coins and seconds, at most most; [promoted] healed too
+# crowd        every so many seconds the Audience throws one thing and one more per fans Viewers, up to most, for power, within reach;
+#              [sticky] seconds they slow; [pile] all of it at once, in that radius
+# costume      a kill hides you from the Faction of the dead for seconds, then not again for rest; [everyone] from all; [stays] through blows
+# variety      a blow with another weapon than the last is each harder per change in a row, up to most changes, within seconds;
+#              [quick] a change readies the swing; [finale] so many changes in a row hit all around
+# parcel       a kill leaves a parcel for seconds, at most most; it draws monsters within lure and bursts for power in radius; [sticky] holds
+# sidestep     every so many seconds, less each per empty armour slot, a blow misses you; [behind] you step behind; [partner] it hits another
+# bottles      a potion leaves count bottles; blows break them for power and hold for stun; [shards] in that radius; [flies] by themselves
+# tether       a blow ties a monster to you for seconds; beyond length it is dragged back for power, at most most; [yank] crouching pulls it
+# bond         your pet within reach takes share of your harm; its pain makes your blows fury times as hard for seconds; [echo] it bites along
+# lecture      crouching for after seconds puts monsters ahead within reach to sleep for seconds; [rude] waking blow; [around] on all sides
+# donor        missing Mana is paid with per health a point, down to least; [stronger] such Spells; [over] in instalments, a kill ends them
+# scenery      every so many seconds something falls on whoever hurts you, for power in radius; [pieces] more around; [pin] holds
+# frost        your Spells freeze for seconds; a blow shatters the ice for shatter in radius; [spreads] and freezes others; [lasts] it holds
+# toss         a dropped item (not when crouching) flies at speed and hurts times its own damage, every so many seconds; [through] so many; [pin] it stays and holds
+# grudge       who hurt you last takes times your blows and gives back heals of the harm when it dies, for seconds; [most] names;
+#              [softer] others hurt you less meanwhile
+# gather       a kill pulls monsters in radius to the dead, every so many seconds; [hold] and holds them; [outward] throws them away for that
+# mop          your sprint leaves a wet floor for seconds, monsters slip for slip; [bleach] it hurts; [glide] you run faster on it
+
 calling | human_cannonball | Human Cannonball | ff8a3c | own-blast=3 | you blew yourself up {count} times | vigor+5 agility+4 | crawlmode:short_fuse*12 | cannonball throw=1.15 power=3 radius=4 most=20 | Your own blasts do not hurt, they throw you where you look. You land like a wrecking ball.
+improvement | human_cannonball | steep_ticket | Steep Ticket | throw=0.35 lift=1.35 power=4 most=32 | Your blasts throw you straight up. You come down on the same spot, much harder.
+improvement | human_cannonball | skipping_stone | Skipping Stone | skips=2 power=2 | You land, bounce and land again, twice. Every landing counts, none counts as much.
 calling | party_popper | Party Popper | ff4f8b | explosion-kill=6 | you blew up {count} monsters | vigor+4 presence+5 | crawlmode:short_fuse*6 crawlmode:group_hug*4 | chain-burst share=0.5 least=8 most=24 radius=4.5 | Whatever you kill with an explosion explodes too. So does whatever that kills.
+improvement | party_popper | come_closer | Come Closer | pull=0.9 share=0.35 | An explosion pulls the others in before it goes off. It hurts less. It misses nobody.
+improvement | party_popper | long_fuse | Long Fuse | fuse=2.5 share=0.8 most=40 radius=7 | The dead wait two and a half seconds. Then most of the room goes with them.
 calling | encore_addict | Encore Addict | 9a6bff | spell-cast=25 | you cast {count} Spells and bowed after each | wits+9 | spell=chain_gossip | encore mana=8 | Kill with a Spell, and every Spell is ready again, with some Mana back.
+improvement | encore_addict | headliner | Headliner | mana=16 cools=0.25 | A Spell kill gives a lot of Mana, but only a quarter off your cooldowns. Play the big numbers.
+improvement | encore_addict | support_act | Support Act | after=4 mana=3 | Any kill within four seconds of a Spell counts, even with a spoon. Less Mana each time.
 calling | unlicensed_boxer | Unlicensed Boxer | e0483c | bare-kill=4 | you beat {count} monsters to death by hand | might+6 agility+3 | crawlmode:red_rescue*2 | combo power=6 every=4 seconds=3 finish=2.5 | Your empty hands hit like hammers. Every fourth punch sends them flying.
+improvement | unlicensed_boxer | haymaker | Haymaker | every=7 finish=6 | Seven punches in a row instead of four. Whoever is still there for the seventh regrets it.
+improvement | unlicensed_boxer | revolving_door | Revolving Door | every=3 finish=1.5 sweep=4 | Every third punch hits everybody around you. Nobody gets the full treatment any more.
 calling | professional_stranger | Professional Stranger | 6f8f9f | room=60 | you snooped through {count} rooms uninvited | agility+9 | crawlmode:second_opinion | unseen notice=5 sneaking=2.5 surprise=3 | Monsters only notice you up close. Hit first, and it hurts three times as much.
+improvement | professional_stranger | never_here | Never Here | forget=8 surprise=2 | Kill somebody, and monsters close by forget they ever saw you. First strikes only hurt twice as much.
+improvement | professional_stranger | grand_entrance | Grand Entrance | notice=12 sneaking=6 surprise=5 | Monsters notice you from further away. If you are first anyway, it hurts five times as much.
 calling | overbooked_dog_sitter | Overbooked Dog Sitter | 8fb4ff | kill=120 | nobody should kill {count} monsters without staff | presence+4 vigor+5 | spell=borrowed_hounds | pack power=5 seconds=15 most=3 | Every kill calls a ghostly hound to your side. Three at most, they get jealous.
+improvement | overbooked_dog_sitter | one_good_dog | One Good Dog | most=1 power=13 seconds=30 | One hound instead of three. It is very big, and it stays.
+improvement | overbooked_dog_sitter | puppy_class | Puppy Class | most=7 power=2.5 seconds=8 | Seven small hounds that tire quickly. Nobody has control over this.
 calling | difficult_patient | Difficult Patient | 5fd07a | close-call=4 | you nearly died {count} times and learned nothing | vigor+3 might+6 | crawlmode:red_rescue*3 | defiance below=0.4 share=0.5 | Badly hurt, you refuse to die: every hit heals you for half the damage.
+improvement | difficult_patient | stubborn_recovery | Stubborn Recovery | below=0.25 share=0.9 | You have to be nearly dead. Then almost all the harm you do comes back as health.
+improvement | difficult_patient | bad_influence | Bad Influence | below=0.5 share=0 rage=0.6 | Your hits no longer heal you. From half your health down they hurt much more instead.
 calling | trick_shot_uncle | Trick Shot Uncle | e8c24a | ranged-kill=8 | you shot {count} monsters from where it was safe | agility+7 might+2 | minecraft:bow minecraft:arrow*64 | ricochet jumps=2 range=10 keeps=0.8 | Your arrows bounce to two more monsters. You call every shot afterwards.
+improvement | trick_shot_uncle | pub_story | Pub Story | jumps=6 keeps=0.55 range=8 | Six bounces, each weaker than the last. The story gets better every time.
+improvement | trick_shot_uncle | called_shot | Called Shot | jumps=1 keeps=1 range=16 biggest=1 | One bounce, full force, straight to the healthiest monster around.
 calling | scene_stealer | Scene Stealer | ffd23c | silly=3 | {count} silly Achievements are no accident | presence+6 agility+4 | crawlmode:chimney_bomb*6 | showtime kills=3 within=6 radius=12 seconds=5 bosses=0.25 | Three quick kills, and the spotlight hits. Every monster near you panics and runs.
+improvement | scene_stealer | matinee | Matinee | kills=2 within=4 radius=8 seconds=2.5 | Two kills are enough, for a short fright in a small circle. Two shows daily.
+improvement | scene_stealer | standing_ovation | Standing Ovation | kills=5 within=12 radius=16 seconds=4 spellbound=1 | Five kills, and nobody runs. The whole room stands still and stares at you.
 calling | competitive_eater | Competitive Eater | c98b4e | meal=15 | we watched you eat {count} meals, some with a fork | vigor+8 | minecraft:pumpkin_pie*32 | belch power=9 radius=5 heal=3 | Finish any food, and your burp knocks down the room. You are never quite full.
+improvement | competitive_eater | hiccups | Hiccups | power=4 hiccups=3 | A smaller burp, and three more in the seconds after it. You cannot help it.
+improvement | competitive_eater | megaphone | Megaphone | power=16 heal=0 reach=14 | The burp goes straight ahead, far and hard. It does not do you any good.
+calling | retired_fire_inspector | Retired Fire Inspector | ff6a2a | burning-kill=8 | {count} burning monsters, and you signed off every one | might+4 wits+5 | crawlmode:firewater_jug*4 | wildfire burn=5 every=6 radius=2.5 | Your blow sets a monster on fire. Fire jumps to whoever stands next to it. You take notes.
+improvement | retired_fire_inspector | smoke_alarm | Smoke Alarm | panic=1 burn=7 | The burning run about in a panic instead of fighting. They take the fire with them.
+improvement | retired_fire_inspector | flashover | Flashover | flash=3 reach=3 | Hit a burning monster, and all the fire it had left goes off at once, all around it.
+calling | trampoline_instructor | Trampoline Instructor | 4fd6c4 | jump=600 | you jumped {count} times, mostly for no reason | agility+7 might+2 | crawlmode:pogo_spring | swoop times=1.6 bounce=0.7 | Hit in mid-air and it hurts more, and throws you up again. The floor is for beginners.
+improvement | trampoline_instructor | triple_twist | Triple Twist | times=1.3 stack=0.35 | Each hit without touching the floor hurts more than the one before, up to four. Land, and you start over.
+improvement | trampoline_instructor | elbow_drop | Elbow Drop | bounce=0 times=2 pin=2 | You no longer bounce. You land on them, elbow first, and they stay down for two seconds.
+calling | professional_doormat | Professional Doormat | b08d57 | block=12 | you hid behind a shield {count} times and called it a plan | vigor+7 might+2 | minecraft:shield | bulwark most=30 reach=5 | Your shield saves up every blow it stops. Lower it, and all of that comes out in front of you.
+improvement | professional_doormat | welcome_mat | Welcome Mat | beckon=10 most=45 | Raise your shield, and every monster around comes for you. That is what the savings are for.
+improvement | professional_doormat | strongly_worded_reply | Strongly Worded Reply | reply=1.5 most=24 | Lowering the shield does nothing. Your next blow carries all of it, half as much again, to one address.
+calling | questionable_employer | Questionable Employer | 7f9f4a | purchase=6 | you bought {count} things and haggled over each | presence+6 wits+3 | crawlmode:crawl_coin*20 | hire below=0.4 coins=3 seconds=40 most=2 | Crouch and hit a badly hurt monster: for three Crawl Coins it works for you. Two employees at most.
+improvement | questionable_employer | unpaid_internship | Unpaid Internship | coins=0 seconds=15 most=4 | Four employees, free of charge. They quit after fifteen seconds, all of them.
+improvement | questionable_employer | right_hand_monster | Right-Hand Monster | most=1 coins=5 seconds=90 promoted=1 | One employee, five coins, a long contract. It starts work in perfect health.
+calling | internet_darling | Internet Darling | ff6fc8 | sponsor-crate=4 | {count} Sponsor Crates, and you waved at every one | presence+8 | crawlmode:short_fuse*6 | crowd every=4 fans=60000 most=4 power=5 reach=12 | Your Audience throws things at monsters near you. The more Viewers, the more things.
+improvement | internet_darling | rotten_tomatoes | Rotten Tomatoes | power=3 sticky=2.5 | They throw softer things now. Whoever is hit wades through tomato for a while.
+improvement | internet_darling | piano_fund | Piano Fund | every=12 power=9 pile=3 | They save up for twelve seconds. Then everything lands on one monster and its friends, and it is a piano.
+calling | failed_method_actor | Failed Method Actor | c06fd8 | elite-kill=8 | you studied {count} Elites and Shamans very closely, once each | presence+5 agility+4 | crawlmode:wallflower | costume seconds=10 rest=8 | Kill a monster, and its Faction takes you for one of them. Hit anybody, and the show is over.
+improvement | failed_method_actor | ensemble_cast | Ensemble Cast | everyone=1 seconds=5 | The costume fools every Faction, for half as long. Bosses still ask for an autograph.
+improvement | failed_method_actor | staying_in_character | Staying in Character | stays=1 seconds=7 rest=12 | Your blows no longer end the show. Only the one you hit catches on.
+calling | indecisive_knight | Indecisive Knight | 9fb0c8 | weapon-kind=7 | you killed with {count} different things and liked none | might+5 agility+4 | minecraft:iron_axe minecraft:iron_spear minecraft:iron_shovel | variety each=0.3 most=3 seconds=6 | Hit with another weapon than last time, and it hurts more. Change again, and it hurts even more.
+improvement | indecisive_knight | quick_change | Quick Change | quick=1 each=0.15 | A weapon you just picked is ready to swing at once. Changing adds less, but you can do it all day.
+improvement | indecisive_knight | full_drawer | Full Drawer | each=0.1 finale=4 | Four different weapons in a row, and the fourth blow hits everybody around you. You need a big drawer.
+calling | unboxing_influencer | Unboxing Influencer | ffb35c | unboxing=12 | you opened {count} Loot Boxes on camera | wits+4 presence+5 | crawlmode:doorstep_surprise*4 | parcel power=9 radius=3 seconds=15 most=3 lure=9 | Every kill leaves a parcel. Monsters have to look inside. It is never good news.
+improvement | unboxing_influencer | packing_peanuts | Packing Peanuts | power=3 sticky=3 | The parcel hardly hurts. Whoever opens it is stuck in packing peanuts for three seconds.
+improvement | unboxing_influencer | handle_with_care | Handle With Care | lure=0 most=1 power=24 radius=4.5 | One parcel, very heavy, and nobody is curious. You have to bring the customers.
+calling | underdressed_dancer | Underdressed Dancer | f09ab0 | bare-skin=20 | you took {count} hits wearing next to nothing | agility+9 | crawlmode:triple_espresso | sidestep every=13 each=2.25 | Now and then a blow simply misses you. The less armour you wear, the more often.
+improvement | underdressed_dancer | pirouette | Pirouette | behind=1 | When a blow misses you, you are already behind whoever threw it. They need a second to turn around.
+improvement | underdressed_dancer | dance_partner | Dance Partner | partner=1 every=15 | A blow that misses you hits the monster next to you instead. You swap partners less often.
+calling | unlicensed_mixologist | Unlicensed Mixologist | 5fc9a0 | drink=6 | {count} potions on two Floors, all of them medicinal | vigor+4 wits+5 | crawlmode:liquid_courage*2 | bottles count=3 power=7 stun=1 | Drink a potion and keep the bottle. Your next three blows each break one over a head.
+improvement | unlicensed_mixologist | on_the_rocks | On the Rocks | shards=3.5 stun=0 | A bottle now breaks over everybody around the head you aimed at. Nobody is dazed, everybody is cut.
+improvement | unlicensed_mixologist | table_service | Table Service | flies=12 power=5 | You no longer have to hit anybody. The bottles leave by themselves, one after another.
+calling | clingy_ex | Clingy Ex | e0506a | boss-kill=3 | you held on to {count} Bosses until they stopped moving | might+4 vigor+5 | crawlmode:squeaky_toy | tether length=5 seconds=10 power=5 most=1 | Hit a monster, and it is tied to you. It cannot leave. When you run, it comes along, face down.
+improvement | clingy_ex | open_relationship | Open Relationship | most=4 power=3 | Four monsters on a string, each dragged a little more gently. You call it a network.
+improvement | clingy_ex | long_distance | Long Distance | length=14 yank=1 power=9 | A very long string. Crouch to pull it in, and whatever hangs on it arrives at once.
+calling | helicopter_parent | Helicopter Parent | 7fc4f0 | pet-kill=12 | your pet did {count} kills and you filmed each one | vigor+6 presence+3 | crawlmode:pet_egg | bond share=0.35 fury=1.4 seconds=5 reach=10 | Your pet takes a third of the harm meant for you. Whoever hurts it gets to know you.
+improvement | helicopter_parent | emotional_support | Emotional Support | share=0.6 fury=1 | Your pet takes most of the harm. You have stopped getting angry about it, which is worse.
+improvement | helicopter_parent | stage_mother | Stage Mother | share=0 echo=0.5 fury=1.2 | Your pet takes no harm for you. It repeats every blow you land, half as hard, until it gets it right.
+calling | insurance_evangelist | Insurance Evangelist | a8b0d8 | talk=10 | you talked to {count} people who had to leave | presence+7 wits+2 | crawlmode:insurance_policy | lecture after=1.5 reach=6 seconds=5 | Crouch, and you explain insurance. Monsters in front of you fall asleep until somebody hits them.
+improvement | insurance_evangelist | group_seminar | Group Seminar | around=1 after=3 reach=7 seconds=4 | Everybody around you has to listen, and it takes longer to get to the point. They sleep a little less.
+improvement | insurance_evangelist | fine_print_on_page_nine | Fine Print on Page Nine | rude=2.5 reach=4 | You have to stand closer. The blow that wakes a sleeper hurts two and a half times as much.
+calling | reckless_blood_donor | Reckless Blood Donor | c02848 | out-of-mana=8 | you waved your hands {count} times without any Mana | wits+5 vigor+4 | spell=office_cold | donor per=0.5 least=4 | Out of Mana, your Spells take health instead. They leave you two hearts. Healing Spells refuse.
+improvement | reckless_blood_donor | rare_blood_type | Rare Blood Type | per=0.8 stronger=0.6 | Your blood costs you more, and a Spell paid with it is much stronger.
+improvement | reckless_blood_donor | payment_plan | Payment Plan | over=8 | The health goes over eight seconds, a bit at a time. Kill something meanwhile, and the rest is forgiven.
+calling | walking_safety_violation | Walking Safety Violation | d8c84a | fall=6 | you fell off {count} things that had a railing | vigor+6 agility+3 | crawlmode:chimney_bomb*4 | scenery every=4 power=9 radius=1.5 | Hurt you, and a second later a piece of the ceiling falls on the spot where the culprit stood.
+improvement | walking_safety_violation | structural_damage | Structural Damage | pieces=6 power=5 | Not one piece, seven. They fall all around the culprit and hurt less each.
+improvement | walking_safety_violation | load_bearing_beam | Load-Bearing Beam | every=9 pin=3 | A very long beam, not very often. Whoever is under it stays under it for three seconds.
+calling | discontinued_ice_cream_vendor | Discontinued Ice Cream Vendor | 9fe4f8 | spell-kill=15 | you killed {count} monsters with Spells and offered sprinkles | wits+5 might+4 | spell=cold_reception | frost seconds=2 shatter=9 radius=3 | Your Spells freeze monsters solid. Hit the ice with a weapon, and the splinters hurt everybody near it.
+improvement | discontinued_ice_cream_vendor | double_scoop | Double Scoop | spreads=1 shatter=5 | Splinters hurt less, but they freeze whoever they hit. One Spell, two servings.
+improvement | discontinued_ice_cream_vendor | brain_freeze | Brain Freeze | lasts=1 seconds=4 shatter=0 | The ice no longer breaks. It holds twice as long, and you may hit it as often as you like.
+calling | serial_litterbug | Serial Litterbug | 8aa06a | litter=40 | you dropped {count} things and picked up none | might+5 agility+4 | crawlmode:tip_jar*3 | toss times=1.4 speed=1.3 every=1 | What you throw on the floor flies and hurts like a blow with it. Then it comes back, ashamed. Crouch to really drop it.
+improvement | serial_litterbug | frisbee_golf | Frisbee Golf | through=5 times=1 | It flies straight through five monsters before it comes back. Each gets a little less of it.
+improvement | serial_litterbug | fly_tipping | Fly-Tipping | pin=2.5 times=2 | It hits much harder, nails the monster to the floor, and stays there. Fetch it yourself.
+calling | sore_loser | Sore Loser | d86a4a | hit=90 | you took {count} hits and remember every one | might+7 vigor+2 | crawlmode:rear_view_mirror | grudge times=1.4 heals=0.5 seconds=12 most=1 | You hit whoever hurt you last much harder. Beat them, and you get half of that health back.
+improvement | sore_loser | long_list | Long List | most=4 times=1.2 heals=0.3 | You remember four names at a time. Each one pays a little less.
+improvement | sore_loser | pistols_at_dawn | Pistols at Dawn | softer=0.35 heals=0 | While you have an enemy, everybody else hurts you a third less. Winning gives you nothing but the last word.
+calling | overbearing_party_host | Overbearing Party Host | f0a0ff | double-kill=12 | you killed two at once {count} times, so nobody left alone | presence+4 might+5 | crawlmode:group_hug*4 | gather radius=7 pull=0.8 every=2 | Kill a monster, and all the others are pulled to the spot. Now that everybody is here!
+improvement | overbearing_party_host | group_photo | Group Photo | hold=1.5 every=7 | Everybody is pulled in and has to hold still for the picture. It takes a while until the next one.
+improvement | overbearing_party_host | everybody_out | Everybody Out | outward=5 | The other way round: a kill throws everybody away from you, and it hurts. The party is over.
+calling | overworked_janitor | Overworked Janitor | 6fb8e8 | sprint=8 | you ran for {count} minutes and left marks everywhere | agility+6 vigor+3 | crawlmode:banana_stand | mop seconds=5 slip=1.5 | The floor behind you is wet when you sprint. Monsters that chase you across it slip.
+improvement | overworked_janitor | industrial_bleach | Industrial Bleach | slip=0 bleach=2.5 | Nobody slips any more. Whoever stands in your trail is dissolved a little, again and again.
+improvement | overworked_janitor | floor_polish | Floor Polish | glide=0.35 slip=0.7 seconds=8 | You run much faster on your own trail. Monsters slip only for a moment, so go in circles.

@@ -11,6 +11,7 @@ import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,13 +25,22 @@ import java.util.stream.Stream;
 public final class CallingRules {
     public static final String RESOURCE = "/data/crawlmode/calling/callings.txt";
     static final int OFFERS = 3;
+    private static final String CALLING = "calling";
+    private static final String IMPROVEMENT = "improvement";
     private static final int CALLING_FIELDS = 10;
+    private static final int IMPROVEMENT_FIELDS = 6;
+    private static final int IMPROVEMENTS = 2;
     private static final Map<String, Integer> GENERAL_FIELDS =
-            Map.of("floor", 2, "seconds", 2, "close-call", 3, "ranged", 2, "newcomers", 2, "late", 2, "luck", 2);
+            Map.of("floor", 2, "grows", 2, "seconds", 2, "close-call", 3, "ranged", 2, "newcomers", 2, "late", 2, "luck", 2);
     private static final Pattern STAT = Pattern.compile("([a-z]+)\\+([1-9]\\d?)");
     private static final Pattern ITEM = Pattern.compile("([a-z0-9_.-]+:[a-z0-9_./-]+)(?:\\*([1-9]\\d?))?");
     private static final Pattern SPELL = Pattern.compile("spell=([a-z0-9_]+)");
 
+    private record Written(Calling calling, String passive) {}
+
+    private final Map<String, Written> written = new LinkedHashMap<>();
+    private final Map<String, List<Improvement>> improvements = new HashMap<>();
+    private final Set<String> ids = new HashSet<>();
     private final Map<String, Calling> callings = new LinkedHashMap<>();
     private final Map<String, String[]> general = new HashMap<>();
 
@@ -48,12 +58,15 @@ public final class CallingRules {
     }
 
     private void read(String[] fields) {
-        if (fields[0].equals("calling")) {
+        if (fields[0].equals(CALLING)) {
             requireFields(fields, CALLING_FIELDS);
             Calling calling = calling(fields);
-            if (callings.putIfAbsent(calling.id(), calling) != null) {
-                throw new DataFormatException("duplicate calling '" + calling.id() + "'");
-            }
+            written.put(calling.id(), new Written(calling, fields[8]));
+            return;
+        }
+        if (fields[0].equals(IMPROVEMENT)) {
+            requireFields(fields, IMPROVEMENT_FIELDS);
+            improvements.computeIfAbsent(fields[1], id -> new ArrayList<>()).add(improvement(fields));
             return;
         }
         if (!GENERAL_FIELDS.containsKey(fields[0])) {
@@ -64,7 +77,7 @@ public final class CallingRules {
             throw new DataFormatException("'" + fields[0] + "' is already set");
         }
         switch (fields[0]) {
-            case "floor", "seconds" -> atLeastOne(fields[1]);
+            case "floor", "grows", "seconds" -> atLeastOne(fields[1]);
             case "close-call" -> {
                 share(fields[1]);
                 atLeastOne(fields[2]);
@@ -79,6 +92,10 @@ public final class CallingRules {
                 throw new DataFormatException("missing '" + needed + "'");
             }
         }
+        if (growsOn() <= floor()) {
+            throw new DataFormatException("grows must be a later floor than floor");
+        }
+        written.forEach((id, entry) -> callings.put(id, grown(entry.calling())));
         List<String> newcomers = newcomers();
         newcomers.stream().filter(id -> !callings.containsKey(id)).findFirst().ifPresent(id -> {
             throw new DataFormatException("newcomers: unknown calling '" + id + "'");
@@ -88,10 +105,41 @@ public final class CallingRules {
         }
     }
 
-    private static Calling calling(String[] fields) {
-        if (!fields[1].matches("[a-z0-9_]+")) {
-            throw new DataFormatException("bad calling id '" + fields[1] + "'");
+    private Calling grown(Calling calling) {
+        List<Improvement> choice = improvements.getOrDefault(calling.id(), List.of());
+        if (choice.size() != IMPROVEMENTS) {
+            throw new DataFormatException(calling.id() + " needs exactly two improvements");
         }
+        return new Calling(calling.id(), calling.name(), calling.colour(), calling.deed(), calling.typicalCount(), calling.because(),
+                calling.stats(), calling.gift(), calling.passive(), calling.text(), choice);
+    }
+
+    private Improvement improvement(String[] fields) {
+        Written calling = written.get(fields[1]);
+        if (calling == null) {
+            throw new DataFormatException("improvement of an unknown calling '" + fields[1] + "', write the calling first");
+        }
+        requireNewId(fields[2]);
+        requireText(fields[3]);
+        requireText(fields[5]);
+        Passive passive = PassiveLine.parse(calling.passive(), fields[4]);
+        if (passive.equals(calling.calling().passive())) {
+            throw new DataFormatException("improvement '" + fields[2] + "' changes nothing");
+        }
+        return new Improvement(fields[2], fields[3], passive, fields[5]);
+    }
+
+    private void requireNewId(String id) {
+        if (!id.matches("[a-z0-9_]+")) {
+            throw new DataFormatException("bad id '" + id + "'");
+        }
+        if (!ids.add(id)) {
+            throw new DataFormatException("duplicate id '" + id + "'");
+        }
+    }
+
+    private Calling calling(String[] fields) {
+        requireNewId(fields[1]);
         requireText(fields[2]);
         requireText(fields[9]);
         if (!fields[3].matches("[0-9a-f]{6}")) {
@@ -105,7 +153,7 @@ public final class CallingRules {
             throw new DataFormatException("the reason must say " + Calling.COUNT_PLACEHOLDER);
         }
         return new Calling(fields[1], fields[2], Integer.parseInt(fields[3], 16), deed, typicalCount, fields[5],
-                stats(fields[6]), gift(fields[7]), PassiveLine.parse(fields[8]), fields[9]);
+                stats(fields[6]), gift(fields[7]), PassiveLine.parse(fields[8]), fields[9], List.of());
     }
 
     private static Map<Stat, Integer> stats(String text) {
@@ -186,6 +234,10 @@ public final class CallingRules {
 
     int floor() {
         return atLeastOne(general.get("floor")[1]);
+    }
+
+    int growsOn() {
+        return atLeastOne(general.get("grows")[1]);
     }
 
     int ticksToChoose() {

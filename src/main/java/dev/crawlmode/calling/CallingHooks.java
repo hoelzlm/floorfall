@@ -11,4 +11,6 @@ public interface CallingHooks {
     Optional<Punch> punch(UUID crawler);
 
     boolean isChoosing(UUID crawler);
+
+    long viewers(UUID crawler);
 }

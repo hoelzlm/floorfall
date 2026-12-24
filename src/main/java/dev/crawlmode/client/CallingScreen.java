@@ -4,9 +4,9 @@ import dev.crawlmode.CrawlMode;
 import dev.crawlmode.calling.Passives;
 import dev.crawlmode.engine.LootItem;
 import dev.crawlmode.engine.calling.Calling;
-import dev.crawlmode.engine.calling.CallingOffer;
 import dev.crawlmode.engine.calling.CallingView;
 import dev.crawlmode.engine.calling.Gift;
+import dev.crawlmode.engine.calling.Improvement;
 import dev.crawlmode.magic.Magic;
 import dev.crawlmode.network.ChooseCallingPayload;
 import java.util.ArrayList;
@@ -45,20 +45,52 @@ final class CallingScreen extends Screen {
     private final List<Button> buttons = new ArrayList<>();
     private int openFor;
 
-    CallingScreen() {
-        super(Component.translatable("screen.crawlmode.calling"));
+    private final List<Card> cards;
+
+    private sealed interface Card {
+        String id();
+
+        Calling calling();
+
+        record Offer(Calling calling, String reason) implements Card {
+            @Override
+            public String id() {
+                return calling.id();
+            }
+        }
+
+        record Growth(Calling calling, Improvement improvement) implements Card {
+            @Override
+            public String id() {
+                return improvement.id();
+            }
+        }
     }
 
-    private static List<CallingOffer> offers() {
-        return CallingClient.choosing().map(CallingView.Choosing::offers).orElse(List.of());
+    CallingScreen() {
+        super(Component.translatable(CallingClient.view() instanceof CallingView.Growing
+                ? "screen.crawlmode.calling.grow" : "screen.crawlmode.calling"));
+        cards = cards(CallingClient.view());
+    }
+
+    private static List<Card> cards(CallingView view) {
+        return switch (view) {
+            case CallingView.Choosing choosing -> choosing.offers().stream().flatMap(offer -> Passives.rules().find(offer.calling())
+                    .<Card>map(calling -> new Card.Offer(calling, offer.reason())).stream()).toList();
+            case CallingView.Growing ignored -> CallingClient.calling().stream().flatMap(calling -> calling.improvements().stream()
+                    .<Card>map(improvement -> new Card.Growth(calling, improvement))).toList();
+            case CallingView.None ignored -> List.of();
+            case CallingView.Called ignored -> List.of();
+            case CallingView.Grown ignored -> List.of();
+        };
     }
 
     private int cardWidth() {
-        return Math.min(WIDEST_CARD, (width - GAP) / Math.max(1, offers().size()) - GAP);
+        return Math.min(WIDEST_CARD, (width - GAP) / Math.max(1, cards.size()) - GAP);
     }
 
     private int cardLeft(int index) {
-        int all = offers().size() * (cardWidth() + GAP) - GAP;
+        int all = cards.size() * (cardWidth() + GAP) - GAP;
         return (width - all) / 2 + index * (cardWidth() + GAP);
     }
 
@@ -69,11 +101,10 @@ final class CallingScreen extends Screen {
     @Override
     protected void init() {
         buttons.clear();
-        List<CallingOffer> offers = offers();
-        for (int i = 0; i < offers.size(); i++) {
-            String calling = offers.get(i).calling();
+        for (int i = 0; i < cards.size(); i++) {
+            String id = cards.get(i).id();
             buttons.add(addRenderableWidget(Button.builder(Component.translatable("screen.crawlmode.calling.choose"),
-                            button -> ClientPacketDistributor.sendToServer(new ChooseCallingPayload(calling)))
+                            button -> ClientPacketDistributor.sendToServer(new ChooseCallingPayload(id)))
                     .bounds(cardLeft(i) + PADDING, cardTop() + CARD_HEIGHT - PADDING - BUTTON_HEIGHT, cardWidth() - 2 * PADDING,
                             BUTTON_HEIGHT)
                     .build()));
@@ -89,7 +120,7 @@ final class CallingScreen extends Screen {
     public void tick() {
         openFor++;
         refreshButtons();
-        if (CallingClient.choosing().isEmpty()) {
+        if (!cards.equals(cards(CallingClient.view()))) {
             minecraft.gui.setScreen(null);
         }
     }
@@ -97,20 +128,26 @@ final class CallingScreen extends Screen {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        int all = offers().size() * (cardWidth() + GAP) - GAP;
+        int all = cards.size() * (cardWidth() + GAP) - GAP;
         graphics.fill(cardLeft(0), cardTop() - HEADER, cardLeft(0) + all, cardTop() - 2, HEADER_BACKGROUND);
         graphics.centeredText(font, title, width / 2, cardTop() - HEADER + 3, TEXT);
         graphics.centeredText(font, Component.translatable("screen.crawlmode.calling.time", CallingClient.secondsLeft()), width / 2,
                 cardTop() - HEADER + 14, REASON_TEXT);
-        List<CallingOffer> offers = offers();
-        for (int i = 0; i < offers.size(); i++) {
-            CallingOffer offer = offers.get(i);
-            int left = cardLeft(i);
-            Passives.rules().find(offer.calling()).ifPresent(calling -> drawCard(graphics, calling, offer.reason(), left));
+        for (int i = 0; i < cards.size(); i++) {
+            int y = drawHead(graphics, cards.get(i), cardLeft(i));
+            switch (cards.get(i)) {
+                case Card.Offer offer -> drawOffer(graphics, offer.calling(), offer.reason(), cardLeft(i), y);
+                case Card.Growth growth -> {
+                    int below = drawWrapped(graphics, Component.literal(growth.improvement().text()), cardLeft(i), y, TEXT);
+                    drawWrapped(graphics, Component.translatable("screen.crawlmode.calling.until_now", growth.calling().text()),
+                            cardLeft(i), below, QUIET_TEXT);
+                }
+            }
         }
     }
 
-    private void drawCard(GuiGraphicsExtractor graphics, Calling calling, String reason, int left) {
+    private int drawHead(GuiGraphicsExtractor graphics, Card card, int left) {
+        Calling calling = card.calling();
         int top = cardTop();
         int cardWidth = cardWidth();
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CharacterSheetScreen.PANEL, left, top, cardWidth, CARD_HEIGHT);
@@ -118,9 +155,21 @@ final class CallingScreen extends Screen {
         int middle = left + cardWidth / 2;
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CallingClient.icon(calling), middle - ICON / 2, top + 9, ICON, ICON);
         int y = top + 9 + ICON + 3;
-        graphics.centeredText(font, calling.name(), middle, y, Mesh.mix(calling.colour(), TEXT, 0.4F));
-        y += LINE + PART_GAP;
-        y = drawWrapped(graphics, Component.translatable("screen.crawlmode.calling.because", reason), left, y, REASON_TEXT);
+        String name = switch (card) {
+            case Card.Offer ignored -> calling.name();
+            case Card.Growth growth -> growth.improvement().name();
+        };
+        for (FormattedCharSequence line : font.split(Component.literal(name), cardWidth - 2 * PADDING)) {
+            graphics.centeredText(font, line, middle, y, Mesh.mix(calling.colour(), TEXT, 0.4F));
+            y += LINE;
+        }
+        return y + PART_GAP;
+    }
+
+    private void drawOffer(GuiGraphicsExtractor graphics, Calling calling, String reason, int left, int from) {
+        int top = cardTop();
+        int cardWidth = cardWidth();
+        int y = drawWrapped(graphics, Component.translatable("screen.crawlmode.calling.because", reason), left, from, REASON_TEXT);
         y = drawWrapped(graphics, Component.literal(calling.text()), left, y, TEXT);
         List<Component> stats = new ArrayList<>();
         calling.stats().forEach((stat, change) -> stats.add(Component.translatable("screen.crawlmode.calling.stat", change,

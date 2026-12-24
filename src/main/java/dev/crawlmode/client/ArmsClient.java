@@ -12,6 +12,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public final class ArmsClient {
     private static final float BOOMERANG_SCALE = 1.6F;
     private static final float YOYO_SCALE = 1.5F;
+    private static final float PEARL_SCALE = 1.3F;
     private static final float SWAP_SCALE = 1.4F;
 
     private ArmsClient() {}
@@ -23,6 +24,7 @@ public final class ArmsClient {
         event.registerEntityRenderer(Arms.HOOK.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(Arms.COIN.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(Arms.YOYO.get(), context -> new ThrownItemRenderer<>(context, YOYO_SCALE, false));
+        event.registerEntityRenderer(Arms.RICOCHET.get(), context -> new ThrownItemRenderer<>(context, PEARL_SCALE, false));
         event.registerEntityRenderer(Arms.SWAP.get(), context -> new ThrownItemRenderer<>(context, SWAP_SCALE, false));
         event.registerEntityRenderer(Arms.BOOMERANG.get(), context -> new ThrownItemRenderer<>(context, BOOMERANG_SCALE, false));
     }

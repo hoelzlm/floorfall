@@ -51,6 +51,8 @@ public final class Arms {
     public static final DeferredHolder<EntityType<?>, EntityType<CoinProjectile>> COIN = thrown("coin", CoinProjectile::new);
     public static final DeferredHolder<EntityType<?>, EntityType<BoomerangProjectile>> BOOMERANG =
             thrown("boomerang", BoomerangProjectile::new);
+    public static final DeferredHolder<EntityType<?>, EntityType<RicochetProjectile>> RICOCHET =
+            thrown("ricochet", RicochetProjectile::new);
     public static final DeferredHolder<EntityType<?>, EntityType<YoYoProjectile>> YOYO = thrown("yoyo", YoYoProjectile::new);
     public static final DeferredHolder<EntityType<?>, EntityType<SwapProjectile>> SWAP = thrown("swap", SwapProjectile::new);
 
@@ -111,6 +113,10 @@ public final class Arms {
             String name, EntityType.EntityFactory<T> factory) {
         return ENTITIES.registerEntityType(name, factory, MobCategory.MISC,
                 builder -> builder.sized(0.25F, 0.25F).clientTrackingRange(6).updateInterval(2).noLootTable());
+    }
+
+    public static boolean isDraught(ItemStack stack) {
+        return stack.getItem() instanceof DraughtItem;
     }
 
     public static void register(IEventBus modBus, CrawlHooks hooks) {

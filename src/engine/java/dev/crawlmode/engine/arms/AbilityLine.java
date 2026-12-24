@@ -18,6 +18,8 @@ final class AbilityLine {
             case "frost" -> new WeaponAbility.Frost(options.number("power"), options.number("reach"), options.number("seconds"));
             case "hook" -> new WeaponAbility.Hook(options.number("power"), options.number("reach"));
             case "boomerang" -> new WeaponAbility.Boomerang(options.number("power"), options.number("reach"));
+            case "ricochet" -> new WeaponAbility.Ricochet(options.number("power"), options.number("reach"),
+                    options.whole("bounces"), options.number("gain"));
             case "scatter" -> new WeaponAbility.Scatter(options.number("power"), options.number("reach"),
                     options.whole("pieces"));
             case "brace" -> new HeldAbility.Brace(options.number("power"), options.number("reach"),

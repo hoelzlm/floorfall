@@ -191,6 +191,14 @@ final class CreatureGameTests {
     }
 
     @CrawlGameTest(maxTicks = PATIENCE)
+    static void aShotThatStopsRightBeforeTheCrawlerDoesNotPassThrough(GameTestHelper helper) {
+        ServerPlayer crawler = crawler(helper);
+        CrawlCreature llama = onlyAbilities(spawn(helper, LLAMAS, Rank.GRUNT, 6, 4));
+        llama.snapTo(helper.absoluteVec(new Vec3(6.060814703814685, 1, 4.939185296185315)), 90, 0);
+        succeedWhenHurt(helper, crawler, llama);
+    }
+
+    @CrawlGameTest(maxTicks = PATIENCE)
     static void aBatteredSkitterBlowsItselfUp(GameTestHelper helper) {
         ServerPlayer crawler = crawler(helper);
         CrawlCreature skitter = onlyAbilities(spawn(helper, CONSTRUCTS, Rank.GRUNT, 3, 4));

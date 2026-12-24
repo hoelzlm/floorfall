@@ -6,6 +6,7 @@ import dev.crawlmode.calling.Passives;
 import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.calling.Calling;
 import dev.crawlmode.engine.calling.CallingView;
+import dev.crawlmode.engine.calling.Improvement;
 import dev.crawlmode.network.CallingPayload;
 import java.util.Optional;
 import net.minecraft.client.DeltaTracker;
@@ -40,16 +41,45 @@ public final class CallingClient {
 
     private CallingClient() {}
 
-    static Optional<CallingView.Choosing> choosing() {
-        return view instanceof CallingView.Choosing choosing ? Optional.of(choosing) : Optional.empty();
+    static CallingView view() {
+        return view;
+    }
+
+    static boolean isChoosing() {
+        return view instanceof CallingView.Choosing || view instanceof CallingView.Growing;
     }
 
     static Optional<Calling> calling() {
-        return view instanceof CallingView.Called called ? Passives.rules().find(called.calling()) : Optional.empty();
+        return switch (view) {
+            case CallingView.None ignored -> Optional.empty();
+            case CallingView.Choosing ignored -> Optional.empty();
+            case CallingView.Called called -> Passives.rules().find(called.calling());
+            case CallingView.Growing growing -> Passives.rules().find(growing.calling());
+            case CallingView.Grown grown -> Passives.rules().find(grown.calling());
+        };
+    }
+
+    static Optional<Improvement> improvement() {
+        return view instanceof CallingView.Grown grown
+                ? calling().flatMap(calling -> calling.improvement(grown.improvement())) : Optional.empty();
     }
 
     static int secondsLeft() {
-        return choosing().map(open -> Math.max(0, Math.ceilDiv(open.ticksLeft() - ticksSinceShown, Clock.TICKS_PER_SECOND))).orElse(0);
+        int ticksLeft = switch (view) {
+            case CallingView.Choosing choosing -> choosing.ticksLeft();
+            case CallingView.Growing growing -> growing.ticksLeft();
+            case CallingView.None ignored -> 0;
+            case CallingView.Called ignored -> 0;
+            case CallingView.Grown ignored -> 0;
+        };
+        return Math.max(0, Math.ceilDiv(ticksLeft - ticksSinceShown, Clock.TICKS_PER_SECOND));
+    }
+
+    private static Component told(Calling calling) {
+        return improvement().map(improvement -> Component.translatable("message.crawlmode.calling.shown_grown", calling.name(),
+                        improvement.name(), improvement.text()))
+                .orElseGet(() -> Component.translatable("message.crawlmode.calling.shown", calling.name(), calling.text()))
+                .withColor(calling.colour());
     }
 
     static Identifier icon(Calling calling) {
@@ -97,11 +127,10 @@ public final class CallingClient {
         if (minecraft.gui.screen() != null) {
             return;
         }
-        if (choosing().isPresent() && (asked || !putAside)) {
+        if (isChoosing() && (asked || !putAside)) {
             minecraft.gui.setScreen(new CallingScreen());
         } else if (asked) {
-            minecraft.player.sendSystemMessage(calling().<Component>map(calling -> Component.translatable(
-                            "message.crawlmode.calling.shown", calling.name(), calling.text()).withColor(calling.colour()))
+            minecraft.player.sendSystemMessage(calling().map(CallingClient::told)
                     .orElseGet(() -> Component.translatable("message.crawlmode.calling.none")));
         }
     }
@@ -113,10 +142,11 @@ public final class CallingClient {
 
     private static void drawReminder(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (choosing().isEmpty() || minecraft.gui.screen() != null) {
+        if (!isChoosing() || minecraft.gui.screen() != null) {
             return;
         }
-        Component reminder = Component.translatable("hud.crawlmode.calling.choose", KEY.getTranslatedKeyMessage(), secondsLeft());
+        Component reminder = Component.translatable(view instanceof CallingView.Growing
+                ? "hud.crawlmode.calling.grow" : "hud.crawlmode.calling.choose", KEY.getTranslatedKeyMessage(), secondsLeft());
         int half = minecraft.font.width(reminder) / 2 + PADDING;
         int centre = graphics.guiWidth() / 2;
         int top = BELOW_TIMER;
