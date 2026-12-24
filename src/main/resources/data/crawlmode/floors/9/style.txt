@@ -1,0 +1,23 @@
+# The blocks of the Stairwells and Safe Room Doors on this Floor, see "Style" in docs/adr/0004.
+
+wall | minecraft:red_nether_bricks minecraft:red_nether_bricks minecraft:chiseled_nether_bricks
+base | minecraft:polished_blackstone
+floor | minecraft:polished_blackstone minecraft:gilded_blackstone minecraft:polished_blackstone minecraft:polished_blackstone
+ceiling | minecraft:black_concrete
+beam | minecraft:stripped_crimson_stem
+pillar | minecraft:gold_block
+lamp | minecraft:shroomlight
+step | minecraft:blackstone_stairs
+runner | minecraft:crimson_stairs
+shaft | minecraft:polished_blackstone_bricks
+frame | minecraft:gold_block minecraft:raw_gold_block minecraft:gold_block
+rail | minecraft:polished_blackstone_wall
+post | minecraft:gold_block
+deep | minecraft:pearlescent_froglight
+gate | curtain | parts | FFFFFF | daylight
+
+house | minecraft:white_terracotta
+timber | minecraft:stripped_dark_oak_log
+footing | minecraft:polished_blackstone_bricks
+plant | minecraft:potted_lily_of_the_valley
+lantern | minecraft:lantern

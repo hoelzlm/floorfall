@@ -14,6 +14,10 @@ public enum Side {
         this.dz = dz;
     }
 
+    Side clockwise() {
+        return values()[(ordinal() + 1) % 4];
+    }
+
     public float yaw() {
         return (float) Math.toDegrees(Math.atan2(-dx, dz));
     }

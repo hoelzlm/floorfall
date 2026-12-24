@@ -1,0 +1,23 @@
+# The blocks of the Stairwells and Safe Room Doors on this Floor, see "Style" in docs/adr/0004.
+
+wall | minecraft:bricks minecraft:bricks minecraft:mossy_cobblestone minecraft:moss_block
+base | minecraft:mossy_stone_bricks
+floor | minecraft:smooth_stone minecraft:polished_andesite minecraft:moss_block minecraft:smooth_stone
+ceiling | minecraft:lime_stained_glass
+beam | minecraft:stripped_spruce_log
+pillar | minecraft:white_concrete
+lamp | minecraft:verdant_froglight
+step | minecraft:brick_stairs
+runner | minecraft:mossy_stone_brick_stairs
+shaft | minecraft:mossy_stone_bricks minecraft:moss_block minecraft:mud_bricks
+frame | minecraft:waxed_oxidized_copper minecraft:white_concrete
+rail | minecraft:iron_bars
+post | minecraft:white_concrete
+deep | minecraft:verdant_froglight
+gate | lattice | parts | A8FF6A | tunnel
+
+house | minecraft:white_terracotta
+timber | minecraft:stripped_dark_oak_log
+footing | minecraft:bricks
+plant | minecraft:potted_flowering_azalea_bush
+lantern | minecraft:lantern

@@ -1,0 +1,13 @@
+# Stairwells and Safe Room fronts are shared shapes in a Floor's Style
+
+A Crawler on any Floor must know a Stairwell and a Safe Room Door at once, and must know from afar whether a Stairwell is sealed. Before, each Floor drew its own stairwell rooms, which looked like any room with a few steps in it, and a Safe Room Door was one block wide.
+
+**One shape, many materials.** The geometry stands once in shared files, and a Floor only names its blocks (`style.txt`, ADR 0004). So a Floor cannot forget the gate or the lamps, a better shape reaches all Floors, and whoever builds a Floor writes no geometry. Loading refuses a Floor with a stairwell room of its own. The price is that a Floor cannot have a Stairwell unlike all others; that is what makes them recognisable.
+
+**A flight into the ground with a gate at its foot.** We looked at three shapes in the game: this one, a gatehouse on the ground, and a round hatch in the floor. The gatehouse hid its stairs and blocked its room; the hatch could not be seen from the door. The sunken flight shows its gate straight from the way in, and nobody gets past the gate, since it fills the tunnel. The Floor Map draws such a room as plain floor, so the pit gives nothing away.
+
+**The gate is a show, its blocks are the rule.** What stops a Crawler are barrier blocks. The picture, the board, the light and the sounds are an entity that is never saved and is raised again whenever someone is near (as in ADR 0019). When the Descent Window opens while someone is near, the engine's plan (`OpeningShow`) removes the barriers as fast as the picture moves. Everywhere else the blocks change at once, so a Crawler who comes late, rejoins, or returns after a restart finds an open gate and not a second show. The hum and the motes are only for who is in the room.
+
+**The door stands before the wall.** A front in front of the wall needs no hole, and the wall behind the door becomes a lit hallway. Its ground is taken from the room, so the planner proves that the room stays in one piece and falls back to a smaller front. The positions follow from the seed like the rest of the Floor, so a saved Crawl finds its doors; a Crawl saved before this change is refused by its edition, as with any change to a Floor.
+
+**A step takes half a second.** On a click the door opens and warm light fills the screen before the Crawler moves. On the way in the engine already counts the Crawler as inside, so nothing can hurt them on the threshold. On the way out the engine hears of it only when the Crawler moves, so everything still due in the Safe Room is handed out there.

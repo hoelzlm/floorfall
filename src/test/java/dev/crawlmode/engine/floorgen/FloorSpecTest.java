@@ -13,9 +13,11 @@ import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -166,7 +168,7 @@ class FloorSpecTest {
     }
 
     @Test
-    void everyTemplateJoinsAllFourDoorsAndTheStairwellMarkerIsReachable() throws Exception {
+    void everyTemplateJoinsAllItsDoors() throws Exception {
         for (FloorSpec spec : FloorSpec.ALL) {
             TemplateLibrary lib = library(spec);
             List<FloorTemplate> all = new ArrayList<>(lib.rooms());
@@ -175,16 +177,18 @@ class FloorSpecTest {
             for (FloorTemplate t : all) {
                 Set<Side> through = EnumSet.of(Side.NORTH, Side.SOUTH);
                 boolean leadsOneWay = lib.corridors().contains(t) && t.lyingAlong(through) != t;
-                int[][] doors = leadsOneWay ? new int[][] {{0, 7}, {15, 7}} : new int[][] {{7, 0}, {7, 15}, {0, 7}, {15, 7}};
+                Map<Side, int[]> doors = new EnumMap<>(Map.of(Side.NORTH, new int[] {7, 0}, Side.SOUTH, new int[] {7, 15}, Side.WEST, new int[] {0, 7},
+                        Side.EAST, new int[] {15, 7}));
                 if (leadsOneWay) {
                     assertTrue(reach(t.lyingAlong(through), 7, 0).contains(15 * 16 + 7), t.name() + " turned");
+                    doors.keySet().removeAll(through);
                 }
-                Set<Integer> seen = reach(t, 0, 7);
-                for (int[] door : doors) {
-                    assertTrue(seen.contains(door[1] * 16 + door[0]), t.name() + " door " + door[0] + "," + door[1]);
+                if (t.standsAtTheHead()) {
+                    doors.remove(t.front().opposite());
                 }
-                t.stairwellMarker().ifPresent(m -> assertTrue(seen.contains(m.z() * 16 + m.x() + 1) || seen.contains(m.z() * 16 + m.x() - 1)
-                        || seen.contains((m.z() + 1) * 16 + m.x()) || seen.contains((m.z() - 1) * 16 + m.x()), t.name() + " marker"));
+                int[] first = doors.values().iterator().next();
+                Set<Integer> seen = reach(t, first[0], first[1]);
+                doors.forEach((side, door) -> assertTrue(seen.contains(door[1] * 16 + door[0]), t.name() + " door " + side));
             }
         }
     }

@@ -158,7 +158,7 @@ class SafeRoomTemplateTest {
 
     private static boolean walkable(FloorTemplate t, int x, int z) {
         String block = id(t, x, 1, z);
-        return block.isEmpty() || block.endsWith("_carpet");
+        return block.isEmpty() || block.endsWith("_carpet") || block.endsWith(":doormat");
     }
 
     private static Set<List<Integer>> reachableFromArrival(FloorTemplate t) {

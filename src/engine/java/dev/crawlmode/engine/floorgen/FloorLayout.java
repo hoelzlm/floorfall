@@ -22,7 +22,6 @@ public final class FloorLayout {
     private final int areaCount;
     private final Map<CellPos, Cell> cells;
     private final List<Stairwell> stairwells;
-    private final Set<Stairwell> stairwellSet;
     private final List<Gate> gates;
 
     private FloorLayout(int areaCount, Map<CellPos, Cell> cells, List<Stairwell> stairwells, List<Gate> gates) {
@@ -30,7 +29,6 @@ public final class FloorLayout {
         this.areaCount = areaCount;
         this.cells = cells;
         this.stairwells = stairwells;
-        this.stairwellSet = Set.copyOf(stairwells);
     }
 
     static FloorLayout assemble(int areaCount, Map<CellPos, Cell> cells, List<Stairwell> stairwells, List<Gate> gates) {
@@ -127,7 +125,7 @@ public final class FloorLayout {
             if (e.getValue() < 0) {
                 t = corridors.get(rnd.nextInt(corridors.size()));
             } else if (wellCells.contains(pos)) {
-                t = wellRooms.get(rnd.nextInt(wellRooms.size()));
+                t = StairwellRooms.pick(wellRooms, sides, rnd);
                 FloorTemplate.Marker m = t.stairwellMarker().orElseThrow();
                 wells.add(new Stairwell(pos, pos.x() * 16 + m.x(), FLOOR_Y + m.y(), pos.z() * 16 + m.z()));
             } else if (pos.equals(SpawnPoint.ARRIVAL_CELL)) {
@@ -139,6 +137,15 @@ public final class FloorLayout {
                     sides.isEmpty() ? EnumSet.noneOf(Side.class) : sides)), t.lyingAlong(sides)));
         }
         return new FloorLayout(centres.size(), Collections.unmodifiableMap(cells), List.copyOf(wells), List.copyOf(gates));
+    }
+
+    public FloorLayout with(List<Entrance> entrances, FloorStyle style) {
+        Map<CellPos, Cell> built = new LinkedHashMap<>(cells);
+        for (Entrance entrance : entrances) {
+            built.computeIfPresent(entrance.door().cell(), (pos, cell) -> new Cell(pos, cell.area(), cell.open(),
+                    cell.template().with(entrance.front().blocks(entrance.door(), style))));
+        }
+        return assemble(areaCount, built, stairwells, gates);
     }
 
     private static CellPos step(CellPos p, Side side, int n) {
@@ -217,7 +224,13 @@ public final class FloorLayout {
     }
 
     public boolean isStairwell(int x, int y, int z) {
-        return stairwellSet.contains(new Stairwell(new CellPos(Math.floorDiv(x, 16), Math.floorDiv(z, 16)), x, y, z));
+        Cell cell = cells.get(CellPos.containing(x, z));
+        return cell != null && cell.template().isLanding(Math.floorMod(x, 16), y - FLOOR_Y, Math.floorMod(z, 16));
+    }
+
+    public boolean isStairwellGate(int x, int y, int z) {
+        Cell cell = cells.get(CellPos.containing(x, z));
+        return cell != null && cell.template().isSeal(Math.floorMod(x, 16), y - FLOOR_Y, Math.floorMod(z, 16));
     }
 
     public SpawnPoint spawn() {

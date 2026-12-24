@@ -86,11 +86,8 @@ final class PetGameTests {
                 .thenExecute(() -> openSafeRoomDoor(crawler))
                 .thenWaitUntil(() -> helper.assertTrue(inSafeRoom(crawler), "not in the Safe Room"))
                 .thenWaitUntil(() -> assertBesideCrawler(helper, crawler))
-                .thenExecute(() -> {
-                    BlockPos exit = crawler.blockPosition().south(3);
-                    click(crawler, exit);
-                    helper.assertTrue(crawler.level() == firstFloor, "still in the Safe Room");
-                })
+                .thenExecute(() -> click(crawler, crawler.blockPosition().south(2)))
+                .thenWaitUntil(() -> helper.assertTrue(crawler.level() == firstFloor, "still in the Safe Room"))
                 .thenWaitUntil(() -> assertBesideCrawler(helper, crawler))
                 .thenExecute(() -> Crawls.skipTimer(server, 10))
                 .thenIdle(2)

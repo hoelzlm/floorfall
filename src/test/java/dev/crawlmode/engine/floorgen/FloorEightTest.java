@@ -1,6 +1,7 @@
 package dev.crawlmode.engine.floorgen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.DoorPos;
@@ -36,10 +37,11 @@ class FloorEightTest {
             .map(door -> List.of(door.get(0), FloorLayout.FLOOR_Y + 1, door.get(1))).toList();
 
     @Test
-    void theBacklotHasNineteenTemplatesOfEveryKind() {
-        assertEquals(19, Stream.of(LIBRARY.villages(), LIBRARY.rooms(), LIBRARY.corridors(), LIBRARY.stairwellRooms()).mapToInt(List::size).sum());
+    void theBacklotHasSeventeenTemplatesOfItsOwnAndBorrowsNothing() {
+        assertFalse(SPEC.borrowed());
+        assertEquals(17, Stream.of(LIBRARY.villages(), LIBRARY.rooms(), LIBRARY.corridors()).mapToInt(List::size).sum());
         assertTrue(LIBRARY.villages().size() >= 3 && LIBRARY.rooms().size() >= 6);
-        assertTrue(LIBRARY.corridors().size() >= 3 && LIBRARY.stairwellRooms().size() >= 2);
+        assertTrue(LIBRARY.corridors().size() >= 3);
     }
 
     @Test
@@ -133,7 +135,13 @@ class FloorEightTest {
     void everyRoomStairwellGateBossMonsterDoorAndTraderCanBeReachedOnFoot() {
         List<String> unreached = new ArrayList<>();
         for (long seed = 0; seed < SEEDS; seed++) {
-            FloorLayout layout = FloorLayout.generate(seed, LIBRARY, SPEC);
+            FloorLayout bare = FloorLayout.generate(seed, LIBRARY, SPEC);
+            FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(8), bare.areaCount());
+            BossPlan plan = BossPlan.generate(bare, areas, FACTIONS.forFloor(8), BOSSES, Bodies::of, seed);
+            Set<CellPos> bosses = plan.placements().stream().map((BossPlacement at) -> CellPos.containing(at.x(), at.z()))
+                    .collect(Collectors.toSet());
+            List<Entrance> entrances = SafeRoomDoorPlanner.plan(8, bare, bosses);
+            FloorLayout layout = bare.with(entrances, FloorStyle.shipped(SPEC));
             Set<List<Integer>> reached = FootWalk.fromSpawn(layout);
             Set<List<Integer>> later = FootWalk.fromSpawn(withEverySetChanged(layout));
             Set<CellPos> cells = reached.stream().map(at -> CellPos.containing(at.get(0), at.get(2))).collect(Collectors.toSet());
@@ -149,8 +157,6 @@ class FloorEightTest {
                     unreached.add(where + gate);
                 }
             }
-            FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(8), layout.areaCount());
-            BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(8), BOSSES, Bodies::of, seed);
             plan.placements().stream().filter(boss -> !reached.contains(List.of(boss.x(), boss.y(), boss.z())))
                     .forEach(boss -> unreached.add(where + boss.def().name() + " in " + layout.cellAt(boss.x(), boss.z()).orElseThrow()));
             for (Cell cell : layout.cells()) {
@@ -161,11 +167,9 @@ class FloorEightTest {
                     }
                 }
             }
-            Set<CellPos> bosses = plan.placements().stream().map((BossPlacement at) -> CellPos.containing(at.x(), at.z()))
-                    .collect(Collectors.toSet());
-            for (DoorPos door : SafeRoomDoorPlanner.plan(8, layout, bosses)) {
-                List<Integer> front = List.of(door.frontX(), door.y(), door.frontZ());
-                if (!reached.contains(front) || !later.contains(front)) {
+            for (DoorPos door : entrances.stream().map(Entrance::door).toList()) {
+                if (!FootWalk.reaches(layout, reached, door.frontX(), door.y(), door.frontZ())
+                        || !FootWalk.reaches(layout, later, door.frontX(), door.y(), door.frontZ())) {
                     unreached.add(where + door + " " + Math.floorMod(door.x(), 16) + " " + Math.floorMod(door.z(), 16) + " in " + layout.cellAt(door.x(), door.z()).orElseThrow().template().name());
                 }
             }

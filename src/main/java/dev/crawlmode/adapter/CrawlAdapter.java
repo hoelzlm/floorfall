@@ -45,6 +45,9 @@ import dev.crawlmode.engine.settings.CrawlSettings;
 import dev.crawlmode.engine.trade.ShopRules;
 import dev.crawlmode.hothouse.SpringLeaves;
 import dev.crawlmode.npc.NpcTypes;
+import dev.crawlmode.passage.Passages;
+import dev.crawlmode.scenery.Scenery;
+import dev.crawlmode.stairwell.StairwellGates;
 import dev.crawlmode.train.NightTrain;
 import dev.crawlmode.train.Trains;
 import java.util.Collection;
@@ -176,6 +179,9 @@ public final class CrawlAdapter {
             }
         }, CrawlAdapter::pass);
         LootBoxAdapter.register(modBus, CrawlAdapter::pass);
+        Passages.register(modBus);
+        Scenery.register(modBus);
+        StairwellGates.register(modBus);
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> TemplateFloorAdapter.deleteLeftovers(e.getServer()));
         NeoForge.EVENT_BUS.addListener((ServerStartingEvent event) -> start(event.getServer()));
         NeoForge.EVENT_BUS.addListener((ServerStoppingEvent event) -> everyoneLeaves());
@@ -344,6 +350,7 @@ public final class CrawlAdapter {
             return;
         }
         BlockPos spawn = TemplateFloorAdapter.prepareSpawn(level);
+        TemplateFloorAdapter.gateLightOf(player.level()).ifPresent(light -> Passages.arriveOutOf(player, light));
         player.teleport(new TeleportTransition(level, Vec3.atBottomCenterOf(spawn), Vec3.ZERO, 0f, 0f, TeleportTransition.DO_NOTHING));
     }
 
@@ -482,7 +489,7 @@ public final class CrawlAdapter {
     private static void onServerTick(ServerTickEvent.Post event) {
         if (engine != null) {
             apply(engine.tick());
-            TemplateFloorAdapter.tick(server, e -> apply(engine.handle(e)));
+            TemplateFloorAdapter.tick(server, e -> apply(engine.handle(e)), engine::stairwellSign);
             SafeRoomAdapter.tick(server);
             PetAdapter.tick(server, engine::pet);
             BossAdapter.tick(server, e -> apply(engine.handle(e)));

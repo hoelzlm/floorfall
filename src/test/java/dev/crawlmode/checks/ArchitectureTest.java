@@ -54,7 +54,7 @@ class ArchitectureTest {
             Map.entry("TemplateFloorAdapter->BossAdapter", Set.of("bossCells", "clear", "discard", "init", "isClosedGateBlock", "onCellBuilt",
                     "restore", "snapshot")),
             Map.entry("TemplateFloorAdapter->FactionMobs", Set.of("clear", "factions", "spawnAll")),
-            Map.entry("TemplateFloorAdapter->SafeRoomAdapter", Set.of("onCellBuilt", "plan")),
+            Map.entry("TemplateFloorAdapter->SafeRoomAdapter", Set.of("plan")),
             Map.entry("TemplateFloorAdapter->NpcAdapter", Set.of("spawn")),
             Map.entry("SafeRoomAdapter->NpcAdapter", Set.of("spawn")),
             Map.entry("NpcAdapter->LootBoxAdapter", Set.of("stack")));
@@ -71,7 +71,6 @@ class ArchitectureTest {
             "dev.crawlmode.adapter.TemplateFloorAdapter.STATES",
             "dev.crawlmode.adapter.LootBoxAdapter.BOXES",
             "dev.crawlmode.adapter.FactionMobs.factions",
-            "dev.crawlmode.adapter.SafeRoomAdapter.PENDING_ENTRIES",
             "dev.crawlmode.adapter.SafeRoomAdapter.DOORS",
             "dev.crawlmode.adapter.SafeRoomAdapter.ROOMS",
             "dev.crawlmode.adapter.BossAdapter.FLOORS",

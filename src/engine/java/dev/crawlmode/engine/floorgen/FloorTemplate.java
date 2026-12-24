@@ -1,6 +1,7 @@
 package dev.crawlmode.engine.floorgen;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -57,17 +58,31 @@ public final class FloorTemplate {
 
     public record Marker(int x, int y, int z) {}
 
+    public record Opening(Marker at, String sealed, String open) {}
+
     public record Dweller(Marker at, String entity) {}
 
-    private record Shell(int height, int depth, String walls, boolean turns, Track track) {
+    private record Descent(Side front, boolean atTheHead, double board, Map<Character, String> opened, Map<Character, List<String>> mixes) {
+        private Descent turned() {
+            Map<Character, String> blocks = new HashMap<>();
+            opened.forEach((symbol, block) -> blocks.put(symbol, QuarterTurn.of(block)));
+            Map<Character, List<String>> kinds = new HashMap<>();
+            mixes.forEach((symbol, mix) -> kinds.put(symbol, mix.stream().map(QuarterTurn::of).toList()));
+            return new Descent(front.clockwise(), atTheHead, board, blocks, kinds);
+        }
+    }
+
+    private record Shell(int height, int depth, String walls, boolean turns, Track track, Descent descent) {
         private Shell turned() {
-            return new Shell(height, depth, walls, false, track == null ? null : track.turned());
+            return new Shell(height, depth, walls, false, track == null ? null : track.turned(), descent.turned());
         }
     }
 
     private static final char TIDE = '~';
     private static final String RESERVED = ".newsk" + TIDE;
     private static final char SEAL = '%';
+    private static final char LANDING = 'X';
+    private static final char FIRST_ADDED = '\uE000';
     private static final String VILLAGE_WALLS = "###";
     private static final String AIR = "minecraft:air";
 
@@ -79,13 +94,13 @@ public final class FloorTemplate {
     private final Map<Character, String> dwellers;
     private final Map<Character, String> palette;
     private final char[][][] grid;
-    private final Marker marker;
+    private final List<Marker> landing;
     private final List<Marker> seals;
     private final Map<Furniture, List<Marker>> furniture;
     private final Optional<FloorTemplate> otherScene;
 
     private FloorTemplate(String name, Role role, Shell shell, Map<Character, String> palette, Map<Character, String> dwellers,
-            char[][][] grid, Marker marker, List<Marker> seals, Map<Furniture, List<Marker>> furniture, Optional<FloorTemplate> otherScene) {
+            char[][][] grid, List<Marker> landing, List<Marker> seals, Map<Furniture, List<Marker>> furniture, Optional<FloorTemplate> otherScene) {
         this.otherScene = otherScene;
         this.shell = shell;
         this.name = name;
@@ -95,7 +110,7 @@ public final class FloorTemplate {
         this.dwellers = dwellers;
         this.palette = palette;
         this.grid = grid;
-        this.marker = marker;
+        this.landing = landing;
         this.seals = seals;
         this.furniture = furniture;
     }
@@ -190,12 +205,77 @@ public final class FloorTemplate {
         palette.forEach((symbol, block) -> blocks.put(symbol, QuarterTurn.of(block)));
         Map<Furniture, List<Marker>> places = new EnumMap<>(Furniture.class);
         furniture.forEach((kind, found) -> places.put(kind, QuarterTurn.of(found)));
-        return new FloorTemplate(name, role, shell.turned(), Map.copyOf(blocks), dwellers, QuarterTurn.of(grid), marker, seals, Map.copyOf(places),
-                otherScene.map(FloorTemplate::turned));
+        return new FloorTemplate(name, role, shell.turned(), Map.copyOf(blocks), dwellers, QuarterTurn.of(grid), QuarterTurn.of(landing), QuarterTurn.of(seals),
+                Map.copyOf(places), otherScene.map(FloorTemplate::turned));
+    }
+
+    FloorTemplate facing(Side side) {
+        FloorTemplate facing = this;
+        while (facing.front() != side) {
+            facing = facing.turned();
+        }
+        return facing;
+    }
+
+    public Side front() {
+        return shell.descent().front();
+    }
+
+    public boolean standsAtTheHead() {
+        return shell.descent().atTheHead();
+    }
+
+    public double boardHeight() {
+        return shell.descent().board();
     }
 
     public Optional<Marker> stairwellMarker() {
-        return Optional.ofNullable(marker);
+        int lowest = landing.stream().mapToInt(Marker::y).min().orElse(0);
+        List<Marker> ground = landing.stream().filter(at -> at.y() == lowest).toList();
+        return ground.isEmpty() ? Optional.empty() : Optional.of(ground.get(ground.size() / 2));
+    }
+
+    public boolean isLanding(int x, int y, int z) {
+        return landing.contains(new Marker(x, y, z));
+    }
+
+    public GateBox gateBox() {
+        return GateBox.around(seals, front());
+    }
+
+    public List<Opening> openings() {
+        List<Opening> openings = new ArrayList<>();
+        seals.forEach(at -> openings.add(new Opening(at, palette.get(SEAL), AIR)));
+        for (int y = -depth(); y < height; y++) {
+            for (int z = 0; z < SIZE; z++) {
+                for (int x = 0; x < SIZE; x++) {
+                    char c = symbolAt(x, y, z);
+                    if (shell.descent().opened().containsKey(c)) {
+                        openings.add(new Opening(new Marker(x, y, z), palette.get(c), shell.descent().opened().get(c)));
+                    }
+                }
+            }
+        }
+        return List.copyOf(openings);
+    }
+
+    FloorTemplate with(Map<Marker, String> additions) {
+        char[][][] changed = new char[grid.length][SIZE][];
+        for (int y = 0; y < grid.length; y++) {
+            for (int z = 0; z < SIZE; z++) {
+                changed[y][z] = grid[y][z].clone();
+            }
+        }
+        Map<Character, String> blocks = new HashMap<>(palette);
+        char firstFree = (char) Math.max(FIRST_ADDED, palette.keySet().stream().mapToInt(Character::charValue).max().orElse(0) + 1);
+        Map<String, Character> symbols = new HashMap<>();
+        additions.forEach((at, block) -> {
+            char symbol = symbols.computeIfAbsent(block, added -> (char) (firstFree + symbols.size()));
+            blocks.put(symbol, block);
+            changed[at.y() + depth()][at.z()][at.x()] = symbol;
+        });
+        return new FloorTemplate(name, role, shell, Map.copyOf(blocks), dwellers, changed, landing, seals, furniture,
+                otherScene.map(other -> other.with(additions)));
     }
 
     public List<Marker> sealMarkers() {
@@ -207,7 +287,18 @@ public final class FloorTemplate {
     }
 
     public List<String> paletteBlocks() {
-        return palette.values().stream().distinct().sorted().toList();
+        return Stream.of(palette.values(), shell.descent().opened().values(), shell.descent().mixes().values().stream().flatMap(List::stream).toList())
+                .flatMap(Collection::stream).distinct().sorted().toList();
+    }
+
+    private String blockOf(char symbol, int x, int y, int z) {
+        List<String> mix = shell.descent().mixes().get(symbol);
+        return mix == null ? palette.get(symbol) : mix.get(Math.floorMod(scattered(x, y, z), mix.size()));
+    }
+
+    private static int scattered(int x, int y, int z) {
+        int mixed = (x * 374761393 + y * 668265263 + z * 1274126177) * 1103515245;
+        return mixed >>> 16;
     }
 
     public List<Marker> markers(Furniture kind) {
@@ -232,7 +323,7 @@ public final class FloorTemplate {
                 return Optional.of(new TemplateBlock(palette.get('#'), true));
             }
             default -> {
-                String id = palette.get(c);
+                String id = blockOf(c, x, y, z);
                 return AIR.equals(id) ? Optional.empty() : Optional.of(new TemplateBlock(id, false));
             }
         }
@@ -263,7 +354,11 @@ public final class FloorTemplate {
         Map<Character, String> palette = new HashMap<>();
         String[] lines = text.split("\\R");
         char[][][] grid = null;
-        Marker marker = null;
+        List<Marker> landing = new ArrayList<>();
+        boolean atTheHead = false;
+        double board = 0;
+        Map<Character, String> opened = new HashMap<>();
+        Map<Character, List<String>> mixes = new HashMap<>();
         boolean turns = false;
         Track track = null;
         List<Marker> seals = new ArrayList<>();
@@ -295,6 +390,16 @@ public final class FloorTemplate {
                     }
                     grid = new char[depth + height][SIZE][SIZE];
                 }
+                case "at-the-head" -> atTheHead = true;
+                case "board" -> board = Double.parseDouble(need(parts, 2, line)[1]);
+                case "opening" -> {
+                    need(parts, 4, line);
+                    if (parts[1].length() != 1 || RESERVED.indexOf(parts[1].charAt(0)) >= 0) {
+                        throw new FloorTemplateFormatException("Bad opening character in: " + line);
+                    }
+                    palette.put(parts[1].charAt(0), parts[2]);
+                    opened.put(parts[1].charAt(0), parts[3]);
+                }
                 case "walling" -> walls = need(parts, 2, line)[1];
                 case "dweller" -> {
                     need(parts, 3, line);
@@ -311,7 +416,9 @@ public final class FloorTemplate {
                     track = new Track(Side.EAST, Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
                 }
                 case "palette" -> {
-                    need(parts, 3, line);
+                    if (parts.length < 3) {
+                        throw new FloorTemplateFormatException("Bad line: " + line);
+                    }
                     if (parts[1].length() != 1 || RESERVED.indexOf(parts[1].charAt(0)) >= 0 && parts[1].charAt(0) != 'k') {
                         throw new FloorTemplateFormatException("Bad palette character in: " + line);
                     }
@@ -319,6 +426,9 @@ public final class FloorTemplate {
                         throw new FloorTemplateFormatException("Reserved palette character in: " + line);
                     }
                     palette.put(parts[1].charAt(0), parts[2]);
+                    if (parts.length > 3) {
+                        mixes.put(parts[1].charAt(0), List.of(parts).subList(2, parts.length));
+                    }
                 }
                 case "scene" -> {
                     if (grid == null || opening != null || role != Role.ROOM) {
@@ -361,11 +471,10 @@ public final class FloorTemplate {
                                     seals.add(new Marker(px, y, pz));
                                 }
                             }
-                            if (c == 'X') {
-                                if (marker != null) {
-                                    throw new FloorTemplateFormatException("More than one Stairwell marker in " + name);
+                            if (c == LANDING) {
+                                for (int y = from; y <= to; y++) {
+                                    landing.add(new Marker(px, y, pz));
                                 }
-                                marker = new Marker(x, from, z);
                             }
                         }
                     }
@@ -395,10 +504,10 @@ public final class FloorTemplate {
                 throw new FloorTemplateFormatException("The walls of " + name + " use '" + material + "' with no palette entry");
             }
         }
-        if (role == Role.STAIRWELL_ROOM && marker == null) {
+        if (role == Role.STAIRWELL_ROOM && landing.isEmpty()) {
             throw new FloorTemplateFormatException("Stairwell room " + name + " has no X marker");
         }
-        if (role != Role.STAIRWELL_ROOM && marker != null) {
+        if (role != Role.STAIRWELL_ROOM && !landing.isEmpty()) {
             throw new FloorTemplateFormatException("Only stairwell rooms may have an X marker: " + name);
         }
         if (role != Role.STAIRWELL_ROOM && !seals.isEmpty()) {
@@ -425,15 +534,15 @@ public final class FloorTemplate {
                 throw new FloorTemplateFormatException(name + " needs " + required + " " + kind + " marker(s), found " + found);
             }
         }
-        Shell shell = new Shell(height, depth, walls, turns, track);
+        Descent descent = new Descent(Side.SOUTH, atTheHead, board, Map.copyOf(opened), Map.copyOf(mixes));
+        Shell shell = new Shell(height, depth, walls, turns, track, descent);
+        FloorTemplate last = new FloorTemplate(name, role, shell, Map.copyOf(palette), Map.copyOf(dwellers), grid,
+                List.copyOf(landing), List.copyOf(seals), Map.copyOf(furniture), Optional.empty());
         if (opening == null) {
-            return new FloorTemplate(name, role, shell, Map.copyOf(palette), Map.copyOf(dwellers), grid, marker, List.copyOf(seals),
-                    Map.copyOf(furniture), Optional.empty());
+            return last;
         }
-        FloorTemplate other = new FloorTemplate(name, role, shell, Map.copyOf(palette), Map.copyOf(dwellers), grid, marker, List.copyOf(seals),
-                Map.copyOf(furniture), Optional.empty());
-        FloorTemplate changing = new FloorTemplate(name, role, shell, Map.copyOf(palette), Map.copyOf(dwellers), opening, marker,
-                List.copyOf(seals), Map.copyOf(furniture), Optional.of(other));
+        FloorTemplate changing = new FloorTemplate(name, role, shell, Map.copyOf(palette), Map.copyOf(dwellers), opening,
+                List.copyOf(landing), List.copyOf(seals), Map.copyOf(furniture), Optional.of(last));
         for (Marker at : changing.changing()) {
             if (at.y() < 1 || Math.min(at.x(), at.z()) < 1 || Math.max(at.x(), at.z()) > SIZE - 2) {
                 throw new FloorTemplateFormatException("The ground and the outer walls of " + name + " must stay when its scene changes");

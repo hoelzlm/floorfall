@@ -13,15 +13,23 @@ final class FootWalk {
 
     static Set<List<Integer>> fromSpawn(FloorLayout layout) {
         SpawnPoint spawn = layout.spawn();
-        return from(layout, spawn.x(), spawn.y(), spawn.z(), DROP);
+        return from(layout, spawn.x(), spawn.y(), spawn.z(), DROP, true);
     }
 
     static Set<List<Integer>> fromStartArea(FloorLayout layout) {
+        return fromStartArea(layout, true);
+    }
+
+    static Set<List<Integer>> fromStartAreaPastClosedGates(FloorLayout layout) {
+        return fromStartArea(layout, false);
+    }
+
+    private static Set<List<Integer>> fromStartArea(FloorLayout layout, boolean opened) {
         SpawnPoint spawn = layout.spawn();
         for (int z = 1; z < 15; z++) {
             for (int x = 1; x < 15; x++) {
-                if (standable(layout, x, spawn.y(), z)) {
-                    return from(layout, x, spawn.y(), z, DROP);
+                if (standable(layout, x, spawn.y(), z, opened)) {
+                    return from(layout, x, spawn.y(), z, DROP, opened);
                 }
             }
         }
@@ -29,10 +37,15 @@ final class FootWalk {
     }
 
     static Set<List<Integer>> from(FloorLayout layout, List<Integer> start, int drop) {
-        return from(layout, start.get(0), start.get(1), start.get(2), drop);
+        return from(layout, start.get(0), start.get(1), start.get(2), drop, true);
     }
 
-    private static Set<List<Integer>> from(FloorLayout layout, int startX, int startY, int startZ, int drop) {
+    static boolean reaches(FloorLayout layout, Set<List<Integer>> reached, int x, int y, int z) {
+        return reached.contains(List.of(x, y, z)) || layout.blockAt(x, y, z).filter(block -> block.blockId().contains("doormat")).isPresent()
+                && List.of(List.of(x + 1, y, z), List.of(x - 1, y, z), List.of(x, y, z + 1), List.of(x, y, z - 1)).stream().anyMatch(reached::contains);
+    }
+
+    private static Set<List<Integer>> from(FloorLayout layout, int startX, int startY, int startZ, int drop, boolean opened) {
         ArrayDeque<int[]> todo = new ArrayDeque<>();
         Set<List<Integer>> seen = new HashSet<>();
         todo.push(new int[] {startX, startY, startZ});
@@ -47,9 +60,9 @@ final class FootWalk {
                     int x = p[0] + d[0];
                     int y = p[1] + dy;
                     int z = p[2] + d[1];
-                    boolean headroom = dy < 1 || open(layout, p[0], p[1] + 2, p[2]);
-                    if (headroom && standable(layout, x, y, z)
-                            && (dy >= 0 || open(layout, x, p[1], z) && open(layout, x, p[1] + 1, z))) {
+                    boolean headroom = dy < 1 || open(layout, p[0], p[1] + 2, p[2], opened);
+                    if (headroom && standable(layout, x, y, z, opened)
+                            && (dy >= 0 || open(layout, x, p[1], z, opened) && open(layout, x, p[1] + 1, z, opened))) {
                         todo.push(new int[] {x, y, z});
                     }
                 }
@@ -58,17 +71,15 @@ final class FootWalk {
         return seen;
     }
 
-    private static boolean standable(FloorLayout layout, int x, int y, int z) {
-        return open(layout, x, y, z) && open(layout, x, y + 1, z) && layout.blockAt(x, y - 1, z).isPresent();
+    private static boolean standable(FloorLayout layout, int x, int y, int z, boolean opened) {
+        return open(layout, x, y, z, opened) && open(layout, x, y + 1, z, opened) && layout.blockAt(x, y - 1, z).isPresent();
     }
 
-    private static boolean open(FloorLayout layout, int x, int y, int z) {
+    private static boolean open(FloorLayout layout, int x, int y, int z, boolean opened) {
         Optional<TemplateBlock> b = layout.blockAt(x, y, z);
         if (b.isEmpty()) {
             return true;
         }
-        CellPos cell = new CellPos(Math.floorDiv(x, 16), Math.floorDiv(z, 16));
-        return layout.cell(cell).map(c -> c.template().isSeal(Math.floorMod(x, 16), y - FloorLayout.FLOOR_Y, Math.floorMod(z, 16)))
-                .orElse(false) || b.get().blockId().endsWith("_stairs");
+        return layout.isStairwellGate(x, y, z) ? opened : b.get().blockId().contains("_stairs");
     }
 }
