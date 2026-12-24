@@ -158,6 +158,40 @@ class SafeRoomDoorPlannerTest {
     }
 
     @Test
+    void noWaterReachesAStairwellOrASafeRoomFront() {
+        for (FloorSpec spec : FloorSpec.ALL) {
+            for (long seed = 0; seed < 25; seed++) {
+                assertDry(spec, seed);
+            }
+        }
+    }
+
+    private static void assertDry(FloorSpec spec, long seed) {
+        Floor f = floor(spec, seed);
+        FloorLayout layout = f.layout();
+        String where = "floor " + spec.floor() + " seed " + seed + " ";
+        for (Stairwell well : layout.stairwells()) {
+            for (int x = -1; x <= FloorTemplate.SIZE; x++) {
+                for (int z = -1; z <= FloorTemplate.SIZE; z++) {
+                    for (int y = FloorLayout.FLOOR_Y - 8; y < FloorLayout.FLOOR_Y + 12; y++) {
+                        assertFalse(layout.isWet(well.cell().originX() + x, y, well.cell().originZ() + z), where + well);
+                    }
+                }
+            }
+        }
+        for (Entrance entrance : f.entrances()) {
+            DoorPos door = entrance.door();
+            for (int side = -entrance.front().half() - 1; side <= entrance.front().half() + 1; side++) {
+                for (int out = -1; out <= 2; out++) {
+                    for (int y = door.y() - 1; y < door.y() + 4; y++) {
+                        assertFalse(layout.isWet(door.sideX(side) + out * door.facing().dx(), y, door.sideZ(side) + out * door.facing().dz()), where + door);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     void twoFrontsInOneRoomBothKeepTheirBlocks() {
         FloorSpec spec = FloorSpec.forFloor(1).orElseThrow();
         FloorLayout layout = floor(spec, 0).layout();

@@ -1,7 +1,6 @@
 package dev.crawlmode.engine.floorgen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.DoorPos;
@@ -122,32 +121,6 @@ class FloorFiveTest {
             SpawnPoint spawn = layout.spawn();
             assertTrue(layout.isVillage(spawn.x(), spawn.z()));
             assertTrue(!layout.isWet(spawn.x(), spawn.y() - 1, spawn.z()) && !layout.isWet(spawn.x(), spawn.y(), spawn.z()));
-        }
-    }
-
-    @Test
-    void noWaterReachesAStairwellOrASafeRoomFront() {
-        for (long seed = 0; seed < SEEDS; seed++) {
-            FloorLayout layout = FloorLayout.generate(seed, LIBRARY, SPEC);
-            for (Stairwell well : layout.stairwells()) {
-                for (int x = -1; x <= FloorTemplate.SIZE; x++) {
-                    for (int z = -1; z <= FloorTemplate.SIZE; z++) {
-                        for (int y = FloorLayout.FLOOR_Y - 8; y < FloorLayout.FLOOR_Y + 12; y++) {
-                            assertFalse(layout.isWet(well.cell().originX() + x, y, well.cell().originZ() + z), "seed " + seed + " " + well);
-                        }
-                    }
-                }
-            }
-            for (Entrance entrance : SafeRoomDoorPlanner.plan(5, layout, Set.of())) {
-                DoorPos door = entrance.door();
-                for (int side = -entrance.front().half() - 1; side <= entrance.front().half() + 1; side++) {
-                    for (int out = -1; out <= 2; out++) {
-                        for (int y = door.y() - 1; y < door.y() + 4; y++) {
-                            assertFalse(layout.isWet(door.sideX(side) + out * door.facing().dx(), y, door.sideZ(side) + out * door.facing().dz()), "seed " + seed + " " + door);
-                        }
-                    }
-                }
-            }
         }
     }
 
