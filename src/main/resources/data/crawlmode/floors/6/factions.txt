@@ -9,13 +9,13 @@ ability hothouse_pollen shoot cooldown=60 windup=14 range=3-20 damage=11 speed=0
 
 # The Damp Order grows back in the shade.
 ability hothouse_puff jet cooldown=90 windup=14 active=16 range=0-3.2 damage=5 particle=minecraft:spore_blossom_air sound=minecraft:entity.puffer_fish.blow_out
-ability hothouse_second_growth hatch cooldown=60 windup=60 after=110 into=hothouse_second_novice particle=minecraft:warped_spore sound=minecraft:block.fungus.break
+ability hothouse_second_growth hatch cooldown=60 windup=60 after=110 into=hothouse_second_novice particle=minecraft:white_smoke sound=minecraft:block.fungus.break
 offshoot hothouse_second_novice entity=crawlmode:hothouse_damp_novice name="Damp Novice" health=30 damage=7 ability=hothouse_puff
 offshoot hothouse_novice_stub entity=crawlmode:hothouse_novice_stub name="Novice Stub" health=10 damage=1 ability=hothouse_second_growth
 ability hothouse_low_cap hothouse_shelter cooldown=150 windup=12 active=60 range=0-5 particle=minecraft:dust_plume sound=minecraft:item.armor.equip_turtle
 ability hothouse_belly_bump slam cooldown=80 windup=20 range=0-3 damage=15 radius=3.4 particle=minecraft:poof sound=minecraft:entity.puffer_fish.blow_out
 ability hothouse_lifeline hothouse_thread cooldown=120 windup=18 active=160 radius=12 effect=minecraft:resistance:3:12 look=hothouse_spore particle=minecraft:glow sound=minecraft:block.beacon.power_select
-ability hothouse_fairy_ring erupt cooldown=80 windup=18 active=24 range=2-16 damage=11 radius=1.9 particle=minecraft:warped_spore sound=minecraft:block.fungus.place
+ability hothouse_fairy_ring erupt cooldown=80 windup=18 active=24 range=2-16 damage=11 radius=1.9 particle=minecraft:white_smoke sound=minecraft:block.fungus.place
 
 # The Keepers of the Glass work together on one victim.
 ability hothouse_latch_on hothouse_latch cooldown=110 windup=14 active=90 range=0-7 damage=5 speed=0.6 lasts=72 particle=minecraft:crit sound=minecraft:entity.silverfish.ambient
@@ -47,7 +47,7 @@ ability hothouse_prize_nectar puddle cooldown=110 windup=20 range=3-16 damage=4 
 offshoot hothouse_cutting entity=crawlmode:hothouse_snapling name="Fresh Cutting" health=36 damage=6 ability=hothouse_jaws
 
 ability hothouse_deep_breath hothouse_inhale cooldown=220 windup=24 active=56 damage=30 radius=5 particle=minecraft:cloud sound=minecraft:entity.breeze.inhale
-ability hothouse_damp_ring erupt cooldown=60 windup=20 active=24 range=0-16 damage=17 radius=2.3 particle=minecraft:warped_spore sound=minecraft:block.fungus.place
+ability hothouse_damp_ring erupt cooldown=60 windup=20 active=24 range=0-16 damage=17 radius=2.3 particle=minecraft:white_smoke sound=minecraft:block.fungus.place
 ability hothouse_damp_toll ripple cooldown=110 windup=24 active=34 range=0-10 damage=17 radius=11 particle=minecraft:glow sound=minecraft:block.bell.use
 ability hothouse_damp_blessing jet cooldown=80 windup=20 active=24 range=0-6 damage=7 particle=minecraft:spore_blossom_air sound=minecraft:entity.puffer_fish.blow_out
 offshoot hothouse_altar_boy entity=crawlmode:hothouse_damp_novice name="Altar Mushroom" health=34 damage=7 ability=hothouse_puff

@@ -39,8 +39,8 @@ final class GardenActs {
     private static final double LATCH_REACH = 0.35;
     private static final double HIGHEST_HOP = 1.2;
     private static final int HOP_TICKS = 12;
-    private static final double ON_THE_BACK = 0.45;
-    private static final double UP_THE_BACK = 0.55;
+    private static final double ON_THE_BACK = 0.75;
+    private static final double UP_THE_BACK = 0.4;
     private static final int STUNNED_TICKS = 50;
     private static final int BLADE_PARTICLES = 14;
 
