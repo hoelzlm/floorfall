@@ -41,7 +41,7 @@ The final ten minutes of a **Floor Timer**, the only time a **Stairwell** can be
 _Avoid_: Grace period, open period
 
 **Stairwell**:
-An unguarded exit of a **Floor** that leads down to the next **Floor**, built as a recognisable old stone stairway going down. Its place is unknown until a **Crawler** finds it by exploring, with **Stairwell Aids**, or by chance, but once seen it is plain to recognise and needs no digging. A **Floor** has several.
+An unguarded exit of a **Floor** that leads down to the next **Floor**, built as a wide stairway that goes down between two walls to a tall gate, one shape on every **Floor** in the material of that **Floor**. While it is sealed the gate is shut, its lamps are red and a board counts down to the **Descent Window**; then the gate opens, the lamps turn green and light falls out of the way down. Its place is unknown until a **Crawler** finds it by exploring, with **Stairwell Aids**, or by chance, but once seen it is plain to recognise and needs no digging. A **Floor** has several.
 _Avoid_: Portal, stairs, exit
 
 **Faction**:
@@ -238,12 +238,16 @@ _Avoid_: Opening animation, reveal
 An enchantment that exists only in the **Crawl**, found on gear from **Loot Boxes** and never offered by an enchanting table. A plain sentence under its name on the item says what it does; some exclude each other.
 _Avoid_: Perk, affix, custom enchant
 
+**Style**:
+What a **Floor** says about the look of its **Stairwells** and **Safe Room Doors**: their blocks, the picture of the gate and the colour of the light behind it. The shapes are shared by all **Floors**.
+_Avoid_: Theme, skin
+
 **Safe Room**:
 A **Crawler**'s own private refuge, the same one across every **Floor** of the **Crawl**, furnished as a cosy old farmhouse with no view of the outside, holding their stored items, a food supply (a refilling pot plus a starter pantry stocked once on first entry) and the only place **Loot Boxes** can be opened. Nothing can hurt a **Crawler** inside, but the **Floor Timer** keeps running and a collapse of the **Floor** they entered from still kills them. A light regeneration soothes them while inside.
 _Avoid_: Lobby, hub, bunker
 
 **Safe Room Door**:
-A visible entrance to the **Safe Room** found on a **Floor**, at least four per **Floor**, looking like a small farmhouse door in a wooden frame. Every door leads to the same **Safe Room** of the **Crawler** using it, and leaving returns them to the door they came through.
+A visible entrance to the **Safe Room** found on a **Floor**, at least four per **Floor**, looking like the front of a small farmhouse built against the wall: a lit window on each side, a red and white awning, a lantern and the sign of the house. It is the same promise on every **Floor**, with some of its material from there. The way back out of the **Safe Room** looks the same. Every door leads to the same **Safe Room** of the **Crawler** using it, and leaving returns them to the door they came through.
 _Avoid_: Portal, entrance
 
 **Floor Map**:
