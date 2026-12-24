@@ -92,7 +92,7 @@ public final class VillageRuinsLayout {
             }
             Set<Side> sides = open.getOrDefault(pos, EnumSet.noneOf(Side.class));
             cells.put(pos, new Cell(pos, area, Collections.unmodifiableSet(EnumSet.copyOf(
-                    sides.isEmpty() ? EnumSet.noneOf(Side.class) : sides)), t));
+                    sides.isEmpty() ? EnumSet.noneOf(Side.class) : sides)), t.lyingAlong(sides)));
         }
         return FloorLayout.assemble(areas, cells, wells, gates);
     }
