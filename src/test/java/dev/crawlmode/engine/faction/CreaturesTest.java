@@ -124,7 +124,7 @@ class CreaturesTest {
     @Test
     void everyPuddleHasATexture() {
         List<Ability> puddles = Factions.shipped().abilities().stream()
-                .filter(ability -> ability.kind() == AbilityKind.PUDDLE).toList();
+                .filter(ability -> ability.kind() == AbilityKind.PUDDLE || ability.kind() == AbilityKind.HOTHOUSE_NECTAR).toList();
         assertFalse(puddles.isEmpty());
         for (Ability puddle : puddles) {
             assertNotNull(CreaturesTest.class.getResource("/assets/crawlmode/textures/entity/puddle/" + puddle.look() + ".png"), puddle.id());

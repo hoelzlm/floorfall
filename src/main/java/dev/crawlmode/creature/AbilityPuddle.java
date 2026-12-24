@@ -3,6 +3,7 @@ package dev.crawlmode.creature;
 import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.AbilityKind;
 import java.util.List;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -13,6 +14,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
@@ -88,10 +90,26 @@ public final class AbilityPuddle extends Entity {
         } else if (tickCount % BITES_EVERY == 0) {
             AbilityStrikes.particles(level, ability, position().add(0, 0.1, 0), 5, radius() / 2, 0.02);
             AABB pool = new AABB(position(), position()).inflate(radius(), 0, radius()).expandTowards(0, DEPTH, 0);
+            if (ability.kind() == AbilityKind.HOTHOUSE_NECTAR) {
+                feed(level, pool);
+            }
             for (LivingEntity victim : AbilityStrikes.foesIn(level, owner, pool)) {
                 if (victim.position().subtract(position()).horizontalDistance() <= radius()) {
+                    if (ability.kind() == AbilityKind.HOTHOUSE_NECTAR) {
+                        AbilityStrikes.applyEffects(owner, victim, ability);
+                        continue;
+                    }
                     AbilityStrikes.hurt(level, owner, victim, damageSources().indirectMagic(this, owner), ability, ability.damage());
                 }
+            }
+        }
+    }
+
+    private void feed(ServerLevel level, AABB pool) {
+        for (Mob ally : level.getEntitiesOfClass(Mob.class, pool, ally -> ally.isAlive() && Allegiance.sameFaction(owner, ally))) {
+            if (ally.getHealth() < ally.getMaxHealth()) {
+                ally.heal((float) ability.damage());
+                level.sendParticles(ParticleTypes.HEART, ally.getX(), ally.getY() + ally.getBbHeight(), ally.getZ(), 1, 0.2, 0.1, 0.2, 0);
             }
         }
     }

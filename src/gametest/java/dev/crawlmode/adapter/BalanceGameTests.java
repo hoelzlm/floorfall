@@ -169,13 +169,30 @@ final class BalanceGameTests {
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = MAX_TICKS)
-    static void fightsAreAsHardAsIntended(GameTestHelper helper) {
+    static void theFirstFloorsAreAsHardAsIntended(GameTestHelper helper) {
+        fightThrough(helper, 1, 3);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = MAX_TICKS)
+    static void theMiddleFloorsAreAsHardAsIntended(GameTestHelper helper) {
+        fightThrough(helper, 4, 6);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = MAX_TICKS)
+    static void theLastFloorsAreAsHardAsIntended(GameTestHelper helper) {
+        fightThrough(helper, 7, FloorSpec.ALL.size());
+    }
+
+    private static void fightThrough(GameTestHelper helper, int from, int to) {
         Card card = new Card(helper);
         List<Runnable> judges = new ArrayList<>();
-        for (FloorSpec spec : FloorSpec.ALL) {
-            if (ONLY_FLOOR != 0 && ONLY_FLOOR != spec.floor()) {
-                continue;
-            }
+        List<FloorSpec> wanted = FloorSpec.ALL.stream().filter(spec -> spec.floor() >= from && spec.floor() <= to)
+                .filter(spec -> ONLY_FLOOR == 0 || ONLY_FLOOR == spec.floor()).toList();
+        if (wanted.isEmpty()) {
+            helper.succeed();
+            return;
+        }
+        for (FloorSpec spec : wanted) {
             SparringGear gear = SparringGear.arriving(spec);
             SparringGear better = SparringGear.later(spec);
             for (Faction faction : FactionMobs.factions().forFloor(spec.floor())) {

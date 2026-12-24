@@ -1,6 +1,7 @@
 package dev.crawlmode.magic;
 
 import dev.crawlmode.combat.Monsters;
+import dev.crawlmode.combat.PointBlank;
 import dev.crawlmode.combat.Show;
 import dev.crawlmode.engine.magic.SpellDef;
 import dev.crawlmode.engine.magic.SpellStrength;
@@ -75,6 +76,12 @@ public final class StrayThought extends ThrowableProjectile {
 
     @Override
     public void tick() {
+        if (level() instanceof ServerLevel) {
+            PointBlank.hit(this, this::canHitEntity).ifPresent(this::hitTargetOrDeflectSelf);
+        }
+        if (isRemoved()) {
+            return;
+        }
         super.tick();
         if (level() instanceof ServerLevel level && !isRemoved()) {
             if (tickCount > life || thinker == null || thinker.isRemoved() || thinker.level() != level || thinker.isSpectator()) {

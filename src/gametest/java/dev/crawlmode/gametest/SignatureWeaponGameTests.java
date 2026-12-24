@@ -1,15 +1,51 @@
 package dev.crawlmode.gametest;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.phys.Vec3;
 
 final class SignatureWeaponGameTests {
+    private static final int SHOTS = 32;
+    private static final double SHOT_STEP = 0.04;
+    private static final int FLIGHT_TICKS = 7;
     private static final float DOWN_AT_A_MONSTER = 15;
 
     private SignatureWeaponGameTests() {}
+
+    @CrawlGameTest(maxTicks = 600)
+    static void aShotHitsFromEveryDistance(GameTestHelper helper) {
+        ArmsBench.wall(helper);
+        ServerPlayer crawler = ArmsBench.crawlerHolding(helper, "compound_interest");
+        ArmsBench.turn(crawler, crawler.getYRot(), 0);
+        Mob monster = ArmsBench.tough(ArmsBench.monster(helper, 5, 4));
+        Vec3 nearest = monster.position();
+        List<Float> losses = new ArrayList<>();
+        GameTestSequence shots = helper.startSequence();
+        for (int i = 0; i < SHOTS; i++) {
+            Vec3 stand = nearest.add(i * SHOT_STEP, 0, 0);
+            shots.thenExecute(() -> {
+                monster.snapTo(stand);
+                monster.setDeltaMovement(Vec3.ZERO);
+                monster.setHealth(monster.getMaxHealth());
+                monster.damageCooldownTime = 0;
+                crawler.getCooldowns().removeCooldown(crawler.getCooldowns().getCooldownGroup(crawler.getMainHandItem()));
+                ArmsBench.use(crawler);
+            }).thenExecuteAfter(FLIGHT_TICKS, () -> {
+                losses.add(ArmsBench.lost(monster));
+                helper.getLevel().getEntitiesOfClass(Projectile.class, helper.getBounds().inflate(2)).forEach(Projectile::discard);
+            });
+        }
+        shots.thenExecute(() -> {
+            helper.assertTrue(losses.getFirst() > 0, "the first shot missed");
+            helper.assertTrue(losses.stream().distinct().count() == 1, "not every shot hit at once: " + losses);
+        }).thenSucceed();
+    }
 
     @CrawlGameTest
     static void bellringerSlamsEveryMonsterAroundAndThenCoolsDown(GameTestHelper helper) {
