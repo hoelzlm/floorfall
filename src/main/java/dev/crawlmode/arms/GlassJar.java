@@ -21,6 +21,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 record GlassJar(GardenAbility.Jar terms, ServerPlayer crawler, long burstsAt) {
     private static final double ROOM = 0.6;
+    private static final int FALLS_TICKS = 6;
 
     static void register() {
         NeoForge.EVENT_BUS.addListener((EntityTickEvent.Post event) -> {
@@ -47,7 +48,7 @@ record GlassJar(GardenAbility.Jar terms, ServerPlayer crawler, long burstsAt) {
         monster.setData(Arms.GLASS_JAR, jar);
         hold(monster, crawler, ticks);
         monster.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, GardenAbility.Jar.WEAKNESS_LEVEL - 1), crawler);
-        GroundMark.jar(level, monster.position(), monster.getBbWidth() / 2 + ROOM, ticks);
+        GroundMark.jar(level, monster.position(), monster.getBbWidth() / 2 + ROOM, monster.getBbHeight() + ROOM, FALLS_TICKS, ticks);
         Show.sound(monster, SoundEvents.GLASS_PLACE, 1.2F, 0.7F);
         Show.sound(monster, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 0.6F);
     }

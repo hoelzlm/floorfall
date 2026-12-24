@@ -22,6 +22,8 @@ public final class GroundMark extends Entity {
     private static final EntityDataAccessor<Float> LENGTH = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> TURN = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.FLOAT);
 
+    public static final float JAR_PROPORTION = 1.15F;
+
     public GroundMark(EntityType<? extends GroundMark> type, Level level) {
         super(type, level);
         noPhysics = true;
@@ -35,8 +37,18 @@ public final class GroundMark extends Entity {
         return mark;
     }
 
-    public static void jar(ServerLevel level, Vec3 centre, double radius, int ticks) {
-        circle(level, Form.JAR, centre, radius, ticks);
+    static void jar(ServerLevel level, Vec3 centre, double radius, int falls, int ticks) {
+        jar(level, centre, radius, radius * JAR_PROPORTION, falls, ticks);
+    }
+
+    public static void jar(ServerLevel level, Vec3 centre, double radius, double height, int falls, int ticks) {
+        GroundMark mark = circle(level, Form.JAR, centre, radius, ticks);
+        mark.getEntityData().set(LENGTH, (float) height);
+        mark.getEntityData().set(TURN, (float) falls / ticks);
+    }
+
+    public float landsAt() {
+        return getEntityData().get(TURN);
     }
 
     static GroundMark lane(ServerLevel level, Lane lane, double y, int ticks) {

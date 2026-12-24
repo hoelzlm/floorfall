@@ -1,5 +1,6 @@
 package dev.crawlmode.creature;
 
+import dev.crawlmode.CrawlMode;
 import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.AbilityKind;
 import dev.crawlmode.engine.faction.Leap;
@@ -12,16 +13,22 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 final class GardenActs {
+    private static final ResourceKey<DamageType> CLINGING =
+            ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "clinging"));
     private static final double JAWS_ARC = 0.3;
     private static final int CHEWS_EVERY = 12;
     private static final int CHEWS = 2;
@@ -178,7 +185,11 @@ final class GardenActs {
     }
 
     private void bite(ServerLevel level, Ability ability) {
-        AbilityStrikes.hurt(level, mob, victim, level.damageSources().mobAttack(mob), ability, ability.damage());
+        bite(level, ability, level.damageSources().mobAttack(mob));
+    }
+
+    private void bite(ServerLevel level, Ability ability, DamageSource source) {
+        AbilityStrikes.hurt(level, mob, victim, source, ability, ability.damage());
         AbilityStrikes.particles(level, ability, victim.getBoundingBox().getCenter(), 8, 0.25, 0.05);
     }
 
@@ -331,7 +342,7 @@ final class GardenActs {
         mob.setDeltaMovement(Vec3.ZERO);
         mob.resetFallDistance();
         if (cling.bites()) {
-            bite(level, ability);
+            bite(level, ability, level.damageSources().source(CLINGING, mob));
         }
     }
 

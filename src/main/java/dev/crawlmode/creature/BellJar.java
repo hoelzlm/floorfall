@@ -32,7 +32,8 @@ final class BellJar extends Signature {
         }
         if (tick == locks) {
             mob.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 2, 0.5F);
-            GroundMark.circle(level, GroundMark.Form.JAR, place, ability.radius(), ability.windup() - locks + HELD_UNDER_GLASS_TICKS);
+            int falls = ability.windup() - locks;
+            GroundMark.jar(level, place, ability.radius(), falls, falls + HELD_UNDER_GLASS_TICKS);
         }
     }
 

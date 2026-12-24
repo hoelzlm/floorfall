@@ -42,7 +42,7 @@ final class GardenArms {
         double seen = Targets.untilBlocked(crawler, from, from.add(ahead.scale(length))).distanceTo(from);
         BlockParticleOption roots = new BlockParticleOption(ParticleTypes.DUST_PILLAR, Blocks.MANGROVE_ROOTS.defaultBlockState());
         for (double along = 1; along < seen; along += ROOT_STEP) {
-            Show.puff(level, roots, crawler.position().add(ahead.scale(along)).add(0, ABOVE_GROUND, 0), 8, 0.2, 0.05);
+            Show.puff(level, roots, crawler.position().add(ahead.scale(along)).add(0, ABOVE_GROUND, 0), 14, 0.2, 0.05);
         }
         Show.sound(crawler, SoundEvents.ROOTED_DIRT_BREAK, 1.5F, 0.6F);
         Show.sound(crawler, SoundEvents.EVOKER_FANGS_ATTACK, 0.8F, 0.7F);

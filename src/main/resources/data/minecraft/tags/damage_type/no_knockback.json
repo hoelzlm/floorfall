@@ -5,6 +5,7 @@
     "crawlmode:spell",
     "crawlmode:calling",
     "crawlmode:breath",
-    "crawlmode:outfit"
+    "crawlmode:outfit",
+    "crawlmode:clinging"
   ]
 }

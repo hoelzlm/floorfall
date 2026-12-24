@@ -201,6 +201,22 @@ public class CrawlCreature extends Monster {
         getEntityData().set(ACT, NO_ACT);
     }
 
+    private boolean clings() {
+        return !isWindingUp() && act().filter(AbilityKind.HOTHOUSE_LATCH::equals).isPresent();
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !clings() && super.isPushable();
+    }
+
+    @Override
+    protected void doPush(Entity entity) {
+        if (!clings()) {
+            super.doPush(entity);
+        }
+    }
+
     public Optional<AbilityKind> act() {
         int act = getEntityData().get(ACT);
         return act == NO_ACT ? Optional.empty() : Optional.of(AbilityKind.values()[(act - 1) / 2]);

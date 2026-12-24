@@ -11,6 +11,7 @@ import net.minecraft.world.phys.Vec3;
 final class DeepBreath extends Signature {
     private static final double GROUND_DRAG = 0.546;
     private static final double AIR_DRAG = 0.91;
+    private static final double FALL_DRAG = 0.98;
     private static final double BLOWN = 1.4;
     private static final int GASPS_EVERY = 10;
     private static final double DRAWN_FROM = 7;
@@ -49,7 +50,7 @@ final class DeepBreath extends Signature {
                 Vec3 before = victim.getKnownMovement();
                 Vec3 pull = way.normalize().scale(Breath.pull(way.length()));
                 Vec3 kept = before.multiply(1, 0, 1).scale(victim.onGround() ? GROUND_DRAG : AIR_DRAG);
-                victim.setDeltaMovement(kept.add(pull).add(0, victim.onGround() ? 0 : before.y, 0));
+                victim.setDeltaMovement(kept.add(pull).add(0, victim.onGround() ? 0 : before.y * FALL_DRAG - victim.getGravity(), 0));
                 victim.syncVelocity = true;
             }
         }

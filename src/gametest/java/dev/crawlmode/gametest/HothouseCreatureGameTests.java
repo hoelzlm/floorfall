@@ -305,6 +305,25 @@ final class HothouseCreatureGameTests {
     }
 
     @CrawlGameTest(maxTicks = PATIENCE)
+    static void theBitesOfALatchbugDoNotPushItsVictimAbout(GameTestHelper helper) {
+        ServerPlayer crawler = crawler(helper);
+        CrawlCreature bug = onlyAbilities(spawn(helper, KEEPERS, Rank.GRUNT, 5, 4));
+        float[] before = new float[1];
+        double[] pushed = new double[1];
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(rides(bug, crawler), "it holds on to nobody"))
+                .thenIdle(6)
+                .thenExecute(() -> {
+                    before[0] = crawler.getHealth();
+                    crawler.setDeltaMovement(Vec3.ZERO);
+                })
+                .thenExecuteFor(25, () -> pushed[0] = Math.max(pushed[0], crawler.getDeltaMovement().horizontalDistance()))
+                .thenExecute(() -> {
+                    helper.assertTrue(crawler.getHealth() < before[0], "it does not bite");
+                    helper.assertTrue(pushed[0] < 0.05, "pushed by a bite in the back: " + pushed[0]);
+                }).thenSucceed();
+    }
+
+    @CrawlGameTest(maxTicks = PATIENCE)
     static void waterTakesALatchbugOff(GameTestHelper helper) {
         ServerPlayer crawler = crawler(helper);
         keepAlive(helper, crawler);
