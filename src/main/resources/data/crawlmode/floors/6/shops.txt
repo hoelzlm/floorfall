@@ -11,7 +11,7 @@ stock madam_pica item=crawlmode:overdue_notice price=1050 left=1
 stock uncle_gullet item=minecraft:cooked_beef count=8 price=40 left=4
 stock uncle_gullet item=minecraft:arrow count=32 price=48 left=4
 stock uncle_gullet item=crawlmode:doorstep_surprise count=3 price=139 left=3
-stock uncle_gullet item=crawlmode:chimney_bomb count=3 price=90 left=3
+stock uncle_gullet item=crawlmode:commercial_break_tome price=620 left=1
 stock uncle_gullet aid=seekers_draught price=478 left=1
 stock uncle_gullet item=minecraft:diamond_boots price=597 left=1 enchant=crawlmode:exit_strategy:2 enchant=minecraft:protection:3
 stock uncle_gullet item=crawlmode:long_goodbye price=1035 left=1

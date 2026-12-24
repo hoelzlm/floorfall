@@ -154,6 +154,10 @@ _Avoid_: Level (that is the Crawler's), spell level
 All **Spells** a **Crawler** knows, with their **Spell Ranks** and cooldowns, and which one is chosen. It is no item.
 _Avoid_: Spell list, tome
 
+**Spell Wheel**:
+All **Spells** a **Crawler** knows in rings around the middle of the screen, for as long as the key for the next Spell is held. Letting go chooses the Spell pointed at, a click casts it at once.
+_Avoid_: Spell menu, radial menu
+
 **Spell Tome**:
 A book from a **Loot Box** that teaches the **Spell** on its cover and is used up. To a **Crawler** who knows the Spell it counts as practice towards the next **Spell Rank**.
 _Avoid_: Scroll, **Spellbook** (that is what a **Crawler** knows)

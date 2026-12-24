@@ -19,12 +19,16 @@ record Mesh(PoseStack.Pose pose, VertexConsumer buffer) {
     }
 
     void textured(int colour, Corner... corners) {
+        lit(colour, LightCoordsUtil.FULL_BRIGHT, corners);
+    }
+
+    void lit(int colour, int light, Corner... corners) {
         for (Corner corner : corners) {
             buffer.addVertex(pose, (float) corner.at.x, (float) corner.at.y, (float) corner.at.z)
                     .setColor(colour)
                     .setUv(corner.u, corner.v)
                     .setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(LightCoordsUtil.FULL_BRIGHT)
+                    .setLight(light)
                     .setNormal(pose, 0, 1, 0);
         }
     }

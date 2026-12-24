@@ -56,6 +56,30 @@ public final class Spells {
                 LanternMoth.follow(level, caster, spell.colour(), strength.powerTicks(), strength.radius());
                 yield true;
             }
+            case BEAM -> StrikeSpells.tellALongStory(level, caster, spell, strength);
+            case OVERDRAFT -> StrikeSpells.overdraw(level, caster, spell, strength);
+            case SWEEP -> StrikeSpells.closeUp(level, caster, spell, strength);
+            case OVATION -> StrikeSpells.workTheCrowd(level, caster, spell, strength);
+            case GUST -> StrikeSpells.showOut(level, caster, spell, strength);
+            case BOUNCE -> StrayThought.think(level, caster, spell, strength);
+            case TURRET -> PlacedSpells.rentACritic(level, caster, spell, strength);
+            case RUNE -> PlacedSpells.writeFinePrint(level, caster, spell, strength);
+            case GUM -> PlacedSpells.spitOutGum(level, caster, spell, strength);
+            case DECOY -> PlacedSpells.putUpAColleague(level, caster, spell, strength);
+            case MARK -> HexSpells.openTheSeason(level, caster, spell, strength);
+            case PAUSE -> HexSpells.takeABreak(level, caster, spell, strength);
+            case CRITTER -> HexSpells.changeCareer(level, caster, spell, strength);
+            case TURN -> HexSpells.takeOver(level, caster, spell, strength);
+            case LINK -> HexSpells.bookAGroup(level, caster, spell, strength);
+            case PLAGUE -> HexSpells.cough(level, caster, spell, strength);
+            case LIFT -> HexSpells.pitchAnElevator(level, caster, spell, strength);
+            case SWAP -> HexSpells.changeChairs(level, caster, spell, strength);
+            case MIRROR -> WardSpells.refuseRefunds(level, caster, spell, strength);
+            case PADDING -> WardSpells.wrap(level, caster, spell, strength);
+            case VEIL -> WardSpells.cutAway(level, caster, spell, strength);
+            case REBOUND -> WardSpells.stretch(level, caster, spell, strength);
+            case ORBIT -> WardSpells.fileCuts(level, caster, spell, strength);
+            case CLEANSE -> WardSpells.clearTheRecord(level, caster, spell, strength);
         };
         if (tookHold) {
             SpellShow.gesture(level, caster, spell.colour());
@@ -170,9 +194,9 @@ public final class Spells {
         return Optional.empty();
     }
 
-    private static boolean fits(ServerLevel level, ServerPlayer caster, Vec3 feet) {
-        AABB box = caster.getBoundingBox().move(feet.subtract(caster.position()));
-        return level.noCollision(caster, box) && level.getWorldBorder().isWithinBounds(box);
+    static boolean fits(ServerLevel level, LivingEntity body, Vec3 feet) {
+        AABB box = body.getBoundingBox().move(feet.subtract(body.position())).deflate(1e-4);
+        return level.noCollision(body, box) && level.getWorldBorder().isWithinBounds(box);
     }
 
     private static boolean frighten(ServerLevel level, ServerPlayer caster, int colour, SpellStrength strength) {

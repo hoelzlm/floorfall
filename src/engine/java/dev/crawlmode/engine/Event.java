@@ -87,6 +87,8 @@ public sealed interface Event {
 
     record SpellsCycled(UUID crawler, int steps) implements Event {}
 
+    record SpellChosen(UUID crawler, String spell) implements Event {}
+
     record SpellResolved(UUID crawler, String spell, boolean tookHold) implements Event {}
 
     record KillSeen(UUID crawler, KillStyle style, double healthShare) implements Event {}

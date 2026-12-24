@@ -134,3 +134,20 @@ radiant gear crawlmode:red_rescue weight=1 count=5
 radiant gear crawlmode:blue_refill weight=1 count=5
 radiant gear crawlmode:stunt_double_chestplate weight=2 enchant=minecraft:protection:3
 radiant gear crawlmode:stunt_double_leggings weight=2 enchant=minecraft:protection:3
+
+# More Spell Tomes, one block for all tiers. The others join on the Floor whose loot.txt names them.
+copper gear crawlmode:fine_print_tome weight=1
+copper gear crawlmode:exit_interview_tome weight=1
+copper gear crawlmode:stray_thought_tome weight=1
+copper gear crawlmode:overdraft_tome weight=1
+copper gear crawlmode:rubber_band_tome weight=1
+silver gear crawlmode:fine_print_tome weight=1
+silver gear crawlmode:stray_thought_tome weight=1
+silver gear crawlmode:open_season_tome weight=1
+silver gear crawlmode:chewing_gum_tome weight=1
+silver gear crawlmode:bubble_wrap_tome weight=1
+gold gear crawlmode:long_story_tome weight=1
+gold gear crawlmode:cardboard_colleague_tome weight=1
+gold gear crawlmode:open_season_tome weight=1
+radiant gear crawlmode:long_story_tome weight=1
+radiant gear crawlmode:cardboard_colleague_tome weight=1

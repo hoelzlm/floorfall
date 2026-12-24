@@ -58,8 +58,10 @@ final class SpellTomeItem extends Item {
         SpellStrength strength = spell.strength(1, 0);
         lines.accept(Component.translatable("spell.crawlmode.power." + spell.shape().unit().key(), number(strength.power()))
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
-        lines.accept(Component.translatable("spell.crawlmode.price", spell.cost(1),
-                number(spell.cooldownTicks(1) / (double) Clock.TICKS_PER_SECOND)).withStyle(ChatFormatting.BLUE));
+        String cooldown = number(spell.cooldownTicks(1) / (double) Clock.TICKS_PER_SECOND);
+        lines.accept((strength.health() > 0
+                ? Component.translatable("spell.crawlmode.price.health", spell.cost(1), number(strength.health()), cooldown)
+                : Component.translatable("spell.crawlmode.price", spell.cost(1), cooldown)).withStyle(ChatFormatting.BLUE));
     }
 
     private static String number(double value) {

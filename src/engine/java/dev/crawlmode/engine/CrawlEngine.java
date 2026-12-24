@@ -7,6 +7,7 @@ import dev.crawlmode.engine.arms.ArmourSet;
 import dev.crawlmode.engine.arms.Rescues;
 import dev.crawlmode.engine.audience.Audience;
 import dev.crawlmode.engine.audience.AudienceRules;
+import dev.crawlmode.engine.audience.AudienceView;
 import dev.crawlmode.engine.audience.Stage;
 import dev.crawlmode.engine.calling.CallingRules;
 import dev.crawlmode.engine.calling.Callings;
@@ -16,6 +17,7 @@ import dev.crawlmode.engine.feat.FeatLog;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.handbook.HandbookPage;
+import dev.crawlmode.engine.magic.Circumstances;
 import dev.crawlmode.engine.magic.SpellRules;
 import dev.crawlmode.engine.magic.Spellcasting;
 import dev.crawlmode.engine.map.DotKind;
@@ -288,9 +290,13 @@ public final class CrawlEngine {
             }
             case Event.SpellTomeRead read -> spellcasting().map(s -> s.readTome(read.crawler(), read.spell())).orElse(List.of());
             case Event.SpellCastAsked asked -> spellcasting()
-                    .map(s -> s.cast(asked.crawler(), isInSafeRoom(asked.crawler()), clock.nowTicks())).orElse(List.of());
+                    .map(s -> s.cast(asked.crawler(), circumstancesOf(asked.crawler()), clock.nowTicks())).orElse(List.of());
             case Event.SpellsCycled cycled -> {
                 spellcasting().ifPresent(s -> s.cycle(cycled.crawler(), cycled.steps()));
+                yield List.of();
+            }
+            case Event.SpellChosen chosen -> {
+                spellcasting().ifPresent(s -> s.choose(chosen.crawler(), chosen.spell()));
                 yield List.of();
             }
             case Event.SpellResolved resolved -> spellcasting()
@@ -497,6 +503,11 @@ public final class CrawlEngine {
 
     public boolean isChoosingCalling(UUID crawler) {
         return callings().map(c -> c.isChoosing(crawler)).orElse(false);
+    }
+
+    private Circumstances circumstancesOf(UUID crawler) {
+        return new Circumstances(isInSafeRoom(crawler), isChoosingCalling(crawler),
+                audience().flatMap(a -> a.view(crawler)).map(AudienceView::viewers).orElse(0L));
     }
 
     public Map<String, Integer> spellCasts(UUID crawler) {
