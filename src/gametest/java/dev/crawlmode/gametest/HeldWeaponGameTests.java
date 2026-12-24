@@ -48,6 +48,16 @@ final class HeldWeaponGameTests {
     }
 
     @CrawlGameTest
+    static void leavingWithAHeldWeaponStillCostsTheCooldown(GameTestHelper helper) {
+        ServerPlayer crawler = ArmsBench.crawlerHolding(helper, "personal_space");
+        ArmsBench.use(crawler);
+        helper.startSequence().thenIdle(RAISED).thenExecute(() -> {
+            ServerPlayer back = MockCrawlers.rejoin(helper, crawler);
+            helper.assertTrue(back.getCooldowns().isOnCooldown(ArmsBench.stack("personal_space")), "the cooldown is gone");
+        }).thenSucceed();
+    }
+
+    @CrawlGameTest
     static void talkToTheHandTurnsAHitAgainstItsOwner(GameTestHelper helper) {
         ServerPlayer crawler = ArmsBench.crawlerHolding(helper, "talk_to_the_hand");
         Mob monster = ArmsBench.tough(ArmsBench.monster(helper, 4, 4));

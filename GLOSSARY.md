@@ -271,8 +271,20 @@ What a beaten **Pet** does for a minute: it shuts its lid, stays where it is, ca
 _Avoid_: Death, respawn, faint
 
 **Signature Weapon**:
-A weapon that exists only in the **Crawl**, found in **Loot Boxes**, with its own look and one ability on use that then cools down. Its ability strikes monsters only.
+A weapon that exists only in the **Crawl**, found in **Loot Boxes** or left by a **Boss** as its **Trophy**, with its own look and one ability on use that then cools down. Its ability strikes monsters only.
 _Avoid_: Artifact, unique, legendary
+
+**Held Weapon**:
+A **Signature Weapon** whose ability works as long as the use key is held down, up to a limit. Its cooldown starts when it is let go.
+_Avoid_: Channelled weapon
+
+**Mark**:
+What **Cause** leaves on a monster for a few seconds and **Effect** makes burst.
+_Avoid_: Debuff, tag
+
+**Role**:
+The part The Understudy plays, taken from the rank of the monster it killed last: the extra (**Grunt**), the heavy (**Elite**), the medic (**Shaman**) or the lead (**Boss**).
+_Avoid_: Form, mode
 
 **Explosive**:
 A thrown item spent on use that hurts monsters and its thrower. It never hurts another **Crawler** and never breaks a block.

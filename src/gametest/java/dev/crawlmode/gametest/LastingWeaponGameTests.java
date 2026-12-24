@@ -1,5 +1,6 @@
 package dev.crawlmode.gametest;
 
+import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.faction.Rank;
 import java.util.List;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -60,10 +61,10 @@ final class LastingWeaponGameTests {
         helper.succeed();
     }
 
-    private static ServerPlayer understudyAfterKilling(GameTestHelper helper, Rank rank) {
+    private static ServerPlayer understudyAfterKilling(GameTestHelper helper, String tag) {
         ServerPlayer crawler = crawler(helper, "understudy");
         Mob idol = ArmsBench.monster(helper, 4, 4);
-        idol.addTag(rank.tag());
+        idol.addTag(tag);
         idol.hurtServer(crawler.level(), crawler.damageSources().playerAttack(crawler), 500);
         helper.assertTrue(idol.isDeadOrDying(), "the monster lives");
         idol.discard();
@@ -79,7 +80,7 @@ final class LastingWeaponGameTests {
         helper.assertTrue(asAnExtra > 0, "an extra does nothing");
         first.discard();
         extra.discard();
-        ServerPlayer crawler = understudyAfterKilling(helper, Rank.ELITE);
+        ServerPlayer crawler = understudyAfterKilling(helper, Rank.ELITE.tag());
         Mob second = toughMonster(helper, 4, 4);
         ArmsBench.use(crawler);
         helper.assertTrue(ArmsBench.lost(second) > 2 * asAnExtra, "extra " + asAnExtra + ", heavy " + ArmsBench.lost(second));
@@ -88,13 +89,22 @@ final class LastingWeaponGameTests {
 
     @CrawlGameTest
     static void theUnderstudyHealsLikeTheShamanItKilled(GameTestHelper helper) {
-        ServerPlayer crawler = understudyAfterKilling(helper, Rank.SHAMAN);
+        ServerPlayer crawler = understudyAfterKilling(helper, Rank.SHAMAN.tag());
         ServerPlayer companion = ArmsBench.companion(helper, 3.5, 5.5);
         crawler.setHealth(10);
         companion.setHealth(10);
         ArmsBench.use(crawler);
         helper.assertValueEqual(crawler.getHealth(), 16.0F, "own health");
         helper.assertValueEqual(companion.getHealth(), 16.0F, "health of the companion");
+        helper.succeed();
+    }
+
+    @CrawlGameTest
+    static void theUnderstudyLeadsAfterItKilledABoss(GameTestHelper helper) {
+        ServerPlayer crawler = understudyAfterKilling(helper, Rank.MOB_TAG + Bosses.RANK_KEY);
+        List<Mob> around = List.of(toughMonster(helper, 4, 4), toughMonster(helper, 1, 7));
+        ArmsBench.use(crawler);
+        ArmsBench.assertHurt(helper, around);
         helper.succeed();
     }
 

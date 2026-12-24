@@ -22,10 +22,6 @@ final class LastingCooldowns {
         crawler.getPersistentData().put(TAG, until);
     }
 
-    static void forget(ServerPlayer crawler, ItemStack stack) {
-        remember(crawler, stack, 0);
-    }
-
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer crawler) {
             CompoundTag until = crawler.getPersistentData().getCompoundOrEmpty(TAG);

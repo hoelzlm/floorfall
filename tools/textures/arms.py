@@ -223,6 +223,12 @@ def ups_and_downs(s):
     s.line("paper", 1.1, (16.6, 9), (17.4, 5), (14.6, 4.2))
 
 
+def ups_and_downs_out(s):
+    s.disc("paper", 12, 15, 3.4)
+    s.hole(12, 15, 2)
+    s.line("paper", 1.1, (12, 12), (12, 7), (13, 2))
+
+
 def cutting_remark(s):
     s.rect("leather", 5.4, 13, 8.4, 20)
     s.disc("gold", 6.9, 19.6, 1.7)
@@ -381,6 +387,7 @@ ITEMS = {
     "stage_left": (stage_left, (0.95, 0.92), ()),
     "trading_places": (trading_places, (0.95, 0.86), ()),
     "ups_and_downs": (ups_and_downs, False, ()),
+    "ups_and_downs_out": (ups_and_downs_out, False, ()),
     "cutting_remark": (cutting_remark, False, ()),
     "red_tape": (red_tape, False, ()),
     "borrowed_time": (borrowed_time, (0.8, 0.82), ()),

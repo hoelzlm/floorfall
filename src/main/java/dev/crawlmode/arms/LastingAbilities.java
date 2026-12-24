@@ -178,9 +178,9 @@ final class LastingAbilities {
                 mob.getNavigation().stop();
             }
         }
-        Vec3 stage = Targets.middle(crawler);
-        Show.puff(level, ParticleTypes.LARGE_SMOKE, stage, 40, 0.4, 0.03);
-        Show.puff(level, ParticleTypes.POOF, stage, 20, 0.4, 0.05);
+        Vec3 stage = crawler.position().add(0, 0.2, 0);
+        Show.puff(level, ParticleTypes.LARGE_SMOKE, stage, 25, 0.4, 0.01);
+        Show.puff(level, ParticleTypes.POOF, stage, 12, 0.4, 0.02);
         Show.sound(crawler, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1.0F, 1.2F);
         return true;
     }

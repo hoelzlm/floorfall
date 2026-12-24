@@ -1,6 +1,14 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "crawlmode:item/ups_and_downs"
+    "type": "minecraft:condition",
+    "property": "minecraft:using_item",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "crawlmode:item/ups_and_downs_out"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "crawlmode:item/ups_and_downs"
+    }
   }
 }

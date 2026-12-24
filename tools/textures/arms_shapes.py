@@ -22,15 +22,19 @@ SKINS = {
     "lampcore": Skin("#fffdf0", "plain"), "ember": Skin("#ff8a2a", "plain"), "lacquer": Skin("#b3202e", "metal", 0.7),
     "black": Skin("#26222e", "metal", 0.8), "glass": Skin("#9fd4e8", "metal", 0.6), "sign": Skin("#d8342f", "plain"),
 }
+APART = 0.04
+BLOCKING_TURN = (-102.25, 13.365, 78.05)
+BLOCKING_MOVE = (-0.14142136, 0.08, 0.14142136)
+RAISED = {"door_policy": ([0, 0, 0], [-11, 5, 0], 0.5), "talk_to_the_hand": ([-8, 0, 0], [-9, 4, -2], 0.45)}
 SHINING = ("lamp", "lampcore", "ember")
 GRIP_FORWARD = {
-    "thirdperson_righthand": ([0, -90, 10], [0, 4, 1], 0.72), "firstperson_righthand": ([0, -90, -20], [1.1, 4.4, 1.1], 0.62),
+    "thirdperson_righthand": ([0, -90, 10], [0, 4, 1], 0.72), "firstperson_righthand": ([0, -90, 8], [1.6, 3.6, -1], 0.42),
 }
 AIMED = {
-    "thirdperson_righthand": ([0, -90, 6], [0, 4.5, 1], 0.75), "firstperson_righthand": ([0, -90, -76], [1.6, 3.4, -1.5], 0.62),
+    "thirdperson_righthand": ([0, -90, 6], [0, 4.5, 1], 0.75), "firstperson_righthand": ([0, -90, 72], [1.4, 4.2, -3], 0.45),
 }
 SHIELD = {
-    "thirdperson_righthand": ([0, 90, -84], [4, 1, 1.5], 0.8), "firstperson_righthand": ([0, -8, 0], [-1.5, 2.6, 0.5], 0.62),
+    "thirdperson_righthand": ([0, 90, 96], [4, 1, 1.5], 0.8), "firstperson_righthand": ([0, -8, 0], [-0.5, 2, 0], 0.42),
 }
 
 
@@ -40,8 +44,9 @@ def octagon(skin, y0, y1, half, x=8, z=8):
     out = []
     for turn in (0, 45):
         spin = ("y", turn, (x, y0, z))
-        out.append((skin, (x - half, y0, z - side), (x + half, y1, z + side), spin))
-        out.append((skin, (x - side, y0, z - half), (x + side, y1, z + half), spin))
+        for wide, deep in ((half, side), (side, half)):
+            apart = APART * len(out)
+            out.append((skin, (x - wide, y0 + apart, z - deep), (x + wide, y1 - apart, z + deep), spin))
     return out
 
 
@@ -84,11 +89,8 @@ def rain_check():
     boxes = [("steel", (7.4, -3, 7.4), (8.6, 24, 8.6)), ("wood", (6.9, -6, 6.9), (9.1, 1, 9.1)), ("wood", (9.1, -8, 6.9), (13, -6, 9.1)),
              ("wood", (6.9, -8, 6.9), (9.1, -6, 9.1)), ("wood", (11, -6, 6.9), (13, -4, 9.1)), ("gold", (7, 24, 7), (9, 27, 9))]
     for half, y, height in ((10, 15.5, 1.6), (8.2, 17.1, 2), (5.8, 19.1, 2), (3, 21.1, 2)):
-        side = half * math.tan(math.pi / 8)
-        for turn, skin in ((0, "canopy"), (45, "canopy_light")):
-            spin = ("y", turn, (8, y, 8))
-            boxes.append((skin, (8 - half, y, 8 - side), (8 + half, y + height, 8 + side), spin))
-            boxes.append((skin, (8 - side, y, 8 - half), (8 + side, y + height, 8 + half), spin))
+        ring = octagon("canopy", y, y + height, half)
+        boxes += ring[:2] + [("canopy_light", *box[1:]) for box in ring[2:]]
     return boxes
 
 
@@ -138,15 +140,15 @@ def talk_to_the_hand():
 
 LONG = {"gui": ([15, -20, -45], [-1.2, -1.2, 0], 0.52), "fixed": ([0, 180, 45], [0, 0, 0], 0.6)}
 WEAPONS = {
-    "dead_lift": (dead_lift, {**GRIP_FORWARD, "gui": ([25, 0, -45], [0, 0, 0], 0.5), "firstperson_righthand": ([0, -90, -20], [1.1, 3.4, 0.4], 0.55)}),
-    "final_verdict": (final_verdict, {**GRIP_FORWARD, "gui": ([20, -30, -40], [-2.4, -1.6, 0], 0.56)}),
+    "dead_lift": (dead_lift, {**GRIP_FORWARD, "gui": ([25, 0, -45], [0, 0, 0], 0.5), "firstperson_righthand": ([15, 0, 62], [2, 8.5, -2], 0.4)}),
+    "final_verdict": (final_verdict, {**GRIP_FORWARD, "gui": ([20, -30, -40], [-2.6, -2.2, 0], 0.52)}),
     "loose_cannon": (loose_cannon, {**AIMED, "gui": ([25, -35, -55], [-1.6, -0.8, 0], 0.55)}),
     "limelight": (limelight, {**AIMED, "gui": ([50, -35, -30], [-1.0, -0.4, 0], 0.55)}),
-    "rain_check": (rain_check, {**GRIP_FORWARD, "gui": ([-18, 20, -35], [-1.6, -1.2, 0], 0.52), "firstperson_righthand": ([0, -90, -8], [2, 2.6, 0.4], 0.55)}),
+    "rain_check": (rain_check, {**GRIP_FORWARD, "gui": ([-18, 20, -35], [-1.6, -1.2, 0], 0.52), "firstperson_righthand": ([0, -90, 12], [2.4, 3, -1.5], 0.4)}),
     "personal_space": (personal_space, {"gui": ([0, -20, -45], [0, 0, 0], 0.46), "thirdperson_righthand": ([0, -90, 4], [0, 3, 1], 1.05),
-                                        "firstperson_righthand": ([0, -90, -62], [1.1, 3.2, -3], 0.8)}),
-    "power_chord": (power_chord, {**GRIP_FORWARD, "gui": ([10, 20, -45], [-1.6, -1.4, 0], 0.56)}),
-    "door_policy": (door_policy, {**SHIELD, "gui": ([12, -28, 0], [0, -0.5, 0], 0.5)}),
+                                        "firstperson_righthand": ([0, -90, 66], [1.4, 3.6, -3], 0.6)}),
+    "power_chord": (power_chord, {**GRIP_FORWARD, "gui": ([10, 20, -45], [-2.6, -2.4, 0], 0.5)}),
+    "door_policy": (door_policy, {**SHIELD, "firstperson_righthand": ([0, -8, 0], [-0.5, 5, -1], 0.42), "gui": ([12, -28, 0], [0, -0.5, 0], 0.5)}),
     "talk_to_the_hand": (talk_to_the_hand, {**SHIELD, "gui": ([10, -25, 0], [0.4, -0.8, 0], 0.58)}),
 }
 SIDES = {"north": ("front", 0, 1), "south": ("front", 0, 1), "east": ("left", 2, 1), "west": ("left", 2, 1), "up": ("top", 0, 2), "down": ("bottom", 0, 2)}
@@ -210,7 +212,7 @@ def fitted(name, boxes, display, size):
             element["rotation"] = {"angle": angle, "axis": axis, "origin": rounded(origin)}
         elements.append(element)
     texture = f"crawlmode:item/{name}"
-    return sheet.image, {"gui_light": "side", "texture_size": [size, size], "textures": {"skin": texture, "particle": texture},
+    return sheet.image, {"gui_light": "front", "texture_size": [size, size], "textures": {"skin": texture, "particle": texture},
                          "elements": elements, "display": {key: shown(*value) for key, value in display.items()}}
 
 
@@ -221,9 +223,31 @@ def shown(rotation, translation, scale):
 def with_left_hand(display):
     out = {**LONG, "ground": ([0, 0, 0], [0, 3, 0], 0.45), "head": ([0, 180, 0], [0, 14, 5], 0.8), **display}
     for view in ("thirdperson", "firstperson"):
-        (x, y, z), (tx, ty, tz), scale = out[view + "_righthand"]
-        out[view + "_lefthand"] = ([x, -y, -z] if abs(y) == 90 else [x, -y, z], [tx, ty, tz], scale)
+        out[view + "_lefthand"] = out[view + "_righthand"]
     return out
+
+
+def turned(axis, degrees):
+    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    return {"x": [[1, 0, 0], [0, c, -s], [0, s, c]], "y": [[c, 0, s], [0, 1, 0], [-s, 0, c]], "z": [[c, -s, 0], [s, c, 0], [0, 0, 1]]}[axis]
+
+
+def times(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(len(b[0]))] for i in range(3)]
+
+
+def spun(rotation):
+    return times(times(turned("x", rotation[0]), turned("y", rotation[1])), turned("z", rotation[2]))
+
+
+def raised(rotation, translation, scale):
+    """The display that ends up as asked although the game lays every blocking item flat in first person."""
+    back = [list(row) for row in zip(*spun(BLOCKING_TURN))]
+    turn = times(back, spun(rotation))
+    moved = times(back, [[t - 16 * b] for t, b in zip(translation, BLOCKING_MOVE)])
+    y = math.asin(max(-1, min(1, turn[0][2])))
+    x, z = math.atan2(-turn[1][2], turn[2][2]), math.atan2(-turn[0][1], turn[0][0])
+    return shown([round(math.degrees(v), 3) for v in (x, y, z)], [round(v[0], 3) for v in moved], scale)
 
 
 def write(path, content):
@@ -237,7 +261,14 @@ def main():
         image, body = model(name, shape(), with_left_hand(display))
         save(image, f"item/{name}")
         write(f"models/item/{name}.json", body)
-        write(f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"crawlmode:item/{name}"}})
+        look = {"type": "minecraft:model", "model": f"crawlmode:item/{name}"}
+        if name in RAISED:
+            up = raised(*RAISED[name])
+            write(f"models/item/{name}_raised.json", {"parent": f"crawlmode:item/{name}",
+                                                      "display": {"firstperson_righthand": up, "firstperson_lefthand": up}})
+            look = {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": look,
+                    "on_true": {"type": "minecraft:model", "model": f"crawlmode:item/{name}_raised"}}
+        write(f"items/{name}.json", {"model": look})
 
 
 if __name__ == "__main__":
