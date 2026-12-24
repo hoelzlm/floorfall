@@ -87,6 +87,7 @@ class CompleteSaveTest {
             Map.entry("audience.Audience.shown", VIEW),
             Map.entry("audience.Audience.talkingPoint", ONE_CALL),
             Map.entry("audience.Audience.talkingPointWeight", ONE_CALL),
+            Map.entry("audience.Audience.reaction", ONE_CALL),
             Map.entry("audience.Audience.announced", ONE_CALL),
             Map.entry("audience.Audience.crates", "saved as part of onTheWay: the entities are gone, so the crates fall again"),
             Map.entry("boss.BossEncounter.revealed", "follows from the dead Bosses"),

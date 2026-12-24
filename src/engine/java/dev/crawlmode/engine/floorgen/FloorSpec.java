@@ -13,10 +13,11 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 public record FloorSpec(int floor, String name, int areas, int minStairwells, int maxStairwells, int fromLevel, int toLevel,
-        double experienceFactor, int coinsFactor, double audienceFactor, LootTier leastBox, boolean borrowed) {
+        double experienceFactor, int coinsFactor, double audienceFactor, LootTier leastBox, boolean borrowed, boolean house) {
     public static final long SEED_STRIDE = 0x9E3779B97F4A7C15L;
     static final String FOLDER = "/data/crawlmode/floors/";
     private static final String BORROWED = "borrowed";
+    private static final String HOUSE = "house";
     private static final Map<String, Integer> FIELDS = Map.of("name", 1, "areas", 1, "stairwells", 2, "levels", 2,
             "experience", 1, "coins", 1, "audience", 1, "least-box", 1);
 
@@ -35,7 +36,7 @@ public record FloorSpec(int floor, String name, int areas, int minStairwells, in
         Map<String, Fields> given = new HashMap<>();
         Set<String> marks = new HashSet<>();
         file.forEachLine(line -> {
-            if (line.equals(BORROWED)) {
+            if (line.equals(BORROWED) || line.equals(HOUSE)) {
                 marks.add(line);
                 return;
             }
@@ -51,7 +52,7 @@ public record FloorSpec(int floor, String name, int areas, int minStairwells, in
         Fields levels = given.get("levels");
         return new FloorSpec(floor, given.get("name").text(0), given.get("areas").whole(0), stairwells.whole(0), stairwells.whole(1),
                 levels.whole(0), levels.whole(1), given.get("experience").number(0), given.get("coins").whole(0),
-                given.get("audience").number(0), given.get("least-box").tier(0), marks.contains(BORROWED));
+                given.get("audience").number(0), given.get("least-box").tier(0), marks.contains(BORROWED), marks.contains(HOUSE));
     }
 
     private record Fields(String key, List<String> values) {

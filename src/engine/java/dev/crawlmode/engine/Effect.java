@@ -7,6 +7,7 @@ import dev.crawlmode.engine.audience.SponsorGift;
 import dev.crawlmode.engine.calling.Calling;
 import dev.crawlmode.engine.calling.CallingView;
 import dev.crawlmode.engine.calling.Passive;
+import dev.crawlmode.engine.finale.Reaction;
 import dev.crawlmode.engine.handbook.HandbookPage;
 import dev.crawlmode.engine.magic.Refusal;
 import dev.crawlmode.engine.magic.SpellStrength;
@@ -150,6 +151,8 @@ public sealed interface Effect {
     record ShowAudience(UUID crawler, AudienceView view) implements Effect {}
 
     record ClearAudience(UUID crawler) implements Effect {}
+
+    record HouseReacts(UUID crawler, Reaction reaction) implements Effect {}
 
     record DropSponsorCrate(UUID crawler, SponsorGift gift, CrateLanding landing) implements Effect {}
 

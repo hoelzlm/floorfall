@@ -581,6 +581,11 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             public boolean canReceiveCrate(UUID crawler) {
                 return floorOf.containsKey(crawler) && !isInSafeRoom(crawler);
             }
+
+            @Override
+            public boolean playsToAHouse(UUID crawler) {
+                return canReceiveCrate(crawler) && FloorSpec.nearest(currentFloor(crawler)).house();
+            }
         });
         return this;
     }

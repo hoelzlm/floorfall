@@ -33,7 +33,7 @@ public final class Crawls {
         run(crawler.level().getServer().createCommandSourceStack().withEntity(crawler), "stairwell");
     }
 
-    static void visitFloor(ServerPlayer crawler, int floor) {
+    public static void visitFloor(ServerPlayer crawler, int floor) {
         run(crawler.level().getServer().createCommandSourceStack().withEntity(crawler), "crawl floor " + floor);
     }
 

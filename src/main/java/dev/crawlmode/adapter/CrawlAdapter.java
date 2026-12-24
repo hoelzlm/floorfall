@@ -43,6 +43,7 @@ import dev.crawlmode.engine.progression.ProgressionRules;
 import dev.crawlmode.engine.save.SaveFormat;
 import dev.crawlmode.engine.settings.CrawlSettings;
 import dev.crawlmode.engine.trade.ShopRules;
+import dev.crawlmode.finale.Spectators;
 import dev.crawlmode.npc.NpcTypes;
 import dev.crawlmode.train.NightTrain;
 import dev.crawlmode.train.Trains;
@@ -153,6 +154,7 @@ public final class CrawlAdapter {
             }
         });
         TrinketAdapter.register(modBus);
+        Spectators.register(modBus);
         CallingAdapter.register(modBus, new CallingHooks() {
             @Override
             public Optional<Passive> passive(UUID crawler) {
@@ -498,6 +500,14 @@ public final class CrawlAdapter {
         }
     }
 
+    private static void react(Effect.HouseReacts house) {
+        ServerPlayer player = server.getPlayerList().getPlayer(house.crawler());
+        if (player != null) {
+            TemplateFloorAdapter.layoutFor(player.level()).flatMap(layout -> layout.cellAt(player.getX(), player.getZ()))
+                    .ifPresent(cell -> Spectators.react(player, cell, house.reaction()));
+        }
+    }
+
     private static void apply(List<Effect> effects) {
         save.noticed(effects);
         for (Effect effect : effects) {
@@ -571,6 +581,7 @@ public final class CrawlAdapter {
                 case Effect.PassiveStrikes strikes -> CallingAdapter.strike(server, strikes);
                 case Effect.ShowAudience show -> AudienceAdapter.show(server, show);
                 case Effect.ClearAudience clear -> AudienceAdapter.clear(server, clear);
+                case Effect.HouseReacts house -> react(house);
                 case Effect.DropSponsorCrate drop -> dropCrate(drop);
                 case Effect.OpenSponsorCrate open -> AudienceAdapter.open(server, open);
                 case Effect.RefuseSponsorCrate refuse -> AudienceAdapter.refuse(server, refuse);

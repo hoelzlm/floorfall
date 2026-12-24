@@ -28,6 +28,8 @@ import dev.crawlmode.engine.train.Timetable;
 import dev.crawlmode.engine.train.TrainLine;
 import dev.crawlmode.engine.train.TrainLines;
 import dev.crawlmode.engine.train.TrainRun;
+import dev.crawlmode.finale.FootlightRows;
+import dev.crawlmode.finale.Spectators;
 import dev.crawlmode.npc.NpcTypes;
 import dev.crawlmode.water.Aquarium;
 import dev.crawlmode.water.Tides;
@@ -84,6 +86,7 @@ final class TemplateFloorAdapter {
         private final Set<BlockPos> placed = new HashSet<>();
         private final Tides tides;
         private List<TrainLine> trainLines = List.of();
+        private FootlightRows footlights;
         private final Fallen fallen = new Fallen();
         private boolean stairwellsOpen;
 
@@ -130,6 +133,14 @@ final class TemplateFloorAdapter {
 
         void setTrainLines(List<TrainLine> lines) {
             trainLines = lines;
+        }
+
+        Optional<FootlightRows> footlights() {
+            return Optional.ofNullable(footlights);
+        }
+
+        void setFootlights(FootlightRows rows) {
+            footlights = rows;
         }
 
         Fallen fallen() {
@@ -312,6 +323,7 @@ final class TemplateFloorAdapter {
         FLOORS.put(spec.floor(), state);
         BossAdapter.init(spec.floor(), layout, areas, seed);
         state.setTrainLines(TrainLines.through(layout.cells(), BossAdapter.bossCells(spec.floor())));
+        state.setFootlights(new FootlightRows(layout, BossAdapter.bossCells(spec.floor())));
         SafeRoomAdapter.plan(spec.floor(), SafeRoomDoorPlanner.plan(spec.floor(), layout, BossAdapter.bossCells(spec.floor())));
     }
 
@@ -374,6 +386,7 @@ final class TemplateFloorAdapter {
                 build(level, floor, pos);
             }
             floor.tides().tick(level);
+            floor.footlights().ifPresent(rows -> rows.tick(level));
         }
         events.accept(new Event.LandingsScanned(standing));
     }
@@ -417,6 +430,7 @@ final class TemplateFloorAdapter {
         }
         floor.tides().onCellBuilt(pos);
         Aquarium.stock(level, cell);
+        Spectators.seat(level, cell);
         FactionMobs.spawnAll(level, pos, SpawnPlanner.forCell(cell, floor.areas(), BossAdapter.bossCells(floor.spec().floor()),
                 FactionMobs::bodyOf, floor.seed()), floor.fallen());
         BossAdapter.onCellBuilt(level, floor.spec().floor(), cell);
