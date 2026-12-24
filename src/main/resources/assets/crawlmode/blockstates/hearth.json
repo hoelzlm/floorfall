@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "crawlmode:block/hearth_lower"
+    },
+    "half=upper": {
+      "model": "crawlmode:block/hearth_upper"
+    }
+  }
+}

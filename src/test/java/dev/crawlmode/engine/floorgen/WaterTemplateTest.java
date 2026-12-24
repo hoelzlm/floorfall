@@ -68,11 +68,11 @@ class WaterTemplateTest {
 
     @Test
     void aSafeRoomDoorNeverStandsWithWaterInFrontOfIt() {
-        DoorPos door = new DoorPos(5, 4, FloorLayout.FLOOR_Y + 1, 0, DoorFacing.SOUTH);
+        DoorPos door = new DoorPos(5, 4, FloorLayout.FLOOR_Y + 1, 1, DoorFacing.SOUTH);
 
-        assertTrue(SafeRoomDoorPlanner.candidates(5, new Wall(Set.of()), new CellPos(0, 0)).contains(door));
-        assertFalse(SafeRoomDoorPlanner.candidates(5, new Wall(Set.of(List.of(4, FloorLayout.FLOOR_Y, 1))), new CellPos(0, 0)).contains(door));
-        assertFalse(SafeRoomDoorPlanner.candidates(5, new Wall(Set.of(List.of(4, FloorLayout.FLOOR_Y + 1, -1))), new CellPos(0, 0)).contains(door));
+        assertTrue(SafeRoomDoorPlanner.candidates(5, new Wall(Set.of()), new CellPos(0, 0)).stream().anyMatch(entrance -> entrance.door().equals(door)));
+        assertFalse(SafeRoomDoorPlanner.candidates(5, new Wall(Set.of(List.of(4, FloorLayout.FLOOR_Y, 2))), new CellPos(0, 0)).stream().anyMatch(entrance -> entrance.door().equals(door)));
+        assertFalse(SafeRoomDoorPlanner.candidates(5, new Wall(Set.of(List.of(2, FloorLayout.FLOOR_Y + 1, 1))), new CellPos(0, 0)).stream().anyMatch(entrance -> entrance.door().equals(door)));
     }
 
     private record Wall(Set<List<Integer>> water) implements DoorTerrain {

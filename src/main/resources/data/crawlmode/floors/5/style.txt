@@ -1,0 +1,23 @@
+# The blocks of the Stairwells and Safe Room Doors on this Floor, see "Style" in docs/adr/0004.
+
+wall | minecraft:bricks minecraft:bricks minecraft:bricks minecraft:cut_sandstone
+base | minecraft:tuff_bricks
+floor | minecraft:prismarine_bricks minecraft:smooth_sandstone
+ceiling | minecraft:waxed_weathered_cut_copper
+beam | minecraft:waxed_oxidized_copper_chain
+pillar | minecraft:chiseled_sandstone
+lamp | minecraft:sea_lantern
+step | minecraft:prismarine_brick_stairs
+runner | minecraft:dark_prismarine_stairs
+shaft | minecraft:prismarine_bricks minecraft:prismarine minecraft:tuff_bricks
+frame | minecraft:waxed_oxidized_cut_copper minecraft:waxed_oxidized_copper
+rail | minecraft:waxed_oxidized_copper_bars
+post | minecraft:waxed_oxidized_cut_copper
+deep | minecraft:sea_lantern
+gate | sluice | rises | 5FF0D0 | tunnel
+
+house | minecraft:white_terracotta
+timber | minecraft:stripped_dark_oak_log
+footing | minecraft:cut_sandstone
+plant | minecraft:potted_blue_orchid
+lantern | minecraft:waxed_weathered_copper_lantern

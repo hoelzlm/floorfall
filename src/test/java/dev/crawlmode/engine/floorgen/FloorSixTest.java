@@ -28,7 +28,7 @@ class FloorSixTest {
     private static final Bosses BOSSES = Bosses.shipped(FACTIONS);
 
     private static List<FloorTemplate> templates() {
-        return Stream.of(LIBRARY.rooms(), LIBRARY.corridors(), LIBRARY.villages(), LIBRARY.stairwellRooms()).flatMap(List::stream).toList();
+        return Stream.of(LIBRARY.rooms(), LIBRARY.corridors(), LIBRARY.villages()).flatMap(List::stream).toList();
     }
 
     @Test

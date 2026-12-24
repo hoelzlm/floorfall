@@ -1,0 +1,23 @@
+# The blocks of the Stairwells and Safe Room Doors on this Floor, see "Style" in docs/adr/0004.
+
+wall | minecraft:calcite minecraft:calcite minecraft:calcite minecraft:white_concrete
+base | minecraft:dark_prismarine
+floor | minecraft:polished_andesite minecraft:polished_andesite minecraft:smooth_stone
+ceiling | minecraft:smooth_stone
+beam | minecraft:iron_chain
+pillar | minecraft:waxed_oxidized_cut_copper
+lamp | minecraft:pearlescent_froglight
+step | minecraft:polished_andesite_stairs
+runner | minecraft:polished_blackstone_stairs
+shaft | minecraft:dark_prismarine
+frame | minecraft:blue_concrete
+rail | minecraft:iron_bars
+post | minecraft:waxed_oxidized_cut_copper
+deep | minecraft:sea_lantern
+gate | shutter | rises | 9FE8FF | tunnel
+
+house | minecraft:white_terracotta
+timber | minecraft:stripped_dark_oak_log
+footing | minecraft:bricks
+plant | minecraft:potted_fern
+lantern | minecraft:lantern

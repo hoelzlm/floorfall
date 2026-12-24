@@ -159,7 +159,7 @@ class FloorFiveTest {
             }
             Set<CellPos> bosses = plan.placements().stream().map((BossPlacement at) -> CellPos.containing(at.x(), at.z()))
                     .collect(Collectors.toSet());
-            for (DoorPos door : SafeRoomDoorPlanner.plan(5, layout, bosses)) {
+            for (DoorPos door : SafeRoomDoorPlanner.plan(5, layout, bosses).stream().map(Entrance::door).toList()) {
                 if (!reached.contains(List.of(door.frontX(), door.y(), door.frontZ()))) {
                     unreached.add(where + door + " in " + layout.cellAt(door.x(), door.z()).orElseThrow().template().name());
                 }
