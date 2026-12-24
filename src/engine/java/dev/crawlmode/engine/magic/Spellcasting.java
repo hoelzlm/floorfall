@@ -4,6 +4,7 @@ import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.progression.Bonus;
+import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.Progression;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -32,7 +33,7 @@ public final class Spellcasting {
         }
     }
 
-    private record Pending(Practice practice, int cost) {}
+    private record Pending(Practice practice, int mana, double health) {}
 
     private static final class Studies {
         private final List<Practice> known = new ArrayList<>();
@@ -142,15 +143,19 @@ public final class Spellcasting {
             return refused(crawler, Refusal.COOLING_DOWN);
         }
         int cost = practice.spell.cost(practice.rank);
-        if (!progression.spendMana(crawler, cost)) {
+        int mana = Math.min(cost, manaOf(crawler));
+        boolean donates = mana < cost;
+        if (donates && (practice.spell.shape().givesHealthBack() || !around.donation().covers(cost - mana))
+                || !progression.spendMana(crawler, mana)) {
             return refused(crawler, Refusal.NOT_ENOUGH_MANA);
         }
         practice.readyAt = now + practice.spell.cooldownTicks(practice.rank);
-        studies.pending = new Pending(practice, cost);
+        studies.pending = new Pending(practice, mana, around.donation().priceOf(cost - mana));
         studies.changed = true;
         double applause = practice.spell.shape().isForTheCrowd() ? SpellEffects.applause(around.viewers()) : 1;
+        double blood = donates ? 1 + around.donation().stronger() : 1;
         return List.of(new Effect.CastSpell(crawler, practice.spell.id(),
-                practice.spell.strength(practice.rank, (1 + progression.bonus(crawler, Bonus.SPELL_POWER)) * applause - 1)));
+                practice.spell.strength(practice.rank, (1 + progression.bonus(crawler, Bonus.SPELL_POWER)) * applause * blood - 1)));
     }
 
     public List<Effect> resolve(UUID crawler, String spell, boolean tookHold) {
@@ -162,18 +167,27 @@ public final class Spellcasting {
         studies.pending = null;
         if (tookHold) {
             cast.practice().casts++;
-            return practise(crawler, studies, cast.practice(), 1);
+            List<Effect> effects = new ArrayList<>(practise(crawler, studies, cast.practice(), 1));
+            if (cast.health() > 0) {
+                effects.add(new Effect.PayInBlood(crawler, cast.health()));
+            }
+            return effects;
         }
-        progression.restoreMana(crawler, cast.cost());
+        progression.restoreMana(crawler, cast.mana());
         cast.practice().readyAt = 0;
         studies.changed = true;
         return refused(crawler, Refusal.NOTHING_TO_DO);
     }
 
-    public void readyAll(UUID crawler) {
+    private int manaOf(UUID crawler) {
+        return progression.sheet(crawler).map(CharacterSheet::mana).orElse(0);
+    }
+
+    public void hasten(UUID crawler, double share, long now) {
         Studies studies = byCrawler.get(crawler);
         if (studies != null) {
-            studies.known.forEach(practice -> practice.readyAt = 0);
+            studies.known.stream().filter(practice -> practice.readyAt > now)
+                    .forEach(practice -> practice.readyAt -= Math.round(share * (practice.readyAt - now)));
             studies.changed = true;
         }
     }

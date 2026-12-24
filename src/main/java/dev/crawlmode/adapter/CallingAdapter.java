@@ -20,11 +20,11 @@ final class CallingAdapter {
     private CallingAdapter() {}
 
     static void register(IEventBus modBus, CallingHooks hooks, Consumer<Event> sink) {
-        Passives.register(hooks);
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(CrawlMode.PROTOCOL_VERSION)
                 .playToClient(CallingPayload.TYPE, CallingPayload.CODEC)
                 .playToServer(ChooseCallingPayload.TYPE, ChooseCallingPayload.CODEC, (payload, context) -> context.enqueueWork(
                         () -> sink.accept(new Event.CallingChosen(context.player().getUUID(), payload.calling())))));
+        Passives.register(hooks);
     }
 
     static CallingRules rules() {
@@ -50,7 +50,11 @@ final class CallingAdapter {
         withCrawler(server, begins.crawler(), player -> Passives.begin(player, begins.calling()));
     }
 
+    static void grow(MinecraftServer server, Effect.CallingGrows grows) {
+        withCrawler(server, grows.crawler(), player -> Passives.begin(player, grows.calling()));
+    }
+
     static void strike(MinecraftServer server, Effect.PassiveStrikes strikes) {
-        withCrawler(server, strikes.crawler(), player -> Passives.strike(player, strikes.calling()));
+        withCrawler(server, strikes.crawler(), player -> Passives.strike(player, strikes.calling(), strikes.passive()));
     }
 }

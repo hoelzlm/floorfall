@@ -9,6 +9,8 @@ import java.util.Set;
 final class Footage {
     private final Map<Deed, Integer> counts = new EnumMap<>(Deed.class);
     private final Set<Room> rooms = new HashSet<>();
+    private final Set<String> weapons = new HashSet<>();
+    private long lastKill = Long.MIN_VALUE;
     private boolean nearlyDied;
     private long nearlyDiedAt;
 
@@ -24,6 +26,16 @@ final class Footage {
 
     boolean isNewRoom(int floor, CellPos cell) {
         return rooms.add(new Room(floor, cell));
+    }
+
+    boolean isNewWeapon(String weapon) {
+        return weapons.add(weapon);
+    }
+
+    boolean isSecondKill(long now, int ticksApart) {
+        boolean second = lastKill != Long.MIN_VALUE && now - lastKill <= ticksApart;
+        lastKill = now;
+        return second;
     }
 
     boolean isNewCloseCall(long now, int ticksApart) {

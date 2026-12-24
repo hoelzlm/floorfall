@@ -19,6 +19,7 @@ import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.handbook.HandbookPage;
 import dev.crawlmode.engine.magic.Circumstances;
+import dev.crawlmode.engine.magic.Donation;
 import dev.crawlmode.engine.magic.SpellRules;
 import dev.crawlmode.engine.magic.Spellcasting;
 import dev.crawlmode.engine.map.DotKind;
@@ -174,6 +175,7 @@ public final class CrawlEngine {
     }
 
     private List<Effect> withUpdates(List<Effect> effects) {
+        callings().ifPresent(c -> c.film(effects));
         List<Effect> all = new ArrayList<>(updated(effects));
         List<Effect> rewards = rewardsFor(all);
         while (!rewards.isEmpty()) {
@@ -295,7 +297,7 @@ public final class CrawlEngine {
             }
             case Event.SpellTomeRead read -> spellcasting().map(s -> s.readTome(read.crawler(), read.spell())).orElse(List.of());
             case Event.SpellCastAsked asked -> spellcasting()
-                    .map(s -> s.cast(asked.crawler(), circumstancesOf(asked.crawler()), clock.nowTicks())).orElse(List.of());
+                    .map(s -> s.cast(asked.crawler(), circumstancesOf(asked), clock.nowTicks())).orElse(List.of());
             case Event.SpellsCycled cycled -> {
                 spellcasting().ifPresent(s -> s.cycle(cycled.crawler(), cycled.steps()));
                 yield List.of();
@@ -316,6 +318,7 @@ public final class CrawlEngine {
                 callings().ifPresent(c -> effects.addAll(c.killed(seen.crawler(), seen.style())));
                 yield effects;
             }
+            case Event.Filmed ignored -> List.of();
             case Event.CallingGranted granted -> callings()
                     .map(c -> c.grant(granted.crawler(), granted.calling(), host)).orElse(List.of());
             case Event.CallingChosen chosen -> callings()
@@ -511,9 +514,16 @@ public final class CrawlEngine {
         return callings().map(c -> c.isChoosing(crawler)).orElse(false);
     }
 
-    private Circumstances circumstancesOf(UUID crawler) {
+    private Circumstances circumstancesOf(Event.SpellCastAsked asked) {
+        UUID crawler = asked.crawler();
+        Donation donation = passive(crawler).orElse(null) instanceof Passive.Donor donor
+                ? new Donation(donor.per(), asked.health() - donor.least(), donor.stronger()) : Donation.NONE;
         return new Circumstances(isInSafeRoom(crawler), isChoosingCalling(crawler),
-                audience().flatMap(a -> a.view(crawler)).map(AudienceView::viewers).orElse(0L));
+                viewers(crawler), donation);
+    }
+
+    public long viewers(UUID crawler) {
+        return audience().flatMap(a -> a.view(crawler)).map(AudienceView::viewers).orElse(0L);
     }
 
     public Map<String, Integer> spellCasts(UUID crawler) {

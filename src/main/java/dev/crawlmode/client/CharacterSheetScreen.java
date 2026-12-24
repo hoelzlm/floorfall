@@ -135,7 +135,9 @@ final class CharacterSheetScreen extends Screen {
             }
         }
         CallingClient.calling().filter(calling -> isOverCalling(mouseX, mouseY)).ifPresent(calling ->
-                graphics.setTooltipForNextFrame(font.split(Component.literal(calling.text()), CALLING_TOOLTIP_WIDTH), mouseX, mouseY));
+                graphics.setTooltipForNextFrame(font.split(CallingClient.improvement().<Component>map(improvement -> Component.translatable(
+                        "screen.crawlmode.character_sheet.grown", improvement.name(), improvement.text(), calling.text()))
+                        .orElseGet(() -> Component.literal(calling.text())), CALLING_TOOLTIP_WIDTH), mouseX, mouseY));
         AudienceClient.view().map(AudienceView::backers).filter(backers -> !backers.isEmpty() && isOverSponsors(mouseX, mouseY))
                 .ifPresent(backers -> graphics.setComponentTooltipForNextFrame(font, backers.stream()
                         .<Component>map(backer -> Component.translatable("screen.crawlmode.character_sheet.gifts",
