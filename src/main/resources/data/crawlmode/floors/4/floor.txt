@@ -1,8 +1,8 @@
 # See "How to fill a Floor" in docs/adr/0004.
 
 name | The Night Line
-areas | 5
-stairwells | 5 | 6
+areas | 4
+stairwells | 3 | 3
 levels | 28 | 33
 experience | 5.5
 coins | 4

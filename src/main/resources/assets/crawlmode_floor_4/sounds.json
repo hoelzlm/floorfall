@@ -1,0 +1,25 @@
+{
+  "distant_train": {
+    "sounds": [
+      {
+        "name": "minecraft:minecart/base",
+        "volume": 0.25,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:minecart/inside",
+        "volume": 0.3,
+        "pitch": 0.55
+      }
+    ]
+  },
+  "tunnel_draught": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/basaltground1",
+        "volume": 0.12,
+        "pitch": 0.6
+      }
+    ]
+  }
+}
