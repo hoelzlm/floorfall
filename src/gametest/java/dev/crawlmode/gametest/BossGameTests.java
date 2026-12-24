@@ -441,6 +441,77 @@ final class BossGameTests {
         }).thenSucceed());
     }
 
+    private static void dodgesEveryLane(GameTestHelper helper, Fight fight, AbilityKind kind) {
+        helper.onEachTick(() -> {
+            List<? extends GroundMark> lanes = fight.marks(GroundMark.Form.LANE);
+            if (fight.boss.act().filter(kind::equals).isPresent() && lanes.stream().anyMatch(lane -> covers(lane, fight.crawler.position(), 0.4))) {
+                IntStream.range(0, 27 * 27).mapToObj(i -> fight.origin.add(i % 27 / 2.0 + 0.9, 1, i / 27 / 2.0 + 0.9))
+                        .filter(spot -> lanes.stream().noneMatch(lane -> covers(lane, spot, 0.4)))
+                        .min(Comparator.comparingDouble(spot -> spot.distanceTo(fight.crawler.position())))
+                        .ifPresent(fight::stand);
+            }
+        });
+    }
+
+    private static void standsInTheLane(Fight fight) {
+        GroundMark lane = fight.marks(GroundMark.Form.LANE).getFirst();
+        fight.stand(lane.position().add(Vec3.directionFromRotation(0, lane.turn()).scale(lane.length() / 2)));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theChopperHitsWhoeverStaysOnAMarkedTile(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "cold_cuts");
+        fight.signature(AbilityKind.COLD_CHOPPING_BOARD, wound -> fight.until(wound.thenExecute(() -> {
+            helper.assertValueEqual(fight.marks(GroundMark.Form.LANE).size(), 8, "marked tiles");
+            standsInTheLane(fight);
+        }), "every chop missed", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoHopsToTheOtherTilesIsNeverChoppedAndTheChopperGetsStuck(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "cold_cuts");
+        dodgesEveryLane(helper, fight, AbilityKind.COLD_CHOPPING_BOARD);
+        fight.boss.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0);
+        fight.signature(AbilityKind.COLD_CHOPPING_BOARD, wound -> fight.until(wound.thenIdle(2).thenExecute(() -> {
+            fight.immortal = false;
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        }), "the cleaver is not stuck", () -> fight.is(BossLook.Mood.STAGGERED)).thenExecute(() ->
+                helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health on the other tiles")).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aParcelHitsItsAddresseeUnlessTheyMove(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "cold_returns");
+        fight.signature(AbilityKind.COLD_MISDELIVERY, wound -> fight.until(wound.thenExecute(() -> fight.stand(farCorner(fight))),
+                "every parcel missed", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aParcelReturnedToItsSenderDazesTheBoss(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "cold_returns");
+        fight.signature(AbilityKind.COLD_MISDELIVERY, wound -> fight.until(wound, "it never gets its own parcel", () -> {
+            if (fight.boss.act().filter(AbilityKind.COLD_MISDELIVERY::equals).isPresent()) {
+                fight.standNearBoss(2);
+            }
+            return fight.is(BossLook.Mood.STAGGERED);
+        }).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theAvalancheRollsOverWhoeverStaysOnItsTrack(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "cold_haul");
+        fight.signature(AbilityKind.COLD_AVALANCHE, wound -> fight.until(wound.thenExecute(() -> standsInTheLane(fight)),
+                "the snowball missed", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void anAvalancheThatHitsNobodyExhaustsTheMammoth(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "cold_haul");
+        dodgesEveryLane(helper, fight, AbilityKind.COLD_AVALANCHE);
+        fight.signature(AbilityKind.COLD_AVALANCHE, wound -> fight.until(wound, "the mammoth is not dazed",
+                () -> fight.is(BossLook.Mood.STAGGERED)).thenSucceed());
+    }
+
     private static Vec3 darkSpot(Fight fight) {
         List<Vec3> lamps = fight.marks(GroundMark.Form.REFUGE).stream().map(Entity::position).toList();
         return IntStream.range(0, 14 * 14)

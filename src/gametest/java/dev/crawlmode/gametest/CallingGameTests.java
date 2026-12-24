@@ -38,9 +38,7 @@ final class CallingGameTests {
 
     static FloorArena called(GameTestHelper helper, String calling) {
         FloorArena arena = FloorArena.enter(helper);
-        MinecraftServer server = helper.getLevel().getServer();
-        server.getCommands().performPrefixedCommand(
-                server.createCommandSourceStack().withEntity(arena.crawler()), "crawl calling " + calling);
+        Crawls.call(arena.crawler(), calling);
         helper.assertValueEqual(view(arena.crawler()), new CallingView.Called(calling), "Calling");
         arena.crawler().setHealth(arena.crawler().getMaxHealth());
         return arena;

@@ -39,6 +39,9 @@ abstract class Signature {
             case SWEEP -> new ChainSweep(boss, ability);
             case CAROM -> new Carousel(boss, ability);
             case BREAKER -> new WaveBreaker(boss, ability);
+            case COLD_CHOPPING_BOARD -> new Chopping(boss, ability);
+            case COLD_MISDELIVERY -> new WrongAddress(boss, ability);
+            case COLD_AVALANCHE -> new Avalanche(boss, ability);
             case RAIL_EXPRESS -> new ExpressService(boss, ability);
             case RAIL_BREACH -> new Emergence(boss, ability);
             case RAIL_TURNTABLE -> new Turning(boss, ability);

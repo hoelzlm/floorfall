@@ -59,6 +59,16 @@ public enum AbilityKind {
     SWEEP("sweep", true, Set.of("damage", "radius", "active", "stun")),
     CAROM("carom", true, Set.of("damage", "speed", "count", "active", "stun")),
     BREAKER("breaker", true, Set.of("damage", "active", "count")),
+    COLD_BOOMERANG("cold_boomerang", true, Set.of("range", "damage", "active")),
+    COLD_CARVE("cold_carve", true, Set.of("range", "damage", "radius", "active", "count")),
+    COLD_PRESERVE("cold_preserve", false, Set.of("radius", "active", "breaks")),
+    COLD_FRAGILE("cold_fragile", true, Set.of("range", "damage", "radius", "active")),
+    COLD_DELIVERY("cold_delivery", true, Set.of("range", "damage", "radius", "active", "stun")),
+    COLD_SNOWBALL("cold_snowball", true, Set.of("range", "damage", "radius", "speed", "active")),
+    COLD_MUSH("cold_mush", true, Set.of("range", "damage", "radius", "speed", "active", "count")),
+    COLD_CHOPPING_BOARD("cold_chopping_board", true, Set.of("damage", "active", "count", "stun")),
+    COLD_MISDELIVERY("cold_misdelivery", true, Set.of("damage", "radius", "active", "count", "stun")),
+    COLD_AVALANCHE("cold_avalanche", true, Set.of("damage", "radius", "speed", "active", "stun")),
     RAIL_PENALTY("rail_penalty", true, Set.of("range", "damage", "active")),
     RAIL_HALT("rail_halt", true, Set.of("range", "damage", "active")),
     RAIL_REGROUP("rail_regroup", true, Set.of("range", "radius", "count", "active")),
@@ -93,7 +103,8 @@ public enum AbilityKind {
         return switch (this) {
             case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE,
                     SWEEP, CAROM, BREAKER,
-                    HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR -> true;
+                    HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR,
+                    COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE -> true;
             default -> false;
         };
     }

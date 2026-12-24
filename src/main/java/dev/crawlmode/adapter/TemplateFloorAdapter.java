@@ -2,6 +2,7 @@ package dev.crawlmode.adapter;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
+import dev.crawlmode.cold.BlastFreezer;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Fallen;
@@ -33,6 +34,7 @@ import dev.crawlmode.engine.train.TrainLines;
 import dev.crawlmode.engine.train.TrainRun;
 import dev.crawlmode.npc.NpcTypes;
 import dev.crawlmode.stairwell.Stairwells;
+import dev.crawlmode.template.TemplateBlocks;
 import dev.crawlmode.water.Aquarium;
 import dev.crawlmode.water.Tides;
 import java.io.IOException;
@@ -60,7 +62,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
@@ -79,7 +80,6 @@ final class TemplateFloorAdapter {
     static final int CELLS_PER_TICK = 2;
     private static final int SPAWN_RADIUS_CELLS = 1;
 
-    private static final int WRITE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
     private static final class FloorState {
         private final FloorSpec spec;
@@ -90,6 +90,7 @@ final class TemplateFloorAdapter {
         private final Set<BlockPos> placed = new HashSet<>();
         private final Tides tides;
         private List<TrainLine> trainLines = List.of();
+        private List<Cell> heated = List.of();
         private final Fallen fallen = new Fallen();
         private final Stairwells stairwells;
 
@@ -137,6 +138,14 @@ final class TemplateFloorAdapter {
 
         void setTrainLines(List<TrainLine> lines) {
             trainLines = lines;
+        }
+
+        List<Cell> heated() {
+            return heated;
+        }
+
+        void setHeated(List<Cell> cells) {
+            heated = cells;
         }
 
         Fallen fallen() {
@@ -312,6 +321,8 @@ final class TemplateFloorAdapter {
         state.layout().cells().forEach(cell -> cell.template().paletteBlocks().forEach(TemplateFloorAdapter::state));
         FLOORS.put(spec.floor(), state);
         state.setTrainLines(TrainLines.through(layout.cells(), BossAdapter.bossCells(spec.floor())));
+        state.setHeated(state.layout().cells().stream().filter(cell -> !cell.template().heaters().isEmpty()
+                && !BossAdapter.bossCells(spec.floor()).contains(cell.pos())).toList());
         SafeRoomAdapter.plan(spec.floor(), entrances.stream().map(Entrance::door).toList());
     }
 
@@ -390,6 +401,15 @@ final class TemplateFloorAdapter {
         });
     }
 
+    static void chill(MinecraftServer server) {
+        FLOORS.forEach((floor, state) -> {
+            ServerLevel level = server.getLevel(Floors.key(floor));
+            if (level != null && !level.players().isEmpty()) {
+                state.heated().forEach(cell -> BlastFreezer.tick(level, cell.pos(), cell.template().heaters()));
+            }
+        });
+    }
+
     private static boolean isFree(int floor, TrainLine line) {
         int middle = FloorTemplate.SIZE / 2;
         return line.cells().stream().noneMatch(cell -> BossAdapter.isClosedGateBlock(floor,
@@ -410,7 +430,7 @@ final class TemplateFloorAdapter {
                     var block = template.blockAt(x, y, z, cell.open());
                     if (block.isPresent()) {
                         at.set(pos.x() * 16 + x, FloorLayout.FLOOR_Y + y, pos.z() * 16 + z);
-                        level.setBlock(at, state(block.get().blockId()), WRITE_FLAGS);
+                        TemplateBlocks.write(level, at, state(block.get().blockId()));
                     }
                 }
             }

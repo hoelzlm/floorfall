@@ -30,7 +30,7 @@ public final class GroundMark extends Entity {
         noPhysics = true;
     }
 
-    static GroundMark circle(ServerLevel level, Form form, Vec3 centre, double radius, int ticks) {
+    public static GroundMark circle(ServerLevel level, Form form, Vec3 centre, double radius, int ticks) {
         GroundMark mark = new GroundMark(CreatureTypes.GROUND_MARK.get(), level);
         mark.setPos(centre);
         mark.show(form, radius, radius * 2, ticks);
