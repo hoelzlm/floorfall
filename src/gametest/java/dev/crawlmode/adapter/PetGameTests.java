@@ -117,13 +117,15 @@ final class PetGameTests {
                 })
                 .thenExecute(() -> {
                     ServerPlayer back = rejoined.get();
-                    ServerLevel room = back.level();
-                    Crawls.die(back);
-                    back.level().getServer().getPlayerList().remove(back);
+                    back.die(back.damageSources().genericKill());
+                    helper.assertTrue(back.isSpectator(), "the Crawler is not eliminated");
+                    helper.assertFalse(inSafeRoom(back), "still in the Safe Room");
                     helper.assertTrue(petsOf(back).isEmpty(), "the pet of an eliminated Crawler is still there");
-                    helper.assertTrue(companion.isAlive(), "the other Crawler plays on");
-                    helper.assertTrue(room.players().isEmpty(), "someone is still in the Safe Room");
+                    helper.assertFalse(companion.isSpectator(), "the other Crawler plays on");
                 })
+                .thenWaitUntil(() -> helper.assertTrue(StreamSupport.stream(helper.getLevel().getServer().getAllLevels().spliterator(), false)
+                        .noneMatch(level -> level.dimension().identifier().getPath().equals("safe_room_" + crawler.getUUID())),
+                        "the Safe Room of an eliminated Crawler is still there"))
                 .thenSucceed();
     }
 

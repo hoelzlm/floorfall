@@ -66,6 +66,7 @@ neoForge {
 }
 
 dependencies {
+    engineImplementation "com.google.code.gson:gson:${gson_version}"
     implementation sourceSets.engine.output
     testImplementation sourceSets.engine.output
     testImplementation sourceSets.main.output
@@ -73,6 +74,7 @@ dependencies {
     testImplementation platform('org.junit:junit-bom:5.13.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testImplementation 'com.tngtech.archunit:archunit-junit5:1.5.1'
+    testRuntimeOnly "com.google.code.gson:gson:${gson_version}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

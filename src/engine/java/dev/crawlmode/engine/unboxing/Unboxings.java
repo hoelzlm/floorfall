@@ -3,18 +3,25 @@ package dev.crawlmode.engine.unboxing;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.LootItem;
 import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.save.Saved;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-public final class Unboxings {
+public final class Unboxings implements Saved<Unboxings.Snapshot> {
     public static final int TICKS_TO_FIRST_PRIZE = 30;
     public static final int TICKS_BETWEEN_PRIZES = 18;
     public static final int TICKS_BEFORE_HURRY = 15;
 
     private record Unboxing(List<LootItem> prizesLeft, long hurryFrom, long nextPrizeAt) {}
+
+    public record Snapshot(Map<UUID, Unboxing> running) {
+        public Snapshot {
+            running = Map.copyOf(running);
+        }
+    }
 
     private final Map<UUID, Unboxing> running = new LinkedHashMap<>();
 
@@ -55,5 +62,16 @@ public final class Unboxings {
     public List<Effect> finish(UUID crawler) {
         Unboxing unboxing = running.remove(crawler);
         return unboxing == null ? List.of() : List.of(new Effect.HandOutPrizes(crawler, unboxing.prizesLeft()));
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        return new Snapshot(running);
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        running.clear();
+        running.putAll(snapshot.running());
     }
 }

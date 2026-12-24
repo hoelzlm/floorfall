@@ -1,13 +1,16 @@
 package dev.crawlmode.engine;
 
+import dev.crawlmode.engine.save.Saved;
 import java.util.ArrayList;
 import java.util.List;
 
-final class FloorTimer {
+final class FloorTimer implements Saved<FloorTimer.Snapshot> {
     private static final long[] WARNING_TICKS = {10 * 60 * Clock.TICKS_PER_SECOND, 60 * Clock.TICKS_PER_SECOND, 10 * Clock.TICKS_PER_SECOND};
     private static final String[] WARNING_TOPICS = {"timer-10m", "timer-1m", "timer-10s"};
 
-    private final long totalTicks;
+    record Snapshot(long totalTicks, boolean running, long elapsed, long lastSeen, long lastShownSecond, int warningsGiven) {}
+
+    private long totalTicks;
     private boolean running;
     private long elapsed;
     private long lastSeen;
@@ -96,5 +99,20 @@ final class FloorTimer {
 
     private long secondsLeft() {
         return (remaining() + Clock.TICKS_PER_SECOND - 1) / Clock.TICKS_PER_SECOND;
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        return new Snapshot(totalTicks, running, elapsed, lastSeen, lastShownSecond, warningsGiven);
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        totalTicks = snapshot.totalTicks();
+        running = snapshot.running();
+        elapsed = snapshot.elapsed();
+        lastSeen = snapshot.lastSeen();
+        lastShownSecond = snapshot.lastShownSecond();
+        warningsGiven = snapshot.warningsGiven();
     }
 }

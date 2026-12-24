@@ -5,7 +5,9 @@ import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.progression.Bonus;
 import dev.crawlmode.engine.progression.Progression;
+import dev.crawlmode.engine.save.Saved;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -14,11 +16,23 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public final class Spellcasting {
+public final class Spellcasting implements Saved<Spellcasting.Snapshot> {
     private static final String LEARNED_TOPIC = "spell.learned";
     private static final String RANK_UP_TOPIC = "spell.rank-up";
     private static final String SPELL_PLACEHOLDER = "{spell}";
     private static final String RANK_PLACEHOLDER = "{rank}";
+
+    private record SavedPractice(String spell, int rank, int experience, int casts, long readyAt) {}
+
+    private record SavedStudies(List<SavedPractice> known, int selected) {}
+
+    public record Snapshot(Map<UUID, SavedStudies> byCrawler) {
+        public static final Snapshot NONE = new Snapshot(Map.of());
+
+        public Snapshot {
+            byCrawler = Map.copyOf(byCrawler);
+        }
+    }
 
     private static final class Practice {
         private final SpellDef spell;
@@ -230,5 +244,32 @@ public final class Spellcasting {
                 practice.experience, rules.castsToLeave(practice.rank), practice.spell.cost(practice.rank),
                 practice.spell.cooldownTicks(practice.rank), (int) Math.max(0, practice.readyAt - now))).toList(),
                 studies.selected);
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        Map<UUID, SavedStudies> all = new HashMap<>();
+        byCrawler.forEach((crawler, studies) -> all.put(crawler, new SavedStudies(studies.known.stream().map(practice ->
+                new SavedPractice(practice.spell.id(), practice.rank, practice.experience, practice.casts, practice.readyAt)).toList(),
+                studies.selected)));
+        return new Snapshot(all);
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        byCrawler.clear();
+        snapshot.byCrawler().forEach((crawler, saved) -> {
+            Studies studies = new Studies();
+            saved.known().forEach(known -> {
+                Practice practice = new Practice(rules.find(known.spell()).orElseThrow());
+                practice.rank = known.rank();
+                practice.experience = known.experience();
+                practice.casts = known.casts();
+                practice.readyAt = known.readyAt();
+                studies.known.add(practice);
+            });
+            studies.selected = saved.selected();
+            byCrawler.put(crawler, studies);
+        });
     }
 }

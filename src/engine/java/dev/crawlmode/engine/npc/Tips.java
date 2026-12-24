@@ -5,6 +5,7 @@ import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.floorgen.FloorFile;
 import dev.crawlmode.engine.floorgen.FloorSpec;
+import dev.crawlmode.engine.save.Saved;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -18,8 +19,9 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
-public final class Tips {
+public final class Tips implements Saved<Tips.Snapshot> {
     public static final String RESOURCE = "/data/crawlmode/npc/tips.txt";
     private static final String ALWAYS = "always";
     private static final String FLOOR_TIPS = "floors";
@@ -39,6 +41,12 @@ public final class Tips {
         boolean fits(Situation situation, boolean firstTalk) {
             return (floor.isEmpty() || floor.getAsInt() == situation.floor()) && conditions.stream().allMatch(condition ->
                     condition.equals(FIRST_TALK) ? firstTalk : CONDITIONS.get(condition).test(situation));
+        }
+    }
+
+    public record Snapshot(Map<UUID, Set<String>> told) {
+        public Snapshot {
+            told = Map.copyOf(told);
         }
     }
 
@@ -123,5 +131,19 @@ public final class Tips {
 
     void forget(UUID crawler) {
         told.remove(crawler);
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        Map<UUID, Set<String>> texts = new HashMap<>();
+        told.forEach((crawler, heard) -> texts.put(crawler, heard.stream().map(Tip::text).collect(Collectors.toSet())));
+        return new Snapshot(texts);
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        told.clear();
+        snapshot.told().forEach((crawler, texts) -> told.put(crawler,
+                tips.stream().filter(tip -> texts.contains(tip.text())).collect(Collectors.toCollection(HashSet::new))));
     }
 }
