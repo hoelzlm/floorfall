@@ -1,6 +1,7 @@
 package dev.crawlmode.adapter;
 
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.arms.ThrownExplosive;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.LootItem;
@@ -100,7 +101,8 @@ final class NpcAdapter {
     static Optional<Event> looted(LivingDeathEvent death) {
         return KillCredit.of(death).flatMap(crawler -> death.getEntity().entityTags().stream()
                 .filter(tag -> tag.startsWith(Rank.MOB_TAG)).map(tag -> tag.substring(Rank.MOB_TAG.length()))
-                .findFirst().map(rank -> new Event.MonsterLooted(crawler.getUUID(), death.getEntity().getUUID(), rank)));
+                .findFirst().map(rank -> new Event.MonsterLooted(crawler.getUUID(), death.getEntity().getUUID(), rank,
+                        death.getSource().getDirectEntity() instanceof ThrownExplosive bomb ? bomb.coinsTimes() : 1)));
     }
 
     static void dropCoins(MinecraftServer server, Effect.DropCoins drop) {

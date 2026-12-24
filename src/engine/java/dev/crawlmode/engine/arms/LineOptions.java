@@ -39,6 +39,14 @@ final class LineOptions {
         throw new DataFormatException("'" + name + "' must be a number above 0");
     }
 
+    double numberOrNone(String name) {
+        if ("0".equals(values.get(name))) {
+            values.remove(name);
+            return 0;
+        }
+        return number(name);
+    }
+
     int whole(String name) {
         double number = number(name);
         if (number != Math.rint(number) || number > Integer.MAX_VALUE) {

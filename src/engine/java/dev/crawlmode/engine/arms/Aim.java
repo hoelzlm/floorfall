@@ -42,6 +42,10 @@ public final class Aim {
                 .orElseGet(OptionalInt::empty);
     }
 
+    public static boolean sees(Vector eye, Vector look, Vector target, double degrees) {
+        return cosine(eye, look, target) >= Math.cos(Math.toRadians(degrees));
+    }
+
     private static double cosine(Vector eye, Vector look, Vector target) {
         Vector towards = target.minus(eye);
         double lengths = towards.length() * look.length();

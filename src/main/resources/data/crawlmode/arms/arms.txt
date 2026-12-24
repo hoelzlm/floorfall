@@ -42,6 +42,18 @@ explosive chimney_bomb      effect=smoke   power=3  radius=5   self=0.5 seconds=
 explosive doorstep_surprise effect=mine    power=22 radius=3.5 self=0.5 trigger=2 arm=1.5 seconds=90
 explosive group_hug         effect=implode power=12 radius=7   self=0.5 fuse=1.5
 
+# self=0: it never hurts who throws it. share and boss are how much weaker they hit, in percent.
+explosive plus_one          effect=cling   power=16 radius=4   self=0.5 fuse=2.5
+explosive rolling_stock     effect=roll    power=14 radius=3.5 self=0.5 speed=0.5 seconds=3 ram=6
+explosive extended_family   effect=cluster power=7  radius=2.5 self=0.5 fuse=1.2 pieces=6
+explosive on_my_cue         effect=cue     power=20 radius=4   self=0.5 seconds=90 most=3
+explosive flash_photography effect=flash   power=2  radius=10  self=0.5 fuse=1.2 seconds=3.5
+explosive group_therapy     effect=heal    power=8  radius=4.5 self=0   each=2 most=10
+explosive prop_department   effect=disarm  power=3  radius=5   self=0.5 seconds=7 share=60 boss=20
+explosive tip_jar           effect=tips    power=15 radius=4.5 self=0.5 fuse=1.8 times=3
+explosive gas_leak          effect=gas     power=28 radius=4.5 self=0.5 seconds=14
+explosive eager_intern      effect=runner  power=15 radius=3.5 self=0.5 speed=0.3 reach=16 seconds=8
+
 potions cooldown=45
 potion red_rescue  restores=health percent=50
 potion blue_refill restores=mana   percent=50

@@ -58,7 +58,7 @@ public final class Arsenal {
             case "explosive" -> {
                 Payload payload = payload(options);
                 explosives.add(new Explosive(id, options.number("power"), options.number("radius"),
-                        options.number("self"), payload));
+                        options.numberOrNone("self"), payload));
             }
             case "potion" -> draughts.add(new Draught(id, restores(options), options.whole("percent")));
             case "armour" -> armour = new ArmourSet(id, options.whole("helmet"), options.whole("chestplate"),
@@ -80,6 +80,16 @@ public final class Arsenal {
             case "smoke" -> new Payload.Smoke(options.number("seconds"));
             case "mine" -> new Payload.Mine(options.number("trigger"), options.number("arm"), options.number("seconds"));
             case "implode" -> new Payload.Implode(options.number("fuse"));
+            case "cling" -> new Payload.Cling(options.number("fuse"));
+            case "roll" -> new Payload.Roll(options.number("speed"), options.number("seconds"), options.number("ram"));
+            case "cluster" -> new Payload.Cluster(options.number("fuse"), options.whole("pieces"));
+            case "cue" -> new Payload.Cue(options.number("seconds"), options.whole("most"));
+            case "flash" -> new Payload.Flash(options.number("fuse"), options.number("seconds"));
+            case "heal" -> new Payload.Heal(options.number("each"), options.number("most"));
+            case "disarm" -> new Payload.Disarm(options.number("seconds"), options.number("share"), options.number("boss"));
+            case "tips" -> new Payload.Tips(options.number("fuse"), options.whole("times"));
+            case "gas" -> new Payload.Gas(options.number("seconds"));
+            case "runner" -> new Payload.Runner(options.number("speed"), options.number("reach"), options.number("seconds"));
             default -> throw new DataFormatException("unknown effect '" + name + "'");
         };
     }

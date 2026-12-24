@@ -24,6 +24,8 @@ copper gear crawlmode:short_fuse weight=3 count=2
 copper gear crawlmode:chimney_bomb weight=2 count=2
 copper gear crawlmode:red_rescue weight=3
 copper gear crawlmode:blue_refill weight=2
+copper gear crawlmode:plus_one weight=1 count=2
+copper gear crawlmode:flash_photography weight=1 count=2
 
 silver rolls 3
 silver gear minecraft:iron_sword weight=3 enchant=minecraft:sharpness:2
@@ -61,6 +63,11 @@ silver gear crawlmode:red_rescue weight=3 count=2
 silver gear crawlmode:blue_refill weight=2 count=2
 silver gear crawlmode:stunt_double_boots weight=1
 silver gear crawlmode:stunt_double_helmet weight=1
+silver gear crawlmode:plus_one weight=1 count=3
+silver gear crawlmode:rolling_stock weight=1 count=3
+silver gear crawlmode:extended_family weight=1 count=2
+silver gear crawlmode:group_therapy weight=1 count=3
+silver gear crawlmode:eager_intern weight=1 count=3
 
 gold rolls 4
 gold gear minecraft:diamond_sword weight=3 enchant=minecraft:sharpness:3
@@ -100,6 +107,11 @@ gold gear crawlmode:stunt_double_helmet weight=1
 gold gear crawlmode:stunt_double_chestplate weight=1
 gold gear crawlmode:stunt_double_leggings weight=1
 gold gear crawlmode:stunt_double_boots weight=1
+gold gear crawlmode:on_my_cue weight=1 count=4
+gold gear crawlmode:prop_department weight=1 count=4
+gold gear crawlmode:tip_jar weight=1 count=4
+gold gear crawlmode:gas_leak weight=1 count=4
+gold gear crawlmode:extended_family weight=1 count=5
 
 radiant rolls 5
 radiant gear minecraft:netherite_sword weight=3 enchant=minecraft:sharpness:5 enchant=crawlmode:blazing:2
@@ -134,3 +146,6 @@ radiant gear crawlmode:red_rescue weight=1 count=5
 radiant gear crawlmode:blue_refill weight=1 count=5
 radiant gear crawlmode:stunt_double_chestplate weight=2 enchant=minecraft:protection:3
 radiant gear crawlmode:stunt_double_leggings weight=2 enchant=minecraft:protection:3
+radiant gear crawlmode:gas_leak weight=1 count=8
+radiant gear crawlmode:on_my_cue weight=1 count=8
+radiant gear crawlmode:eager_intern weight=1 count=8

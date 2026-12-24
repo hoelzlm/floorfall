@@ -8,6 +8,7 @@ import dev.crawlmode.engine.arms.Rescues;
 import dev.crawlmode.engine.audience.Audience;
 import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.audience.Stage;
+import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.calling.CallingRules;
 import dev.crawlmode.engine.calling.Callings;
 import dev.crawlmode.engine.calling.Passive;
@@ -462,7 +463,8 @@ public final class CrawlEngine {
         if (!plays(looted.crawler())) {
             return List.of();
         }
-        return npcs().map(n -> n.trading().rules().coins(looted.rank(), currentFloor(looted.crawler()), lootPick))
+        int times = looted.rank().equals(Bosses.RANK_KEY) ? 1 : looted.times();
+        return npcs().map(n -> times * n.trading().rules().coins(looted.rank(), currentFloor(looted.crawler()), lootPick))
                 .map(coins -> List.<Effect>of(new Effect.DropCoins(looted.crawler(), looted.monster(), coins))).orElse(List.of());
     }
 

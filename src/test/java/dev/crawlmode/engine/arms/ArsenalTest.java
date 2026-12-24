@@ -70,6 +70,13 @@ class ArsenalTest {
     }
 
     @Test
+    void onlyTheShareOfTheThrowerMayBeNone() {
+        assertEquals(0, load(VALID + "explosive hug effect=heal power=8 radius=4 self=0 each=2 most=10").explosives().getLast().selfShare());
+        assertEquals("arms.txt line 1: 'radius' must be a number above 0",
+                errorOf("explosive hug effect=heal power=8 radius=0 self=0 each=2 most=10"));
+    }
+
+    @Test
     void anIdUsedTwiceIsRejected() {
         String line = "explosive stick effect=blast power=16 radius=4 fuse=2 self=0.5\n";
         assertEquals("arms.txt line 2: 'stick' is defined twice", errorOf(line + line));
@@ -83,13 +90,13 @@ class ArsenalTest {
     }
 
     @Test
-    void theShippedArsenalHasTwentySevenDistinctAbilitiesAndFiveDistinctPayloads() {
+    void theShippedArsenalHasTwentySevenDistinctAbilitiesAndFifteenDistinctPayloads() {
         Arsenal arsenal = Arsenal.shipped();
 
         assertEquals(27, arsenal.weapons().stream().map(w -> w.ability().getClass()).collect(Collectors.toSet()).size());
         assertEquals(27, arsenal.weapons().size());
-        assertEquals(5, arsenal.explosives().stream().map(e -> e.payload().getClass()).collect(Collectors.toSet()).size());
-        assertEquals(5, arsenal.explosives().size());
+        assertEquals(15, arsenal.explosives().stream().map(e -> e.payload().getClass()).collect(Collectors.toSet()).size());
+        assertEquals(15, arsenal.explosives().size());
         assertTrue(arsenal.draughts().stream().map(Draught::restores).collect(Collectors.toSet())
                 .containsAll(List.of(Draught.Restores.values())));
     }

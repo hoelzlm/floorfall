@@ -105,7 +105,11 @@ public sealed interface Event {
 
     record CrawlerArrived(UUID crawler) implements Event {}
 
-    record MonsterLooted(UUID crawler, UUID monster, String rank) implements Event {}
+    record MonsterLooted(UUID crawler, UUID monster, String rank, int times) implements Event {
+        public MonsterLooted(UUID crawler, UUID monster, String rank) {
+            this(crawler, monster, rank, 1);
+        }
+    }
 
     record NpcTalkedTo(UUID crawler, String npc, Belongings belongings) implements Event {}
 
