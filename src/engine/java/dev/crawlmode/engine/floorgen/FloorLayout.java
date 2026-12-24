@@ -250,6 +250,11 @@ public final class FloorLayout {
         return cell != null && cell.template().isGate(Math.floorMod(x, 16), y - FLOOR_Y, Math.floorMod(z, 16));
     }
 
+    public boolean isWet(int x, int y, int z) {
+        Cell cell = cells.get(CellPos.containing(x, z));
+        return cell != null && cell.template().isWet(Math.floorMod(x, FloorTemplate.SIZE), y - FLOOR_Y, Math.floorMod(z, FloorTemplate.SIZE));
+    }
+
     public boolean isProtected(int x, int y, int z) {
         return blockAt(x, y, z).map(b -> !b.secret()).orElse(false);
     }

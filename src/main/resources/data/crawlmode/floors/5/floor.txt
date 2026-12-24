@@ -2,10 +2,9 @@
 
 name | The Drowned Arcade
 areas | 4
-stairwells | 3 | 4
+stairwells | 3 | 3
 levels | 33 | 38
 experience | 7.5
 coins | 5
 audience | 14
 least-box | silver
-borrowed

@@ -98,6 +98,10 @@ public final class CreatureCombat {
             if (attacker != null && attacker != event.getEntity() && Allegiance.sameFaction(attacker, event.getEntity())) {
                 event.setCanceled(true);
             }
+            if (event.getEntity() instanceof CrawlCreature creature && ArcadeActs.wardsOff(creature, event.getSource())) {
+                creature.playSound(SoundEvents.SHIELD_BLOCK.value(), 0.8F, 0.8F);
+                event.setCanceled(true);
+            }
             if (event.getEntity() instanceof CrawlCreature creature && creature.stopsWithItsDoor(event.getSource())) {
                 creature.playSound(SoundEvents.SHIELD_BLOCK.value(), 1, 0.7F);
                 event.setCanceled(true);
@@ -105,6 +109,11 @@ public final class CreatureCombat {
             if (event.getEntity() instanceof Mob mob && mob.getExistingData(BOSS).filter(boss -> boss.shrugsOff(event.getSource())).isPresent()) {
                 mob.playSound(SoundEvents.SHIELD_BLOCK.value(), 0.6F, 0.6F);
                 event.setCanceled(true);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((LivingDamageEvent.Post event) -> {
+            if (event.getEntity() instanceof Mob mob) {
+                mob.getExistingData(DRIVER).ifPresent(driver -> driver.press(event.getInflictedDamage()));
             }
         });
         NeoForge.EVENT_BUS.addListener((LivingDamageEvent.Pre event) -> {

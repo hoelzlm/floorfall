@@ -41,6 +41,9 @@ public final class MapSurvey {
     }
 
     private Material at(int x, int y, int z) {
+        if (y == 0 && cell.template().isTide(x, y, z)) {
+            return Material.WATER;
+        }
         return cell.template().blockAt(x, y, z, cell.open()).map(TemplateBlock::blockId).map(materials).orElse(Material.OPEN);
     }
 
@@ -92,8 +95,17 @@ public final class MapSurvey {
         return false;
     }
 
+    private boolean isWadedThrough(int x, int z) {
+        for (int y = GROUND; y <= HIGHEST_STAND; y++) {
+            if (reached[y][z][x] && at(x, y - 1, z) == Material.WATER) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private Terrain terrainAt(int x, int z) {
-        if (at(x, 0, z) == Material.WATER || at(x, GROUND, z) == Material.WATER) {
+        if (at(x, 0, z) == Material.WATER || at(x, GROUND, z) == Material.WATER || isWadedThrough(x, z)) {
             return Terrain.WATER;
         }
         if (!isReached(x, z) && !standable(x, GROUND, z)) {

@@ -158,6 +158,18 @@ class SafeRoomDoorPlannerTest {
     }
 
     @Test
+    void twoFrontsInOneRoomBothKeepTheirBlocks() {
+        FloorSpec spec = FloorSpec.forFloor(1).orElseThrow();
+        List<Entrance> entrances = floor(spec, 87).entrances();
+        assertTrue(entrances.stream().map(entrance -> entrance.door().cell()).distinct().count() < entrances.size(), "a Floor with two doors in one room");
+        FloorLayout built = floor(spec, 87).layout().with(entrances, FloorStyle.shipped(spec));
+        for (DoorPos d : doors(entrances)) {
+            assertTrue(built.blockAt(d.x(), d.y(), d.z()).orElseThrow().blockId().contains("_door["), d + " has its door");
+            assertTrue(built.blockAt(d.frontX(), d.y(), d.frontZ()).orElseThrow().blockId().contains("doormat"), d + " has its mat");
+        }
+    }
+
+    @Test
     void facingsPointTheWayAnObserverWouldLookAwayFromTheDoor() {
         assertEquals(0, DoorFacing.SOUTH.yawDegrees());
         assertEquals(90, DoorFacing.WEST.yawDegrees());

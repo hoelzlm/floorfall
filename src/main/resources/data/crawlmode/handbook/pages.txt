@@ -84,9 +84,10 @@ Use a Spell Tome to learn its Spell. Casting takes Mana, the blue bar, which ref
 Casting a Spell often raises its rank, up to {max-rank}. No casting in the Safe Room. We just had it cleaned.
 
 page | Your Calling
-On Floor 3 you become something. We offer three Callings, based on the footage of your crimes.
-Nothing touches you while you choose. After a minute the Host picks. Do not let the Host pick.
+On Floor 3 you become something. We offer three, based on footage of your crimes.
+Nothing touches you meanwhile. After a minute the Host picks. Avoid that.
 {key key.crawlmode.calling}: choose
+On Floor 6, choose again.
 
 page | Named Weapons
 Some weapons have a name and a trick. Swing them as usual, or use them for the trick, which then cools down.

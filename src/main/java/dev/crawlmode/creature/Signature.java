@@ -33,6 +33,9 @@ abstract class Signature {
             case DECOYS -> new ShellGame(boss, ability);
             case ROCKFALL -> new Rockfall(boss, ability);
             case LAST_LIGHT -> new LastLight(boss, ability);
+            case SWEEP -> new ChainSweep(boss, ability);
+            case CAROM -> new Carousel(boss, ability);
+            case BREAKER -> new WaveBreaker(boss, ability);
             case RAIL_EXPRESS -> new ExpressService(boss, ability);
             case RAIL_BREACH -> new Emergence(boss, ability);
             case RAIL_TURNTABLE -> new Turning(boss, ability);

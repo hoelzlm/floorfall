@@ -33,6 +33,8 @@ import dev.crawlmode.engine.train.TrainLines;
 import dev.crawlmode.engine.train.TrainRun;
 import dev.crawlmode.npc.NpcTypes;
 import dev.crawlmode.stairwell.Stairwells;
+import dev.crawlmode.water.Aquarium;
+import dev.crawlmode.water.Tides;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -86,6 +88,7 @@ final class TemplateFloorAdapter {
         private final long seed;
         private final List<TraderSpot> traders;
         private final Set<BlockPos> placed = new HashSet<>();
+        private final Tides tides;
         private List<TrainLine> trainLines = List.of();
         private final Fallen fallen = new Fallen();
         private final Stairwells stairwells;
@@ -96,6 +99,7 @@ final class TemplateFloorAdapter {
             this.layout = layout;
             this.areas = areas;
             this.seed = seed;
+            this.tides = new Tides(layout);
             this.traders = TraderPlanner.plan(layout, NpcTypes.NPCS.villageTraders().stream().map(Npc::id).toList());
         }
 
@@ -117,6 +121,10 @@ final class TemplateFloorAdapter {
 
         List<TraderSpot> traders() {
             return traders;
+        }
+
+        Tides tides() {
+            return tides;
         }
 
         Set<BlockPos> placed() {
@@ -366,6 +374,7 @@ final class TemplateFloorAdapter {
                 build(level, floor, pos);
             }
             floor.stairwells().tick(level, cell -> built(level, cell), signs.apply(floor.spec().floor()));
+            floor.tides().tick(level);
         }
         events.accept(new Event.LandingsScanned(standing));
     }
@@ -406,6 +415,8 @@ final class TemplateFloorAdapter {
                 }
             }
         }
+        floor.tides().onCellBuilt(pos);
+        Aquarium.stock(level, cell);
         FactionMobs.spawnAll(level, pos, SpawnPlanner.forCell(cell, floor.areas(), BossAdapter.bossCells(floor.spec().floor()),
                 FactionMobs::bodyOf, floor.seed()), floor.fallen());
         BossAdapter.onCellBuilt(level, floor.spec().floor(), cell);

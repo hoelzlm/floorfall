@@ -55,6 +55,7 @@ final class RichCrawl {
     static final UUID CLEO = UUID.fromString("00000000-0000-0000-0000-000000000003");
     static final UUID DAN = UUID.fromString("00000000-0000-0000-0000-000000000004");
     static final UUID EVE = UUID.fromString("00000000-0000-0000-0000-000000000005");
+    static final UUID FAY = UUID.fromString("00000000-0000-0000-0000-000000000006");
     static final DoorPos DOOR = new DoorPos(3, 5, 65, 7, DoorFacing.SOUTH);
     static final String SPELL = "borrowed_hounds";
     static final String TRADER = "madam_pica";
@@ -106,7 +107,7 @@ final class RichCrawl {
         engine.handle(new Event.FloorSkipped(OptionalInt.empty()));
         engine.tick();
         engine.handle(new Event.StairwellUsed(EVE));
-        for (UUID crawler : List.of(ANA, BEN, CLEO)) {
+        for (UUID crawler : List.of(ANA, BEN, CLEO, FAY)) {
             engine.handle(new Event.CrawlerJoined(crawler));
             engine.handle(new Event.FloorChosen(crawler, DOOR.floor()));
             engine.handle(new Event.CrawlerArrived(crawler));
@@ -114,8 +115,11 @@ final class RichCrawl {
         engine.handle(new Event.CrawlerDied(DAN));
         engine.handle(new Event.CallingGranted(ANA, "scene_stealer"));
         engine.handle(new Event.CallingGranted(CLEO, "unlicensed_boxer"));
+        engine.handle(new Event.CallingGranted(FAY, "encore_addict"));
+        engine.handle(new Event.CallingGranted(FAY, "support_act"));
         engine.handle(new Event.FloorSkipped(OptionalInt.of(8)));
         deedsOf(engine, ANA);
+        deedsOf(engine, FAY);
         engine.punch(CLEO);
         engine.handle(new Event.SafeRoomDoorUsed(CLEO, DOOR));
         engine.handle(new Event.BuffetUsed(CLEO));
@@ -161,18 +165,18 @@ final class RichCrawl {
     }
 
     static void everyoneLeaves(CrawlEngine engine) {
-        Stream.of(ANA, BEN, CLEO, DAN, EVE).forEach(crawler -> engine.handle(new Event.CrawlerLeft(crawler)));
+        Stream.of(ANA, BEN, CLEO, DAN, EVE, FAY).forEach(crawler -> engine.handle(new Event.CrawlerLeft(crawler)));
     }
 
     static List<String> playOn(CrawlEngine engine, FakeClock clock) {
         List<String> told = new ArrayList<>();
-        tell(told, Stream.of(EVE, DAN, CLEO, BEN, ANA)
+        tell(told, Stream.of(FAY, EVE, DAN, CLEO, BEN, ANA)
                 .flatMap(crawler -> engine.handle(new Event.CrawlerJoined(crawler)).stream()).distinct().toList());
         for (int second = 0; second < 9 * 60; second++) {
             clock.advance(SECOND);
             tell(told, engine.tick());
             if (second % 20 == 0) {
-                for (UUID crawler : List.of(ANA, CLEO)) {
+                for (UUID crawler : List.of(ANA, CLEO, FAY)) {
                     tell(told, deedsAgain(engine, crawler));
                     told.add("rescued " + engine.rescue(crawler, 4));
                     told.add("punch " + engine.punch(crawler));

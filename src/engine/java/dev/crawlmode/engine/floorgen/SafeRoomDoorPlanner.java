@@ -21,7 +21,6 @@ public final class SafeRoomDoorPlanner {
     public static final int BOSS_CLEARANCE_CELLS = 1;
     public static final int BORROWED_SPACING_BLOCKS = 8;
     private static final int CLEAR_AHEAD = 2;
-    private static final String WATER = "water";
 
     private SafeRoomDoorPlanner() {}
 
@@ -181,7 +180,20 @@ public final class SafeRoomDoorPlanner {
                 }
             }
         }
-        return leavesTheRoomWhole(t, cell, door.y(), footprint);
+        return isDry(t, door, front) && leavesTheRoomWhole(t, cell, door.y(), footprint);
+    }
+
+    private static boolean isDry(DoorTerrain t, DoorPos door, Front front) {
+        for (int side = -front.half() - 1; side <= front.half() + 1; side++) {
+            for (int out = Front.WALL; out <= Front.PORCH + 1; out++) {
+                for (int up = -1; up < Front.HEIGHT; up++) {
+                    if (t.wet(Front.x(door, side, out), door.y() + up, Front.z(door, side, out))) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
     }
 
     private static boolean isFreeUpTo(DoorTerrain t, int x, int y, int z) {
@@ -227,7 +239,7 @@ public final class SafeRoomDoorPlanner {
         return new DoorTerrain() {
             @Override
             public boolean solid(int x, int y, int z) {
-                return layout.blockAt(x, y, z).filter(block -> !block.blockId().contains(WATER)).isPresent();
+                return layout.blockAt(x, y, z).filter(block -> !block.isWater()).isPresent();
             }
 
             @Override
@@ -238,6 +250,11 @@ public final class SafeRoomDoorPlanner {
             @Override
             public boolean gate(int x, int y, int z) {
                 return layout.isGate(x, y, z);
+            }
+
+            @Override
+            public boolean wet(int x, int y, int z) {
+                return layout.isWet(x, y, z);
             }
 
             @Override

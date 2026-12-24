@@ -12,4 +12,8 @@ public sealed interface CallingView {
     }
 
     record Called(String calling) implements CallingView {}
+
+    record Growing(String calling, int ticksLeft) implements CallingView {}
+
+    record Grown(String calling, String improvement) implements CallingView {}
 }

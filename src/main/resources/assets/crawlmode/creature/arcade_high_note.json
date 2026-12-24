@@ -1,0 +1,16 @@
+{"sheet": [128, 64], "glow": true, "parts": [
+  {"name": "body", "parent": null, "pivot": [0, 7, 0], "turn": [6, 0, 0], "boxes": [{"uv": [36, 0], "from": [-4, -11, -3], "size": [8, 11, 6], "inflate": 0.0}]}, 
+  {"name": "wisp", "parent": "body", "pivot": [0, -1, 0], "turn": [6, 0, 0], "boxes": [{"uv": [64, 0], "from": [-5, -1, -4], "size": [10, 8, 8], "inflate": 0.0}]}, 
+  {"name": "wisp_middle", "parent": "wisp", "pivot": [0, 6, 0], "turn": [10, 0, 0], "boxes": [{"uv": [0, 17], "from": [-6, 0, -5], "size": [12, 5, 10], "inflate": 0.0}]}, 
+  {"name": "wisp_tip", "parent": "wisp_middle", "pivot": [0, 4, 0], "turn": [24, 0, 0], "boxes": [{"uv": [94, 17], "from": [-2, 0, -2], "size": [4, 7, 4], "inflate": 0.0}, {"uv": [98, 32], "from": [-4, 6, 0], "size": [8, 4, 1], "inflate": 0.0}]}, 
+  {"name": "head", "parent": "body", "pivot": [0, -11, 0], "turn": [-6, 0, 0], "boxes": [{"uv": [0, 0], "from": [-4.0, -7, -8], "size": [8, 7, 10], "inflate": 0.0}, {"uv": [42, 32], "from": [-3.0, -4, -11], "size": [6, 4, 3], "inflate": 0.0}]}, 
+  {"name": "jaw", "parent": "head", "pivot": [0, 0, -1], "turn": [24, 0, 0], "boxes": [{"uv": [64, 17], "from": [-3.0, 0, -9], "size": [6, 2, 9], "inflate": 0.0}]}, 
+  {"name": "crest", "parent": "head", "pivot": [0, -7, -4.0], "turn": [0, 0, 0], "boxes": [{"uv": [44, 17], "from": [-0.5, -4, 0], "size": [1, 4, 9], "inflate": 0.0}]}, 
+  {"name": "right_ear", "parent": "head", "pivot": [-4.0, -4.0, 0], "turn": [0, -30, 14], "boxes": [{"uv": [78, 32], "from": [-4, -3, 0], "size": [4, 5, 1], "inflate": 0.0}]}, 
+  {"name": "left_ear", "parent": "head", "pivot": [4.0, -4.0, 0], "turn": [0, 30, -14], "boxes": [{"uv": [88, 32], "from": [0, -3, 0], "size": [4, 5, 1], "inflate": 0.0}]}, 
+  {"name": "feather_0", "parent": "head", "pivot": [-3, -7, 1], "turn": [-22, 0, -21], "boxes": [{"uv": [30, 32], "from": [-1, -7, -0.5], "size": [2, 7, 1], "inflate": 0.0}]}, 
+  {"name": "feather_1", "parent": "head", "pivot": [0, -7, 1], "turn": [-22, 0, 0], "boxes": [{"uv": [0, 32], "from": [-1, -9, -0.5], "size": [2, 9, 1], "inflate": 0.0}]}, 
+  {"name": "feather_2", "parent": "head", "pivot": [3, -7, 1], "turn": [-22, 0, 21], "boxes": [{"uv": [36, 32], "from": [-1, -7, -0.5], "size": [2, 7, 1], "inflate": 0.0}]}, 
+  {"name": "right_arm", "parent": "body", "pivot": [-5, -10, 0], "turn": [-50, 0, -22], "boxes": [{"uv": [110, 17], "from": [-1, -1, -1], "size": [2, 9, 2], "inflate": 0.0}, {"uv": [6, 32], "from": [-1.5, 6, -1.5], "size": [3, 5, 3], "inflate": 0.0}]}, 
+  {"name": "left_arm", "parent": "body", "pivot": [5, -10, 0], "turn": [-50, 0, 22], "boxes": [{"uv": [118, 17], "from": [-1, -1, -1], "size": [2, 9, 2], "inflate": 0.0}, {"uv": [18, 32], "from": [-1.5, 6, -1.5], "size": [3, 5, 3], "inflate": 0.0}]}, 
+  {"name": "fan", "parent": "body", "pivot": [5, -3, -5], "turn": [-20, 0, 0], "boxes": [{"uv": [60, 32], "from": [-4, -6, 0], "size": [8, 6, 1], "inflate": 0.0}]}]}
