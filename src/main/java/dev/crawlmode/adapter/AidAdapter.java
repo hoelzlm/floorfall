@@ -162,7 +162,7 @@ final class AidAdapter {
 
     private static List<StairwellAids.Pos> stairwellOutline(Stairwell well) {
         List<StairwellAids.Pos> points = new ArrayList<>();
-        for (int y = well.y(); y <= well.y() + 3; y++) {
+        for (int y = FloorLayout.FLOOR_Y + 1; y <= FloorLayout.FLOOR_Y + 4; y++) {
             for (int d = -2; d <= 2; d++) {
                 points.add(new StairwellAids.Pos(well.x() + d, y, well.z() - 2));
                 points.add(new StairwellAids.Pos(well.x() + d, y, well.z() + 2));

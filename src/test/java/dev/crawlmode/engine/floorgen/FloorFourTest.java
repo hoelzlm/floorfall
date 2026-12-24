@@ -35,11 +35,11 @@ class FloorFourTest {
     private static final int STEPS_TO_SAFETY = 7;
 
     @Test
-    void theNightLineHasNineteenTemplatesOfEveryKindAndBorrowsNothing() {
+    void theNightLineHasSeventeenTemplatesOfItsOwnAndBorrowsNothing() {
         assertFalse(SPEC.borrowed());
-        assertEquals(19, Stream.of(LIBRARY.villages(), LIBRARY.rooms(), LIBRARY.corridors(), LIBRARY.stairwellRooms()).mapToInt(List::size).sum());
+        assertEquals(17, Stream.of(LIBRARY.villages(), LIBRARY.rooms(), LIBRARY.corridors()).mapToInt(List::size).sum());
         assertTrue(LIBRARY.villages().size() >= 3 && LIBRARY.rooms().size() >= 6);
-        assertTrue(LIBRARY.corridors().size() >= 3 && LIBRARY.stairwellRooms().size() >= 2);
+        assertTrue(LIBRARY.corridors().size() >= 3);
     }
 
     @Test
@@ -63,7 +63,8 @@ class FloorFourTest {
         List<String> trapped = new ArrayList<>();
         int lines = 0;
         for (long seed = 0; seed < SEEDS; seed++) {
-            FloorLayout layout = FloorLayout.generate(seed, LIBRARY, SPEC);
+            FloorLayout bare = FloorLayout.generate(seed, LIBRARY, SPEC);
+            FloorLayout layout = bare.with(SafeRoomDoorPlanner.plan(4, bare, Set.of()), FloorStyle.shipped(SPEC));
             Set<List<Integer>> reached = FootWalk.fromSpawn(layout);
             for (TrainLine line : TrainLines.through(layout.cells(), Set.of())) {
                 lines++;
@@ -126,7 +127,7 @@ class FloorFourTest {
             }
             Set<CellPos> bosses = plan.placements().stream().map((BossPlacement at) -> CellPos.containing(at.x(), at.z()))
                     .collect(Collectors.toSet());
-            for (DoorPos door : SafeRoomDoorPlanner.plan(4, layout, bosses)) {
+            for (DoorPos door : SafeRoomDoorPlanner.plan(4, layout, bosses).stream().map(Entrance::door).toList()) {
                 if (!reached.contains(List.of(door.frontX(), door.y(), door.frontZ()))) {
                     unreached.add(where + door + " " + Math.floorMod(door.x(), 16) + " " + Math.floorMod(door.z(), 16) + " in " + layout.cellAt(door.x(), door.z()).orElseThrow().template().name());
                 }

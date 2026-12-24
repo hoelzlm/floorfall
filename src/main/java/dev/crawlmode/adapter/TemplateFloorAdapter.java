@@ -9,14 +9,16 @@ import dev.crawlmode.engine.faction.Fallen;
 import dev.crawlmode.engine.faction.SpawnPlanner;
 import dev.crawlmode.engine.floorgen.Cell;
 import dev.crawlmode.engine.floorgen.CellPos;
+import dev.crawlmode.engine.floorgen.Entrance;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorSpec;
+import dev.crawlmode.engine.floorgen.FloorStyle;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
+import dev.crawlmode.engine.floorgen.GateLook;
 import dev.crawlmode.engine.floorgen.GenerationPlanner;
 import dev.crawlmode.engine.floorgen.PlayerBlock;
 import dev.crawlmode.engine.floorgen.SafeRoomDoorPlanner;
 import dev.crawlmode.engine.floorgen.SpawnPoint;
-import dev.crawlmode.engine.floorgen.Stairwell;
 import dev.crawlmode.engine.floorgen.TemplateLibrary;
 import dev.crawlmode.engine.floorgen.TraderPlanner;
 import dev.crawlmode.engine.floorgen.TraderSpot;
@@ -25,11 +27,13 @@ import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.map.Material;
 import dev.crawlmode.engine.npc.Npc;
 import dev.crawlmode.engine.save.FloorTraces;
+import dev.crawlmode.engine.stairwell.StairwellSign;
 import dev.crawlmode.engine.train.Timetable;
 import dev.crawlmode.engine.train.TrainLine;
 import dev.crawlmode.engine.train.TrainLines;
 import dev.crawlmode.engine.train.TrainRun;
 import dev.crawlmode.npc.NpcTypes;
+import dev.crawlmode.stairwell.Stairwells;
 import dev.crawlmode.template.TemplateBlocks;
 import dev.crawlmode.water.Aquarium;
 import dev.crawlmode.water.Tides;
@@ -44,6 +48,8 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.IntFunction;
+import java.util.function.Predicate;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -86,9 +92,10 @@ final class TemplateFloorAdapter {
         private List<TrainLine> trainLines = List.of();
         private List<Cell> heated = List.of();
         private final Fallen fallen = new Fallen();
-        private boolean stairwellsOpen;
+        private final Stairwells stairwells;
 
-        FloorState(FloorSpec spec, FloorLayout layout, FactionAreas areas, long seed) {
+        FloorState(FloorSpec spec, FloorLayout layout, FactionAreas areas, long seed, GateLook gate) {
+            this.stairwells = new Stairwells(layout, gate, TemplateFloorAdapter::state);
             this.spec = spec;
             this.layout = layout;
             this.areas = areas;
@@ -145,12 +152,8 @@ final class TemplateFloorAdapter {
             return fallen;
         }
 
-        boolean stairwellsOpen() {
-            return stairwellsOpen;
-        }
-
-        void setStairwellsOpen(boolean open) {
-            stairwellsOpen = open;
+        Stairwells stairwells() {
+            return stairwells;
         }
     }
 
@@ -207,9 +210,10 @@ final class TemplateFloorAdapter {
         });
         NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickBlock event) -> {
             BlockPos p = event.getPos();
-            if (stateOf(event.getLevel()).filter(f -> f.layout().isStairwell(p.getX(), p.getY(), p.getZ())).isPresent()) {
+            if (stateOf(event.getLevel()).filter(f -> f.layout().isStairwellGate(p.getX(), p.getY(), p.getZ())).isPresent()) {
                 event.setCanceled(true);
-                if (!event.getLevel().isClientSide() && event.getHand() == InteractionHand.MAIN_HAND) {
+                if (!event.getLevel().isClientSide() && event.getHand() == InteractionHand.MAIN_HAND
+                        && stateOf(event.getLevel()).filter(f -> f.stairwells().areSealed()).isPresent()) {
                     events.accept(new Event.StairwellUsed(event.getEntity().getUUID()));
                 }
             }
@@ -245,34 +249,27 @@ final class TemplateFloorAdapter {
         });
     }
 
+    static Optional<Integer> gateLightOf(Level level) {
+        return stateOf(level).map(floor -> floor.stairwells().light());
+    }
+
     static void openStairwells(MinecraftServer server, int floor) {
-        setSeals(server, floor, true);
+        withStairwells(server, floor, Stairwells::open);
     }
 
     static void sealStairwells(MinecraftServer server, int floor) {
-        setSeals(server, floor, false);
+        withStairwells(server, floor, Stairwells::seal);
     }
 
-    private static void setSeals(MinecraftServer server, int floor, boolean open) {
+    private interface StairwellChange {
+        void apply(Stairwells stairwells, Optional<ServerLevel> level, Predicate<CellPos> isBuilt);
+    }
+
+    private static void withStairwells(MinecraftServer server, int floor, StairwellChange change) {
         FloorState state = FLOORS.get(floor);
         ServerLevel level = server.getLevel(Floors.key(floor));
-        if (state == null) {
-            return;
-        }
-        state.setStairwellsOpen(open);
-        if (level == null) {
-            return;
-        }
-        for (Stairwell well : state.layout().stairwells()) {
-            if (!built(level, well.cell())) {
-                continue;
-            }
-            FloorTemplate template = state.layout().cell(well.cell()).orElseThrow().template();
-            for (FloorTemplate.Marker m : template.sealMarkers()) {
-                BlockPos at = new BlockPos(well.cell().x() * 16 + m.x(), FloorLayout.FLOOR_Y + m.y(), well.cell().z() * 16 + m.z());
-                String id = template.blockAt(m.x(), m.y(), m.z(), Set.of()).orElseThrow().blockId();
-                TemplateBlocks.write(level, at, open ? Blocks.AIR.defaultBlockState() : state(id));
-            }
+        if (state != null) {
+            change.apply(state.stairwells(), Optional.ofNullable(level), cell -> built(level, cell));
         }
     }
 
@@ -317,13 +314,16 @@ final class TemplateFloorAdapter {
         long seed = spec.seedFor(server.overworld().getSeed());
         FloorLayout layout = FloorLayout.generate(seed, library, spec);
         FactionAreas areas = FactionAreas.assign(FactionMobs.factions().forFloor(spec.floor()), layout.areaCount());
-        FloorState state = new FloorState(spec, layout, areas, seed);
-        FLOORS.put(spec.floor(), state);
         BossAdapter.init(spec.floor(), layout, areas, seed);
+        List<Entrance> entrances = SafeRoomDoorPlanner.plan(spec.floor(), layout, BossAdapter.bossCells(spec.floor()));
+        FloorStyle style = FloorStyle.shipped(spec);
+        FloorState state = new FloorState(spec, layout.with(entrances, style), areas, seed, style.gate());
+        state.layout().cells().forEach(cell -> cell.template().paletteBlocks().forEach(TemplateFloorAdapter::state));
+        FLOORS.put(spec.floor(), state);
         state.setTrainLines(TrainLines.through(layout.cells(), BossAdapter.bossCells(spec.floor())));
-        state.setHeated(layout.cells().stream().filter(cell -> !cell.template().heaters().isEmpty()
+        state.setHeated(state.layout().cells().stream().filter(cell -> !cell.template().heaters().isEmpty()
                 && !BossAdapter.bossCells(spec.floor()).contains(cell.pos())).toList());
-        SafeRoomAdapter.plan(spec.floor(), SafeRoomDoorPlanner.plan(spec.floor(), layout, BossAdapter.bossCells(spec.floor())));
+        SafeRoomAdapter.plan(spec.floor(), entrances.stream().map(Entrance::door).toList());
     }
 
     static void clear() {
@@ -367,7 +367,7 @@ final class TemplateFloorAdapter {
         return new BlockPos(spawn.x(), spawn.y(), spawn.z());
     }
 
-    static void tick(MinecraftServer server, Consumer<Event> events) {
+    static void tick(MinecraftServer server, Consumer<Event> events, IntFunction<Optional<StairwellSign>> signs) {
         Set<UUID> standing = new HashSet<>();
         for (FloorState floor : FLOORS.values()) {
             ServerLevel level = server.getLevel(Floors.key(floor.spec().floor()));
@@ -384,6 +384,7 @@ final class TemplateFloorAdapter {
             for (CellPos pos : GenerationPlanner.cellsToBuild(floor.layout(), players, RADIUS_CELLS, p -> built(level, p), CELLS_PER_TICK)) {
                 build(level, floor, pos);
             }
+            floor.stairwells().tick(level, cell -> built(level, cell), signs.apply(floor.spec().floor()));
             floor.tides().tick(level);
         }
         events.accept(new Event.LandingsScanned(standing));
@@ -427,8 +428,7 @@ final class TemplateFloorAdapter {
             for (int z = 0; z < FloorTemplate.SIZE; z++) {
                 for (int x = 0; x < FloorTemplate.SIZE; x++) {
                     var block = template.blockAt(x, y, z, cell.open());
-                    boolean openSeal = floor.stairwellsOpen() && template.isSeal(x, y, z);
-                    if (block.isPresent() && !openSeal) {
+                    if (block.isPresent()) {
                         at.set(pos.x() * 16 + x, FloorLayout.FLOOR_Y + y, pos.z() * 16 + z);
                         TemplateBlocks.write(level, at, state(block.get().blockId()));
                     }
@@ -440,7 +440,7 @@ final class TemplateFloorAdapter {
         FactionMobs.spawnAll(level, pos, SpawnPlanner.forCell(cell, floor.areas(), BossAdapter.bossCells(floor.spec().floor()),
                 FactionMobs::bodyOf, floor.seed()), floor.fallen());
         BossAdapter.onCellBuilt(level, floor.spec().floor(), cell);
-        SafeRoomAdapter.onCellBuilt(level, floor.spec().floor(), pos);
+        floor.stairwells().onCellBuilt(level, pos);
         for (TraderSpot spot : floor.traders()) {
             if (spot.cell().equals(pos)) {
                 NpcAdapter.spawn(level, spot.trader(), new BlockPos(spot.x(), spot.y(), spot.z()), 0F);

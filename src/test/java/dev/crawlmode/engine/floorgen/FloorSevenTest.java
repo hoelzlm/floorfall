@@ -39,10 +39,10 @@ class FloorSevenTest {
     }
 
     @Test
-    void coldStorageHasTwentyTemplatesOfEveryKindAndBorrowsNothing() {
-        assertEquals(20, Stream.of(LIBRARY.villages(), LIBRARY.rooms(), LIBRARY.corridors(), LIBRARY.stairwellRooms()).mapToInt(List::size).sum());
+    void coldStorageHasEighteenTemplatesOfItsOwn() {
+        assertEquals(18, Stream.of(LIBRARY.villages(), LIBRARY.rooms(), LIBRARY.corridors()).mapToInt(List::size).sum());
         assertTrue(LIBRARY.villages().size() >= 3 && LIBRARY.rooms().size() >= 6);
-        assertTrue(LIBRARY.corridors().size() >= 3 && LIBRARY.stairwellRooms().size() >= 2);
+        assertTrue(LIBRARY.corridors().size() >= 3);
     }
 
     @Test
@@ -66,7 +66,8 @@ class FloorSevenTest {
         List<String> trapped = new ArrayList<>();
         assertTrue(LIBRARY.rooms().stream().allMatch(room -> room.heaters().size() >= 2));
         for (long seed = 0; seed < SEEDS; seed++) {
-            FloorLayout layout = FloorLayout.generate(seed, LIBRARY, SPEC);
+            FloorLayout bare = FloorLayout.generate(seed, LIBRARY, SPEC);
+            FloorLayout layout = bare.with(SafeRoomDoorPlanner.plan(7, bare, Set.of()), FloorStyle.shipped(SPEC));
             Set<List<Integer>> reached = FootWalk.fromSpawn(layout);
             for (Cell cell : layout.cells()) {
                 if (cell.template().heaters().isEmpty()) {
@@ -150,7 +151,7 @@ class FloorSevenTest {
             }
             Set<CellPos> bosses = plan.placements().stream().map((BossPlacement at) -> CellPos.containing(at.x(), at.z()))
                     .collect(Collectors.toSet());
-            for (DoorPos door : SafeRoomDoorPlanner.plan(7, layout, bosses)) {
+            for (DoorPos door : SafeRoomDoorPlanner.plan(7, layout, bosses).stream().map(Entrance::door).toList()) {
                 if (!reached.contains(List.of(door.frontX(), door.y(), door.frontZ()))) {
                     unreached.add(where + door + " " + Math.floorMod(door.x(), 16) + " " + Math.floorMod(door.z(), 16) + " in " + layout.cellAt(door.x(), door.z()).orElseThrow().template().name());
                 }

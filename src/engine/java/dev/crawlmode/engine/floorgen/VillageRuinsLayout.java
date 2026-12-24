@@ -76,11 +76,12 @@ public final class VillageRuinsLayout {
         for (Map.Entry<CellPos, Integer> e : areaOf.entrySet()) {
             CellPos pos = e.getKey();
             int area = e.getValue();
+            Set<Side> sides = open.getOrDefault(pos, EnumSet.noneOf(Side.class));
             FloorTemplate t;
             if (area < 0) {
                 t = pick(library.corridors(), rnd);
             } else if (wellCells.contains(pos)) {
-                t = pick(library.stairwellRooms(), rnd);
+                t = StairwellRooms.pick(library.stairwellRooms(), sides, rnd);
                 FloorTemplate.Marker m = t.stairwellMarker().orElseThrow();
                 wells.add(new Stairwell(pos, pos.x() * 16 + m.x(), FloorLayout.FLOOR_Y + m.y(), pos.z() * 16 + m.z()));
             } else if (pos.equals(SpawnPoint.ARRIVAL_CELL)) {
@@ -90,7 +91,6 @@ public final class VillageRuinsLayout {
             } else {
                 t = pick(library.rooms(), rnd);
             }
-            Set<Side> sides = open.getOrDefault(pos, EnumSet.noneOf(Side.class));
             cells.put(pos, new Cell(pos, area, Collections.unmodifiableSet(EnumSet.copyOf(
                     sides.isEmpty() ? EnumSet.noneOf(Side.class) : sides)), t.lyingAlong(sides)));
         }

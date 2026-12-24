@@ -42,6 +42,7 @@ import dev.crawlmode.engine.progression.Progression;
 import dev.crawlmode.engine.progression.ProgressionRules;
 import dev.crawlmode.engine.save.Saved;
 import dev.crawlmode.engine.settings.Difficulty;
+import dev.crawlmode.engine.stairwell.StairwellSign;
 import dev.crawlmode.engine.unboxing.Unboxings;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -1173,6 +1174,14 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
 
     private long untilCollapseOf(int floor) {
         return floorTimer.remaining() + (floor - timerFloor) * config.floorTimerTicks();
+    }
+
+    public Optional<StairwellSign> stairwellSign(int floor) {
+        if (phase != Phase.RUNNING || floor < timerFloor) {
+            return Optional.empty();
+        }
+        boolean open = floor == timerFloor && floorTimer.windowOpen();
+        return Optional.of(new StairwellSign(open, open ? floorTimer.remaining() : untilWindowOf(floor)));
     }
 
     private long untilWindowOf(int floor) {

@@ -1,0 +1,23 @@
+# The blocks of the Stairwells and Safe Room Doors on this Floor, see "Style" in docs/adr/0004.
+
+wall | minecraft:white_concrete minecraft:white_concrete minecraft:snow_block
+base | minecraft:light_blue_concrete
+floor | minecraft:packed_ice minecraft:polished_diorite minecraft:polished_diorite minecraft:snow_block
+ceiling | minecraft:iron_block
+beam | minecraft:iron_chain
+pillar | minecraft:blue_ice
+lamp | minecraft:sea_lantern
+step | minecraft:polished_diorite_stairs
+runner | minecraft:diorite_stairs
+shaft | minecraft:packed_ice minecraft:blue_ice minecraft:packed_ice
+frame | minecraft:light_gray_concrete minecraft:iron_block
+rail | minecraft:iron_bars
+post | minecraft:iron_block
+deep | minecraft:sea_lantern
+gate | freezer | rises | BFE9FF | tunnel
+
+house | minecraft:white_terracotta
+timber | minecraft:stripped_dark_oak_log
+footing | minecraft:stone_bricks
+plant | minecraft:potted_spruce_sapling
+lantern | minecraft:lantern
