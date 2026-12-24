@@ -2,6 +2,7 @@ package dev.crawlmode.adapter;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
+import dev.crawlmode.cold.BlastFreezer;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Fallen;
@@ -81,6 +82,7 @@ final class TemplateFloorAdapter {
         private final List<TraderSpot> traders;
         private final Set<BlockPos> placed = new HashSet<>();
         private List<TrainLine> trainLines = List.of();
+        private List<Cell> heated = List.of();
         private final Fallen fallen = new Fallen();
         private boolean stairwellsOpen;
 
@@ -122,6 +124,14 @@ final class TemplateFloorAdapter {
 
         void setTrainLines(List<TrainLine> lines) {
             trainLines = lines;
+        }
+
+        List<Cell> heated() {
+            return heated;
+        }
+
+        void setHeated(List<Cell> cells) {
+            heated = cells;
         }
 
         Fallen fallen() {
@@ -304,6 +314,8 @@ final class TemplateFloorAdapter {
         FLOORS.put(spec.floor(), state);
         BossAdapter.init(spec.floor(), layout, areas, seed);
         state.setTrainLines(TrainLines.through(layout.cells(), BossAdapter.bossCells(spec.floor())));
+        state.setHeated(layout.cells().stream().filter(cell -> !cell.template().heaters().isEmpty()
+                && !BossAdapter.bossCells(spec.floor()).contains(cell.pos())).toList());
         SafeRoomAdapter.plan(spec.floor(), SafeRoomDoorPlanner.plan(spec.floor(), layout, BossAdapter.bossCells(spec.floor())));
     }
 
@@ -376,6 +388,15 @@ final class TemplateFloorAdapter {
                 state.trainLines().stream()
                         .filter(line -> Timetable.isCalledAt(line, level.getGameTime()) && isFree(floor, line))
                         .forEach(line -> departure.accept(level, Timetable.next(line, level.getGameTime())));
+            }
+        });
+    }
+
+    static void chill(MinecraftServer server) {
+        FLOORS.forEach((floor, state) -> {
+            ServerLevel level = server.getLevel(Floors.key(floor));
+            if (level != null && !level.players().isEmpty()) {
+                state.heated().forEach(cell -> BlastFreezer.tick(level, cell.pos(), cell.template().heaters()));
             }
         });
     }

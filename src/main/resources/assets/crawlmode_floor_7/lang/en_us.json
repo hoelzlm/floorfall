@@ -1,1 +1,8 @@
-{}
+{
+  "crawlmode.floor_7.subtitle.alarm": "A freezer alarm beeps",
+  "crawlmode.floor_7.subtitle.blast": "Blast Freeze",
+  "crawlmode.floor_7.notice.freeze": "BLAST FREEZE in %s: get to a heater!",
+  "crawlmode.floor_7.notice.warm": "Blast Freeze in %s: you are warm here",
+  "block.crawlmode.cold_heater": "Patio Heater",
+  "block.crawlmode.cold_conveyor": "Conveyor Belt"
+}

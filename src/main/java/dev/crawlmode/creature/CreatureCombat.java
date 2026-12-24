@@ -48,6 +48,7 @@ public final class CreatureCombat {
         Hatchery hatchery = new Hatchery(factions);
         ATTACHMENTS.register(modBus);
         Footsteps.register(modBus);
+        IceRules.register();
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent event) -> {
             if (event.loadedFromDisk() && event.getEntity().entityTags().contains(BossDriver.TAG_DECOY)) {
                 event.setCanceled(true);
