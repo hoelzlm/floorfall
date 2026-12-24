@@ -226,6 +226,14 @@ _Avoid_: Lobby, hub, bunker
 A visible entrance to the **Safe Room** found on a **Floor**, at least four per **Floor**, looking like a small farmhouse door in a wooden frame. Every door leads to the same **Safe Room** of the **Crawler** using it, and leaving returns them to the door they came through.
 _Avoid_: Portal, entrance
 
+**Basin**:
+A hollow in the floor of a room that holds still water, never deeper than a Crawler's waist.
+_Avoid_: pool, pit
+
+**Tide**:
+The water that rises and falls in some halls of Floor 5, announced by a bell. High and low water each open ways that the other closes.
+_Avoid_: flood, water level
+
 **Floor Map**:
 A **Crawler**'s own map of the **Floor** they are on, part of the game's interface and shown as a corner minimap or held open full-screen. It starts empty on every **Floor** and fills in as the **Crawler** explores, with **Safe Room Doors** shown prominently once revealed, and a **Boss** defeat revealing a larger area. North is always up and an arrow shows where the **Crawler** stands and looks. It draws **Terrain**, marks monsters in red, **NPCs** in white, other **Crawlers** in blue and a living **Boss** with a crowned skull wherever it stands on revealed cells; a **Stairwell** is never marked and looks like plain floor. It zooms on a key, and the full-screen view has a legend. It is hidden inside the **Safe Room** and for an eliminated **Crawler**.
 _Avoid_: Minimap (for the whole concept), radar, waypoint map

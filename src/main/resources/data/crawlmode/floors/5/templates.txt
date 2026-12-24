@@ -743,7 +743,7 @@ depth 1
 palette # minecraft:calcite
 palette A minecraft:prismarine
 palette B minecraft:dark_prismarine
-palette C minecraft:sand
+palette C minecraft:sandstone
 palette D minecraft:smooth_sandstone
 palette E minecraft:cut_sandstone
 palette F minecraft:water
@@ -1212,7 +1212,7 @@ depth 1
 palette # minecraft:white_terracotta
 palette A minecraft:dark_prismarine
 palette B minecraft:prismarine
-palette C minecraft:sand
+palette C minecraft:sandstone
 palette D minecraft:smooth_sandstone
 palette E minecraft:cut_sandstone
 palette F minecraft:prismarine_brick_slab[type=bottom,waterlogged=true]
@@ -1482,7 +1482,7 @@ palette # minecraft:dark_prismarine
 palette A minecraft:sea_lantern
 palette B minecraft:polished_deepslate
 palette C minecraft:polished_tuff
-palette D minecraft:sand
+palette D minecraft:sandstone
 palette E minecraft:prismarine_brick_slab[type=bottom,waterlogged=true]
 palette F minecraft:waxed_oxidized_cut_copper
 palette G minecraft:seagrass
@@ -1930,7 +1930,7 @@ role room
 height 10
 depth 1
 palette # minecraft:mossy_stone_bricks
-palette A minecraft:gravel
+palette A minecraft:tuff
 palette B minecraft:dark_prismarine
 palette C minecraft:mossy_cobblestone
 palette D minecraft:cut_sandstone
@@ -1940,26 +1940,25 @@ palette G minecraft:water
 palette H minecraft:prismarine_brick_stairs[facing=east,waterlogged=true]
 palette I minecraft:cracked_stone_bricks
 palette J minecraft:waxed_oxidized_cut_copper
-palette K minecraft:tuff
-palette L minecraft:prismarine
-palette M minecraft:waxed_weathered_cut_copper
-palette N minecraft:dark_oak_planks
-palette O minecraft:white_wool
-palette P minecraft:waxed_exposed_cut_copper
-palette Q minecraft:glass
-palette R minecraft:bookshelf
-palette S minecraft:verdant_froglight
-palette T minecraft:decorated_pot
-palette U minecraft:stripped_mangrove_wood
-palette V minecraft:light_blue_stained_glass
-palette W minecraft:waxed_oxidized_copper_grate
-palette Y minecraft:azalea_leaves[persistent=true]
-palette Z minecraft:waxed_weathered_copper_chain
-palette b minecraft:waxed_weathered_copper_lantern[hanging=true]
-dweller h minecraft:tropical_fish
-dweller i minecraft:cod
-palette j minecraft:light_blue_concrete
-palette l minecraft:sea_lantern
+palette K minecraft:prismarine
+palette L minecraft:waxed_weathered_cut_copper
+palette M minecraft:dark_oak_planks
+palette N minecraft:white_wool
+palette O minecraft:waxed_exposed_cut_copper
+palette P minecraft:glass
+palette Q minecraft:bookshelf
+palette R minecraft:verdant_froglight
+palette S minecraft:decorated_pot
+palette T minecraft:stripped_mangrove_wood
+palette U minecraft:light_blue_stained_glass
+palette V minecraft:waxed_oxidized_copper_grate
+palette W minecraft:azalea_leaves[persistent=true]
+palette Y minecraft:waxed_weathered_copper_chain
+palette Z minecraft:waxed_weathered_copper_lantern[hanging=true]
+dweller b minecraft:tropical_fish
+dweller h minecraft:cod
+palette i minecraft:light_blue_concrete
+palette j minecraft:sea_lantern
 layer -1
 ................
 ................
@@ -1996,10 +1995,10 @@ DDCDDDCDDDCDDDCD
 DDDDDDDDDDDDDDDD
 layer 1
 IIIIIJnnnnJIIIII
-ICKLM..........I
-IMCKL.......NN.I
-ILMCK........O.I
-IKLM...........I
+ICAKL..........I
+ILCAK.......MM.I
+IKLCA........N.I
+IAKL...........I
 JC.............J
 w..............e
 w..............e
@@ -2007,15 +2006,15 @@ w..............e
 w..............e
 J..............J
 I..............I
-I.PQ........MMMI
-I.Q.........MMMI
-I............MMI
+I.OP........LLLI
+I.P.........LLLI
+I............LLI
 IIIIIJssssJIIIII
 layer 2
-##RR#JnnnnJ#SS##
-#MCKL..........#
-SLMC........TN.S
-SKLM...........S
+##QQ#JnnnnJ#RR##
+#LCAK..........#
+RKLC........SM.R
+RAKL...........R
 #C.............#
 J..............J
 w..............e
@@ -2024,15 +2023,15 @@ w..............e
 w..............e
 J..............J
 #..............#
-R.U............R
-R.V..........W.R
-#............MM#
-##RR#JssssJ#SS##
+Q.T............Q
+Q.U..........V.Q
+#............LL#
+##QQ#JssssJ#RR##
 layer 3
-##RR#JnnnnJ#SS##
-#LMC...........#
-SKL............S
-SC.............S
+##QQ#JnnnnJ#RR##
+#KLC...........#
+RAK............R
+RC.............R
 #..............#
 J..............J
 w..............e
@@ -2041,13 +2040,13 @@ w..............e
 w..............e
 J..............J
 #..............#
-R.U............R
-R..............R
-#.............M#
-##RR#JssssJ#SS##
+Q.T............Q
+Q..............Q
+#.............L#
+##QQ#JssssJ#RR##
 layer 4
 ICCCCJIIIIJCCCCI
-CK.............C
+CA.............C
 C..............C
 C..............C
 C..............C
@@ -2057,9 +2056,9 @@ I..............I
 I..............I
 I..............I
 J..............J
-C.Y...Z........C
-CYYY...........C
-C.Y............C
+C.W...Y........C
+CWWW...........C
+C.W............C
 C..............C
 ICCCCJIIIIJCCCCI
 layer 5
@@ -2069,12 +2068,12 @@ layer 5
 #..............#
 #..............#
 J..............J
-#.....Z.....b..#
+#.....Y.....Z..#
 #..............#
 #..............#
-#...b..........#
+#...Z..........#
 J..............J
-#.....Z........#
+#.....Y........#
 #..............#
 #..............#
 #..............#
@@ -2085,68 +2084,68 @@ layer 6
 #..............#
 #..............#
 #..............#
-J.........Z....J
-#.....Z.....Z..#
+J.........Y....J
+#.....Y.....Y..#
 #..............#
 #..............#
-#...Z..........#
-J..........Z...J
-#.....Z........#
+#...Y..........#
+J..........Y...J
+#.....Y........#
 #..............#
 #..............#
 #..............#
 #####J####J#####
 layer 7
 JJJJJJJJJJJJJJJJ
-JQQQQJVQQQJQQVQJ
-JQQQQJQQQQJQVQQJ
-JQQQVJQQQQJVQQQJ
-JQQVQJQQQQJQQQQJ
+JPPPPJUPPPJPPUPJ
+JPPPPJPPPPJPUPPJ
+JPPPUJPPPPJUPPPJ
+JPPUPJPPPPJPPPPJ
 JJJJJJJJJJJJJJJJ
-JVQQQJQQVQJQQQQJ
-JQQQQJQVQQJQQQVJ
-JQQQQJVQQQJQQVQJ
-JQQQQJQQQQJQVQQJ
+JUPPPJPPUPJPPPPJ
+JPPPPJPUPPJPPPUJ
+JPPPPJUPPPJPPUPJ
+JPPPPJPPPPJPUPPJ
 JJJJJJJJJJJJJJJJ
-JQQVQJQQQQJQQQQJ
-JQVQQJQQQVJQQQQJ
-JVQQQJQQVQJQQQQJ
-JQQQQJQVQQJQQQVJ
+JPPUPJPPPPJPPPPJ
+JPUPPJPPPUJPPPPJ
+JUPPPJPPUPJPPPPJ
+JPPPPJPUPPJPPPUJ
 JJJJJJJJJJJJJJJJ
 layer 8
 ################
 #GGGGGGGGGGGGGG#
 #GGGGGGGGGGGGGG#
-#GGhGGGGGGGGGGG#
-#GGGGGGGGGGGiGG#
+#GGbGGGGGGGGGGG#
+#GGGGGGGGGGGhGG#
 #GGGGGGGGGGGGGG#
 #GGGGGGGGGGGGGG#
-#GGGGGGhGGGGGGG#
+#GGGGGGbGGGGGGG#
 #GGGGGGGGGGGGGG#
 #GGGGGGGGGGGGGG#
 #GGGGGGGGGGGGGG#
 #GGGGGGGGGGGGGG#
-#GGGGGGhGGGGGGG#
-#GGGGGGGGGGGGiG#
+#GGGGGGbGGGGGGG#
+#GGGGGGGGGGGGhG#
 #GGGGGGGGGGGGGG#
 ################
 layer 9
-jjjjjjjjjjjjjjjj
-jjjjjjjjjjjjjjjj
-jjlljjjlljjjlljj
-jjjjjjjjjjjjjjjj
-jjjjjjjjjjjjjjjj
-jjjjjjjjjjjjjjjj
-jjjjjjjjjjjjjjjj
-jjlljjjlljjjlljj
-jjjjjjjjjjjjjjjj
-jjjjjjjjjjjjjjjj
-jjjjjjjjjjjjjjjj
-jjjjjjjjjjjjjjjj
-jjlljjjlljjjlljj
-jjjjjjjjjjjjjjjj
-jjjjjjjjjjjjjjjj
-jjjjjjjjjjjjjjjj
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iijjiiijjiiijjii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iijjiiijjiiijjii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iijjiiijjiiijjii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiii
 ---
 name arcade_food_court
 role room
@@ -2366,8 +2365,8 @@ role corridor
 height 9
 palette # minecraft:polished_deepslate
 palette A minecraft:polished_tuff
-palette B minecraft:sand
-palette C minecraft:gravel
+palette B minecraft:sandstone
+palette C minecraft:tuff
 palette D minecraft:dark_prismarine
 palette E minecraft:waxed_oxidized_cut_copper
 palette F minecraft:brain_coral_block
@@ -2541,7 +2540,7 @@ role corridor
 height 9
 depth 1
 palette # minecraft:smooth_sandstone
-palette A minecraft:sand
+palette A minecraft:sandstone
 palette B minecraft:sea_lantern
 palette C minecraft:prismarine
 palette D minecraft:dark_prismarine

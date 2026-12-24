@@ -80,6 +80,14 @@ class FloorFiveTest {
     }
 
     @Test
+    void nothingFallsOutFromUnderABasin() {
+        List<String> loose = templates().stream().flatMap(template -> template.paletteBlocks().stream()
+                .filter(id -> id.matches("minecraft:((red_)?sand|gravel|.*_concrete_powder)(\\[.*)?"))
+                .map(id -> template.name() + " " + id)).toList();
+        assertEquals(List.of(), loose);
+    }
+
+    @Test
     void nobodyWadesDeeperThanTheirWaist() {
         List<String> deep = new ArrayList<>();
         for (FloorTemplate template : templates()) {

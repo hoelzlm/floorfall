@@ -143,4 +143,27 @@ final class SignatureWeaponGameTests {
             ArmsBench.assertUnhurt(helper, companion);
         });
     }
+
+    private static void slingsAPearlAt(GameTestHelper helper, int monsterX, float least, float most) {
+        ArmsBench.wall(helper);
+        ServerPlayer crawler = ArmsBench.crawlerHolding(helper, "compound_interest");
+        Mob monster = ArmsBench.tough(ArmsBench.monster(helper, monsterX, 4));
+        ArmsBench.use(crawler);
+        helper.succeedWhen(() -> {
+            float lost = ArmsBench.lost(monster);
+            helper.assertTrue(lost >= least && lost <= most, "the pearl took " + lost);
+            ArmsBench.assertUnhurt(helper, crawler);
+            ArmsBench.assertWallStands(helper);
+        });
+    }
+
+    @CrawlGameTest
+    static void compoundInterestPaysItsBaseRateStraightAhead(GameTestHelper helper) {
+        slingsAPearlAt(helper, 5, 5, 7);
+    }
+
+    @CrawlGameTest
+    static void compoundInterestPaysMoreOffTheWall(GameTestHelper helper) {
+        slingsAPearlAt(helper, 0, 8, 10);
+    }
 }

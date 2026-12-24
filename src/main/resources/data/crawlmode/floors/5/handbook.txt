@@ -1,1 +1,6 @@
 # See "How to fill a Floor" in docs/adr/0004.
+
+page | Wet Floors
+Water here is waist-deep at most. It slows you, not its locals.
+After a bell it rises or falls and opens another way.
+The Drowned Chorus sends current through water. Stand on anything dry.

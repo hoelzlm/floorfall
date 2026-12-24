@@ -19,6 +19,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class CreatureTypes {
     private static final double SEES_ITS_OWN_ROOM = 12;
     private static final double SEES_A_WHOLE_LAIR = 28;
+    private static final double A_STEP = 0.6;
+    private static final double OUT_OF_A_BASIN = 1.1;
     private static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(CrawlMode.MOD_ID);
     private static final Creatures CREATURES = Creatures.shipped();
     private static final Map<String, DeferredHolder<EntityType<?>, EntityType<CrawlCreature>>> TYPES = registerAll();
@@ -46,6 +48,8 @@ public final class CreatureTypes {
                     .add(Attributes.FLYING_SPEED, traits.speed() * FlyingCreature.SPEED_SHARE)
                     .add(Attributes.FOLLOW_RANGE, traits.keepsToItsLair() ? SEES_A_WHOLE_LAIR : SEES_ITS_OWN_ROOM)
                     .add(Attributes.KNOCKBACK_RESISTANCE, traits.steadiness())
+                    .add(Attributes.WATER_MOVEMENT_EFFICIENCY, traits.wades() ? 1 : 0)
+                    .add(Attributes.STEP_HEIGHT, traits.wades() ? OUT_OF_A_BASIN : A_STEP)
                     .build());
         }));
     }

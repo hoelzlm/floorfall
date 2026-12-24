@@ -31,6 +31,8 @@ import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.feat.FeatLog;
 import dev.crawlmode.engine.floorgen.FloorFile;
+import dev.crawlmode.engine.floorgen.FloorSpec;
+import dev.crawlmode.engine.floorgen.TemplateLibrary;
 import dev.crawlmode.engine.handbook.Handbook;
 import dev.crawlmode.engine.npc.Npc;
 import dev.crawlmode.engine.npc.Npcs;
@@ -376,6 +378,7 @@ public final class CrawlAdapter {
                 .factions(factions, FloorFile.FACTIONS.ofEveryFloor())
                 .creatures(CreatureTypes.creatures(), FloorFile.CREATURES.ofEveryFloor())
                 .bosses(bosses, FloorFile.BOSSES.ofEveryFloor())
+                .dwellers(FloorSpec.ALL.stream().map(TemplateLibrary::shipped).toList(), FloorFile.TEMPLATES.ofEveryFloor())
                 .goods(shops.goods(), FloorFile.SHOPS.ofEveryFloor())
                 .add(ContentReference.Kind.SOUND, NpcTypes.NPCS.all().stream().map(Npc::voice), List.of(DataFile.read(Npcs.RESOURCE)))
                 .add(ContentReference.Kind.SOUND, NpcTypes.PET_RULES.requiredSounds().stream(), List.of(DataFile.read(PetRules.RESOURCE)))

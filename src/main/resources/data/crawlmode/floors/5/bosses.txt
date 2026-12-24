@@ -1,13 +1,18 @@
 # See "How to fill a Floor" in docs/adr/0004.
 
-boss mash_grubs_5 entity=crawlmode:brood_mother name="Brood Mother" health=1584 damage=4 tier=gold bar=white signature=clutch_5
-phase mash_grubs_5 from=100 ability=clutch_5 ability=belly_flop_5 ability=brood_vomit_5
-phase mash_grubs_5 from=50 ability=clutch_5 ability=belly_flop_5 ability=brood_vomit_5 pace=135
+boss arcade_salvage_crew entity=crawlmode:arcade_old_ballast name="Old Ballast" health=1900 damage=6 tier=gold reveals=true bar=green signature=arcade_anchor_chain
+phase arcade_salvage_crew from=100 ability=arcade_anchor_chain ability=arcade_lead_boots ability=arcade_depth_charge
+phase arcade_salvage_crew from=50 ability=arcade_anchor_chain ability=arcade_bilge_pump ability=arcade_lead_boots ability=arcade_depth_charge summon=arcade_ships_boy summon=arcade_ships_boy pace=120
 
-boss dune_dingoes_5 entity=crawlmode:dingo_king name="Dingo King" health=1760 damage=5 tier=gold reveals=true bar=yellow signature=war_howl_5
-phase dune_dingoes_5 from=100 ability=war_howl_5 ability=royal_charge_5 ability=royal_geyser_5 guarded=true
-phase dune_dingoes_5 from=50 ability=royal_charge_5 ability=war_howl_5 ability=royal_stamp_5 ability=royal_geyser_5 guarded=true pace=125
+boss arcade_shoplifters entity=crawlmode:arcade_carousel_crab name="The Merry-Go-Drown" health=1900 damage=6 tier=gold bar=red signature=arcade_carousel
+phase arcade_shoplifters from=100 ability=arcade_carousel ability=arcade_token_toss ability=arcade_big_squeeze
+phase arcade_shoplifters from=55 ability=arcade_carousel ability=arcade_shutters ability=arcade_token_toss ability=arcade_big_squeeze summon=arcade_ticket_crab summon=arcade_ticket_crab pace=120
 
-boss rust_wasps_5 entity=crawlmode:hive_queen name="Hive Queen" health=2530 damage=9 tier=midnight bar=red signature=impale_5
-phase rust_wasps_5 from=100 ability=impale_5 ability=queen_fan_5
-phase rust_wasps_5 from=55 ability=impale_5 ability=queen_swarm_5 ability=queen_fan_5 summon=hive_drone_5 summon=hive_drone_5 pace=115
+boss arcade_chorus entity=crawlmode:arcade_prima_donna name="Prima Donna Undertow" health=2200 damage=8 tier=midnight bar=purple signature=arcade_curtain_wave
+phase arcade_chorus from=100 ability=arcade_curtain_wave ability=arcade_diva_notes ability=arcade_diva_current
+phase arcade_chorus from=65 ability=arcade_curtain_wave ability=arcade_encore ability=arcade_diva_notes ability=arcade_diva_current summon=arcade_understudy_wire summon=arcade_understudy_wire pace=110
+phase arcade_chorus from=30 ability=arcade_final_aria ability=arcade_curtain_wave ability=arcade_encore ability=arcade_diva_notes pace=125
+
+trophy arcade_salvage_crew crawlmode:door_policy
+trophy arcade_shoplifters crawlmode:compound_interest
+trophy arcade_chorus crawlmode:understudy
