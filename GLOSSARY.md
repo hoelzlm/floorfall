@@ -8,6 +8,10 @@ A Minecraft mod (NeoForge) that turns survival into a deadly, televised-feeling 
 The moment the vanilla world is sealed off and every **Crawler**, including anyone who joins later, is pulled into the **Crawl**.
 _Avoid_: Start, intro, opt-in trigger
 
+**Upheaval**:
+The last ten seconds before the **Apocalypse**, six when an operator calls it: the ground shakes, breaks open and takes everybody down with it. It is only seen and heard; the overworld stays as it is.
+_Avoid_: Earthquake, cutscene, intro
+
 **Crawl**:
 The whole forced descent through a stack of **Floors**, from the first **Floor** down as far as a **Crawler** survives. It is over when the last **Floor** collapses or nobody is left in it; whoever joins then stays in the overworld. It survives a restart of the server.
 _Avoid_: Run, campaign, dungeon
@@ -71,6 +75,14 @@ _Avoid_: Level, stage, map
 **Floor Timer**:
 The single countdown shared by every **Crawler** on a **Floor**, at whose end the **Floor** collapses and kills everyone still on it. It stands still while nobody is online. A late arrival simply gets less time; an early one also has what is left on the **Floor** above, and sees the sum.
 _Avoid_: Time limit, clock
+
+**Crumbling**:
+The last minute of a **Floor Timer**, in which the **Floor** visibly comes apart, a little at first and then more and more. It harms nobody, and **Stairwells** and the ways to them stay whole. In a **Safe Room** only a distant rumble is heard.
+_Avoid_: Decay, collapse (that is the end of it)
+
+**Hollow**:
+A block that only a player's own game knows: it takes the place of one that broke away in the **Upheaval** or the **Crumbling**, is not seen, and still bears whoever stands on it.
+_Avoid_: Fake air, ghost block
 
 **Descent Window**:
 The final ten minutes of a **Floor Timer**, the only time a **Stairwell** can be used. A **Crawler** who has not gone down by the end dies with the collapse.

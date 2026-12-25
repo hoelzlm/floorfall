@@ -16,6 +16,10 @@ page | The Floor Timer
 It is the red bar at the top. A Floor lasts {floor-minutes} minutes. Stairwells stay sealed until the last {window-minutes}.
 At zero the Floor collapses with everybody still on it. No Safe Room helps, nor does logging out while others play. People have tried.
 
+page | The Last Minute
+A Floor falls apart for a minute before it collapses. What drops on you then is for show. The end is not.
+The ways to the Stairwells hold until zero. Run.
+
 page | Finding Stairwells
 Look for stairs down to a gate. It counts down, then says GO DOWN. Your map never marks them.
 These paint a rough area on it, once each:

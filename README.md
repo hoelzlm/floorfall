@@ -44,7 +44,7 @@ A Crawl that was started with 1.0.0 or 2.0.0 **does not continue**. The world lo
 
 ## How to start a Crawl
 
-Create a world or start a server, and play. After three Minecraft days, one hour of play, the Apocalypse comes by itself. What you carry then goes with you. If you do not want to wait, an operator (or anyone in a world with cheats) types `/crawl apocalypse`.
+Create a world or start a server, and play. After three Minecraft days, one hour of play, the Apocalypse comes by itself. What you carry then goes with you. If you do not want to wait, an operator (or anyone in a world with cheats) types `/crawl apocalypse`: six seconds later the ground opens. All of that is only seen and heard, your world above stays as it was.
 
 ## How to play
 
@@ -131,7 +131,7 @@ Change them under *Options > Controls > Key Binds*. Everything else (opening, th
 | `/party create [name]`, `invite`, `accept`, `decline`, `leave`, `list`, `ready`, `unready` | Your Party; the leader also has `name`, `kick` and `lead` | Everybody |
 | `/p <words>` | Says something to your Party only | Everybody |
 | `/crawl ranks` | Lists Parties and Crawlers by points | Everybody |
-| `/crawl apocalypse` | Starts the Crawl now; after one is over, begins a new one from a clean world | Operators (level 2), or a world with cheats |
+| `/crawl apocalypse` | Starts the Crawl in six seconds; after one is over, begins a new one from a clean world. `/crawl apocalypse now` does not wait | Operators (level 2), or a world with cheats |
 | `/crawl spawn <faction> <rank>` | Spawns one monster, for example `/crawl spawn marble_goblins grunt` (ranks: `grunt`, `elite`, `shaman`) | Operators |
 | `/crawl calling <id>` | Gives you a Calling, for example `/crawl calling party_popper` (ids: `data/crawlmode/calling/callings.txt`) | Operators, for themselves |
 | `/crawl floor <number>` | Takes you straight to a Floor, at the Level usual there and, if nobody stays behind above, with a fresh Floor Timer. Starts no Crawl by itself | Operators, for themselves |
@@ -164,6 +164,8 @@ The files appear in the `config` folder after the first start. The rules of the 
 Minecraft's own difficulty counts on top of this one. A system property, given to Java as `-Dcrawlmode.difficulty=hard`, wins over the file.
 
 The Floor Map has settings of its own: `crawlmode-local.toml` for how far it reveals the Floor and shows dots, `crawlmode-client.toml` for its corner of the screen and its size.
+
+The end of the world and the last minute of a Floor shake the view. `shake` in `crawlmode-ending-client.toml` sets how strongly, from `0` (still) to `100` (default). Each player sets it for themselves. Minecraft's accessibility settings count too: Distortion Effects weakens the shaking, and Hide Lightning Flashes stops the flashes and the flickering.
 
 ## Build from source
 
