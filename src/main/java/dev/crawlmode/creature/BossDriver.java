@@ -99,6 +99,7 @@ final class BossDriver implements BossScene {
                 act(level, act);
             }
         }
+        ordinary.stepDown(floorHeight(), () -> clearFloor(level));
         bar.setProgress(mob.getHealth() / mob.getMaxHealth());
     }
 
@@ -377,6 +378,14 @@ final class BossDriver implements BossScene {
             }
         }
         return Scattered.reachable(open, new StandingRoom.Spot(mob.getBlockX(), mob.getBlockZ()));
+    }
+
+    private Optional<Vec3> clearFloor(ServerLevel level) {
+        return openSpots(level).stream()
+                .map(spot -> new Vec3(spot.x() + 0.5, floorHeight(), spot.z() + 0.5))
+                .filter(at -> lair().holds(at.x, at.z, mob.getBbWidth() / 2)
+                        && level.noCollision(mob, mob.getDimensions(mob.getPose()).makeBoundingBox(at)))
+                .min(Comparator.comparingDouble(mob::distanceToSqr));
     }
 
     void face(double yaw) {
