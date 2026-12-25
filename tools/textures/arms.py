@@ -184,6 +184,33 @@ def compound_interest(s):
     s.disc("gold", 12, 14.4, 1.8)
 
 
+def last_dance(s):
+    haft(s, 15.6, width=1.6)
+    s.disc("gold", 12, 15.6, 3.6)
+    s.disc("crimson", 12, 15.6, 1.8)
+    s.poly("white", (11, 13), (13, 13), (12.6, 0.8), (11.4, 0.8))
+    s.poly("crimson", (13.4, 17), (20, 20.4), (17, 21.4), (17.6, 23.4), (12.4, 18.6))
+
+
+def slow_burn(s):
+    haft(s, 7.6, width=2.4)
+    s.disc("crimson", 12, 6.4, 3.4)
+    s.disc("flame", 12, 4.6, 3)
+    s.disc("white", 12, 5.4, 1.4)
+    s.rect("rope", 10.2, 12, 13.8, 14)
+    s.rect("rope", 10.2, 17, 13.8, 19)
+
+
+def showstopper(s):
+    haft(s, 13, width=2.6)
+    s.poly("gold", (5, 1.4), (19, 1.4), (17.6, 9), (14, 12), (10, 12), (6.4, 9))
+    s.rect("gold", 2.4, 3, 5.6, 5)
+    s.rect("gold", 18.4, 3, 21.6, 5)
+    s.rect("gold", 9, 12, 15, 14)
+    s.disc("crimson", 12, 6.4, 2.4)
+    s.disc("white", 12, 6.4, 1)
+
+
 def prime_cut(s):
     haft(s, 13, width=2.4)
     s.poly("steel", (4.4, 2), (19.6, 2), (20.4, 12.4), (4.4, 13.6))
@@ -463,6 +490,9 @@ ITEMS = {
         (4, 5, "ink"), (5, 6, "ink"), (6, 7, "ink"), (11, 5, "ink"), (10, 6, "ink"), (9, 7, "ink"),
         (7, 8, "red"), (8, 8, "red"), (7, 9, "red"), (8, 9, "red"))),
     "compound_interest": (compound_interest, (0.95, 0.92), ()),
+    "last_dance": (last_dance, (0.95, 0.92), ()),
+    "slow_burn": (slow_burn, (0.95, 0.92), ()),
+    "showstopper": (showstopper, (0.78, 0.76), ()),
     "prime_cut": (prime_cut, (0.9, 0.86), ()),
     "special_delivery": (special_delivery, False, ()),
     "snowball_effect": (snowball_effect, (0.9, 0.86), ()),

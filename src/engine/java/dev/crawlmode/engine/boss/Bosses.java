@@ -185,7 +185,8 @@ public final class Bosses {
                 if (boss.signature().kind() == other.signature().kind()) {
                     throw new DataFormatException(boss.factionId() + ": shares its signature attack with " + other.factionId());
                 }
-                if (boss.phases().stream().flatMap(phase -> phase.attacks().stream())
+                boolean quotes = floorOf(other, factions) < floorOf(boss, factions);
+                if (boss.phases().stream().limit(quotes ? 1 : boss.phases().size()).flatMap(phase -> phase.attacks().stream())
                         .anyMatch(attack -> attack.kind() == other.signature().kind())) {
                     throw new DataFormatException(boss.factionId() + ": uses the signature attack of " + other.factionId());
                 }

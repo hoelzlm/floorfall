@@ -54,6 +54,7 @@ public final class CreatureCombat {
         Hatchery hatchery = new Hatchery(factions);
         ATTACHMENTS.register(modBus);
         GardenHabits.register();
+        FinaleHabits.register();
         Footsteps.register(modBus);
         IceRules.register();
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent event) -> {

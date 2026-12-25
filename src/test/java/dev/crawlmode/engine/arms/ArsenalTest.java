@@ -94,7 +94,7 @@ class ArsenalTest {
 
         assertEquals(arsenal.weapons().size(),
                 arsenal.weapons().stream().map(w -> w.ability().getClass()).collect(Collectors.toSet()).size());
-        assertEquals(37, arsenal.weapons().size());
+        assertEquals(40, arsenal.weapons().size());
         assertEquals(15, arsenal.explosives().stream().map(e -> e.payload().getClass()).collect(Collectors.toSet()).size());
         assertEquals(15, arsenal.explosives().size());
         assertEquals(8, arsenal.draughts().stream().map(d -> d.sip().getClass()).collect(Collectors.toSet()).size());

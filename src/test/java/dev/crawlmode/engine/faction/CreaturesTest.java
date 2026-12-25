@@ -112,7 +112,7 @@ class CreaturesTest {
 
     @Test
     void everyMissileAndPuddleLookHasATexture() {
-        Set<AbilityKind> lying = Set.of(AbilityKind.RAIL_TRAP, AbilityKind.RAIL_SINKHOLE);
+        Set<AbilityKind> lying = Set.of(AbilityKind.RAIL_TRAP, AbilityKind.RAIL_SINKHOLE, AbilityKind.FINALE_BLAZE_TRAIL);
         Set<String> textures = Factions.shipped().abilities().stream().filter(ability -> !ability.look().isEmpty())
                 .map(ability -> (lying.contains(ability.kind()) ? "puddle/" : "missile/") + ability.look()).collect(Collectors.toSet());
         assertFalse(textures.isEmpty());

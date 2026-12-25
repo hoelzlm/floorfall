@@ -1,1 +1,9 @@
 # See "How to fill a Floor" in docs/adr/0004.
+
+page | The Finale
+The last Floor. Take a Stairwell here in the Descent Window and you have won the Crawl.
+You go home with all you carry, a Winner's Cup and your own closing credits.
+
+page | The House
+Good fighting makes the spectators cheer. An ovation brings roses that heal.
+Footlights glow, then burn, then rest. They never take your last heart.

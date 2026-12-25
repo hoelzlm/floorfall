@@ -5,6 +5,7 @@ import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.finale.Reaction;
 import dev.crawlmode.engine.save.Saved;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -52,6 +53,7 @@ public final class Audience implements Saved<Audience.Snapshot> {
         private int milestonesReached;
         private String talkingPoint = "";
         private int talkingPointWeight = -1;
+        private Reaction reaction;
         private AudienceView shown;
         private final Map<Moment, Repeats> repeats = new EnumMap<>(Moment.class);
         private final Deque<Long> recentKills = new ArrayDeque<>();
@@ -202,6 +204,7 @@ public final class Audience implements Saved<Audience.Snapshot> {
         }
         if (!alreadyBored) {
             talkAbout(following, BORED, 0);
+            following.reaction = Reaction.BOO;
         }
         double boredFor = Math.min(seconds, following.idleSeconds - rules.boredAfterSeconds());
         following.viewers = Math.max(rules.start(),
@@ -224,6 +227,10 @@ public final class Audience implements Saved<Audience.Snapshot> {
         cleared.clear();
         byCrawler.forEach((crawler, following) -> {
             speak(host, following).forEach(line -> effects.add(new Effect.HostSays(crawler, line)));
+            if (following.reaction != null && stage.playsToAHouse(crawler)) {
+                effects.add(new Effect.HouseReacts(crawler, following.reaction));
+            }
+            following.reaction = null;
             AudienceView view = viewOf(following);
             if (!view.equals(following.shown)) {
                 following.shown = view;
@@ -274,6 +281,7 @@ public final class Audience implements Saved<Audience.Snapshot> {
         following.lastGain = clock.nowTicks();
         rules.sponsors().stream().filter(sponsor -> sponsor.loves().contains(moment))
                 .forEach(sponsor -> following.wonForSponsor.merge(sponsor, won, Double::sum));
+        following.reaction = Reaction.to(moment).orStronger(following.reaction);
         if (moment != Moment.KILL) {
             talkAbout(following, moment.key(), 1 + moment.ordinal());
         }

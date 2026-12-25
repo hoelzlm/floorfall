@@ -49,6 +49,8 @@ final class BalanceGameTests {
     private static final int ONLY_FLOOR = Integer.getInteger("crawlmode.balance.floor", 0);
     private static final int ROUNDS_PER_ROOM = Math.max(ROUNDS, 5);
     private static final int ROUNDS_PER_BOSS = Math.max(ROUNDS, 2);
+    private static final int ABOVE_THE_FLOOR = 150;
+    private static final List<String> CALLING_AND_IMPROVEMENT = List.of("sore_loser", "long_list");
     private static final String HEALTH_BARS = "health bars lost";
 
     private BalanceGameTests() {}
@@ -221,6 +223,36 @@ final class BalanceGameTests {
                 judges.add(() -> between(helper, tanked, "the worst hit as a share of health", Result::biggestShare, 0.05, 0.9));
             }
         }
+        card.fight(() -> judges.forEach(Runnable::run));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = MAX_TICKS)
+    static void theLastFloorIsStillAFightForAFullBuild(GameTestHelper helper) {
+        FloorSpec last = FloorSpec.last();
+        SparringGear full = SparringGear.full(last);
+        Card card = new Card(helper);
+        List<Runnable> judges = new ArrayList<>();
+        for (Faction faction : FactionMobs.factions().forFloor(last.floor())) {
+            Match room = card.match(1, full, CAREFUL, foe(faction, Rank.GRUNT), foe(faction, Rank.ELITE), foe(faction, Rank.SHAMAN),
+                    foe(faction, Rank.GRUNT));
+            Match boss = card.match(1, full, CAREFUL, faction.id() + " " + Bosses.RANK_KEY);
+            judges.add(() -> between(helper, room, HEALTH_BARS, Result::healthBars, 0.05, 2));
+            judges.add(() -> between(helper, boss, "seconds", Result::seconds, 30, 150));
+            judges.add(() -> between(helper, boss, HEALTH_BARS, Result::healthBars, 0.3, 8));
+        }
+        List<ServerPlayer> crawlers = Stream.generate(() -> MockCrawlers.join(helper)).limit(card.waiting.size()).toList();
+        Crawls.apocalypse(helper.getLevel().getServer());
+        for (int i = 0; i < crawlers.size(); i++) {
+            ServerPlayer crawler = crawlers.get(i);
+            Crawls.visitFloor(crawler, last.floor());
+            CALLING_AND_IMPROVEMENT.forEach(name -> Crawls.call(crawler, name));
+            SparringBout.Ring ring = SparringBout.Ring.build(helper, crawler.level(), crawler,
+                    new BlockPos(crawler.blockPosition().getX() + (i + 1) * APART, ABOVE_THE_FLOOR, crawler.blockPosition().getZ()));
+            card.rings.put(ring, card.waiting.poll());
+            card.rings.get(ring).enter(ring);
+            MockCrawlers.arrive(crawler);
+        }
+        helper.onEachTick(() -> crawlers.forEach(full::train));
         card.fight(() -> judges.forEach(Runnable::run));
     }
 

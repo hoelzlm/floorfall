@@ -401,3 +401,30 @@ _Avoid_: Clone, decoy, mirror image
 The Signature Attack of The Auteur: three quarters of the Lair, shown and then taken in that order.
 _Avoid_: Camera attack, sequence
 
+**House**:
+The spectators who sit in the rooms of the Finale. They answer what a **Crawler** does near them, and their ovation for a great **Moment** brings roses that heal everyone in the room. They are scenery and cannot be hurt.
+_Avoid_: Crowd, fans, Audience (that is everyone who watches, not only those in the room)
+
+**Footlight**:
+A lamp at the edge of a stage in the Finale. It glows, burns and rests on a fixed cue, one half of the row after the other, and never takes a **Crawler**'s last heart.
+_Avoid_: Flame trap, burner
+
+**Second Mask**:
+What a Mask Maker gives to a mate. It takes one blow, however big or small, and breaks.
+_Avoid_: Shield, barrier
+
+**Comeback**:
+What a Comeback Kid does once. Instead of dying it goes down and is counted out from three. Blows do nothing to it then: it gets up with half its health unless a **Crawler** stands on it for half of the count.
+_Avoid_: Revive, second phase, Playing Dead (that is ended by a blow)
+
+**Quote**:
+A **Signature Attack** of a **Boss** of an earlier **Floor**, performed by a later Boss in one of its later phases.
+_Avoid_: Copy, reused attack
+
+**Closing Credits**:
+The screen a winner sees after the last **Stairwell**: which place they took, how many are still inside, and what they did in this **Crawl**.
+_Avoid_: Win screen, scoreboard, statistics
+
+**Winner's Cup**:
+The cup every winner takes home, engraved with their name, their place and what they beat.
+_Avoid_: Trophy (that is what a Boss leaves), award

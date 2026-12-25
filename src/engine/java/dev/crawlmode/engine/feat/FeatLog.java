@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.ToLongFunction;
 import java.util.stream.Collectors;
 
 public final class FeatLog implements Saved<FeatLog.Snapshot> {
@@ -45,22 +46,31 @@ public final class FeatLog implements Saved<FeatLog.Snapshot> {
         byCrawler.clear();
     }
 
-    public Optional<Reached> killed(UUID crawler, KillStyle style) {
-        return style == KillStyle.EXPLOSION ? Optional.of(add(crawler, Feat.EXPLOSION_KILLS, 1)) : Optional.empty();
+    public List<Reached> killed(UUID crawler, KillStyle style) {
+        Reached kill = add(crawler, Feat.KILLS, 1);
+        return style == KillStyle.EXPLOSION ? List.of(kill, add(crawler, Feat.EXPLOSION_KILLS, 1)) : List.of(kill);
     }
 
-    public Optional<Reached> bossKilled(UUID crawler) {
-        return Optional.of(add(crawler, Feat.BOSSES_KILLED, 1));
+    public List<Reached> bossKilled(UUID crawler) {
+        return List.of(add(crawler, Feat.BOSSES_KILLED, 1));
     }
 
-    public Optional<Reached> killedWith(UUID crawler, String weapon) {
+    public List<Reached> killedWith(UUID crawler, String weapon) {
         Set<String> used = recordOf(crawler).weapons;
         return signatureWeapons.contains(weapon) && used.add(weapon)
-                ? Optional.of(new Reached(crawler, Feat.SIGNATURE_WEAPONS, used.size())) : Optional.empty();
+                ? List.of(new Reached(crawler, Feat.SIGNATURE_WEAPONS, used.size())) : List.of();
     }
 
-    public Optional<Reached> hurt(UUID crawler, double healthShare, boolean byOwnBlast) {
-        return byOwnBlast && healthShare > 0 ? Optional.of(add(crawler, Feat.OWN_BLASTS, 1)) : Optional.empty();
+    public List<Reached> hurt(UUID crawler, double healthShare, boolean byOwnBlast) {
+        return byOwnBlast && healthShare > 0 ? List.of(add(crawler, Feat.OWN_BLASTS, 1)) : List.of();
+    }
+
+    public Credits complete(UUID crawler, Credits plain) {
+        Record record = recordOf(crawler);
+        ToLongFunction<Feat> total = feat -> record.totals.getOrDefault(feat, 0L);
+        return new Credits(plain.place(), plain.stillInside(), plain.level(), plain.calling(), total.applyAsLong(Feat.KILLS),
+                total.applyAsLong(Feat.BOSSES_KILLED), record.weapons.size(), total.applyAsLong(Feat.VIEWERS), total.applyAsLong(Feat.CRATES_OPENED),
+                total.applyAsLong(Feat.COINS_SPENT));
     }
 
     public List<Reached> seenIn(List<Effect> effects) {
@@ -73,7 +83,10 @@ public final class FeatLog implements Saved<FeatLog.Snapshot> {
             case Effect.ShowSpellbook show ->
                     Optional.of(new Reached(show.crawler(), Feat.SPELLS_KNOWN, show.book().spells().size()));
             case Effect.SpellRankedUp up -> Optional.of(new Reached(up.crawler(), Feat.SPELL_RANK, up.rank()));
-            case Effect.ShowAudience show -> Optional.of(new Reached(show.crawler(), Feat.VIEWERS, show.view().viewers()));
+            case Effect.ShowAudience show -> {
+                recordOf(show.crawler()).totals.merge(Feat.VIEWERS, show.view().viewers(), Math::max);
+                yield Optional.of(new Reached(show.crawler(), Feat.VIEWERS, show.view().viewers()));
+            }
             case Effect.OpenSponsorCrate open -> Optional.of(add(open.crawler(), Feat.CRATES_OPENED, 1));
             case Effect.HandGoods goods -> Optional.of(add(goods.crawler(), Feat.GOODS_BOUGHT, 1));
             case Effect.TakeCoins take -> Optional.of(add(take.crawler(), Feat.COINS_SPENT, take.coins()));

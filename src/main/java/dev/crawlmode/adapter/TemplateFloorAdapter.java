@@ -33,6 +33,8 @@ import dev.crawlmode.engine.train.Timetable;
 import dev.crawlmode.engine.train.TrainLine;
 import dev.crawlmode.engine.train.TrainLines;
 import dev.crawlmode.engine.train.TrainRun;
+import dev.crawlmode.finale.FootlightRows;
+import dev.crawlmode.finale.Spectators;
 import dev.crawlmode.npc.NpcTypes;
 import dev.crawlmode.stairwell.Stairwells;
 import dev.crawlmode.template.TemplateBlocks;
@@ -92,6 +94,7 @@ final class TemplateFloorAdapter {
         private final Tides tides;
         private SetChanges setChanges;
         private List<TrainLine> trainLines = List.of();
+        private FootlightRows footlights;
         private List<Cell> heated = List.of();
         private final Fallen fallen = new Fallen();
         private final Stairwells stairwells;
@@ -148,6 +151,14 @@ final class TemplateFloorAdapter {
 
         void setTrainLines(List<TrainLine> lines) {
             trainLines = lines;
+        }
+
+        Optional<FootlightRows> footlights() {
+            return Optional.ofNullable(footlights);
+        }
+
+        void setFootlights(FootlightRows rows) {
+            footlights = rows;
         }
 
         List<Cell> heated() {
@@ -337,6 +348,7 @@ final class TemplateFloorAdapter {
         FLOORS.put(spec.floor(), state);
         state.setSetChanges(new SetChanges(state.layout().cells(), BossAdapter.bossCells(spec.floor()), TemplateFloorAdapter::state));
         state.setTrainLines(TrainLines.through(layout.cells(), BossAdapter.bossCells(spec.floor())));
+        state.setFootlights(new FootlightRows(layout, BossAdapter.bossCells(spec.floor())));
         state.setHeated(state.layout().cells().stream().filter(cell -> !cell.template().heaters().isEmpty()
                 && !BossAdapter.bossCells(spec.floor()).contains(cell.pos())).toList());
         SafeRoomAdapter.plan(spec.floor(), entrances.stream().map(Entrance::door).toList());
@@ -402,6 +414,7 @@ final class TemplateFloorAdapter {
             }
             floor.stairwells().tick(level, cell -> built(level, cell), signs.apply(floor.spec().floor()));
             floor.tides().tick(level);
+            floor.footlights().ifPresent(rows -> rows.tick(level));
             floor.setChanges().tick(level);
         }
         events.accept(new Event.LandingsScanned(standing));
@@ -455,6 +468,7 @@ final class TemplateFloorAdapter {
         floor.tides().onCellBuilt(pos);
         floor.setChanges().onCellBuilt(pos);
         Aquarium.stock(level, cell);
+        Spectators.seat(level, cell);
         FactionMobs.spawnAll(level, pos, SpawnPlanner.forCell(cell, floor.areas(), BossAdapter.bossCells(floor.spec().floor()),
                 FactionMobs::bodyOf, floor.seed()), floor.fallen());
         BossAdapter.onCellBuilt(level, floor.spec().floor(), cell);

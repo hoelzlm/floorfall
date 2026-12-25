@@ -47,6 +47,9 @@ abstract class Signature {
             case RAIL_EXPRESS -> new ExpressService(boss, ability);
             case RAIL_BREACH -> new Emergence(boss, ability);
             case RAIL_TURNTABLE -> new Turning(boss, ability);
+            case FINALE_CHAIRS -> new ChairsGame(boss, ability);
+            case FINALE_POWDER_TRAIL -> new PropsFuse(boss, ability);
+            case FINALE_GREATEST_HITS -> new GreatestHits(boss, ability);
             case BACKLOT_FACADE -> new HouseFront(boss, ability);
             case BACKLOT_STAND_IN -> new BodyDouble(boss, ability);
             case BACKLOT_SHOT_LIST -> new ShotCall(boss, ability);

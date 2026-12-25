@@ -1,1 +1,18 @@
-# See "How to fill a Floor" in docs/adr/0004.
+# The creatures of the Finale. See "How to fill a Floor" in docs/adr/0004.
+
+creature finale_duellist width=0.7 height=2.1 eye=1.7 speed=0.3 voice=minecraft:entity.pillager pitch=125
+creature finale_waltzing_pair width=1.4 height=2.6 eye=2.1 speed=0.25 steady=60 voice=minecraft:entity.vindicator pitch=140
+creature finale_mask_maker width=0.8 height=2.5 eye=2.0 speed=0.25 keep=9 voice=minecraft:entity.evoker pitch=125
+
+creature finale_footlight_imp width=0.85 height=1.2 eye=0.8 speed=0.32 voice=minecraft:entity.blaze pitch=160
+creature finale_burning_glass width=1.2 height=2.5 eye=1.9 speed=0.23 steady=70 voice=minecraft:entity.iron_golem pitch=140
+creature finale_prompter width=0.9 height=2.5 eye=2.0 speed=0.24 keep=8 voice=minecraft:entity.blaze pitch=80
+
+creature finale_comeback_kid width=0.95 height=1.9 eye=1.5 speed=0.29 behaviour=champion voice=minecraft:entity.piglin_brute pitch=120
+creature finale_old_rival width=1.0 height=2.2 eye=1.8 speed=0.26 steady=60 voice=minecraft:entity.vindicator pitch=70
+creature finale_corner_coach width=1.0 height=2.0 eye=1.6 speed=0.26 keep=8 voice=minecraft:entity.villager pitch=55
+
+# The Bosses.
+creature finale_faceless_duke width=1.8 height=4.4 eye=3.3 speed=0.26 steady=100 lair=true voice=minecraft:entity.vindicator pitch=50
+creature finale_madame_flashpoint width=2.4 height=4.4 eye=3.2 speed=0.24 steady=100 lair=true voice=minecraft:entity.blaze pitch=55
+creature finale_undisputed width=2.4 height=4.8 eye=3.6 speed=0.27 steady=100 lair=true voice=minecraft:entity.ravager pitch=70

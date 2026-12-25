@@ -1,6 +1,7 @@
 package dev.crawlmode.adapter;
 
 import dev.crawlmode.engine.Effect;
+import dev.crawlmode.engine.calling.Calling;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.faction.GearSlot;
 import dev.crawlmode.engine.faction.OptionLine;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -26,10 +28,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
-record SparringGear(String name, int level, Map<GearSlot, String> items, List<Worn> enchantments) {
+record SparringGear(String name, int level, Map<GearSlot, String> items, List<Worn> enchantments, Optional<Calling> calling) {
     record Worn(GearSlot slot, String enchantment, int level) {}
 
-    static final SparringGear BARE_HANDS = new SparringGear("BARE_HANDS", 1, Map.of(), List.of());
+    static final SparringGear BARE_HANDS = new SparringGear("BARE_HANDS", 1, Map.of(), List.of(), Optional.empty());
     private static final Map<Stat, Double> POINTS = Map.of(Stat.MIGHT, 0.35, Stat.VIGOR, 0.35, Stat.AGILITY, 0.15);
 
     static SparringGear arriving(FloorSpec spec) {
@@ -38,6 +40,10 @@ record SparringGear(String name, int level, Map<GearSlot, String> items, List<Wo
 
     static SparringGear later(FloorSpec spec) {
         return read(spec, "later");
+    }
+
+    static SparringGear full(FloorSpec spec) {
+        return read(spec, "full");
     }
 
     private static SparringGear read(FloorSpec spec, String when) {
@@ -60,7 +66,8 @@ record SparringGear(String name, int level, Map<GearSlot, String> items, List<Wo
             }
         }
         List<Worn> enchantments = options.all("enchant").stream().map(SparringGear::worn).toList();
-        return new SparringGear(name, options.count("level"), items, enchantments);
+        return new SparringGear(name, options.count("level"), items, enchantments,
+                options.has("calling") ? CallingAdapter.rules().find(options.text("calling")) : Optional.empty());
     }
 
     private static Worn worn(String text) {
@@ -82,7 +89,11 @@ record SparringGear(String name, int level, Map<GearSlot, String> items, List<Wo
             }
             crawler.setItemSlot(EquipmentSlot.byName(slot.key()), stack);
         }
-        ProgressionAdapter.show(helper.getLevel().getServer(), new Effect.ShowCharacterSheet(crawler.getUUID(), sheet(crawler)));
+        train(crawler);
+    }
+
+    void train(ServerPlayer crawler) {
+        ProgressionAdapter.show(crawler.level().getServer(), new Effect.ShowCharacterSheet(crawler.getUUID(), sheet(crawler)));
     }
 
     @Override
@@ -100,6 +111,7 @@ record SparringGear(String name, int level, Map<GearSlot, String> items, List<Wo
                 progression.spendPoints(crawler.getUUID(), stat.key(), 1);
             }
         });
+        calling.ifPresent(chosen -> progression.boost(crawler.getUUID(), chosen.stats(), Map.of()));
         return progression.sheet(crawler.getUUID()).orElseThrow();
     }
 }

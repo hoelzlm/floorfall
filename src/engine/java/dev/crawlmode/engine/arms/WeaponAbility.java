@@ -4,7 +4,7 @@ import java.util.List;
 
 public sealed interface WeaponAbility permits WeaponAbility.Slam, WeaponAbility.Lunge, WeaponAbility.Reap, WeaponAbility.Vent,
         WeaponAbility.Chain, WeaponAbility.Frost, WeaponAbility.Hook, WeaponAbility.Boomerang, WeaponAbility.Scatter, WeaponAbility.Ricochet,
-        HeldAbility, TrickAbility, LastingAbility, ColdAbility, GardenAbility, StageAbility {
+        HeldAbility, TrickAbility, LastingAbility, ColdAbility, GardenAbility, StageAbility, FinaleAbility {
     List<Double> figures();
 
     record Slam(double power, double reach) implements WeaponAbility {
