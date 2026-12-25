@@ -89,6 +89,8 @@ class CompleteSaveTest {
             Map.entry("party.Throttle.last", "only spaces out what a connected client asks for"),
             Map.entry("CrawlEngine.onLanding", "who stands on a Stairwell; scanned every tick"),
             Map.entry("CrawlEngine.seeTheTimer", VIEW),
+            Map.entry("CrawlEngine.inStep", "whose maps a Crawler has caught up with; catching up again reveals nothing new"),
+            Map.entry("CrawlEngine.standing", "where each Crawler stands; told every tick"),
             Map.entry("CrawlEngine.safeRoomDoorCells", REPLANNED),
             Map.entry("CrawlEngine.mapTiles", REPLANNED),
             Map.entry("CrawlEngine.bossPlaces", REPLANNED),

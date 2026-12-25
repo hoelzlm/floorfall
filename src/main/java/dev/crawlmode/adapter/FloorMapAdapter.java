@@ -19,6 +19,7 @@ import dev.crawlmode.npc.CrawlNpc;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -61,23 +62,23 @@ final class FloorMapAdapter {
                 REVEAL_RADIUS.getAsInt(), DOT_RADIUS.getAsInt(), BOSS_REVEAL_RADIUS.getAsInt());
     }
 
-    static void tick(MinecraftServer server, Consumer<Event> handle) {
+    static void tick(MinecraftServer server, BiPredicate<UUID, UUID> mates, Consumer<Event> handle) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             handle.accept(new Event.CrawlerMoved(player.getUUID(), player.getBlockX(), player.getBlockZ()));
         }
         if (server.getTickCount() % SCAN_INTERVAL_TICKS == 0) {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                handle.accept(scan(player));
+                handle.accept(scan(player, mates));
             }
         }
     }
 
-    private static Event scan(ServerPlayer viewer) {
+    private static Event scan(ServerPlayer viewer, BiPredicate<UUID, UUID> mates) {
         List<Sighting> sightings = new ArrayList<>();
         for (LivingEntity entity : viewer.level().getEntitiesOfClass(LivingEntity.class,
                 viewer.getBoundingBox().inflate(DOT_RADIUS.getAsInt()), e -> e != viewer && e.isAlive())) {
             if (entity instanceof ServerPlayer other) {
-                if (!other.isSpectator()) {
+                if (!other.isSpectator() && !mates.test(viewer.getUUID(), other.getUUID())) {
                     sightings.add(new Sighting(DotKind.CRAWLER, other.getBlockX(), other.getBlockZ()));
                 }
             } else if (entity instanceof CrawlNpc) {

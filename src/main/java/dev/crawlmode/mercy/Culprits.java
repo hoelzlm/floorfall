@@ -9,13 +9,13 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.player.Player;
 
-final class Culprits {
+public final class Culprits {
     private static final String TAG = "crawlmode.culprit.";
     private static final int LONGEST_CHAIN = 4;
 
     private Culprits() {}
 
-    static Optional<UUID> behind(Entity entity) {
+    public static Optional<UUID> behind(Entity entity) {
         return behind(entity, LONGEST_CHAIN);
     }
 

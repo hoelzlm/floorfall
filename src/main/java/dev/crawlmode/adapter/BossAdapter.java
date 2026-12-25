@@ -17,6 +17,7 @@ import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.engine.floorgen.Gate;
 import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapRect;
+import dev.crawlmode.mercy.Culprits;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -37,6 +38,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 final class BossAdapter {
@@ -45,7 +47,7 @@ final class BossAdapter {
 
     private record FloorBosses(FloorLayout layout, BossPlan plan, BossEncounter encounter,
             Map<GateGeometry.Pos, Gate> gateBlocks, Map<String, MapCell> places, Map<String, UUID> spawned,
-            Set<BossPlacement> waiting) {
+            Set<BossPlacement> waiting, Map<String, UUID> struck) {
         void missing(Entity boss) {
             if (spawned.values().remove(boss.getUUID())) {
                 CreatureCombat.factionLedBy((Mob) boss).flatMap(plan::of).ifPresent(waiting::add);
@@ -69,6 +71,13 @@ final class BossAdapter {
                 Floors.lookup(level, FLOORS).ifPresent(floor -> floor.missing(boss));
             }
         });
+        NeoForge.EVENT_BUS.addListener((LivingDamageEvent.Post event) -> {
+            if (event.getEntity() instanceof Mob boss && boss.level() instanceof ServerLevel level) {
+                Floors.lookup(level, FLOORS).ifPresent(floor -> CreatureCombat.factionLedBy(boss).ifPresent(factionId ->
+                        Culprits.behind(event.getSource().getEntity()).filter(id -> crawlerIn(level, id).isPresent())
+                                .ifPresent(id -> floor.struck().put(factionId, id))));
+            }
+        });
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent event) -> {
             if (event.getEntity() instanceof Mob boss && boss.level() instanceof ServerLevel level) {
                 Floors.lookup(level, FLOORS).ifPresent(floor -> CreatureCombat.factionLedBy(boss).ifPresent(floor::lose));
@@ -78,15 +87,22 @@ final class BossAdapter {
             }
             Floors.lookup(level, FLOORS).ifPresent(floor -> CreatureCombat.factionLedBy(mob).ifPresent(factionId -> {
                 Optional<ServerPlayer> killer = KillCredit.of(event).filter(player -> !player.isSpectator())
+                        .or(() -> Culprits.behind(event.getSource().getEntity()).flatMap(id -> crawlerIn(level, id)))
+                        .or(() -> Optional.ofNullable(floor.struck().get(factionId)).flatMap(id -> crawlerIn(level, id)))
                         .or(() -> nearestCrawler(level, mob));
+                Set<UUID> near = KillCredit.near(mob);
                 floor.encounter().onBossKilled(factionId, killer.map(ServerPlayer::getUUID)).ifPresent(kill -> {
-                    applyKill(level, floor, killer, kill, lootGranted);
+                    applyKill(level, floor, killer, kill, near, lootGranted);
                     killer.ifPresent(crawler -> lootGranted.accept(
-                            new Event.Triggered(crawler.getUUID(), Triggers.bossKillOf(factionId))));
-                    killer.ifPresent(crawler -> revealArea(floor, factionId, mob, crawler, lootGranted));
+                            new Event.Triggered(crawler.getUUID(), Triggers.bossKillOf(factionId), near)));
+                    killer.ifPresent(crawler -> revealArea(floor, factionId, mob, crawler, near, lootGranted));
                 });
             }));
         });
+    }
+
+    private static Optional<ServerPlayer> crawlerIn(ServerLevel level, UUID id) {
+        return level.players().stream().filter(player -> !player.isSpectator() && player.getUUID().equals(id)).findFirst();
     }
 
     private static Optional<ServerPlayer> nearestCrawler(ServerLevel level, Mob mob) {
@@ -143,7 +159,7 @@ final class BossAdapter {
         Map<String, MapCell> places = new HashMap<>();
         plan.placements().forEach(p -> places.put(p.def().factionId(), new MapCell(p.x(), p.z())));
         FLOORS.put(floor, new FloorBosses(floorLayout, plan, new BossEncounter(floorLayout, areas, plan), gateBlocks,
-                places, new HashMap<>(), new HashSet<>()));
+                places, new HashMap<>(), new HashSet<>(), new HashMap<>()));
     }
 
     static Set<CellPos> bossCells(int floor) {
@@ -203,18 +219,20 @@ final class BossAdapter {
         }, () -> floor.waiting().add(placement));
     }
 
-    private static void revealArea(FloorBosses floor, String factionId, Mob mob, ServerPlayer killer, Consumer<Event> handle) {
+    private static void revealArea(FloorBosses floor, String factionId, Mob mob, ServerPlayer killer,
+            Set<UUID> near, Consumer<Event> handle) {
         floor.plan().of(factionId).ifPresent(placement -> {
             List<MapRect> area = floor.layout().cells().stream()
                     .filter(cell -> cell.area() == placement.area())
                     .map(cell -> new MapRect(cell.pos().originX(), cell.pos().originZ(),
                             cell.pos().originX() + FloorTemplate.SIZE - 1, cell.pos().originZ() + FloorTemplate.SIZE - 1))
                     .toList();
-            handle.accept(new Event.BossKilled(killer.getUUID(), placement.def().tier(), mob.getBlockX(), mob.getBlockZ(), area));
+            handle.accept(new Event.BossKilled(killer.getUUID(), placement.def().tier(), mob.getBlockX(), mob.getBlockZ(), area, near));
         });
     }
 
-    private static void applyKill(ServerLevel level, FloorBosses floor, Optional<ServerPlayer> killer, BossKill kill, Consumer<Event> lootGranted) {
+    private static void applyKill(ServerLevel level, FloorBosses floor, Optional<ServerPlayer> killer, BossKill kill,
+            Set<UUID> near, Consumer<Event> lootGranted) {
         for (Gate gate : kill.openedGates()) {
             for (GateGeometry.Pos p : GateGeometry.blocks(floor.layout(), gate)) {
                 BlockPos pos = new BlockPos(p.x(), p.y(), p.z());
@@ -229,8 +247,9 @@ final class BossAdapter {
         kill.revealedStairwell().ifPresent(stairwell -> lootGranted.accept(new Event.StairwellRevealed(stairwell,
                 level.players().stream().collect(Collectors.toMap(ServerPlayer::getUUID,
                         player -> new MapCell(player.getBlockX(), player.getBlockZ()))), level.getRandom().nextLong())));
-        kill.loot().ifPresent(lootGranted);
+        kill.loot().ifPresent(loot -> lootGranted.accept(
+                new Event.LootBoxGranted(loot.crawler(), loot.tier(), loot.source(), near)));
         kill.trophy().ifPresent(lootGranted);
-        killer.ifPresent(crawler -> lootGranted.accept(new Event.Triggered(crawler.getUUID(), Triggers.BOSS_KILL)));
+        killer.ifPresent(crawler -> lootGranted.accept(new Event.Triggered(crawler.getUUID(), Triggers.BOSS_KILL, near)));
     }
 }

@@ -22,6 +22,8 @@ import java.util.regex.Pattern;
 public final class Parties implements Saved<Parties.Snapshot> {
     public static final int MOST_MEMBERS = 10;
     public static final int IN_PERSON_BLOCKS = 16;
+    public static final int SHARING_BLOCKS = 48;
+    public static final int MOST_COIN_TIMES = 3;
     private static final int SHORTEST_NAME = 3;
     private static final int LONGEST_NAME = 24;
     private static final Pattern NAME = Pattern.compile("[\\p{L}\\p{N}]++(?:[ '\\-][\\p{L}\\p{N}]++)*+");

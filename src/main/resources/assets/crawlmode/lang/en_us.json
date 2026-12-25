@@ -17,6 +17,7 @@
   "hud.crawlmode.floor_map.north": "N",
   "hud.crawlmode.floor_map.self": "You",
   "hud.crawlmode.floor_map.crawler": "Crawler",
+  "hud.crawlmode.floor_map.mate": "Party mate",
   "hud.crawlmode.floor_map.npc": "NPC",
   "hud.crawlmode.floor_map.monster": "Monster",
   "hud.crawlmode.floor_map.boss": "Boss",

@@ -516,7 +516,7 @@ public final class CrawlAdapter {
             SafeRoomAdapter.tick(server);
             PetAdapter.tick(server, engine::pet);
             BossAdapter.tick(server, e -> apply(engine.handle(e)));
-            FloorMapAdapter.tick(server, e -> apply(engine.handle(e)));
+            FloorMapAdapter.tick(server, engine::areMates, e -> apply(engine.handle(e)));
             TemplateFloorAdapter.callTrains(server, NightTrain::depart);
             TemplateFloorAdapter.chill(server);
             save.tick();
@@ -615,6 +615,7 @@ public final class CrawlAdapter {
                 case Effect.ShowCharacterSheet show -> ProgressionAdapter.show(server, show);
                 case Effect.ClearCharacterSheet clear -> ProgressionAdapter.clear(server, clear);
                 case Effect.DropCoins drop -> NpcAdapter.dropCoins(server, drop);
+                case Effect.GiveCoins give -> NpcAdapter.giveCoins(server, give);
                 case Effect.NpcSays says -> NpcAdapter.say(server, says);
                 case Effect.ShowShop show -> NpcAdapter.showShop(server, show, goods -> LootBoxAdapter.stackFor(server, goods));
                 case Effect.CloseShop close -> NpcAdapter.closeShop(server, close);

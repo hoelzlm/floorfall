@@ -101,7 +101,8 @@ final class NpcAdapter {
         return KillCredit.of(death).flatMap(crawler -> death.getEntity().entityTags().stream()
                 .filter(tag -> tag.startsWith(Rank.MOB_TAG)).map(tag -> tag.substring(Rank.MOB_TAG.length()))
                 .findFirst().map(rank -> new Event.MonsterLooted(crawler.getUUID(), death.getEntity().getUUID(), rank,
-                        death.getSource().getDirectEntity() instanceof ThrownExplosive bomb ? bomb.coinsTimes() : 1)));
+                        death.getSource().getDirectEntity() instanceof ThrownExplosive bomb ? bomb.coinsTimes() : 1,
+                        KillCredit.near(death.getEntity()))));
     }
 
     static void dropCoins(MinecraftServer server, Effect.DropCoins drop) {
@@ -117,6 +118,14 @@ final class NpcAdapter {
     private static Stream<ItemStack> stacks(int coins) {
         int most = NpcTypes.COIN.toStack().getMaxStackSize();
         return Stream.iterate(coins, left -> left > 0, left -> left - most).map(left -> NpcTypes.COIN.toStack(Math.min(most, left)));
+    }
+
+    static void giveCoins(MinecraftServer server, Effect.GiveCoins give) {
+        ServerPlayer player = server.getPlayerList().getPlayer(give.crawler());
+        if (player != null) {
+            stacks(give.coins()).forEach(stack -> Inventories.giveAsideOrDrop(player, stack));
+            player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4F, 1.5F);
+        }
     }
 
     static void say(MinecraftServer server, Effect.NpcSays says) {

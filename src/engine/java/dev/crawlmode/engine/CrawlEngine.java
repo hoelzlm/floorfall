@@ -39,6 +39,7 @@ import dev.crawlmode.engine.party.Parties;
 import dev.crawlmode.engine.party.Party;
 import dev.crawlmode.engine.party.PartyBoard;
 import dev.crawlmode.engine.party.PartyView;
+import dev.crawlmode.engine.party.Purse;
 import dev.crawlmode.engine.pet.PetRules;
 import dev.crawlmode.engine.pet.PetState;
 import dev.crawlmode.engine.pet.Pets;
@@ -63,6 +64,7 @@ import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     private enum Phase { WAITING, RUNNING, OVER }
@@ -115,6 +117,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     private final Map<UUID, Long> buffetServedAt = new HashMap<>();
     private final SafeRoomRules safeRoomRules;
     private final Map<UUID, FloorMap> floorMaps = new HashMap<>();
+    private final Map<UUID, Set<UUID>> inStep = new HashMap<>();
+    private final Map<UUID, MapCell> standing = new HashMap<>();
     private final Map<Integer, List<MapCell>> safeRoomDoorCells = new HashMap<>();
     private final Map<Integer, Map<CellPos, MapTile>> mapTiles = new HashMap<>();
     private final Map<Integer, List<MapCell>> bossPlaces = new HashMap<>();
@@ -305,6 +309,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                 guests.remove(left.crawler());
                 onLanding.remove(left.crawler());
                 seeTheTimer.remove(left.crawler());
+                inStep.remove(left.crawler());
+                standing.remove(left.crawler());
                 callings().ifPresent(c -> c.left(left.crawler()));
                 List<Effect> effects = new ArrayList<>(unboxings.finish(left.crawler()));
                 effects.addAll(leaveShop(left.crawler()));
@@ -384,19 +390,25 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             }
             case Event.CrawlerMoved moved -> reveal(moved);
             case Event.EntitiesScanned scanned -> showDots(scanned);
-            case Event.StairwellAidUsed used -> paintAid(used);
+            case Event.StairwellAidUsed used -> paintAid(used, true);
             case Event.BossKilled killed -> {
-                progression().ifPresent(p -> p.bossKilled(killed.crawler(), killed.tier(), currentFloor(killed.crawler())));
                 audience().ifPresent(a -> a.bossKilled(killed.crawler()));
-                List<Effect> effects = new ArrayList<>(revealBossArea(killed));
-                effects.addAll(feat(killed.crawler(), log -> log.bossKilled(killed.crawler())));
+                List<Effect> effects = new ArrayList<>();
+                for (UUID sharer : sharers(killed.crawler(), killed.near())) {
+                    progression().ifPresent(p -> p.bossKilled(sharer, killed.tier(), currentFloor(sharer)));
+                    effects.addAll(revealBossArea(sharer, killed));
+                    effects.addAll(feat(sharer, log -> log.bossKilled(sharer)));
+                }
                 yield effects;
             }
             case Event.BossStaged staged -> staged.crawlers().stream().filter(this::plays)
                     .flatMap(crawler -> staged(staged, crawler).stream()).toList();
             case Event.StairwellRevealed revealed -> revealed.crawlers().entrySet().stream().filter(entry -> plays(entry.getKey()))
                     .flatMap(entry -> pointToStairwell(entry.getKey(), entry.getValue(), revealed).stream()).toList();
-            case Event.LootBoxGranted granted -> eliminated.contains(granted.crawler()) ? List.of() : giveLootBox(granted);
+            case Event.LootBoxGranted granted -> sharers(granted.crawler(), granted.near()).stream()
+                    .filter(sharer -> !eliminated.contains(sharer))
+                    .flatMap(sharer -> giveLootBox(new Event.LootBoxGranted(sharer, granted.tier(), granted.source())).stream())
+                    .toList();
             case Event.LootBoxOpened opened -> openLootBox(opened);
             case Event.TrophyWon won -> eliminated.contains(won.crawler()) ? List.of() : handOverTrophy(won);
             case Event.StairwellUsed used -> descend(used.crawler());
@@ -404,7 +416,9 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             case Event.FloorSkipped skipped -> skipFloor(skipped);
             case Event.FloorChosen chosen -> moveToFloor(chosen);
             case Event.MobKilled killed -> {
-                progression().ifPresent(p -> p.mobKilled(killed.crawler(), killed.rank(), currentFloor(killed.crawler())));
+                for (UUID sharer : sharers(killed.crawler(), killed.near())) {
+                    progression().ifPresent(p -> p.mobKilled(sharer, killed.rank(), currentFloor(sharer)));
+                }
                 yield unlock(killed.crawler(), Triggers.killOf(killed.rank()));
             }
             case Event.StatPointsSpent spent -> {
@@ -449,7 +463,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             }
             case Event.SponsorCrateDropped dropped -> watch(a -> a.crateDropped(dropped.crawler(), dropped.crate()));
             case Event.SponsorCrateOpened opened -> openSponsorCrate(opened.crawler(), opened.crate());
-            case Event.Triggered triggered -> unlock(triggered.crawler(), triggered.trigger());
+            case Event.Triggered triggered -> sharers(triggered.crawler(), triggered.near()).stream()
+                    .flatMap(sharer -> unlock(sharer, triggered.trigger()).stream()).toList();
             case Event.CrawlerArrived arrived -> {
                 pets().ifPresent(p -> p.showAgain(arrived.crawler()));
                 yield giveHandbook(arrived.crawler());
@@ -595,7 +610,26 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         }
         int times = looted.rank().equals(Bosses.RANK_KEY) ? 1 : looted.times();
         return npcs().map(n -> times * n.trading().rules().coins(looted.rank(), currentFloor(looted.crawler()), lootPick))
-                .map(coins -> List.<Effect>of(new Effect.DropCoins(looted.crawler(), looted.monster(), coins))).orElse(List.of());
+                .map(coins -> handOutCoins(looted, coins)).orElse(List.of());
+    }
+
+    private List<Effect> handOutCoins(Event.MonsterLooted looted, int coins) {
+        List<UUID> sharers = sharers(looted.crawler(), looted.near());
+        if (sharers.size() == 1) {
+            return List.of(new Effect.DropCoins(looted.crawler(), looted.monster(), coins));
+        }
+        List<Integer> shares = Purse.shares(coins, sharers.size(), lootPick.applyAsInt(sharers.size()));
+        return IntStream.range(0, sharers.size()).filter(i -> shares.get(i) > 0)
+                .<Effect>mapToObj(i -> new Effect.GiveCoins(sharers.get(i), shares.get(i))).toList();
+    }
+
+    private List<UUID> sharers(UUID crawler, Set<UUID> near) {
+        if (near.isEmpty()) {
+            return List.of(crawler);
+        }
+        return matesOnFloor(crawler).stream()
+                .filter(mate -> mate.equals(crawler) || near.contains(mate) && plays(mate) && !isInSafeRoom(mate))
+                .toList();
     }
 
     private List<Effect> endCompany(UUID crawler) {
@@ -719,6 +753,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     }
 
     private List<Effect> deleteMap(UUID crawler) {
+        inStep.remove(crawler);
+        standing.remove(crawler);
         return floorMaps.remove(crawler) == null ? List.of() : List.of(new Effect.HideFloorMap(crawler));
     }
 
@@ -764,6 +800,12 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                 dots.add(new MapDot(sighting.kind(), sighting.x(), sighting.z()));
             }
         }
+        for (UUID mate : mappingMates(crawler)) {
+            MapCell at = standing.get(mate);
+            if (at != null) {
+                dots.add(new MapDot(DotKind.MATE, at.x(), at.z()));
+            }
+        }
         for (MapCell boss : bossPlaces.getOrDefault(floor, List.of())) {
             if (map.isRevealed(boss.x(), boss.z())) {
                 dots.add(new MapDot(DotKind.BOSS, boss.x(), boss.z()));
@@ -780,15 +822,61 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         UUID crawler = moved.crawler();
         Integer floor = floorOf.get(crawler);
         if (!canMap(crawler, floor)) {
+            inStep.remove(crawler);
+            standing.remove(crawler);
             return List.of();
         }
         callings().ifPresent(c -> c.filmRoom(crawler, floor, CellPos.containing(moved.x(), moved.z())));
+        standing.put(crawler, new MapCell(moved.x(), moved.z()));
         FloorMap map = mapFor(crawler, floor);
-        return mapEffects(crawler, floor, map, map.revealAround(moved.x(), moved.z(), floorMapConfig.revealRadius()));
+        List<Effect> effects = new ArrayList<>(catchUp(crawler, floor, map));
+        List<MapSpan> spans = map.revealAround(moved.x(), moved.z(), floorMapConfig.revealRadius());
+        effects.addAll(mapEffects(crawler, floor, map, spans));
+        effects.addAll(passOn(crawler, floor, spans));
+        return effects;
     }
 
-    private List<Effect> revealBossArea(Event.BossKilled killed) {
-        UUID crawler = killed.crawler();
+    private List<Effect> catchUp(UUID crawler, int floor, FloorMap map) {
+        Set<UUID> known = parties.of(crawler).map(party -> party.members().stream()
+                .filter(mate -> !mate.equals(crawler) && floorMaps.containsKey(mate) && floorMaps.get(mate).floor() == floor)
+                .collect(Collectors.toSet())).orElse(Set.of());
+        Set<UUID> before = inStep.put(crawler, known);
+        List<Effect> effects = new ArrayList<>();
+        for (UUID mate : known) {
+            if (before == null || !before.contains(mate)) {
+                FloorMap theirs = floorMaps.get(mate);
+                effects.addAll(mapEffects(crawler, floor, map, map.learnFrom(theirs)));
+                effects.addAll(paintOn(crawler, floor, map, theirs.painted()));
+            }
+        }
+        return effects;
+    }
+
+    private List<UUID> mappingMates(UUID crawler) {
+        return matesOnFloor(crawler).stream()
+                .filter(mate -> !mate.equals(crawler) && canMap(mate, floorOf.get(mate))).toList();
+    }
+
+    private List<Effect> passOn(UUID crawler, int floor, List<MapSpan> spans) {
+        if (spans.isEmpty()) {
+            return List.of();
+        }
+        List<Effect> effects = new ArrayList<>();
+        for (UUID mate : mappingMates(crawler)) {
+            FloorMap map = mapFor(mate, floor);
+            effects.addAll(mapEffects(mate, floor, map, map.learn(spans)));
+        }
+        return effects;
+    }
+
+    private List<Effect> paintOn(UUID crawler, int floor, FloorMap map, List<Area> areas) {
+        return map.unpainted(areas).stream().<Effect>map(area -> {
+            map.paint(area);
+            return new Effect.PaintMapArea(crawler, floor, area);
+        }).toList();
+    }
+
+    private List<Effect> revealBossArea(UUID crawler, Event.BossKilled killed) {
         Integer floor = floorOf.get(crawler);
         if (!canMap(crawler, floor)) {
             return List.of();
@@ -798,7 +886,9 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         for (MapRect rect : killed.area()) {
             spans.addAll(map.revealRect(rect));
         }
-        return mapEffects(crawler, floor, map, spans);
+        List<Effect> effects = new ArrayList<>(mapEffects(crawler, floor, map, spans));
+        effects.addAll(passOn(crawler, floor, spans));
+        return effects;
     }
 
     private List<Effect> mapEffects(UUID crawler, int floor, FloorMap map, List<MapSpan> spans) {
@@ -836,11 +926,11 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         host.lineFor("boss.stairwell").ifPresent(line -> effects.add(new Effect.HostSays(crawler, new HostLine(line.topic(),
                 line.text().replace("{direction}", Compass.of(revealed.stairwell().x() - from.x(), revealed.stairwell().z() - from.z()).spoken())))));
         effects.addAll(paintAid(new Event.StairwellAidUsed(crawler, StairwellAids.FRAGMENT_MAP, from.x(), from.z(),
-                List.of(revealed.stairwell()), revealed.salt())));
+                List.of(revealed.stairwell()), revealed.salt()), false));
         return effects;
     }
 
-    private List<Effect> paintAid(Event.StairwellAidUsed used) {
+    private List<Effect> paintAid(Event.StairwellAidUsed used, boolean shared) {
         UUID crawler = used.crawler();
         Integer floor = floorOf.get(crawler);
         if (!canMap(crawler, floor)) {
@@ -849,7 +939,12 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         return StairwellAids.paintedArea(used.aid(), used.x(), used.z(), used.stairwells(), used.salt())
                 .map(area -> {
                     mapFor(crawler, floor).paint(area);
-                    return List.<Effect>of(new Effect.PaintMapArea(crawler, floor, area));
+                    List<Effect> effects = new ArrayList<>(List.of(new Effect.PaintMapArea(crawler, floor, area)));
+                    if (shared) {
+                        mappingMates(crawler).forEach(mate ->
+                                effects.addAll(paintOn(mate, floor, mapFor(mate, floor), List.of(area))));
+                    }
+                    return effects;
                 })
                 .orElse(List.of());
     }

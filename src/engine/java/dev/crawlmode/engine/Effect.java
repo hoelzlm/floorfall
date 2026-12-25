@@ -130,6 +130,8 @@ public sealed interface Effect {
 
     record DropCoins(UUID crawler, UUID monster, int coins) implements Effect {}
 
+    record GiveCoins(UUID crawler, int coins) implements Effect {}
+
     record NpcSays(UUID crawler, String npc, String text) implements Effect {}
 
     record ShowShop(UUID crawler, Shop shop) implements Effect {}
