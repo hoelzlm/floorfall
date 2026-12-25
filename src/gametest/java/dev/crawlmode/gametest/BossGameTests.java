@@ -112,6 +112,12 @@ final class BossGameTests {
             crawler.teleportTo(at.x, origin.y + 1, at.z);
         }
 
+        private void leap() {
+            crawler.teleportTo(crawler.getX(), origin.y + 2, crawler.getZ());
+            crawler.setDeltaMovement(Vec3.ZERO);
+            crawler.setOnGround(false);
+        }
+
         private void standNearBoss(double away) {
             Vec3 centre = origin.add(7.5, 1, 7.5);
             Vec3 way = centre.subtract(boss.position()).multiply(1, 0, 1);
@@ -1003,8 +1009,9 @@ final class BossGameTests {
         Fight fight = new Fight(helper, "finale_champions");
         harmlessButForItsSignature(fight);
         helper.onEachTick(() -> {
-            fight.crawler.setOnGround(fight.marks(GroundMark.Form.HOP).isEmpty());
-            if (!fight.marks(GroundMark.Form.CIRCLE).isEmpty()) {
+            if (!fight.marks(GroundMark.Form.HOP).isEmpty()) {
+                fight.leap();
+            } else if (!fight.marks(GroundMark.Form.CIRCLE).isEmpty()) {
                 fight.standNearBoss(6.5);
             } else if (!fight.marks(GroundMark.Form.RING).isEmpty()) {
                 fight.standNearBoss(3);
