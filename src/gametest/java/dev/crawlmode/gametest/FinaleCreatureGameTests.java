@@ -13,16 +13,19 @@ import dev.crawlmode.creature.FinaleProp;
 import dev.crawlmode.creature.GroundMark;
 import dev.crawlmode.engine.faction.AbilityKind;
 import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.npc.NpcTypes;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 final class FinaleCreatureGameTests {
@@ -348,6 +351,31 @@ final class FinaleCreatureGameTests {
         }).thenIdle(20).thenExecute(() -> helper.assertTrue(kid.isAlive(), "pinned too soon"))
                 .thenWaitUntil(() -> helper.assertFalse(kid.isAlive(), "never pinned"))
                 .thenExecute(() -> helper.assertTrue(marks(helper, GroundMark.Form.REFUGE).isEmpty(), "the mark stays")).thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void pinningAComebackKidIsNoBlowThatHiresIt(GameTestHelper helper) {
+        FloorArena arena = CallingGameTests.called(helper, "questionable_employer");
+        ServerPlayer crawler = arena.crawler();
+        crawler.getInventory().clearContent();
+        crawler.getInventory().add(new ItemStack(NpcTypes.COIN.get(), 7));
+        CrawlCreature pattern = spawn(helper, CHAMPIONS, Rank.GRUNT, 6, 4);
+        ChampionCreature kid = (ChampionCreature) pattern.getType().create(arena.level(), EntitySpawnReason.COMMAND);
+        pattern.discard();
+        arena.place(kid, 8.5, 6.5);
+        CallingGameTests.awake(helper, arena)
+                .thenExecute(() -> {
+                    hurt(kid, blade(crawler), 500);
+                    helper.assertTrue(kid.isDown(), "it does not fall");
+                })
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    crawler.setShiftKeyDown(true);
+                    stand(crawler, kid.position().add(1, 0, 0));
+                })
+                .thenWaitUntil(() -> helper.assertFalse(kid.isAlive(), "never pinned"))
+                .thenExecute(() -> helper.assertValueEqual(crawler.getInventory().countItem(NpcTypes.COIN.get()), 7, "coins left"))
+                .thenSucceed();
     }
 
     @CrawlGameTest(maxTicks = PATIENCE)

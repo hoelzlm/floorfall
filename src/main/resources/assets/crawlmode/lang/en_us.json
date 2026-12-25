@@ -657,6 +657,8 @@
   "message.crawlmode.calling.costume": "They think you are one of them",
   "message.crawlmode.calling.sidestep": "Missed you!",
   "message.crawlmode.calling.fury": "Nobody touches your pet!",
+  "death.attack.crawlmode.pin": "%1$s was counted out",
+  "death.attack.crawlmode.pin.player": "%1$s was counted out by %2$s",
   "death.attack.crawlmode.calling": "%1$s got in the way of a Calling",
   "death.attack.crawlmode.calling.player": "%1$s got in the way of what %2$s does for a living"
 }
