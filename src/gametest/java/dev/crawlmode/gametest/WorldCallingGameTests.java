@@ -15,6 +15,7 @@ import dev.crawlmode.engine.calling.CallingView;
 import dev.crawlmode.network.ChooseSpellPayload;
 import dev.crawlmode.npc.CrawlPet;
 import dev.crawlmode.npc.NpcTypes;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -253,6 +254,41 @@ final class WorldCallingGameTests {
                 .thenExecute(() -> {
                     helper.assertTrue(crawler.getHealth() < 8, "the Spells stopped at " + crawler.getHealth());
                     assertHurt(helper, target);
+                })
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void rareBloodCostsMoreAndBuysAStrongerSpell(GameTestHelper helper) {
+        FloorArena arena = grown(helper, "reckless_blood_donor", "rare_blood_type");
+        ServerPlayer crawler = arena.crawler();
+        Mob target = sturdy(arena.dummy(8.5, 6.5));
+        SpellGameTests.read(crawler, "spite_bolt");
+        crawler.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new ChooseSpellPayload("spite_bolt")));
+        crawler.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        List<Double> harm = new ArrayList<>();
+        List<Double> price = new ArrayList<>();
+        double[] before = {crawler.getHealth(), target.getHealth()};
+        awake(helper, arena)
+                .thenExecuteFor(400, () -> {
+                    if (before[0] > crawler.getHealth()) {
+                        price.add(before[0] - crawler.getHealth());
+                    }
+                    if (before[1] > target.getHealth()) {
+                        harm.add(before[1] - target.getHealth());
+                    }
+                    crawler.getFoodData().setFoodLevel(NO_NATURAL_HEALING);
+                    target.setHealth(target.getMaxHealth());
+                    target.damageCooldownTime = 0;
+                    before[0] = crawler.getHealth();
+                    before[1] = target.getHealth();
+                    SpellGameTests.cast(crawler);
+                })
+                .thenExecute(() -> {
+                    double dearest = price.stream().mapToDouble(Double::doubleValue).max().orElse(0);
+                    helper.assertTrue(dearest > 2.1, "the dearest Spell cost " + dearest);
+                    double strongest = harm.stream().mapToDouble(Double::doubleValue).max().orElse(0);
+                    helper.assertTrue(strongest > 1.45 * harm.getFirst(), "a Spell in blood did " + strongest + ", one in Mana " + harm.getFirst());
                 })
                 .thenSucceed();
     }

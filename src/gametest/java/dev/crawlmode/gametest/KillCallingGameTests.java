@@ -159,6 +159,39 @@ final class KillCallingGameTests {
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void aParcelHandledWithCareIsOneHeavyParcelNobodyIsCuriousAbout(GameTestHelper helper) {
+        FloorArena arena = grown(helper, "unboxing_influencer", "handle_with_care");
+        ServerPlayer crawler = arena.crawler();
+        crawler.setPermanentlyInvulnerable(true);
+        Mob passer = sturdy(arena.monster(10.5, 6.5));
+        passer.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
+        Mob customer = sturdy(arena.dummy(13.5, 0.5));
+        Mob neighbour = sturdy(arena.dummy(13.5, 2.5));
+        awake(helper, arena)
+                .thenExecute(() -> {
+                    strike(crawler, arena.dummy(5.5, 1.5), DEADLY);
+                    strike(crawler, arena.dummy(5.5, 1.5), DEADLY);
+                    helper.assertValueEqual(parcels(arena).size(), 1, "parcels");
+                })
+                .thenExecuteFor(100, () -> {
+                    var heading = passer.getNavigation().getTargetPos();
+                    var parcel = parcels(arena).getFirst().blockPosition();
+                    helper.assertFalse(heading != null && heading.closerThan(parcel, 1.5), "the monster walks to the parcel");
+                })
+                .thenExecute(() -> {
+                    Vec3 parcel = parcels(arena).getFirst().position();
+                    neighbour.setPos(parcel.add(3.8, 0, 0));
+                    customer.setPos(parcel);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(parcels(arena).isEmpty(), "nobody opened it"))
+                .thenExecute(() -> {
+                    helper.assertTrue(lost(customer) > 18, "the customer lost " + lost(customer));
+                    helper.assertTrue(lost(neighbour) > 18, "the neighbour lost " + lost(neighbour));
+                })
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
     static void aCuriousMonsterOpensTheParcel(GameTestHelper helper) {
         FloorArena arena = called(helper, "unboxing_influencer");
         ServerPlayer crawler = arena.crawler();
