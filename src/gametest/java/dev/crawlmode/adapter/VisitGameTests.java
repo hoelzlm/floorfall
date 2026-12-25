@@ -16,7 +16,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerPlayer;
@@ -123,6 +125,7 @@ final class VisitGameTests {
                     ServerPlayer visitor = pair.visitor;
                     BlockPos chest = find(visitor, at -> visitor.level().getBlockEntity(at) instanceof ChestBlockEntity);
                     BlockPos barrel = find(visitor, at -> visitor.level().getBlockEntity(at) instanceof BarrelBlockEntity);
+                    helper.assertValueEqual(refusals(visitor), 0L, "refusals before the first click");
                     click(visitor, chest);
                     click(visitor, barrel);
                     helper.assertTrue(visitor.containerMenu == visitor.inventoryMenu, "the visitor opened the owner's storage");
@@ -131,6 +134,11 @@ final class VisitGameTests {
                     BlockPos floor = visitor.blockPosition().below().north();
                     click(visitor, floor);
                     helper.assertFalse(visitor.level().getBlockState(floor.above()).is(Blocks.STONE), "the visitor built");
+                })
+                .thenIdle(1)
+                .thenExecute(() -> {
+                    ServerPlayer visitor = pair.visitor;
+                    helper.assertValueEqual(refusals(visitor), 2L, "refusals after a click on a chest and on a barrel");
                     BlockPos buffet = find(visitor, at -> visitor.level().getBlockState(at).is(Blocks.CAULDRON));
                     visitor.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                     int before = visitor.getInventory().countItem(Items.BREAD) + occupied(visitor);
@@ -141,6 +149,12 @@ final class VisitGameTests {
                 .thenWaitUntil(() -> assertShownOut(helper, pair))
                 .thenExecute(() -> helper.assertTrue(inRoomOf(pair.host, pair.host), "the host was moved"))
                 .thenSucceed();
+    }
+
+    private static long refusals(ServerPlayer visitor) {
+        return MockCrawlers.packets(visitor, ClientboundSystemChatPacket.class).stream()
+                .filter(packet -> packet.overlay() && packet.content().equals(Component.translatable("message.crawlmode.safe_room.not_yours")))
+                .count();
     }
 
     private static int occupied(ServerPlayer crawler) {

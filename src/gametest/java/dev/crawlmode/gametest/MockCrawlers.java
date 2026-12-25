@@ -124,7 +124,7 @@ public final class MockCrawlers {
                 .toList();
     }
 
-    static <T extends Packet<?>> List<T> packets(ServerPlayer crawler, Class<T> type) {
+    public static <T extends Packet<?>> List<T> packets(ServerPlayer crawler, Class<T> type) {
         EmbeddedChannel channel = (EmbeddedChannel) crawler.connection.getConnection().channel();
         channel.runPendingTasks();
         return channel.outboundMessages().stream().filter(type::isInstance).map(type::cast).toList();

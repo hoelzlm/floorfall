@@ -509,6 +509,7 @@
   "enchantment.crawlmode.step_it_up.desc": "You walk up whole blocks without a jump.",
   "effect.crawlmode.spoiled": "Spoiled",
   "entity.crawlmode.sponsor_crate": "Sponsor Crate",
+  "message.crawlmode.safe_room.not_yours": "Hands off! That belongs to the owner of the room.",
   "message.crawlmode.sponsor_crate.not_yours": "This crate is addressed to somebody else.",
   "screen.crawlmode.character_sheet.viewers": "%s viewers",
   "screen.crawlmode.character_sheet.next_sponsor": "next sponsor at %s",

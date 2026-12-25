@@ -37,6 +37,7 @@ import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
@@ -136,8 +137,13 @@ final class SafeRoomAdapter {
     private static void onVisitorClick(PlayerInteractEvent.RightClickBlock event, BlockPos p, UUID crawler,
             Consumer<Event> events) {
         event.setCanceled(true);
-        if (event.getHand() == InteractionHand.MAIN_HAND && isBuffetOrExit(p)) {
+        if (event.getHand() != InteractionHand.MAIN_HAND) {
+            return;
+        }
+        if (isBuffetOrExit(p)) {
             useBuffetOrExit(event, p, crawler, events);
+        } else if (event.getLevel().getBlockEntity(p) instanceof Container && event.getEntity() instanceof ServerPlayer visitor) {
+            visitor.sendOverlayMessage(Component.translatable("message.crawlmode.safe_room.not_yours"));
         }
     }
 
