@@ -129,6 +129,16 @@ After the Apocalypse no Crawler can hurt another. My lawyers insist.
 Before it, everybody can type /party ready to start early.
 Down here, invite in person.
 
+page | Shared Spoils | together
+Mates within 48 blocks:
+full experience each,
+own Boss Loot Box,
+coins grow and are split.
+The Trophy: last blow.
+Feats stay your own.
+One Floor Map for all.
+Mates are green on it.
+
 # floor-pages: here stand the pages of each Floor, from its handbook.txt.
 floor-pages
 

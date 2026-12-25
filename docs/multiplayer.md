@@ -161,6 +161,10 @@ Start the Crawl in one of three ways:
 
 Wait until everybody who should play is on. What you carry at that moment goes with you.
 
+## What a Party shares
+
+Every living member on the same Floor within 48 blocks of a kill gets its full experience, and after a Boss an own Loot Box, the revealed area and the Boss achievements. The Trophy goes to whoever struck last. Coins are multiplied by the members near (at most three times) and split between them. What one member discovers appears on the others' Floor Map, and members are marked on it in green at any distance. Kill achievements, Audience, Callings, Spells and pets stay your own.
+
 ## Stop, and go on another day
 
 Type `stop` in the console and wait until the program ends. **Do not just close the window.** Next time, start the server the same way. The Crawl goes on where it was: Parties, Floor, time left, Levels, Spells and Safe Room chests. Players stand at their Floor's arrival again (also after only leaving and rejoining); blocks placed on a Floor and items lying there are gone.

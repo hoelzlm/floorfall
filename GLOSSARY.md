@@ -32,6 +32,10 @@ _Avoid_: Friendly fire off, PvP off
 Up to ten **Crawlers** who play together, under a name. Whoever founds it leads it, and the lead passes to the longest member. A **Crawler** is in at most one and may stay alone. It is formed with invitations, after the **Apocalypse** only in person, and its members stay listed when offline or fallen. Its members are **mates**.
 _Avoid_: Team, group, guild
 
+**Sharing**:
+What **mates** get from one another: the living ones on the same **Floor**, outside a **Safe Room**, within 48 blocks of a kill each get its full experience, at a **Boss** an own **Loot Box**, the revealed area and its **Achievements**, and coins multiplied by their number (at most three times) and split. Their **Floor Map** discoveries are one and they are marked on it at any distance. The **Trophy**, kill feats and everything a **Crawler** chose stay personal.
+_Avoid_: Loot split, XP share
+
 **Guest**:
 A **Crawler** in a single-player world opened to the network who does not own that world, and so cannot choose what happens to the **Crawl**.
 _Avoid_: Visitor, client

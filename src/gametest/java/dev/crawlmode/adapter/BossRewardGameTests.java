@@ -13,12 +13,15 @@ import dev.crawlmode.engine.floorgen.Cell;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
+import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.gametest.Awake;
 import dev.crawlmode.gametest.CrawlGameTest;
 import dev.crawlmode.gametest.Crawls;
 import dev.crawlmode.gametest.Enchanted;
 import dev.crawlmode.gametest.MockCrawlers;
+import dev.crawlmode.network.CharacterSheetPayload;
 import dev.crawlmode.network.HostLinePayload;
+import dev.crawlmode.network.RevealMapPayload;
 import dev.crawlmode.npc.NpcTypes;
 import java.util.Arrays;
 import java.util.List;
@@ -260,6 +263,60 @@ final class BossRewardGameTests {
                 .thenWaitUntil(() -> helper.assertTrue(
                         chaser.get().position().distanceTo(Vec3.atBottomCenterOf(chaser.get().getHomePosition())) < 9, "not back home"))
                 .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aBossKilledByAPartyOfThreeAndAStrangerPaysExactlyTheThree(GameTestHelper helper) {
+        ServerPlayer second = MockCrawlers.join(helper);
+        ServerPlayer third = MockCrawlers.join(helper);
+        ServerPlayer stranger = MockCrawlers.join(helper);
+        List<ServerPlayer> others = List.of(second, third, stranger);
+        Hall hall = Hall.enter(helper);
+        ServerPlayer first = hall.crawler();
+        command(first, "party create Payday " + first.getGameProfile().name().substring(5));
+        for (ServerPlayer mate : List.of(second, third)) {
+            command(first, "party invite " + mate.getGameProfile().name());
+            command(mate, "party accept");
+        }
+        others.forEach(other -> helper.onEachTick(() -> other.setHealth(other.getMaxHealth())));
+        hall.fighting().thenIdle(5).thenExecute(() -> {
+            helper.assertTrue(mapped(second, hall.boss().getBlockX(), hall.boss().getBlockZ()), "a mate far off sees no new rooms");
+            helper.assertFalse(mapped(stranger, hall.boss().getBlockX(), hall.boss().getBlockZ()), "a stranger sees them too");
+            others.forEach(other -> other.teleportTo(first.getX(), first.getY(), first.getZ()));
+        }).thenIdle(1).thenWaitUntil(hall::beatWhenItFights).thenIdle(5).thenExecute(() -> {
+            for (ServerPlayer mate : List.of(second, third)) {
+                helper.assertTrue(carried(mate, "_loot_box") > 0, "a mate has no Loot Box");
+                helper.assertTrue(carried(mate, "coin") > 0, "a mate has no coins");
+                helper.assertValueEqual(carried(mate, "coin"), carried(first, "coin"), "coins of equal mates");
+                helper.assertValueEqual(experience(mate), experience(first), "level and experience");
+            }
+            helper.assertValueEqual(carried(stranger, "_loot_box"), 0, "Loot Boxes of a stranger");
+            helper.assertValueEqual(carried(stranger, "coin"), 0, "coins of a stranger");
+            helper.assertTrue(hall.trophies() > 0, "who struck last has no Trophy");
+            command(second, "party leave");
+            command(third, "party leave");
+            command(first, "party leave");
+        }).thenSucceed();
+    }
+
+    private static void command(ServerPlayer crawler, String command) {
+        crawler.level().getServer().getCommands().performPrefixedCommand(crawler.createCommandSourceStack(), command);
+    }
+
+    private static List<Integer> experience(ServerPlayer crawler) {
+        CharacterSheet sheet = MockCrawlers.received(crawler, CharacterSheetPayload.class).getLast().sheet().orElseThrow();
+        return List.of(sheet.level(), sheet.experience());
+    }
+
+    private static boolean mapped(ServerPlayer crawler, int x, int z) {
+        return MockCrawlers.received(crawler, RevealMapPayload.class).stream().flatMap(payload -> payload.spans().stream())
+                .anyMatch(span -> span.z() == z && span.fromX() <= x && x <= span.toX());
+    }
+
+    private static int carried(ServerPlayer crawler, String ending) {
+        return crawler.getInventory().getNonEquipmentItems().stream()
+                .filter(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().endsWith(ending))
+                .mapToInt(ItemStack::getCount).sum();
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
