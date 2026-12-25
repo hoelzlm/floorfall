@@ -69,4 +69,12 @@ class GenerationPlannerTest {
 
         assertEquals(Set.of(new CellPos(0, 0), new CellPos(1, -1)), Set.copyOf(next));
     }
+
+    @Test
+    void theWorldIsOnlyAskedAboutCellsNearACrawler() {
+        Set<CellPos> asked = new HashSet<>();
+        GenerationPlanner.cellsToBuild(LAYOUT, List.of(new PlayerBlock(8, 8)), 1, cell -> !asked.add(cell), 2);
+
+        assertTrue(asked.stream().allMatch(cell -> Math.abs(cell.x()) <= 1 && Math.abs(cell.z()) <= 1), asked.toString());
+    }
 }

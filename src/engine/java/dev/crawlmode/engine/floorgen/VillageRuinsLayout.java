@@ -13,7 +13,6 @@ import java.util.Set;
 public final class VillageRuinsLayout {
     public static final int RUIN_AREAS = 3;
     public static final int STAIRWELLS = 3;
-    private static final int LATTICE = 7;
     private static final int GATE_STEP = 3;
 
     private VillageRuinsLayout() {}
@@ -22,18 +21,9 @@ public final class VillageRuinsLayout {
         Random rnd = new Random(seed ^ 0x7111A6E5L);
         int areas = 1 + RUIN_AREAS;
 
-        List<CellPos> centres = new ArrayList<>(List.of(new CellPos(0, 0)));
-        List<int[]> links = new ArrayList<>();
-        while (centres.size() < areas) {
-            int parent = rnd.nextInt(centres.size());
-            Side side = Side.values()[rnd.nextInt(4)];
-            CellPos p = centres.get(parent);
-            CellPos c = new CellPos(p.x() + side.dx * LATTICE, p.z() + side.dz * LATTICE);
-            if (!centres.contains(c)) {
-                centres.add(c);
-                links.add(new int[] {parent, side.ordinal()});
-            }
-        }
+        Sections sections = Sections.grow(areas, rnd);
+        List<CellPos> centres = sections.centres();
+        List<Sections.Link> links = sections.links();
 
         Map<CellPos, Integer> areaOf = new LinkedHashMap<>();
         Map<CellPos, Set<Side>> open = new LinkedHashMap<>();
@@ -52,16 +42,16 @@ public final class VillageRuinsLayout {
         }
         List<Gate> gates = new ArrayList<>();
         for (int li = 0; li < links.size(); li++) {
-            int[] link = links.get(li);
-            Side side = Side.values()[link[1]];
-            CellPos p = centres.get(link[0]);
-            if (link[0] > 0) {
-                gates.add(new Gate(li + 1, link[0], step(p, side, GATE_STEP), side));
+            Sections.Link link = links.get(li);
+            Side side = link.side();
+            CellPos p = centres.get(link.parent());
+            if (link.parent() > 0) {
+                gates.add(new Gate(li + 1, link.parent(), step(p, side, GATE_STEP), side));
             }
             CellPos prev = step(p, side, 1);
-            for (int i = 2; i <= LATTICE - 1; i++) {
+            for (int i = 2; i <= Sections.LATTICE - 1; i++) {
                 CellPos next = step(p, side, i);
-                if (i < LATTICE - 1) {
+                if (i < Sections.LATTICE - 1) {
                     areaOf.put(next, -1);
                 }
                 join(open, prev, side);

@@ -54,7 +54,7 @@ class ArchitectureTest {
             Map.entry("StairwellAdapter->TimerHud", Set.of("format")),
             Map.entry("TemplateFloorAdapter->BossAdapter", Set.of("bossCells", "clear", "discard", "init", "isClosedGateBlock", "onCellBuilt",
                     "restore", "snapshot")),
-            Map.entry("TemplateFloorAdapter->FactionMobs", Set.of("clear", "factions", "spawnAll")),
+            Map.entry("TemplateFloorAdapter->FactionMobs", Set.of("clear", "factions", "sendAwayFrom", "spawnAll")),
             Map.entry("TemplateFloorAdapter->SafeRoomAdapter", Set.of("plan")),
             Map.entry("TemplateFloorAdapter->NpcAdapter", Set.of("spawn")),
             Map.entry("SafeRoomAdapter->NpcAdapter", Set.of("spawn")),

@@ -33,7 +33,7 @@ final class KeptFree {
         }).isPresent();
     }
 
-    private static boolean isBesideATrader(Cell cell, int x, int z) {
+    static boolean isBesideATrader(Cell cell, int x, int z) {
         return cell.template().markers(FloorTemplate.Furniture.TRADER).stream().anyMatch(at -> isBeside(x, z, at.x(), at.z()));
     }
 

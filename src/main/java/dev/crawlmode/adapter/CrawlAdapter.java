@@ -366,9 +366,10 @@ public final class CrawlAdapter {
             player.sendSystemMessage(Component.literal("Floor " + floor + " has no generator"));
             return;
         }
-        BlockPos spawn = TemplateFloorAdapter.prepareSpawn(level);
+        Vec3 arrival = TemplateFloorAdapter.prepareArrival(level, engine.arrivalSlotOf(player.getUUID()),
+                engine.arrivalPlaceOf(player.getUUID()), engine.arrivalSlotsTaken());
         TemplateFloorAdapter.gateLightOf(player.level()).ifPresent(light -> Passages.arriveOutOf(player, light));
-        player.teleport(new TeleportTransition(level, Vec3.atBottomCenterOf(spawn), Vec3.ZERO, 0f, 0f, TeleportTransition.DO_NOTHING));
+        player.teleport(new TeleportTransition(level, arrival, Vec3.ZERO, 0f, 0f, TeleportTransition.DO_NOTHING));
     }
 
     static void start(MinecraftServer starting) {
@@ -495,6 +496,8 @@ public final class CrawlAdapter {
             if (server.isSingleplayer() && server.isPublished() && !server.isSingleplayerOwner(player.nameAndId())) {
                 apply(engine.handle(new Event.CrawlerIsGuest(player.getUUID())));
             }
+            TemplateFloorAdapter.floorWithAKeptPlace(player)
+                    .ifPresent(floor -> apply(engine.handle(new Event.PlaceKept(player.getUUID(), floor))));
             apply(engine.handle(new Event.CrawlerJoined(player.getUUID())));
         }
     }

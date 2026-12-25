@@ -51,7 +51,11 @@ final class BossRewardGameTests {
 
     private record Hall(GameTestHelper helper, ServerPlayer crawler, AtomicReference<CrawlCreature> found) {
         static Hall enter(GameTestHelper helper) {
-            Hall hall = new Hall(helper, MockCrawlers.join(helper), new AtomicReference<>());
+            return enter(helper, MockCrawlers.join(helper));
+        }
+
+        static Hall enter(GameTestHelper helper, ServerPlayer crawler) {
+            Hall hall = new Hall(helper, crawler, new AtomicReference<>());
             Crawls.apocalypse(helper.getLevel().getServer());
             helper.onEachTick(() -> hall.crawler.setHealth(hall.crawler.getMaxHealth()));
             return hall;
@@ -271,13 +275,13 @@ final class BossRewardGameTests {
         ServerPlayer third = MockCrawlers.join(helper);
         ServerPlayer stranger = MockCrawlers.join(helper);
         List<ServerPlayer> others = List.of(second, third, stranger);
-        Hall hall = Hall.enter(helper);
-        ServerPlayer first = hall.crawler();
+        ServerPlayer first = MockCrawlers.join(helper);
         command(first, "party create Payday " + first.getGameProfile().name().substring(5));
         for (ServerPlayer mate : List.of(second, third)) {
             command(first, "party invite " + mate.getGameProfile().name());
             command(mate, "party accept");
         }
+        Hall hall = Hall.enter(helper, first);
         others.forEach(other -> helper.onEachTick(() -> other.setHealth(other.getMaxHealth())));
         hall.fighting().thenIdle(5).thenExecute(() -> {
             helper.assertTrue(mapped(second, hall.boss().getBlockX(), hall.boss().getBlockZ()), "a mate far off sees no new rooms");

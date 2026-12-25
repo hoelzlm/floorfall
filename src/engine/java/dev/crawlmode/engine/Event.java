@@ -26,6 +26,8 @@ public sealed interface Event {
 
     record PartyOrdered(UUID crawler, PartyOrder order) implements Event {}
 
+    record PlaceKept(UUID crawler, int floor) implements Event {}
+
     record CrawlerFoundOnFloor(UUID crawler) implements Event {}
 
     record CrawlerLeft(UUID crawler) implements Event {}

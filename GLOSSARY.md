@@ -36,6 +36,14 @@ _Avoid_: Team, group, guild
 What **mates** get from one another: the living ones on the same **Floor**, outside a **Safe Room**, within 48 blocks of a kill each get its full experience, at a **Boss** an own **Loot Box**, the revealed area and its **Achievements**, and coins multiplied by their number (at most three times) and split. Their **Floor Map** discoveries are one and they are marked on it at any distance. The **Trophy**, kill feats and everything a **Crawler** chose stay personal.
 _Avoid_: Loot split, XP share
 
+**Section**:
+One of the parts of a **Floor**, three rooms by three, joined to the others by corridors. The start and at least two more are open from the beginning; at least one lies behind the gate of a **Boss**.
+_Avoid_: Area (in player text), zone, sector
+
+**Arrival Slot**:
+One of ten places on every **Floor** where **Crawlers** arrive, numbered alike everywhere. A **Party** has one for the whole **Crawl**, and so has a **Crawler** who is alone. The first three lie in three different **Sections**; as soon as one is taken no monster is placed in it, in sight of it or, outside a village, next to it.
+_Avoid_: Spawn, spawn point (in player text)
+
 **Guest**:
 A **Crawler** in a single-player world opened to the network who does not own that world, and so cannot choose what happens to the **Crawl**.
 _Avoid_: Visitor, client

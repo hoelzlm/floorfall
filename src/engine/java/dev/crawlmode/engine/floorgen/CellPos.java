@@ -5,6 +5,10 @@ public record CellPos(int x, int z) {
         return new CellPos(Math.floorDiv(blockX, FloorTemplate.SIZE), Math.floorDiv(blockZ, FloorTemplate.SIZE));
     }
 
+    CellPos next(Side side) {
+        return new CellPos(x + side.dx, z + side.dz);
+    }
+
     public int originX() {
         return x * FloorTemplate.SIZE;
     }
