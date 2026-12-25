@@ -367,4 +367,13 @@ class CrawlEndTest {
 
         assertEquals(List.of(new Effect.EndRefused()), engine.handle(new Event.EndCommanded()));
     }
+
+    @Test
+    void onlyWhoStillPlaysIsTakenBackAfterTheDeathScreen() {
+        CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA, BEN);
+        engine.handle(new Event.CrawlerDied(BEN));
+
+        assertEquals(List.of(new Effect.PullToFloor(ANA, 1)), engine.handle(new Event.CrawlerRespawnedOutside(ANA)));
+        assertEquals(List.of(), engine.handle(new Event.CrawlerRespawnedOutside(BEN)));
+    }
 }

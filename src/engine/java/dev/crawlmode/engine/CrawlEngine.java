@@ -467,6 +467,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                 effects.addAll(tellOfTheLoss(found.crawler()));
                 yield effects;
             }
+            case Event.CrawlerRespawnedOutside respawned ->
+                    plays(respawned.crawler()) ? takeBack(respawned.crawler()) : List.of();
             case Event.ApocalypseCommanded ignored -> switch (phase) {
                 case WAITING -> apocalypse();
                 case RUNNING -> List.of(new Effect.ApocalypseRefused());
@@ -637,6 +639,11 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         effects.addAll(resendMap(crawler));
         callings().ifPresent(c -> effects.addAll(c.arrive(crawler, floor, host)));
         return effects;
+    }
+
+    private List<Effect> takeBack(UUID crawler) {
+        return isInSafeRoom(crawler) ? stayInSafeRoom(crawler)
+                : List.of(new Effect.PullToFloor(crawler, currentFloor(crawler)));
     }
 
     private void begin(UUID crawler, int floor) {

@@ -68,10 +68,12 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -212,6 +214,7 @@ public final class CrawlAdapter {
         });
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onPlayerLoggedOut);
+        NeoForge.EVENT_BUS.addListener(CrawlAdapter::onPlayerRespawned);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onServerTick);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onTravel);
@@ -372,9 +375,13 @@ public final class CrawlAdapter {
         }
     }
 
+    private static boolean isOutside(ResourceKey<Level> dimension) {
+        return !dimension.identifier().getNamespace().equals(CrawlMode.MOD_ID);
+    }
+
     private static void onTravel(EntityTravelToDimensionEvent event) {
         if (engine != null && !engine.mayTravelOut(event.getEntity().getUUID())
-                && !event.getDimension().identifier().getNamespace().equals(CrawlMode.MOD_ID)) {
+                && isOutside(event.getDimension())) {
             event.setCanceled(true);
         }
     }
@@ -529,6 +536,13 @@ public final class CrawlAdapter {
             TemplateFloorAdapter.floorWithAKeptPlace(player)
                     .ifPresent(floor -> apply(engine.handle(new Event.PlaceKept(player.getUUID(), floor))));
             apply(engine.handle(new Event.CrawlerJoined(player.getUUID())));
+        }
+    }
+
+    private static void onPlayerRespawned(PlayerEvent.PlayerRespawnEvent event) {
+        if (engine != null && event.getEntity() instanceof ServerPlayer player
+                && isOutside(player.level().dimension())) {
+            apply(engine.handle(new Event.CrawlerRespawnedOutside(player.getUUID())));
         }
     }
 
