@@ -2,6 +2,7 @@ package dev.crawlmode.adapter;
 
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
+import dev.crawlmode.engine.floorgen.FloorLayout;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -17,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 final class EliminationBridge {
@@ -52,7 +54,7 @@ final class EliminationBridge {
 
     boolean applyEffect(Effect effect) {
         switch (effect) {
-            case Effect.Spectate e -> withPlayer(e.crawler(), p -> p.setGameMode(GameType.SPECTATOR));
+            case Effect.Spectate e -> withPlayer(e.crawler(), this::watch);
             case Effect.OfferGameOverChoice e -> withPlayer(e.crawler(), this::offerChoice);
             case Effect.RestoreWorld e -> withPlayer(e.crawler(), this::returnToVanilla);
             case Effect.Leave e -> withPlayer(e.crawler(),
@@ -68,6 +70,14 @@ final class EliminationBridge {
         ServerPlayer player = server.get().getPlayerList().getPlayer(id);
         if (player != null) {
             action.accept(player);
+        }
+    }
+
+    private void watch(ServerPlayer player) {
+        player.setGameMode(GameType.SPECTATOR);
+        if (player.getY() < player.level().getMinY()) {
+            player.teleportTo(player.getX(), FloorLayout.FLOOR_Y + 1, player.getZ());
+            player.setDeltaMovement(Vec3.ZERO);
         }
     }
 
