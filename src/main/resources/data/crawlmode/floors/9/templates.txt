@@ -579,7 +579,7 @@ palette O minecraft:carved_pumpkin[facing=south]
 palette P minecraft:bell
 palette Q minecraft:jack_o_lantern[facing=south]
 palette R minecraft:yellow_concrete
-palette S minecraft:skeleton_skull
+palette S minecraft:red_carpet
 palette T minecraft:lantern
 palette U minecraft:gray_concrete
 palette V minecraft:dark_oak_slab[type=bottom]
