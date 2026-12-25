@@ -1,3 +1,8 @@
 # See "How to fill a Floor" in docs/adr/0004.
 
-always | If your armour is older than this Floor, replace it. Sentiment does not stop teeth.
+always | When the alarm beeps, find a heater. The Blast Freeze takes a fifth of you, and nothing at all from anyone standing warm.
+always | The Blast Freeze also freezes the staff. Frozen staff cannot hit back, and they crack nicely.
+always | Not every parcel is a parcel. Hit the ones that twitch before they hit you.
+always | The hounds hate being looked at. Look at them. When you cannot look at all of them, find a wall.
+always | A crate that says FRAGILE means it. Stop hitting while the label glows.
+always | A mate of theirs inside blue ice is healing, not trapped. Break the ice and the meal is over.

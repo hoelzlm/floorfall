@@ -40,6 +40,9 @@ public final class CreatureTypes {
     public static final DeferredHolder<EntityType<?>, EntityType<FinaleProp>> FINALE_PROP =
             ENTITIES.registerEntityType("finale_prop", FinaleProp::new, MobCategory.MISC,
                     builder -> builder.sized(0.4F, 0.4F).clientTrackingRange(6).updateInterval(1).noSave().noLootTable());
+    public static final DeferredHolder<EntityType<?>, EntityType<ColdProp>> COLD_PROP =
+            ENTITIES.registerEntityType("cold_prop", ColdProp::new, MobCategory.MISC,
+                    builder -> builder.sized(1, 1).clientTrackingRange(6).updateInterval(1).noSave().noLootTable());
 
     private CreatureTypes() {}
 
@@ -80,6 +83,8 @@ public final class CreatureTypes {
             case STILL -> StillCreature::new;
             case SHADE -> ShadeCreature::new;
             case BLIND -> BlindCreature::new;
+            case PARCEL -> ParcelCreature::new;
+            case STALKER -> StalkerCreature::new;
         };
     }
 

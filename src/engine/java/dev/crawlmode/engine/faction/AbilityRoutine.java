@@ -157,8 +157,10 @@ public final class AbilityRoutine {
                     LEAP, DIVE, VOLLEY, SWARM, PUDDLE, LASSO, TOPPLE, RAMPAGE, RAIL_PENALTY, RAIL_HALT, RAIL_BURROW,
                     RAIL_SINKHOLE, RAIL_TRAP, RAIL_GUARD, BUBBLE, DRAG, GUARD, CLAMP, BOUNCE, CONDUCT, LURE, CRESCENDO,
                     HOTHOUSE_CLAMP, HOTHOUSE_SWALLOW, HOTHOUSE_SHELTER, HOTHOUSE_LATCH, HOTHOUSE_SHEAR, HOTHOUSE_SCENT,
-                    FINALE_RIPOSTE, FINALE_WALTZ, FINALE_BLAZE_TRAIL, FINALE_SPOTLIGHT, FINALE_HOT_POTATO, FINALE_RETURN, FINALE_STUDIED -> isInSight(ability, around);
-            case RAIL_REGROUP, RAIL_WIRE -> isInSight(ability, around) && around.allyWithin(ability.radius(), false);
+                    FINALE_RIPOSTE, FINALE_WALTZ, FINALE_BLAZE_TRAIL, FINALE_SPOTLIGHT, FINALE_HOT_POTATO, FINALE_RETURN, FINALE_STUDIED,
+                    COLD_BOOMERANG, COLD_CARVE, COLD_FRAGILE, COLD_SNOWBALL -> isInSight(ability, around);
+            case RAIL_REGROUP, RAIL_WIRE, COLD_DELIVERY, COLD_MUSH -> isInSight(ability, around) && around.allyWithin(ability.radius(), false);
+            case COLD_PRESERVE -> around.hasTarget() && around.allyWithin(ability.radius(), true);
             case HEAL, FINALE_TOWEL -> around.allyWithin(ability.radius(), true);
             case HOTHOUSE_NECTAR -> around.healthShare() < 1 || around.allyWithin(ability.maxRange(), true);
             case RALLY, HOTHOUSE_THREAD, FINALE_SECOND_MASK -> around.hasTarget() && around.allyWithin(ability.radius(), false);
@@ -166,7 +168,8 @@ public final class AbilityRoutine {
             case BROOD, OVERLOAD, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE,
                     SWEEP, CAROM, BREAKER,
                     HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR,
-                    FINALE_QUADRILLE, FINALE_POWDER_TRAIL, FINALE_GREATEST_HITS -> around.hasTarget();
+                    FINALE_QUADRILLE, FINALE_POWDER_TRAIL, FINALE_GREATEST_HITS,
+                    COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE -> around.hasTarget();
             case CLUTCH -> around.hasTarget() && around.helpers() < FEWEST_EGGS;
             case HOWL -> around.hasTarget() && around.helpers() == 0;
         };

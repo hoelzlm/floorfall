@@ -55,6 +55,7 @@ public final class CreatureCombat {
         GardenHabits.register();
         FinaleHabits.register();
         Footsteps.register(modBus);
+        IceRules.register();
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent event) -> {
             if (event.loadedFromDisk() && event.getEntity().entityTags().contains(BossDriver.TAG_DECOY)) {
                 event.setCanceled(true);

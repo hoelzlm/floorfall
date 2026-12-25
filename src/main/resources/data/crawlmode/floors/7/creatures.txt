@@ -1,1 +1,18 @@
-# See "How to fill a Floor" in docs/adr/0004.
+# The creatures of Cold Storage. See "How to fill a Floor" in docs/adr/0004.
+
+creature cold_block_hand width=0.95 height=1.9 eye=1.4 speed=0.26 voice=minecraft:entity.piglin_brute pitch=80
+creature cold_carver width=1.4 height=2.5 eye=2.1 speed=0.24 steady=70 voice=minecraft:entity.ravager pitch=120
+creature cold_curer width=0.8 height=2.3 eye=1.7 speed=0.25 keep=8 voice=minecraft:entity.evoker pitch=70
+
+creature cold_snapping_parcel width=0.95 height=1.1 eye=0.8 speed=0.31 behaviour=parcel voice=minecraft:entity.shulker pitch=130
+creature cold_fragile_crate width=1.4 height=2.5 eye=2.2 speed=0.23 steady=80 voice=minecraft:entity.iron_golem pitch=130
+creature cold_dispatch_clerk width=0.9 height=2.3 eye=1.8 speed=0.25 keep=8 voice=minecraft:entity.villager pitch=60
+
+creature cold_sledge_hound width=0.9 height=1.3 eye=1.0 speed=0.33 behaviour=stalker voice=minecraft:entity.hoglin pitch=170
+creature cold_drift_ox width=1.8 height=2.4 eye=1.7 speed=0.23 steady=90 voice=minecraft:entity.polar_bear pitch=60
+creature cold_sledge_driver width=0.8 height=2.0 eye=1.6 speed=0.26 keep=9 voice=minecraft:entity.vindicator pitch=80
+
+# The Bosses.
+creature cold_big_brisket width=2.4 height=4.2 eye=3.1 speed=0.25 steady=100 lair=true voice=minecraft:entity.ravager pitch=55
+creature cold_undeliverable width=2.4 height=4.4 eye=3.4 speed=0.25 steady=100 lair=true voice=minecraft:entity.iron_golem pitch=55
+creature cold_heavy_goods width=2.8 height=3.8 eye=2.6 speed=0.25 steady=100 lair=true voice=minecraft:entity.hoglin pitch=45

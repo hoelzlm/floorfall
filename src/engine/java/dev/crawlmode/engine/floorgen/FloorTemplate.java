@@ -72,9 +72,9 @@ public final class FloorTemplate {
         }
     }
 
-    private record Shell(int height, int depth, String walls, boolean turns, Track track, Map<Character, Prop> props, Descent descent) {
+    private record Shell(int height, int depth, String walls, boolean turns, Track track, Map<Character, Prop> props, Descent descent, List<Marker> heaters) {
         private Shell turned() {
-            return new Shell(height, depth, walls, false, track == null ? null : track.turned(), props, descent.turned());
+            return new Shell(height, depth, walls, false, track == null ? null : track.turned(), props, descent.turned(), QuarterTurn.of(heaters));
         }
     }
 
@@ -171,6 +171,10 @@ public final class FloorTemplate {
 
     public Optional<Track> track() {
         return Optional.ofNullable(shell.track());
+    }
+
+    public List<Marker> heaters() {
+        return shell.heaters();
     }
 
     public FloorTemplate lyingAlong(Set<Side> open) {
@@ -339,6 +343,7 @@ public final class FloorTemplate {
         Map<Character, List<String>> mixes = new HashMap<>();
         boolean turns = false;
         Track track = null;
+        List<Marker> heaters = new ArrayList<>();
         List<Marker> seals = new ArrayList<>();
         List<Marker> cells = new ArrayList<>();
         List<Furniture> kinds = new ArrayList<>();
@@ -397,6 +402,10 @@ public final class FloorTemplate {
                 }
                 case "walls" -> walls = "#".repeat(Integer.parseInt(need(parts, 2, line)[1]));
                 case "turns" -> turns = true;
+                case "heater" -> {
+                    need(parts, 3, line);
+                    heaters.add(new Marker(Integer.parseInt(parts[1]), 1, Integer.parseInt(parts[2])));
+                }
                 case "track" -> {
                     need(parts, 3, line);
                     track = new Track(Side.EAST, Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
@@ -495,6 +504,11 @@ public final class FloorTemplate {
         if (track != null && role != Role.ROOM && role != Role.CORRIDOR || turns && role == Role.STAIRWELL_ROOM) {
             throw new FloorTemplateFormatException("Only rooms and corridors have a track, and stairwell rooms do not turn: " + name);
         }
+        for (Marker heater : heaters) {
+            if (role != Role.ROOM && role != Role.CORRIDOR || heater.x() < 0 || heater.x() >= SIZE || heater.z() < 0 || heater.z() >= SIZE) {
+                throw new FloorTemplateFormatException("A heater stands inside a room or corridor: " + name);
+            }
+        }
         Map<Furniture, List<Marker>> furniture = new EnumMap<>(Furniture.class);
         for (char reserved : palette.keySet()) {
             if (Furniture.marks(reserved, role)) {
@@ -514,8 +528,8 @@ public final class FloorTemplate {
             }
         }
         Descent descent = new Descent(Side.SOUTH, atTheHead, board, Map.copyOf(opened), Map.copyOf(mixes));
-        return new FloorTemplate(name, role, new Shell(height, depth, walls, turns, track, Map.copyOf(props), descent), Map.copyOf(palette),
-                Map.copyOf(dwellers), grid, List.copyOf(landing), List.copyOf(seals), Map.copyOf(furniture));
+        return new FloorTemplate(name, role, new Shell(height, depth, walls, turns, track, Map.copyOf(props), descent, List.copyOf(heaters)), Map.copyOf(palette), Map.copyOf(dwellers), grid,
+                List.copyOf(landing), List.copyOf(seals), Map.copyOf(furniture));
     }
 
     private static String[] need(String[] parts, int count, String line) {

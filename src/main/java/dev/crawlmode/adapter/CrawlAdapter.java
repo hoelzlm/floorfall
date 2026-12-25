@@ -5,6 +5,7 @@ import dev.crawlmode.CrawlMode;
 import dev.crawlmode.arms.Arms;
 import dev.crawlmode.arms.CrawlHooks;
 import dev.crawlmode.calling.CallingHooks;
+import dev.crawlmode.cold.ColdBlocks;
 import dev.crawlmode.creature.BossStaging;
 import dev.crawlmode.creature.CreatureCombat;
 import dev.crawlmode.creature.CreatureTypes;
@@ -108,6 +109,7 @@ public final class CrawlAdapter {
         HandbookAdapter.register(modBus, CrawlAdapter::pass);
         CreatureTypes.register(modBus);
         Trains.register(modBus);
+        ColdBlocks.register(modBus);
         CreatureCombat.register(modBus, FactionMobs::factions, BossAdapter::loadBosses,
                 (level, x, z) -> TemplateFloorAdapter.layoutFor(level).filter(layout -> layout.isVillage(x, z)).isPresent(),
                 new BossStaging() {
@@ -497,6 +499,7 @@ public final class CrawlAdapter {
             BossAdapter.tick(server, e -> apply(engine.handle(e)));
             FloorMapAdapter.tick(server, e -> apply(engine.handle(e)));
             TemplateFloorAdapter.callTrains(server, NightTrain::depart);
+            TemplateFloorAdapter.chill(server);
             save.tick();
         }
     }
