@@ -130,6 +130,25 @@ class ArrivalPlannerTest {
 
     @ParameterizedTest
     @MethodSource("floors")
+    void tenMatesFindTenDryPlacesInTheRoomTheyArriveIn(FloorSpec spec) {
+        for (Planned planned : plans(spec).subList(0, 30)) {
+            for (SpawnPoint slot : planned.slots()) {
+                List<SpawnPoint> places = ArrivalPlanner.placesAround(planned.layout(), slot);
+                Set<List<Integer>> walked = FootWalk.from(planned.layout(), List.of(slot.x(), slot.y(), slot.z()), 1);
+                String where = "seed " + planned.seed() + " " + slot + " " + planned.cellOf(slot).template().name();
+                assertEquals(slot, places.getFirst(), where);
+                assertEquals(10, Set.copyOf(places).size(), where);
+                for (SpawnPoint place : places) {
+                    assertEquals(slot.cell(), place.cell(), where);
+                    assertFalse(planned.layout().isWet(place.x(), place.y() - 1, place.z()), where);
+                    assertTrue(walked.contains(List.of(place.x(), place.y(), place.z())), where);
+                }
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("floors")
     void noMonsterStandsInOrInSightOfATakenArrival(FloorSpec spec) {
         for (Planned planned : plans(spec).subList(0, 20)) {
             ArrivalGuard guard = new ArrivalGuard(planned.layout(), planned.slots());

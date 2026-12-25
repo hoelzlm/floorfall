@@ -163,9 +163,9 @@ Wait until everybody who should play is on. What you carry at that moment goes w
 
 ## Stop, and go on another day
 
-Type `stop` in the console and wait until the program ends. **Do not just close the window.** Next time, start the server the same way. The Crawl goes on where it was: Parties, Floor, time left, Levels, Spells and Safe Room chests. Players stand at their Floor's arrival again (also after only leaving and rejoining); blocks placed on a Floor and items lying there are gone.
+Type `stop` in the console and wait until the program ends. **Do not just close the window.** Next time, start the server the same way. The Crawl goes on where it was: Parties, Floor, time left, Levels, Spells and Safe Room chests. Players stand at their Party's arrival on their Floor again; blocks placed on a Floor and items lying there are gone.
 
-Friends may come and go in between. While at least one player is on, the Floor Timer runs for everybody, also for those who are away, and a Floor that collapses takes them too. So stop the evening together, or leave before the timer is low. While nobody is on, it waits.
+Friends may come and go in between. Whoever leaves or loses the connection while the server keeps running comes back where they left, as healthy as they were; only when that place is gone, or others are fighting a Boss there, they come back at their Party's arrival. While at least one player is on, the Floor Timer runs for everybody, also for those who are away, and a Floor that collapses takes them too. So stop the evening together, or leave before the timer is low. While nobody is on, it waits.
 
 A Crawl that is over can be followed by a new one: `crawl apocalypse`.
 

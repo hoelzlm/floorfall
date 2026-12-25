@@ -7,4 +7,8 @@ public record SpawnPoint(int x, int y, int z) {
     public CellPos cell() {
         return CellPos.containing(x, z);
     }
+
+    double distanceTo(SpawnPoint other) {
+        return Math.hypot(x - other.x, z - other.z);
+    }
 }

@@ -82,6 +82,8 @@ class CompleteSaveTest {
     private static final Map<String, String> NOT_SAVED = Map.ofEntries(
             Map.entry("CrawlEngine.crawlers", ONLINE),
             Map.entry("CrawlEngine.guests", ONLINE),
+            Map.entry("CrawlEngine.awayFromTheirPlace", "the Floors are rebuilt when the server starts, so everybody comes back to their Arrival Slot"),
+            Map.entry("CrawlEngine.placeKept", "lives between two events of one join"),
             Map.entry("party.Parties.ready", ONLINE),
             Map.entry("party.Parties.countdownEndsAt", ONLINE),
             Map.entry("party.Parties.quietUntil", ONLINE),

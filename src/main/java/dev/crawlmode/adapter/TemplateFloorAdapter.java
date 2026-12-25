@@ -5,6 +5,7 @@ import com.mojang.logging.LogUtils;
 import dev.crawlmode.backlot.SetChanges;
 import dev.crawlmode.cold.BlastFreezer;
 import dev.crawlmode.engine.Event;
+import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Fallen;
 import dev.crawlmode.engine.faction.SpawnPlanner;
@@ -55,6 +56,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -65,10 +67,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
@@ -85,6 +89,7 @@ final class TemplateFloorAdapter {
     static final int RADIUS_CELLS = 3;
     static final int CELLS_PER_TICK = 2;
     private static final int SPAWN_RADIUS_CELLS = 1;
+    private static final int DEEPEST_DROP = 4;
 
 
     private static final class FloorState {
@@ -405,12 +410,36 @@ final class TemplateFloorAdapter {
         return state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty() ? Material.OPEN : Material.SOLID;
     }
 
-    static Vec3 arrivalOn(ServerLevel level, int slot) {
-        SpawnPoint spawn = stateOf(level).orElseThrow().arrival(slot);
+    static Optional<Integer> floorWithAKeptPlace(ServerPlayer crawler) {
+        ServerLevel level = crawler.level();
+        BlockPos at = crawler.blockPosition();
+        CellPos cell = CellPos.containing(at.getX(), at.getZ());
+        return stateOf(level).filter(floor -> crawler.isAlive() && floor.layout().cell(cell).isPresent() && built(level, cell)
+                && level.noCollision(crawler) && hasGroundBelow(level, at) && !othersFightIn(level, cell, crawler))
+                .map(floor -> floor.spec().floor());
+    }
+
+    private static boolean hasGroundBelow(ServerLevel level, BlockPos at) {
+        return IntStream.rangeClosed(1, DEEPEST_DROP).mapToObj(at::below)
+                .anyMatch(below -> !level.getBlockState(below).getCollisionShape(level, below).isEmpty());
+    }
+
+    private static boolean othersFightIn(ServerLevel level, CellPos cell, ServerPlayer crawler) {
+        AABB room = new AABB(cell.originX(), level.getMinY(), cell.originZ(),
+                cell.originX() + FloorTemplate.SIZE, level.getMaxY(), cell.originZ() + FloorTemplate.SIZE);
+        return !level.getEntitiesOfClass(Mob.class, room, mob -> mob.isAlive()
+                        && mob.entityTags().stream().anyMatch(tag -> tag.startsWith(Bosses.MOB_TAG))).isEmpty()
+                && !level.getEntitiesOfClass(ServerPlayer.class, room, other -> other != crawler && other.isAlive() && !other.isSpectator()).isEmpty();
+    }
+
+    static Vec3 arrivalOn(ServerLevel level, int slot, int place) {
+        FloorState floor = stateOf(level).orElseThrow();
+        List<SpawnPoint> places = ArrivalPlanner.placesAround(floor.layout(), floor.arrival(slot));
+        SpawnPoint spawn = places.get(place % places.size());
         return Vec3.atBottomCenterOf(new BlockPos(spawn.x(), spawn.y(), spawn.z()));
     }
 
-    static Vec3 prepareArrival(ServerLevel level, int slot, Set<Integer> taken) {
+    static Vec3 prepareArrival(ServerLevel level, int slot, int place, Set<Integer> taken) {
         FloorState floor = stateOf(level).orElseThrow();
         SpawnPoint spawn = floor.arrival(slot);
         FactionMobs.sendAwayFrom(level, new ArrivalGuard(floor.layout(), floor.keepQuiet(taken)));
@@ -418,7 +447,7 @@ final class TemplateFloorAdapter {
                 SPAWN_RADIUS_CELLS, p -> built(level, p), Integer.MAX_VALUE)) {
             build(level, floor, pos);
         }
-        return arrivalOn(level, slot);
+        return arrivalOn(level, slot, place);
     }
 
     static void tick(MinecraftServer server, Consumer<Event> events, IntFunction<Optional<StairwellSign>> signs) {

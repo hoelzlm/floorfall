@@ -15,6 +15,7 @@ public final class ArrivalPlanner {
     public static final int SLOTS = 10;
     public static final int APART = 112;
     private static final Body CRAWLER = new Body(0.6, 1.8);
+    private static final double ELBOW_ROOM = 2;
     private static final int MIDDLE = FloorTemplate.SIZE / 2;
 
     private record Candidate(Cell cell, List<SpawnPoint> spots) {
@@ -53,6 +54,25 @@ public final class ArrivalPlanner {
         return List.copyOf(slots);
     }
 
+    public static List<SpawnPoint> placesAround(FloorLayout layout, SpawnPoint slot) {
+        Cell cell = layout.cell(slot.cell()).orElseThrow();
+        List<SpawnPoint> free = StandingRoom.in(cell, CRAWLER).stream().filter(spot -> isGoodGround(cell, spot.x(), spot.z()))
+                .map(ArrivalPlanner::on).filter(spot -> !spot.equals(slot)).sorted(Comparator.comparingDouble(spot -> spot.distanceTo(slot))).toList();
+        List<SpawnPoint> places = new ArrayList<>(List.of(slot));
+        for (double apart : new double[] {ELBOW_ROOM, 1}) {
+            for (SpawnPoint spot : free) {
+                if (places.size() < SLOTS && gap(spot, places) >= apart) {
+                    places.add(spot);
+                }
+            }
+        }
+        return List.copyOf(places);
+    }
+
+    private static SpawnPoint on(StandingRoom.Spot spot) {
+        return new SpawnPoint(spot.x(), FloorLayout.FLOOR_Y + 1, spot.z());
+    }
+
     private static Set<CellPos> withoutAGate(FloorLayout layout) {
         Set<CellPos> gates = layout.gates().stream().map(Gate::cell).collect(Collectors.toSet());
         Set<CellPos> reached = new HashSet<>();
@@ -76,7 +96,7 @@ public final class ArrivalPlanner {
     }
 
     private static double gap(SpawnPoint spot, List<SpawnPoint> slots) {
-        return slots.stream().mapToDouble(slot -> Math.hypot(slot.x() - spot.x(), slot.z() - spot.z())).min().orElseThrow();
+        return slots.stream().mapToDouble(slot -> slot.distanceTo(spot)).min().orElseThrow();
     }
 
     private static boolean isCalm(FloorTemplate template) {
@@ -85,17 +105,13 @@ public final class ArrivalPlanner {
                 && template.props(Prop.FOOTLIGHT_FIRST).isEmpty() && template.props(Prop.FOOTLIGHT_SECOND).isEmpty();
     }
 
-    static boolean isFit(Cell cell, SpawnPoint spot) {
-        return isCalm(cell.template()) && isRoomy(cell, new HashSet<>(StandingRoom.in(cell, CRAWLER)), new StandingRoom.Spot(spot.x(), spot.z()));
-    }
-
     private static List<SpawnPoint> spotsIn(Cell cell) {
         Set<StandingRoom.Spot> room = new HashSet<>(StandingRoom.in(cell, CRAWLER));
         return room.stream().filter(spot -> isRoomy(cell, room, spot))
                 .sorted(Comparator.comparingInt((StandingRoom.Spot spot) -> Math.max(Math.abs(spot.x() - cell.pos().originX() - MIDDLE),
                                 Math.abs(spot.z() - cell.pos().originZ() - MIDDLE)))
                         .thenComparingInt(StandingRoom.Spot::z).thenComparingInt(StandingRoom.Spot::x))
-                .map(spot -> new SpawnPoint(spot.x(), FloorLayout.FLOOR_Y + 1, spot.z())).toList();
+                .map(ArrivalPlanner::on).toList();
     }
 
     private static boolean isRoomy(Cell cell, Set<StandingRoom.Spot> room, StandingRoom.Spot spot) {
@@ -103,8 +119,7 @@ public final class ArrivalPlanner {
             for (int dx = -1; dx <= 1; dx++) {
                 int x = spot.x() + dx;
                 int z = spot.z() + dz;
-                if (!room.contains(new StandingRoom.Spot(x, z)) || !isFirm(cell, x - cell.pos().originX(), z - cell.pos().originZ())
-                        || KeptFree.isBesideATrader(cell, x - cell.pos().originX(), z - cell.pos().originZ())) {
+                if (!room.contains(new StandingRoom.Spot(x, z)) || !isGoodGround(cell, x, z)) {
                     return false;
                 }
             }
@@ -112,7 +127,10 @@ public final class ArrivalPlanner {
         return true;
     }
 
-    private static boolean isFirm(Cell cell, int x, int z) {
-        return cell.template().blockAt(x, 0, z, cell.open()).filter(ground -> !ground.isWater() && !ground.isHarmful()).isPresent();
+    private static boolean isGoodGround(Cell cell, int blockX, int blockZ) {
+        int x = blockX - cell.pos().originX();
+        int z = blockZ - cell.pos().originZ();
+        return !KeptFree.isBesideATrader(cell, x, z)
+                && cell.template().blockAt(x, 0, z, cell.open()).filter(ground -> !ground.isWater() && !ground.isHarmful()).isPresent();
     }
 }

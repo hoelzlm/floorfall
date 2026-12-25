@@ -1,10 +1,13 @@
 package dev.crawlmode.engine.arrival;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.CrawlConfig;
 import dev.crawlmode.engine.CrawlEngine;
+import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.FakeClock;
 import dev.crawlmode.engine.HostLine;
@@ -167,5 +170,50 @@ class ArrivalsTest {
         List.of(CLEO, BEN, ANA).forEach(crawler -> engine.handle(new Event.CrawlerJoined(crawler)));
 
         assertEquals(before, Stream.of(ANA, BEN, CLEO).map(engine::arrivalSlotOf).toList());
+    }
+
+    private boolean isPulledOnJoining(UUID crawler) {
+        return engine.handle(new Event.CrawlerJoined(crawler)).contains(new Effect.PullToFloor(crawler, 1));
+    }
+
+    @Test
+    void matesArriveOnPlacesOfTheirOwn() {
+        List.of(ANA, BEN).forEach(this::join);
+        found(ANA, "First");
+        recruit(ANA, BEN);
+
+        assertEquals(List.of(0, 1, 0), Stream.of(ANA, BEN, CLEO).map(engine::arrivalPlaceOf).toList());
+    }
+
+    @Test
+    void whoeverRejoinsStaysWhereTheyLeftIfTheWorldKeptThePlace() {
+        join(ANA);
+        apocalypse();
+        engine.handle(new Event.CrawlerLeft(ANA));
+        engine.handle(new Event.PlaceKept(ANA, 1));
+
+        assertFalse(isPulledOnJoining(ANA));
+    }
+
+    @Test
+    void whoeverRejoinsWithoutAKeptPlaceGoesToTheirSlot() {
+        join(ANA);
+        apocalypse();
+        engine.handle(new Event.CrawlerLeft(ANA));
+
+        assertTrue(isPulledOnJoining(ANA));
+    }
+
+    @Test
+    void afterARestartEverybodyGoesToTheirSlot() {
+        join(ANA);
+        apocalypse();
+        engine.handle(new Event.CrawlerLeft(ANA));
+        CrawlEngine.Snapshot saved = engine.snapshot();
+        engine = newEngine();
+        engine.restore(saved);
+        engine.handle(new Event.PlaceKept(ANA, 1));
+
+        assertTrue(isPulledOnJoining(ANA));
     }
 }
