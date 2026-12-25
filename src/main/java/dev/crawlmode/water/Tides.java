@@ -53,8 +53,7 @@ public final class Tides {
     }
 
     private static double distance(ServerPlayer crawler, Cell cell) {
-        double middle = FloorTemplate.SIZE / 2.0;
-        return Math.max(Math.abs(crawler.getX() - cell.pos().originX() - middle), Math.abs(crawler.getZ() - cell.pos().originZ() - middle));
+        return cell.pos().distanceFromMiddle(crawler.getX(), crawler.getZ());
     }
 
     private void flood(ServerLevel level, Cell cell, int height) {

@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.NameAndId;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.level.GameType;
@@ -50,7 +51,11 @@ public final class MockCrawlers {
     }
 
     private static ServerPlayer keepTicking(GameTestHelper helper, ServerPlayer crawler) {
+        PlayerList players = crawler.level().getServer().getPlayerList();
         helper.onEachTick(() -> {
+            if (!players.getPlayers().contains(crawler)) {
+                return;
+            }
             arrive(crawler);
             crawler.connection.tick();
         });

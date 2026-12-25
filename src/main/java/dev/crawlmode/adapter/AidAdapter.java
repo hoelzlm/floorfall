@@ -56,6 +56,10 @@ final class AidAdapter {
         return item == null ? ItemStack.EMPTY : new ItemStack(item.get(), count);
     }
 
+    static void clear() {
+        ACTIVE.clear();
+    }
+
     private static void onTick(ServerTickEvent.Post event) {
         if (ACTIVE.isEmpty()) {
             return;

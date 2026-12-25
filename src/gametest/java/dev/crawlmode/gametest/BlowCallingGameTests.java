@@ -10,6 +10,8 @@ import static dev.crawlmode.gametest.CallingGameTests.sturdy;
 
 import dev.crawlmode.arms.Arms;
 import dev.crawlmode.magic.Magic;
+import java.util.List;
+import java.util.stream.IntStream;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.server.level.ServerPlayer;
@@ -277,6 +279,22 @@ final class BlowCallingGameTests {
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void anOpenRelationshipDragsFourMonstersAlong(GameTestHelper helper) {
+        FloorArena arena = grown(helper, "clingy_ex", "open_relationship");
+        ServerPlayer crawler = arena.crawler();
+        crawler.setPermanentlyInvulnerable(true);
+        List<Mob> monsters = IntStream.range(0, 4).mapToObj(i -> sturdy(arena.monster(4.5, 3.5 + 2 * i))).toList();
+        monsters.forEach(monster -> monster.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0));
+        awake(helper, arena)
+                .thenExecute(() -> monsters.forEach(monster -> strike(crawler, monster, 1))).thenIdle(10)
+                .thenExecute(() -> IntStream.range(0, monsters.size())
+                        .forEach(i -> monsters.get(i).setPos(crawler.position().add(9, 0, 2 * i - 3))))
+                .thenWaitUntil(() -> monsters.forEach(monster -> helper.assertTrue(monster.distanceTo(crawler) < 7,
+                        "one stays " + monster.distanceTo(crawler) + " away")))
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
     static void aTiedMonsterIsDraggedAlong(GameTestHelper helper) {
         FloorArena arena = called(helper, "clingy_ex");
         ServerPlayer crawler = arena.crawler();
@@ -348,6 +366,28 @@ final class BlowCallingGameTests {
         ArmsBench.spell(arena.crawler(), frozen, 1);
         ArmsBench.blow(arena.crawler(), frozen);
         helper.assertTrue(frozen.hasEffect(Arms.DAZZLED), "the ice broke");
+        helper.succeed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void aLongListKeepsFourNamesAtASmallerPrice(GameTestHelper helper) {
+        FloorArena arena = grown(helper, "sore_loser", "long_list");
+        ServerPlayer crawler = arena.crawler();
+        List<Mob> culprits = IntStream.range(0, 4).mapToObj(i -> sturdy(arena.dummy(4.5, 2.5 + 2 * i))).toList();
+        Mob bystander = sturdy(arena.dummy(6.5, 6.5));
+        ArmsBench.strikeBack(crawler, culprits.getFirst(), 6);
+        double lostToTheFirst = crawler.getMaxHealth() - crawler.getHealth();
+        culprits.stream().skip(1).forEach(culprit -> ArmsBench.strikeBack(crawler, culprit, 1));
+        double onBystander = ArmsBench.blow(crawler, bystander);
+        culprits.forEach(culprit -> {
+            double harm = ArmsBench.blow(crawler, culprit);
+            helper.assertTrue(harm > 1.1 * onBystander && harm < 1.3 * onBystander, harm + " and " + onBystander);
+        });
+        double hurt = crawler.getHealth();
+        culprits.getFirst().damageCooldownTime = 0;
+        strike(crawler, culprits.getFirst(), 1000);
+        double share = (crawler.getHealth() - hurt) / lostToTheFirst;
+        helper.assertTrue(share > 0.2 && share < 0.4, share + " of the health came back");
         helper.succeed();
     }
 

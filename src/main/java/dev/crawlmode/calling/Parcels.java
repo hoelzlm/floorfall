@@ -8,8 +8,9 @@ import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.calling.Passive;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +19,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -64,7 +66,9 @@ final class Parcels {
     }
 
     private static Parcel leave(ServerLevel level, Vec3 at, int ticks) {
-        ItemStack look = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, BOX)));
+        ItemStack look = new ItemStack(Items.PAPER);
+        look.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, BOX));
+        look.set(DataComponents.ITEM_NAME, Component.translatable("item.crawlmode.parcel"));
         ItemEntity box = new ItemEntity(level, at.x, at.y + 0.2, at.z, look, 0, 0.15, 0);
         box.setNeverPickUp();
         box.lifespan = ticks + LOOKS_EVERY;

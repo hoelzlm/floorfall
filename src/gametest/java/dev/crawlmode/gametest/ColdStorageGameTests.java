@@ -99,7 +99,7 @@ final class ColdStorageGameTests {
                 .thenWaitUntil(() -> {
                     BlockPos corner = new BlockPos(room.pos().originX(), FloorLayout.FLOOR_Y, room.pos().originZ());
                     helper.assertFalse(cold.level().getBlockState(corner).isAir(), "not built");
-                    helper.assertTrue(cold.level().isPositionEntityTicking(corner), "asleep");
+                    helper.assertTrue(Awake.at(helper, cold.level(), corner), "asleep");
                     int left = BlastFreeze.ticksUntilNext(room.pos(), cold.level().getGameTime());
                     helper.assertTrue(left > 3 && left < 60, "the blast is " + left + " ticks away");
                 })

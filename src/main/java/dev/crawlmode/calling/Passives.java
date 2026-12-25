@@ -3,6 +3,7 @@ package dev.crawlmode.calling;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.arms.Arms;
 import dev.crawlmode.arms.ThrownExplosive;
+import dev.crawlmode.combat.LoadedBlocks;
 import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.combat.Show;
 import dev.crawlmode.combat.Targets;
@@ -188,7 +189,7 @@ public final class Passives {
     private static void slam(ServerPlayer crawler, double radius, double damage) {
         ServerLevel level = crawler.level();
         hurtAround(crawler, radius, damage, Passive.Cannonball.PUSH);
-        BlockState ground = level.getBlockState(crawler.blockPosition().below());
+        BlockState ground = LoadedBlocks.at(level, crawler.blockPosition().below());
         for (double ring : new double[] {radius / 3, radius * 2 / 3, radius}) {
             int puffs = (int) (ring * 8);
             for (int i = 0; i < puffs; i++) {

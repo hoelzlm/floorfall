@@ -100,7 +100,7 @@ final class ArcadeWaterGameTests {
         visit.thenExecute(() -> stand(crawler, cell))
                 .thenWaitUntil(() -> {
                     helper.assertFalse(crawler.level().getBlockState(at(cell, 0, 0, 0)).isAir(), cell.template().name() + " is not built");
-                    helper.assertTrue(crawler.level().isPositionEntityTicking(at(cell, 0, 0, 0)), cell.template().name() + " at " + cell.pos() + " sleeps, crawler at " + crawler.position());
+                    helper.assertTrue(Awake.at(helper, crawler.level(), at(cell, 0, 0, 0)), cell.template().name() + " at " + cell.pos() + " sleeps, crawler at " + crawler.position());
                 });
     }
 

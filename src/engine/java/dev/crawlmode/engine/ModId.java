@@ -8,4 +8,8 @@ public final class ModId {
     public static String of(String path) {
         return VALUE + ":" + path;
     }
+
+    public static String assetsOf(String floorDimension) {
+        return VALUE + "_" + floorDimension;
+    }
 }

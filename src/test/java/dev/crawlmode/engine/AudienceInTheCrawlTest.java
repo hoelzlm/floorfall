@@ -21,6 +21,7 @@ class AudienceInTheCrawlTest {
     private static final UUID ANA = UUID.fromString("00000000-0000-0000-0000-000000000001");
     private static final UUID BEN = UUID.fromString("00000000-0000-0000-0000-000000000002");
     private static final UUID CRATE = UUID.fromString("00000000-0000-0000-0000-00000000000c");
+    private static final UUID SECOND_CRATE = UUID.fromString("00000000-0000-0000-0000-00000000000d");
     private static final DoorPos DOOR = new DoorPos(1, 0, 61, 0, DoorFacing.NORTH);
     private static final EliminationConfig SINGLE_PLAYER = new EliminationConfig(EliminationConfig.Mode.PERMANENT, true);
     private static final int START = 1000;
@@ -149,6 +150,51 @@ class AudienceInTheCrawlTest {
         assertTrue(effects.stream().anyMatch(e -> e instanceof Effect.GrantLoot g
                 && g.items().getFirst().id().equals("minecraft:golden_apple")));
         assertTrue(topics(effects).contains("audience.sponsor.big_casserole"));
+    }
+
+    @Test
+    void aCrateLeftOnAFloorFallsAgainBelowAndGivesItsGiftOnlyOnce() {
+        CrawlEngine engine = crawl(ANA, BEN);
+        killBoss(engine, ANA);
+        pass(engine, 20);
+        engine.handle(new Event.SponsorCrateDropped(ANA, CRATE));
+        assertEquals(0, drops(pass(engine, 40)));
+
+        engine.handle(new Event.FloorChosen(ANA, 2));
+
+        assertEquals(1, drops(pass(engine, 20)));
+        assertEquals(List.of(new Effect.RefuseSponsorCrate(ANA)), engine.handle(new Event.SponsorCrateOpened(ANA, CRATE)));
+        engine.handle(new Event.SponsorCrateDropped(ANA, SECOND_CRATE));
+        assertEquals(new Effect.OpenSponsorCrate(ANA, SECOND_CRATE),
+                engine.handle(new Event.SponsorCrateOpened(ANA, SECOND_CRATE)).getFirst());
+        assertEquals(0, drops(pass(engine, 40)));
+    }
+
+    @Test
+    void aCrateLeftOnAFloorThatIsThrownAwayCannotBeOpenedThereAfterwards() {
+        CrawlEngine engine = crawl(ANA);
+        killBoss(engine, ANA);
+        pass(engine, 20);
+        engine.handle(new Event.SponsorCrateDropped(ANA, CRATE));
+
+        engine.handle(new Event.FloorChosen(ANA, 3));
+
+        assertEquals(List.of(new Effect.RefuseSponsorCrate(ANA)), engine.handle(new Event.SponsorCrateOpened(ANA, CRATE)));
+        assertEquals(1, drops(pass(engine, 20)));
+    }
+
+    @Test
+    void aCrateWaitsOutsideTheSafeRoom() {
+        CrawlEngine engine = crawl(ANA, BEN);
+        killBoss(engine, ANA);
+        pass(engine, 20);
+        engine.handle(new Event.SponsorCrateDropped(ANA, CRATE));
+        engine.handle(new Event.SafeRoomDoorUsed(ANA, DOOR));
+        pass(engine, 40);
+        engine.handle(new Event.SafeRoomExited(ANA));
+
+        assertEquals(0, drops(pass(engine, 40)));
+        assertEquals(new Effect.OpenSponsorCrate(ANA, CRATE), engine.handle(new Event.SponsorCrateOpened(ANA, CRATE)).getFirst());
     }
 
     @Test

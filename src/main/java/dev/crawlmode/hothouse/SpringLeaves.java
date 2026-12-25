@@ -1,5 +1,6 @@
 package dev.crawlmode.hothouse;
 
+import dev.crawlmode.combat.LoadedBlocks;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -40,11 +41,13 @@ public final class SpringLeaves {
 
     private void tick(ServerPlayer crawler) {
         ServerLevel level = crawler.level();
-        BlockPos below = BlockPos.containing(crawler.getX(), crawler.getY() - TOUCHES, crawler.getZ());
-        boolean stands = crawler.getY() - (below.getY() + 1) <= TOUCHES && level.getBlockState(below).is(Blocks.SLIME_BLOCK);
+        if (!grown.test(level) || crawler.isSpectator() || crawler.isShiftKeyDown() || crawler.getAbilities().flying) {
+            return;
+        }
         int now = level.getServer().getTickCount();
-        if (!stands || crawler.isSpectator() || crawler.isShiftKeyDown() || crawler.getAbilities().flying || !grown.test(level)
-                || now - thrownAt.getOrDefault(crawler.getUUID(), now - RESTS_TICKS) < RESTS_TICKS) {
+        BlockPos below = BlockPos.containing(crawler.getX(), crawler.getY() - TOUCHES, crawler.getZ());
+        if (now - thrownAt.getOrDefault(crawler.getUUID(), now - RESTS_TICKS) < RESTS_TICKS
+                || crawler.getY() - (below.getY() + 1) > TOUCHES || !LoadedBlocks.at(level, below).is(Blocks.SLIME_BLOCK)) {
             return;
         }
         thrownAt.put(crawler.getUUID(), now);

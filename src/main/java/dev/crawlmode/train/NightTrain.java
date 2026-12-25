@@ -1,6 +1,5 @@
 package dev.crawlmode.train;
 
-import dev.crawlmode.CrawlMode;
 import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.combat.Targets;
 import dev.crawlmode.engine.ModId;
@@ -38,9 +37,6 @@ import net.minecraft.world.phys.Vec3;
 public final class NightTrain extends Entity {
     private static final ResourceKey<DamageType> DAMAGE =
             ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.parse(ModId.of("night_train")));
-    private static final SoundEvent BELL = sound("train_bell");
-    private static final SoundEvent RUMBLE = sound("train_rumble");
-    private static final SoundEvent HORN = sound("train_horn");
     private static final double WORTH_THE_TRIP = 24;
     private static final double HEARD_FROM = 40;
     private static final int BELL_EVERY = 10;
@@ -60,10 +56,6 @@ public final class NightTrain extends Entity {
     public NightTrain(EntityType<? extends NightTrain> type, Level level) {
         super(type, level);
         noPhysics = true;
-    }
-
-    private static SoundEvent sound(String name) {
-        return SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID + "_floor_4", name));
     }
 
     public static void depart(ServerLevel level, TrainRun run) {
@@ -163,6 +155,11 @@ public final class NightTrain extends Entity {
         }
     }
 
+    private static SoundEvent sound(ServerLevel level, String name) {
+        String namespace = ModId.assetsOf(level.dimension().identifier().getPath());
+        return SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(namespace, name));
+    }
+
     private void sound(ServerLevel level, int age) {
         boolean announced = run.isAnnounced(age);
         for (ServerPlayer crawler : level.players()) {
@@ -172,13 +169,13 @@ public final class NightTrain extends Entity {
             TrainLine.Point near = run.line().nearestPoint(crawler.getX(), crawler.getZ());
             Vec3 at = new Vec3(near.x(), getY(), near.z());
             if (announced && age % BELL_EVERY == 0) {
-                crawler.connection.send(heard(BELL, at, 1));
+                crawler.connection.send(heard(sound(level, "train_bell"), at, 1));
             }
             if (age % RUMBLE_EVERY == 0) {
-                crawler.connection.send(heard(RUMBLE, at, announced ? 0.7F : 1.4F));
+                crawler.connection.send(heard(sound(level, "train_rumble"), at, announced ? 0.7F : 1.4F));
             }
             if (age == 0) {
-                crawler.connection.send(heard(HORN, at, 1));
+                crawler.connection.send(heard(sound(level, "train_horn"), at, 1));
             }
         }
     }

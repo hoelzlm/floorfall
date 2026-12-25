@@ -1090,7 +1090,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         pets().ifPresent(p -> p.tick(clock.nowTicks(), host));
         List<Effect> effects = new ArrayList<>(apocalypseTick());
         effects.addAll(floorTick());
-        effects.addAll(unboxings.tick(clock.nowTicks()));
+        effects.addAll(unboxings.tick(clock.nowTicks(), crawlers));
         audience().ifPresent(a -> effects.addAll(a.tick(crawlers)));
         callings().ifPresent(c -> effects.addAll(c.tick(host)));
         return withUpdates(effects);

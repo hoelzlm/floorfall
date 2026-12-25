@@ -276,7 +276,7 @@ jackpot gear crawlmode:deep_end_chestplate weight=1 enchant=minecraft:protection
 jackpot gear crawlmode:deep_end_leggings weight=1 enchant=minecraft:protection:4 enchant=minecraft:unbreaking:3
 jackpot gear crawlmode:deep_end_boots weight=1 enchant=minecraft:protection:4 enchant=minecraft:unbreaking:3
 
-# More Crawl Enchantments, one block for all tiers. Splash Zone joins on Floor 5, Hot Under the Collar on Floor 9.
+# More Crawl Enchantments, one block for all tiers. Splash Zone joins on Floor 5, Hot Under the Collar on Floor 8.
 copper gear minecraft:stone_sword weight=1 enchant=crawlmode:low_blow:1
 copper gear minecraft:stone_axe weight=1 enchant=crawlmode:opening_night:1
 copper gear minecraft:leather_leggings weight=1 enchant=crawlmode:elbow_room:1
