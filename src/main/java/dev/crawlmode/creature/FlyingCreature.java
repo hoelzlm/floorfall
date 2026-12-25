@@ -74,6 +74,7 @@ public class FlyingCreature extends CrawlCreature {
         if (groundedFor > 0) {
             groundedFor--;
             getNavigation().stop();
+            getMoveControl().setWait();
         }
         setNoGravity(groundedFor == 0);
         if (groundedFor == 0 && getNavigation().isDone()) {
