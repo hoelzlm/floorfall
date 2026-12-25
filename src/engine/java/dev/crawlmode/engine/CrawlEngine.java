@@ -52,6 +52,7 @@ import dev.crawlmode.engine.save.Saved;
 import dev.crawlmode.engine.settings.Difficulty;
 import dev.crawlmode.engine.stairwell.StairwellSign;
 import dev.crawlmode.engine.unboxing.Unboxings;
+import dev.crawlmode.engine.visit.Visits;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -78,7 +79,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             SillyTriggers.Tally.Snapshot tally, Achievements.Snapshot achievements, Rescues.Snapshot rescues,
             Progression.Snapshot progression, Spellcasting.Snapshot spellcasting, Callings.Snapshot callings,
             Audience.Snapshot audience, FeatLog.Snapshot feats, NpcService.Snapshot npcs, Pets.Snapshot pets,
-            Parties.Snapshot parties, Arrivals.Snapshot arrivals) {
+            Parties.Snapshot parties, Arrivals.Snapshot arrivals, Visits.Snapshot visits) {
         public Snapshot {
             eliminated = Set.copyOf(eliminated);
             winners = Set.copyOf(winners);
@@ -121,6 +122,22 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     private final Set<UUID> toldBoxRule = new LinkedHashSet<>();
     private final Map<UUID, Long> buffetServedAt = new HashMap<>();
     private final SafeRoomRules safeRoomRules;
+    private final Visits visits = new Visits(new Visits.Crawl() {
+        @Override
+        public List<UUID> online() {
+            return List.copyOf(crawlers);
+        }
+
+        @Override
+        public boolean mates(UUID one, UUID other) {
+            return parties.mates(one, other);
+        }
+
+        @Override
+        public Optional<DoorPos> enteredThrough(UUID crawler) {
+            return Optional.ofNullable(safeRoomOrigin.get(crawler));
+        }
+    });
     private final Map<UUID, FloorMap> floorMaps = new HashMap<>();
     private final Map<UUID, Set<UUID>> inStep = new HashMap<>();
     private final Map<UUID, MapCell> standing = new HashMap<>();
@@ -418,7 +435,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             case Event.FreshCrawlChosen chosen -> freshCrawl(chosen.crawler());
             case Event.LeaveChosen chosen -> canChoose(chosen.crawler())
                     ? List.of(new Effect.Leave(chosen.crawler())) : List.of();
-            case Event.SafeRoomDoorUsed used -> enterSafeRoom(used.crawler(), used.door());
+            case Event.SafeRoomDoorUsed used -> useSafeRoomDoor(used.crawler(), used.door());
+            case Event.SafeRoomChosen chosen -> chooseSafeRoom(chosen);
             case Event.SafeRoomExited exited -> leaveSafeRoom(exited.crawler());
             case Event.BuffetUsed used -> useBuffet(used.crawler());
             case Event.SafeRoomDoorsPlanned planned -> {
@@ -549,6 +567,10 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         boolean stays = placeKept.remove(crawler);
         if (hasFallen(crawler)) {
             return fall(crawler);
+        }
+        if (visits.isUnwelcome(crawler)) {
+            pets().ifPresent(p -> p.showAgain(crawler));
+            return showOut(crawler);
         }
         if (isInSafeRoom(crawler)) {
             return stayInSafeRoom(crawler);
@@ -1118,6 +1140,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         effects.addAll(endCompany(crawler));
         effects.addAll(leaveSafeRoom(crawler));
         effects.add(new Effect.Spectate(crawler));
+        effects.addAll(showOutTheUnwelcome());
         if (safeRoomsCreated.remove(crawler)) {
             effects.add(new Effect.DeleteSafeRoom(crawler));
         }
@@ -1129,6 +1152,54 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             effects.addAll(said("elimination", crawler));
         }
         return effects;
+    }
+
+    private List<Effect> useSafeRoomDoor(UUID crawler, DoorPos door) {
+        if (!plays(crawler) || safeRoomOrigin.containsKey(crawler)) {
+            return List.of();
+        }
+        List<Effect.SafeRoomHost> hosts = visits.openThrough(crawler, door).stream()
+                .map(host -> new Effect.SafeRoomHost(host, parties.nameOf(host))).toList();
+        return hosts.isEmpty() ? enterSafeRoom(crawler, door) : List.of(new Effect.OfferSafeRooms(crawler, door, hosts));
+    }
+
+    private List<Effect> chooseSafeRoom(Event.SafeRoomChosen chosen) {
+        UUID crawler = chosen.crawler();
+        if (!plays(crawler) || safeRoomOrigin.containsKey(crawler)) {
+            return List.of();
+        }
+        if (chosen.owner().equals(crawler)) {
+            return enterSafeRoom(crawler, chosen.door());
+        }
+        return visits.openThrough(crawler, chosen.door()).contains(chosen.owner())
+                ? visit(crawler, chosen.door(), chosen.owner()) : said("saferoom.visit-gone", crawler);
+    }
+
+    private List<Effect> visit(UUID crawler, DoorPos door, UUID host) {
+        safeRoomOrigin.put(crawler, door);
+        visits.begin(crawler, host);
+        List<Effect> effects = new ArrayList<>();
+        effects.add(new Effect.EnterSafeRoom(crawler, false, List.of(), host));
+        if (floorMaps.containsKey(crawler)) {
+            effects.add(new Effect.HideFloorMap(crawler));
+        }
+        if (safeRoomRules.regenerates()) {
+            effects.add(new Effect.StartSafeRoomRegeneration(crawler, safeRoomRules.regenerationAmplifier()));
+        }
+        this.host.lineFor("saferoom.visit")
+                .map(line -> new HostLine(line.topic(), line.text().replace("{name}", parties.nameOf(host))))
+                .ifPresent(line -> effects.add(new Effect.HostSays(crawler, line)));
+        return effects;
+    }
+
+    private List<Effect> showOut(UUID visitor) {
+        List<Effect> effects = new ArrayList<>(leaveSafeRoom(visitor));
+        effects.addAll(said("saferoom.visit-over", visitor));
+        return effects;
+    }
+
+    private List<Effect> showOutTheUnwelcome() {
+        return visits.unwelcome().stream().flatMap(visitor -> showOut(visitor).stream()).toList();
     }
 
     private List<Effect> enterSafeRoom(UUID crawler, DoorPos door) {
@@ -1153,7 +1224,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
 
     private List<Effect> stayInSafeRoom(UUID crawler) {
         List<Effect> effects = new ArrayList<>();
-        effects.add(new Effect.EnterSafeRoom(crawler, false, List.of()));
+        effects.add(new Effect.EnterSafeRoom(crawler, false, List.of(), visits.hostOf(crawler).orElse(crawler)));
         if (safeRoomRules.regenerates()) {
             effects.add(new Effect.StartSafeRoomRegeneration(crawler, safeRoomRules.regenerationAmplifier()));
         }
@@ -1167,6 +1238,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         if (door == null) {
             return List.of();
         }
+        visits.end(crawler);
         List<Effect> effects = new ArrayList<>();
         effects.add(new Effect.ExitSafeRoom(crawler, door));
         effects.addAll(unboxings.finish(crawler));
@@ -1332,6 +1404,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         effects.addAll(unboxings.tick(clock.nowTicks(), crawlers));
         audience().ifPresent(a -> effects.addAll(a.tick(crawlers)));
         callings().ifPresent(c -> effects.addAll(c.tick(host)));
+        effects.addAll(showOutTheUnwelcome());
         return withUpdates(effects);
     }
 
@@ -1463,6 +1536,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         effects.addAll(earned);
         effects.add(new Effect.ShowWinScreen(crawler, credits));
         effects.addAll(said(credits.hostTopic(), crawler));
+        effects.addAll(showOutTheUnwelcome());
         if (safeRoomsCreated.remove(crawler)) {
             effects.add(new Effect.HandOverSafeRoomContents(crawler));
             effects.add(new Effect.DeleteSafeRoom(crawler));
@@ -1603,7 +1677,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                 audience().map(Audience::snapshot).orElse(Audience.Snapshot.NONE),
                 feats().map(FeatLog::snapshot).orElse(FeatLog.Snapshot.NONE),
                 npcs().map(NpcService::snapshot).orElse(NpcService.Snapshot.NONE),
-                pets().map(Pets::snapshot).orElse(Pets.Snapshot.NONE), parties.snapshot(), arrivals.snapshot());
+                pets().map(Pets::snapshot).orElse(Pets.Snapshot.NONE), parties.snapshot(), arrivals.snapshot(),
+                visits.snapshot());
     }
 
     @Override
@@ -1648,6 +1723,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         pets().ifPresent(p -> p.restore(snapshot.pets()));
         parties.restore(snapshot.parties());
         arrivals.restore(snapshot.arrivals());
+        visits.restore(snapshot.visits());
     }
 
     private static <T> void replace(Set<T> state, Set<T> saved) {

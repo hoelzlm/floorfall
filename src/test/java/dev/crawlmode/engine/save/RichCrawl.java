@@ -135,6 +135,11 @@ final class RichCrawl {
         engine.punch(CLEO);
         engine.handle(new Event.SafeRoomDoorUsed(CLEO, DOOR));
         engine.handle(new Event.BuffetUsed(CLEO));
+        engine.handle(new Event.CrawlerNamed(BEN, "Ben"));
+        engine.handle(new Event.PartyOrdered(BEN, new PartyOrder.Found("Doormats")));
+        engine.handle(new Event.PartyOrdered(BEN, new PartyOrder.Invite("Cleo", Set.of(CLEO))));
+        engine.handle(new Event.PartyOrdered(CLEO, new PartyOrder.Accept("Doormats")));
+        engine.handle(new Event.SafeRoomChosen(BEN, DOOR, CLEO));
         engine.handle(new Event.NpcTalkedTo(CLEO, GUIDE, Belongings.NONE));
         engine.handle(new Event.NpcTalkedTo(CLEO, TRADER, Belongings.NONE));
         engine.handle(new Event.OfferChosen(CLEO, 0, RICH, Set.of(TRADER)));

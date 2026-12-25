@@ -74,6 +74,8 @@ public sealed interface Event {
 
     record SafeRoomExited(UUID crawler) implements Event {}
 
+    record SafeRoomChosen(UUID crawler, DoorPos door, UUID owner) implements Event {}
+
     record SafeRoomDoorsPlanned(int floor, List<DoorPos> doors) implements Event {}
 
     record FloorSurveyed(int floor, List<MapTile> tiles) implements Event {}

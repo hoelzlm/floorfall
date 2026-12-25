@@ -271,11 +271,15 @@ What a **Floor** says about the look of its **Stairwells** and **Safe Room Doors
 _Avoid_: Theme, skin
 
 **Safe Room**:
-A **Crawler**'s own private refuge, the same one across every **Floor** of the **Crawl**, furnished as a cosy old farmhouse with no view of the outside, holding their stored items, a food supply (a refilling pot plus a starter pantry stocked once on first entry) and the only place **Loot Boxes** can be opened. Nothing can hurt a **Crawler** inside, but the **Floor Timer** keeps running and a collapse of the **Floor** they entered from still kills them. A light regeneration soothes them while inside.
+A **Crawler**'s own refuge, private but for the **Visits** of **mates**, the same one across every **Floor** of the **Crawl**, furnished as a cosy old farmhouse with no view of the outside, holding their stored items, a food supply (a refilling pot plus a starter pantry stocked once on first entry) and the only place **Loot Boxes** can be opened. Nothing can hurt a **Crawler** inside, but the **Floor Timer** keeps running and a collapse of the **Floor** they entered from still kills them. A light regeneration soothes them while inside.
 _Avoid_: Lobby, hub, bunker
 
+**Visit**:
+A stay in a **mate**'s **Safe Room**, chosen at the **Safe Room Door** they went in by while they are inside. The owner of the room is the host, the **Crawler** visiting is the visitor. The visitor uses the food pot and the traders and opens their own **Loot Boxes**, but the storage stays the host's and only the host can build or break there. It ends when the visitor walks out, when the host is no longer in the room or when the two are no longer one **Party**, and the visitor stands at the **Door** they came through.
+_Avoid_: Guest (that is a **Guest** of a single-player world)
+
 **Safe Room Door**:
-A visible entrance to the **Safe Room** found on a **Floor**, at least four per **Floor**, looking like the front of a small farmhouse built against the wall: a lit window on each side, a red and white awning, a lantern and the sign of the house. It is the same promise on every **Floor**, with some of its material from there. The way back out of the **Safe Room** looks the same. Every door leads to the same **Safe Room** of the **Crawler** using it, and leaving returns them to the door they came through.
+A visible entrance to the **Safe Room** found on a **Floor**, at least four per **Floor**, looking like the front of a small farmhouse built against the wall: a lit window on each side, a red and white awning, a lantern and the sign of the house. It is the same promise on every **Floor**, with some of its material from there. The way back out of the **Safe Room** looks the same. Every door leads to the same **Safe Room** of the **Crawler** using it (or, on a **Visit**, a **mate**'s), and leaving returns them to the door they came through.
 _Avoid_: Portal, entrance
 
 **Basin**:

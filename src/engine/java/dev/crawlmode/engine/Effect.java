@@ -90,7 +90,15 @@ public sealed interface Effect {
         }
     }
 
-    record EnterSafeRoom(UUID crawler, boolean firstEntry, List<LootItem> pantry) implements Effect {}
+    record EnterSafeRoom(UUID crawler, boolean firstEntry, List<LootItem> pantry, UUID owner) implements Effect {
+        public EnterSafeRoom(UUID crawler, boolean firstEntry, List<LootItem> pantry) {
+            this(crawler, firstEntry, pantry, crawler);
+        }
+    }
+
+    record SafeRoomHost(UUID crawler, String name) {}
+
+    record OfferSafeRooms(UUID crawler, DoorPos door, List<SafeRoomHost> hosts) implements Effect {}
 
     record ExitSafeRoom(UUID crawler, DoorPos door) implements Effect {}
 

@@ -129,6 +129,11 @@ After the Apocalypse no Crawler can hurt another. My lawyers insist.
 Before it, everybody can type /party ready to start early.
 Down here, invite in person.
 
+page | House Calls | together
+Mate at home behind a Door? The Door asks whose room you want.
+As a guest: eat, trade, open your boxes. Their chests stay shut.
+When they walk out, so do you.
+
 page | Shared Spoils | together
 Mates within 48 blocks:
 full experience each,

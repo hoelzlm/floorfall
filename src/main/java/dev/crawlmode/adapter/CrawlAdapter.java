@@ -99,7 +99,7 @@ public final class CrawlAdapter {
 
     private CrawlAdapter() {}
 
-    private static void pass(Event event) {
+    static void pass(Event event) {
         if (engine != null) {
             apply(engine.handle(event));
         }
@@ -216,7 +216,7 @@ public final class CrawlAdapter {
         AchievementAdapter.registerSilly(CrawlAdapter::pass);
         BossAdapter.register(CrawlAdapter::pass);
         TemplateFloorAdapter.register(CrawlAdapter::pass);
-        SafeRoomAdapter.register(CrawlAdapter::pass);
+        SafeRoomAdapter.register(modBus, CrawlAdapter::pass);
         SpringLeaves.register(level -> Floors.numberOf(level).isPresent());
         SafeRoomAdapter.registerRules(crawler -> engine != null && engine.isInSafeRoom(crawler));
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent e) -> {
@@ -602,6 +602,7 @@ public final class CrawlAdapter {
                 case Effect.LootBoxBursts bursts -> LootBoxAdapter.burst(server, bursts);
                 case Effect.GrantLoot grant -> LootBoxAdapter.grant(server, grant);
                 case Effect.EnterSafeRoom enter -> SafeRoomAdapter.enter(server, enter);
+                case Effect.OfferSafeRooms offer -> SafeRoomAdapter.offer(server, offer);
                 case Effect.HandOverSafeRoomContents handOver -> SafeRoomAdapter.handOver(server, handOver);
                 case Effect.DeleteSafeRoom delete -> SafeRoomAdapter.delete(server, delete);
                 case Effect.DiscardFloor discard -> TemplateFloorAdapter.discard(server, discard.floor());

@@ -165,6 +165,10 @@ Wait until everybody who should play is on. What you carry at that moment goes w
 
 Every living member on the same Floor within 48 blocks of a kill gets its full experience, and after a Boss an own Loot Box, the revealed area and the Boss achievements. The Trophy goes to whoever struck last. Coins are multiplied by the members near (at most three times) and split between them. What one member discovers appears on the others' Floor Map, and members are marked on it in green at any distance. Kill achievements, Audience, Callings, Spells and pets stay your own.
 
+## Visiting a Safe Room
+
+Open a Safe Room Door while a member of your Party is in their room through that same Door, and you are asked whose room you want. As a guest you can use the buffet and the traders and open your own Loot Boxes; chests and pantry stay the owner's, and you cannot build or break. The visit ends when you walk out, when the owner is no longer in the room or when you are no longer one Party, and you stand at the Door you came in by.
+
 ## Stop, and go on another day
 
 Type `stop` in the console and wait until the program ends. **Do not just close the window.** Next time, start the server the same way. The Crawl goes on where it was: Parties, Floor, time left, Levels, Spells and Safe Room chests. Players stand at their Party's arrival on their Floor again; blocks placed on a Floor and items lying there are gone.
