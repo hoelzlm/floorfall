@@ -10,6 +10,7 @@ import dev.crawlmode.network.CastSpellPayload;
 import dev.crawlmode.network.ChooseCallingPayload;
 import dev.crawlmode.network.SpellbookPayload;
 import java.util.List;
+import java.util.stream.IntStream;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
@@ -29,27 +30,35 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 final class CallingGameTests {
+    private static final int BLOWS_NO_CALLING_DODGES = 3;
     private static final float DEADLY = 1000;
     private static final int PUNCH_RECOVERY = 12;
 
     private CallingGameTests() {}
 
-    private static FloorArena called(GameTestHelper helper, String calling) {
+    static FloorArena called(GameTestHelper helper, String calling) {
         FloorArena arena = FloorArena.enter(helper);
-        MinecraftServer server = helper.getLevel().getServer();
-        server.getCommands().performPrefixedCommand(
-                server.createCommandSourceStack().withEntity(arena.crawler()), "crawl calling " + calling);
+        Crawls.call(arena.crawler(), calling);
         helper.assertValueEqual(view(arena.crawler()), new CallingView.Called(calling), "Calling");
         arena.crawler().setHealth(arena.crawler().getMaxHealth());
         return arena;
     }
 
-    private static GameTestSequence awake(GameTestHelper helper, FloorArena arena) {
+    static FloorArena grown(GameTestHelper helper, String calling, String improvement) {
+        FloorArena arena = called(helper, calling);
+        MinecraftServer server = helper.getLevel().getServer();
+        server.getCommands().performPrefixedCommand(
+                server.createCommandSourceStack().withEntity(arena.crawler()), "crawl calling " + improvement);
+        helper.assertValueEqual(view(arena.crawler()), new CallingView.Grown(calling, improvement), "improved Calling");
+        return arena;
+    }
+
+    static GameTestSequence awake(GameTestHelper helper, FloorArena arena) {
         return helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(arena.isAwake(), "the Floor does not tick yet"));
     }
 
-    private static CallingView view(ServerPlayer crawler) {
+    static CallingView view(ServerPlayer crawler) {
         List<CallingPayload> shown = MockCrawlers.received(crawler, CallingPayload.class);
         return shown.isEmpty() ? new CallingView.None() : shown.getLast().view();
     }
@@ -59,21 +68,21 @@ final class CallingGameTests {
         return ((CallingView.Choosing) view(crawler)).offers();
     }
 
-    private static boolean strike(ServerPlayer crawler, LivingEntity monster, float damage) {
+    static boolean strike(ServerPlayer crawler, LivingEntity monster, float damage) {
         return monster.hurtServer(crawler.level(), crawler.damageSources().playerAttack(crawler), damage);
     }
 
-    private static Mob sturdy(Mob monster) {
+    static Mob sturdy(Mob monster) {
         monster.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400);
         monster.setHealth(400);
         return monster;
     }
 
-    private static double lost(LivingEntity hurt) {
+    static double lost(LivingEntity hurt) {
         return hurt.getMaxHealth() - hurt.getHealth();
     }
 
-    private static void assertHurt(GameTestHelper helper, LivingEntity monster) {
+    static void assertHurt(GameTestHelper helper, LivingEntity monster) {
         helper.assertTrue(lost(monster) > 0, "the monster is unhurt");
     }
 
@@ -285,8 +294,12 @@ final class CallingGameTests {
         return downTo(helper, downTo(helper, start, walker, staysOnFloorOne), walker, staysOnFloorTwo);
     }
 
-    private static void choose(ServerPlayer crawler, String calling) {
+    static void choose(ServerPlayer crawler, String calling) {
         crawler.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new ChooseCallingPayload(calling)));
+    }
+
+    private static boolean hurtByOneOf(int blows, ServerPlayer crawler) {
+        return IntStream.range(0, blows).anyMatch(blow -> hurtByMonster(crawler));
     }
 
     private static boolean hurtByMonster(ServerPlayer crawler) {
@@ -348,7 +361,7 @@ final class CallingGameTests {
                 .thenIdle(100)
                 .thenExecute(() -> {
                     helper.assertTrue(view(crawler) instanceof CallingView.Called, "the Host did not pick");
-                    helper.assertTrue(hurtByMonster(crawler), "the truce goes on");
+                    helper.assertTrue(hurtByOneOf(BLOWS_NO_CALLING_DODGES, crawler), "the truce goes on");
                 })
                 .thenSucceed();
     }

@@ -14,25 +14,43 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public final class GroundMark extends Entity {
-    public enum Form { CIRCLE, LANE, REFUGE }
+    public enum Form { CIRCLE, LANE, REFUGE, CREST, JAR, SPOT, RING, HOP, FUSE, LIMELIGHT, FACADE }
 
+    private static final double WIDEST_LIGHT = 5;
+    private static final double CREST_HEIGHT = 2.6;
     private static final EntityDataAccessor<Integer> FORM = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TICKS = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> HALF_WIDTH = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> LENGTH = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> TURN = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.FLOAT);
 
+    public static final float JAR_PROPORTION = 1.15F;
+
     public GroundMark(EntityType<? extends GroundMark> type, Level level) {
         super(type, level);
         noPhysics = true;
     }
 
-    static GroundMark circle(ServerLevel level, Form form, Vec3 centre, double radius, int ticks) {
+    public static GroundMark circle(ServerLevel level, Form form, Vec3 centre, double radius, int ticks) {
         GroundMark mark = new GroundMark(CreatureTypes.GROUND_MARK.get(), level);
         mark.setPos(centre);
         mark.show(form, radius, radius * 2, ticks);
         level.addFreshEntity(mark);
         return mark;
+    }
+
+    static void jar(ServerLevel level, Vec3 centre, double radius, int falls, int ticks) {
+        jar(level, centre, radius, radius * JAR_PROPORTION, falls, ticks);
+    }
+
+    public static void jar(ServerLevel level, Vec3 centre, double radius, double height, int falls, int ticks) {
+        GroundMark mark = circle(level, Form.JAR, centre, radius, ticks);
+        mark.getEntityData().set(LENGTH, (float) height);
+        mark.getEntityData().set(TURN, (float) falls / ticks);
+    }
+
+    public float landsAt() {
+        return getEntityData().get(TURN);
     }
 
     static GroundMark lane(ServerLevel level, Lane lane, double y, int ticks) {
@@ -41,6 +59,43 @@ public final class GroundMark extends Entity {
         mark.show(Form.LANE, lane.halfWidth(), lane.length(), ticks);
         level.addFreshEntity(mark);
         return mark;
+    }
+
+    public static GroundMark facade(ServerLevel level, Lane falls, double y, int ticks) {
+        GroundMark mark = new GroundMark(CreatureTypes.GROUND_MARK.get(), level);
+        mark.aim(falls, y);
+        mark.show(Form.FACADE, falls.halfWidth(), falls.length(), ticks);
+        level.addFreshEntity(mark);
+        return mark;
+    }
+
+    static boolean isInTheLimelight(ServerLevel level, Entity who) {
+        return !level.getEntitiesOfClass(GroundMark.class, who.getBoundingBox().inflate(WIDEST_LIGHT, 3, WIDEST_LIGHT),
+                mark -> mark.form() == Form.LIMELIGHT && who.position().subtract(mark.position()).horizontalDistance() <= mark.halfWidth()).isEmpty();
+    }
+
+    static GroundMark crest(ServerLevel level, Lane lane, double y, int ticks) {
+        GroundMark mark = new GroundMark(CreatureTypes.GROUND_MARK.get(), level);
+        mark.aim(lane, y);
+        mark.show(Form.CREST, lane.halfWidth(), CREST_HEIGHT, ticks);
+        level.addFreshEntity(mark);
+        return mark;
+    }
+
+    static GroundMark ring(ServerLevel level, Form form, Vec3 centre, double inner, double outer, int ticks) {
+        GroundMark mark = circle(level, form, centre, outer, ticks);
+        mark.getEntityData().set(TURN, (float) inner);
+        return mark;
+    }
+
+    static GroundMark fuse(ServerLevel level, Lane lane, double y, int ticks) {
+        GroundMark mark = lane(level, lane, y, ticks);
+        mark.getEntityData().set(FORM, Form.FUSE.ordinal());
+        return mark;
+    }
+
+    void heat(double share) {
+        getEntityData().set(TURN, (float) share);
     }
 
     private void show(Form form, double halfWidth, double length, int ticks) {

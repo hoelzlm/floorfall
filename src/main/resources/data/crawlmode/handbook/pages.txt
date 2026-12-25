@@ -17,7 +17,7 @@ It is the red bar at the top. A Floor lasts {floor-minutes} minutes. Stairwells 
 At zero the Floor collapses with everybody still on it. No Safe Room helps, nor does logging out while others play. People have tried.
 
 page | Finding Stairwells
-Look for old stone stairs going down. Your map never marks them.
+Look for stairs down to a gate. It counts down, then says GO DOWN. Your map never marks them.
 These paint a rough area on it, once each:
 {name item.crawlmode.fragment_map}
 {name item.crawlmode.echo_chime}
@@ -29,7 +29,7 @@ page | Your Keys
 {key key.crawlmode.floor_map_zoom}: zoom the map
 {key key.crawlmode.character_sheet}: Character Sheet
 {key key.crawlmode.cast_spell}: cast your Spell
-{key key.crawlmode.next_spell}: next Spell
+{key key.crawlmode.next_spell}: next Spell; hold: all
 {key key.crawlmode.previous_spell}: previous Spell
 {key key.crawlmode.calling}: your Calling
 {key key.use}: use, open, throw, talk
@@ -53,15 +53,19 @@ Marks on the ground are where not to stand. Dodge its big trick. Some reel then:
 Leave, and it heals.
 
 page | Safe Rooms
-Look for a small wooden door with a lantern above it. Each Floor has at least {doors}. Every one leads to the same room, and it is yours alone.
+Look for a little house front with a striped awning. Each Floor has at least {doors}. Every one leads to the same room, and it is yours alone.
 Nothing can hurt you in there. The Floor Timer is not nothing.
 
 page | Room Service
 Your chests keep things from Floor to Floor. The pot serves food, then needs a minute.
 {name entity.crawlmode.wick} gives advice, {name entity.crawlmode.madam_pica} takes coins. The door puts you back where you came in.
 
+page | Leaving the Show
+You may leave and come back. So may the server. While nobody plays, the Floor Timer waits.
+After a restart you stand where you entered the Floor. The dead stay dead. What you built or dropped is gone. Use your chests.
+
 page | Loot Boxes
-Achievements, Bosses and Sponsors pay in boxes: copper, silver, gold and radiant.
+Achievements, Bosses and Sponsors pay in boxes: copper, silver, gold, radiant, and far below midnight and jackpot.
 Hold one and use it in your Safe Room. Anywhere else it goes pop, and so does your prize. Yes, even if you say please.
 
 page | Levels
@@ -80,13 +84,19 @@ Use a Spell Tome to learn its Spell. Casting takes Mana, the blue bar, which ref
 Casting a Spell often raises its rank, up to {max-rank}. No casting in the Safe Room. We just had it cleaned.
 
 page | Your Calling
-On Floor 3 you become something. We offer three Callings, based on the footage of your crimes.
-Nothing touches you while you choose. After a minute the Host picks. Do not let the Host pick.
+On Floor 3 you become something. We offer three, based on footage of your crimes.
+Nothing touches you meanwhile. After a minute the Host picks. Avoid that.
 {key key.crawlmode.calling}: choose
+On Floor 6, choose again.
 
 page | Named Weapons
 Some weapons have a name and a trick. Swing them as usual, or use them for the trick, which then cools down.
 The item tells you what it does. Read that before the fight. Reading during the fight is a different show.
+
+page | Trinkets
+Wear a Trinket and it works by itself. You wear one. We had a contestant with two. Briefly.
+Use it to put it on. It settles for five seconds. Take it off on the Character Sheet.
+A full set of armour does something too.
 
 page | Things That Burst
 Use one to throw it. It hurts monsters and it hurts you. It spares other Crawlers and the Floor. Do not ask why you are the exception.
@@ -97,12 +107,15 @@ The eye in the corner counts your Viewers. Daring and silly deeds win them, stan
 Win enough and a Sponsor drops you a crate. Use it to open it. Nobody else can.
 
 page | Money
-Faction monsters drop Crawl Coins. {name entity.crawlmode.madam_pica} takes them in your Safe Room, {name entity.crawlmode.uncle_gullet} in the villages of Floor 3.
+Faction monsters drop Crawl Coins. {name entity.crawlmode.madam_pica} takes them in your Safe Room, {name entity.crawlmode.uncle_gullet} in the villages.
 New Floor, new stock. They buy nothing from you. They have seen where you keep it.
 
 page | A Small Friend
-Gold and radiant boxes may hold a {name item.crawlmode.pet_egg}. Use it, and a Boxling hatches.
+Gold boxes and better may hold a {name item.crawlmode.pet_egg}. Use it, and a Boxling hatches.
 It follows, bites and grows with your Level. It never dies. Beaten, it shuts its lid and sulks for a minute.
+
+# floor-pages: here stand the pages of each Floor, from its handbook.txt.
+floor-pages
 
 page | If You Die | permanent alone
 Then this Crawl is over, and the chat gives you a choice: a fresh Crawl, or the way out.

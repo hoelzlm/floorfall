@@ -3,17 +3,16 @@ package dev.crawlmode.adapter;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import dev.crawlmode.CrawlMode;
-import dev.crawlmode.engine.DoorFacing;
 import dev.crawlmode.engine.DoorPos;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.LootItem;
 import dev.crawlmode.engine.SafeRoomRules;
-import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.engine.floorgen.Side;
 import dev.crawlmode.engine.npc.Npc;
 import dev.crawlmode.npc.NpcTypes;
+import dev.crawlmode.passage.Passages;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -22,7 +21,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -30,11 +28,13 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
@@ -77,7 +77,7 @@ final class SafeRoomAdapter {
 
     private static final Map<UUID, ServerLevel> ROOMS = new HashMap<>();
     private static final Map<Integer, List<DoorPos>> DOORS = new HashMap<>();
-    private static final Map<UUID, List<LootItem>> PENDING_ENTRIES = new LinkedHashMap<>();
+    private static final Passages PASSAGES = new Passages();
 
     private SafeRoomAdapter() {}
 
@@ -95,7 +95,9 @@ final class SafeRoomAdapter {
             }
             doorAt(level, p).ifPresent(door -> {
                 event.setCanceled(true);
-                events.accept(new Event.SafeRoomDoorUsed(crawler, door));
+                if (!PASSAGES.isUnderway(crawler)) {
+                    PASSAGES.through(crawler, lower(door), () -> events.accept(new Event.SafeRoomDoorUsed(crawler, door)));
+                }
             });
         });
     }
@@ -109,7 +111,9 @@ final class SafeRoomAdapter {
             events.accept(new Event.BuffetUsed(crawler));
         } else if (p.equals(ROOM_EXIT) || p.equals(ROOM_EXIT.above())) {
             event.setCanceled(true);
-            events.accept(new Event.SafeRoomExited(crawler));
+            if (event.getEntity() instanceof ServerPlayer player && !PASSAGES.isUnderway(crawler)) {
+                PASSAGES.through(crawler, ROOM_EXIT, () -> PASSAGES.begin(player, ignored -> events.accept(new Event.SafeRoomExited(crawler))));
+            }
         }
     }
 
@@ -169,17 +173,19 @@ final class SafeRoomAdapter {
     static void clear() {
         ROOMS.clear();
         DOORS.clear();
-        PENDING_ENTRIES.clear();
+        PASSAGES.clear();
     }
 
-    static void deleteLeftovers(MinecraftServer server) {
+    static void deleteLeftovers(MinecraftServer server, Set<UUID> inUse) {
+        Set<String> kept = inUse.stream().map(crawler -> ROOM_PREFIX + crawler).collect(Collectors.toSet());
         try {
             Path namespaceDir = DynamicLevels.namespaceFolder(server, DynamicLevels.keyOf(CrawlMode.MOD_ID, ROOM_PREFIX));
             if (!Files.isDirectory(namespaceDir)) {
                 return;
             }
             try (Stream<Path> children = Files.list(namespaceDir)) {
-                for (Path leftover : children.filter(p -> p.getFileName().toString().startsWith(ROOM_PREFIX)).toList()) {
+                for (Path leftover : children.filter(p -> p.getFileName().toString().startsWith(ROOM_PREFIX)
+                        && !kept.contains(p.getFileName().toString())).toList()) {
                     try {
                         DynamicLevels.deleteRecursively(leftover);
                     } catch (IOException e) {
@@ -192,7 +198,7 @@ final class SafeRoomAdapter {
         }
     }
 
-    static void leaveGoneRoom(MinecraftServer server, ServerPlayer player) {
+    static boolean leaveGoneRoom(MinecraftServer server, ServerPlayer player) {
         boolean savedInAnotherRoom = server.getPlayerList().loadPlayerData(player.nameAndId())
                 .flatMap(saved -> saved.getString("Dimension"))
                 .filter(saved -> saved.startsWith(CrawlMode.MOD_ID + ":" + ROOM_PREFIX))
@@ -201,22 +207,36 @@ final class SafeRoomAdapter {
         if (savedInAnotherRoom) {
             DynamicLevels.sendToOverworldSpawn(server, player);
         }
+        return savedInAnotherRoom;
+    }
+
+    static void saveRooms() {
+        ROOMS.values().forEach(room -> room.save(null, false, false));
+    }
+
+    static void reopen(MinecraftServer server, UUID crawler) {
+        open(server, crawler);
     }
 
     static void tick(MinecraftServer server) {
-        if (PENDING_ENTRIES.isEmpty()) {
-            return;
+        ROOMS.values().forEach(room -> room.noSave = !room.players().isEmpty());
+        PASSAGES.tick(server);
+    }
+
+    private static void arrive(MinecraftServer server, ServerPlayer player, Effect.EnterSafeRoom enter) {
+        if (enter.firstEntry()) {
+            forgetOldRoom(server, enter.crawler());
         }
-        for (var entry : List.copyOf(PENDING_ENTRIES.entrySet())) {
-            UUID crawler = entry.getKey();
-            PENDING_ENTRIES.remove(crawler);
-            ServerPlayer player = server.getPlayerList().getPlayer(crawler);
-            ServerLevel room = player == null ? null : create(server, crawler);
-            if (room != null) {
-                stockPantry(room, entry.getValue());
-                teleport(player, room, ROOM_SPAWN, 0f);
-            }
+        ServerLevel room = open(server, enter.crawler());
+        if (room != null) {
+            stockPantry(room, enter.pantry());
+            settleIn(player, room);
         }
+    }
+
+    private static void settleIn(ServerPlayer player, ServerLevel room) {
+        teleport(player, room, ROOM_SPAWN, yawTowards(ROOM_EXIT, ROOM_SPAWN));
+        PASSAGES.openForAMoment(room, ROOM_EXIT);
     }
 
     private static void stockPantry(ServerLevel room, List<LootItem> items) {
@@ -243,38 +263,8 @@ final class SafeRoomAdapter {
         DOORS.put(floor, doors);
     }
 
-    static void onCellBuilt(ServerLevel level, int floor, CellPos cell) {
-        for (DoorPos door : DOORS.getOrDefault(floor, List.of())) {
-            if (door.cell().equals(cell)) {
-                buildDoor(level, door);
-            }
-        }
-    }
-
-    private static void buildDoor(ServerLevel level, DoorPos door) {
-        BlockPos lower = new BlockPos(door.x(), door.y(), door.z());
-        BlockState frame = Blocks.STRIPPED_OAK_LOG.defaultBlockState();
-        BlockState base = Blocks.SPRUCE_DOOR.defaultBlockState()
-                .setValue(DoorBlock.FACING, direction(door.facing()).getOpposite());
-        level.setBlock(lower, base.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), Block.UPDATE_CLIENTS);
-        level.setBlock(lower.above(), base.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_CLIENTS);
-        level.setBlock(lower.above(2), frame, Block.UPDATE_CLIENTS);
-        level.setBlock(lower.above(3), Blocks.LANTERN.defaultBlockState(), Block.UPDATE_CLIENTS);
-        for (int side = -1; side <= 1; side += 2) {
-            BlockPos pillar = new BlockPos(door.sideX(side), door.y(), door.sideZ(side));
-            for (int up = 0; up < 3; up++) {
-                level.setBlock(pillar.above(up), frame, Block.UPDATE_CLIENTS);
-            }
-        }
-    }
-
-    private static Direction direction(DoorFacing facing) {
-        return switch (facing) {
-            case NORTH -> Direction.NORTH;
-            case EAST -> Direction.EAST;
-            case SOUTH -> Direction.SOUTH;
-            case WEST -> Direction.WEST;
-        };
+    private static BlockPos lower(DoorPos door) {
+        return new BlockPos(door.x(), door.y(), door.z());
     }
 
     static void enter(MinecraftServer server, Effect.EnterSafeRoom enter) {
@@ -282,14 +272,7 @@ final class SafeRoomAdapter {
         if (player == null) {
             return;
         }
-        if (enter.firstEntry()) {
-            PENDING_ENTRIES.put(enter.crawler(), enter.pantry());
-            return;
-        }
-        ServerLevel room = ROOMS.get(enter.crawler());
-        if (room != null) {
-            teleport(player, room, ROOM_SPAWN, 0f);
-        }
+        PASSAGES.begin(player, crawler -> arrive(server, crawler, enter));
     }
 
     static void exit(MinecraftServer server, Effect.ExitSafeRoom exit) {
@@ -301,6 +284,7 @@ final class SafeRoomAdapter {
         DoorPos door = exit.door();
         BlockPos front = new BlockPos(door.frontX(), door.y(), door.frontZ());
         teleport(player, level, front, door.facing().yawDegrees());
+        PASSAGES.openForAMoment(level, lower(door));
     }
 
     static void handOver(MinecraftServer server, Effect.HandOverSafeRoomContents handOver) {
@@ -322,11 +306,12 @@ final class SafeRoomAdapter {
     }
 
     static void delete(MinecraftServer server, Effect.DeleteSafeRoom delete) {
-        PENDING_ENTRIES.remove(delete.crawler());
+        PASSAGES.cancel(delete.crawler());
         ServerLevel room = ROOMS.remove(delete.crawler());
         if (room == null) {
             return;
         }
+        PASSAGES.forget(room);
         DynamicLevels.evacuate(server, room);
         server.schedule(new TickTask(server.getTickCount(), () -> removeLevel(server, delete.crawler(), room)));
     }
@@ -348,22 +333,43 @@ final class SafeRoomAdapter {
                 TeleportTransition.DO_NOTHING));
     }
 
-    private static ServerLevel create(MinecraftServer server, UUID crawler) {
+    private static void forgetOldRoom(MinecraftServer server, UUID crawler) {
+        if (ROOMS.containsKey(crawler)) {
+            return;
+        }
+        try {
+            DynamicLevels.deleteFolder(server, keyOf(crawler));
+        } catch (ReflectiveOperationException | IOException | RuntimeException e) {
+            LOGGER.error("Could not delete the old Safe Room of {}", crawler, e);
+        }
+    }
+
+    private static ResourceKey<Level> keyOf(UUID crawler) {
+        return DynamicLevels.keyOf(CrawlMode.MOD_ID, ROOM_PREFIX + crawler);
+    }
+
+    private static ServerLevel open(MinecraftServer server, UUID crawler) {
         ServerLevel existing = ROOMS.get(crawler);
         if (existing != null) {
             return existing;
         }
         try {
             ServerLevel template = server.getLevel(Floors.key(TEMPLATE_FLOOR));
-            ServerLevel room = DynamicLevels.create(server,
-                    DynamicLevels.keyOf(CrawlMode.MOD_ID, ROOM_PREFIX + crawler), template, 0L);
+            ServerLevel room = DynamicLevels.create(server, keyOf(crawler), template, 0L);
             ROOMS.put(crawler, room);
-            build(room);
+            if (isBare(room)) {
+                build(room);
+            }
             return room;
         } catch (ReflectiveOperationException | RuntimeException e) {
-            LOGGER.error("Could not create Safe Room for {}", crawler, e);
+            LOGGER.error("Could not open the Safe Room of {}", crawler, e);
             return null;
         }
+    }
+
+    private static boolean isBare(ServerLevel room) {
+        return BlockPos.betweenClosedStream(ROOM_ORIGIN, ROOM_ORIGIN.offset(FloorTemplate.SIZE - 1, ROOM.height() - 1, FloorTemplate.SIZE - 1))
+                .allMatch(at -> room.getBlockState(at).isAir());
     }
 
     private static void build(ServerLevel room) {

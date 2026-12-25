@@ -171,6 +171,10 @@ public final class BossFight {
         return mood != Mood.WAITING;
     }
 
+    public int phaseNumber() {
+        return phase;
+    }
+
     public BossPhase phase() {
         return phases.get(phase);
     }

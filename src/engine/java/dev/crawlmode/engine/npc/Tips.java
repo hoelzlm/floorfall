@@ -3,23 +3,28 @@ package dev.crawlmode.engine.npc;
 import dev.crawlmode.engine.CrawlConfig;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
+import dev.crawlmode.engine.floorgen.FloorFile;
 import dev.crawlmode.engine.floorgen.FloorSpec;
+import dev.crawlmode.engine.save.Saved;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
-public final class Tips {
+public final class Tips implements Saved<Tips.Snapshot> {
     public static final String RESOURCE = "/data/crawlmode/npc/tips.txt";
     private static final String ALWAYS = "always";
+    private static final String FLOOR_TIPS = "floors";
     private static final String FIRST_TALK = "first-talk";
     private static final long SOON = 15 * CrawlConfig.TICKS_PER_MINUTE;
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{([^}]*)}");
@@ -32,10 +37,16 @@ public final class Tips {
             "minutes-left", situation -> minutes(situation.ticksLeft()),
             "minutes-until-window", situation -> minutes(situation.ticksUntilWindow()));
 
-    private record Tip(Set<String> conditions, String text) {
+    private record Tip(OptionalInt floor, Set<String> conditions, String text) {
         boolean fits(Situation situation, boolean firstTalk) {
-            return conditions.stream().allMatch(condition ->
+            return (floor.isEmpty() || floor.getAsInt() == situation.floor()) && conditions.stream().allMatch(condition ->
                     condition.equals(FIRST_TALK) ? firstTalk : CONDITIONS.get(condition).test(situation));
+        }
+    }
+
+    public record Snapshot(Map<UUID, Set<String>> told) {
+        public Snapshot {
+            told = Map.copyOf(told);
         }
     }
 
@@ -59,9 +70,6 @@ public final class Tips {
         known.put("window-open", situation -> situation.ticksUntilWindow() <= 0);
         known.put("window-closed", situation -> situation.ticksUntilWindow() > 0);
         known.put("window-soon", situation -> situation.ticksUntilWindow() > 0 && situation.ticksUntilWindow() <= SOON);
-        for (FloorSpec spec : FloorSpec.ALL) {
-            known.put("floor." + spec.floor(), situation -> situation.floor() == spec.floor());
-        }
         return known;
     }
 
@@ -70,16 +78,27 @@ public final class Tips {
         return minutes == 1 ? "1 minute" : minutes + " minutes";
     }
 
-    public static Tips load(DataFile file) {
+    public static Tips shipped() {
+        return load(DataFile.read(RESOURCE), FloorFile.TIPS::of);
+    }
+
+    public static Tips load(DataFile file, Function<FloorSpec, DataFile> ofFloor) {
         Tips tips = new Tips();
-        file.forEachLine(line -> tips.tips.add(parse(line)));
-        if (tips.tips.stream().noneMatch(tip -> tip.conditions().equals(Set.of(ALWAYS)))) {
+        file.forEachLine(line -> {
+            if (line.equals(FLOOR_TIPS)) {
+                FloorSpec.ALL.forEach(spec -> ofFloor.apply(spec)
+                        .forEachLine(tip -> tips.tips.add(parse(OptionalInt.of(spec.floor()), tip))));
+            } else {
+                tips.tips.add(parse(OptionalInt.empty(), line));
+            }
+        });
+        if (tips.tips.stream().noneMatch(tip -> tip.floor().isEmpty() && tip.conditions().equals(Set.of(ALWAYS)))) {
             throw new DataFormatException(file.path() + ": the guide needs at least one tip for '" + ALWAYS + "'");
         }
         return tips;
     }
 
-    private static Tip parse(String line) {
+    private static Tip parse(OptionalInt floor, String line) {
         String[] parts = line.split("\\|", 2);
         if (parts.length != 2 || parts[1].isBlank()) {
             throw new DataFormatException("expected 'condition ... | text'");
@@ -96,7 +115,7 @@ public final class Tips {
                 throw new DataFormatException("unknown placeholder '" + placeholder.group() + "'");
             }
         }
-        return new Tip(conditions, parts[1].strip());
+        return new Tip(floor, conditions, parts[1].strip());
     }
 
     String next(UUID crawler, Situation situation) {
@@ -112,5 +131,19 @@ public final class Tips {
 
     void forget(UUID crawler) {
         told.remove(crawler);
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        Map<UUID, Set<String>> texts = new HashMap<>();
+        told.forEach((crawler, heard) -> texts.put(crawler, heard.stream().map(Tip::text).collect(Collectors.toSet())));
+        return new Snapshot(texts);
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        told.clear();
+        snapshot.told().forEach((crawler, texts) -> told.put(crawler,
+                tips.stream().filter(tip -> texts.contains(tip.text())).collect(Collectors.toCollection(HashSet::new))));
     }
 }

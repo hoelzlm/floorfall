@@ -1,0 +1,6 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+page | Set Changes
+Some stages change their scenery. A bell counts down and chalk marks where it will stand.
+Step off the chalk. Nothing is set down on you, and it waits until you move.
+Anything you built in its way breaks and drops.

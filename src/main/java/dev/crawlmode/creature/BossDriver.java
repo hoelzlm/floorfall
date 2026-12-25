@@ -17,6 +17,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -151,6 +152,7 @@ final class BossDriver implements BossScene {
         faceTheCrawler();
         if (first) {
             endAct(level);
+            ordinary.letGo(level);
             tell(level, BossMoment.PHASE);
             mob.playSound(SoundEvents.RAVAGER_ROAR, 2, 0.8F);
             Vec3 heart = mob.getBoundingBox().getCenter();
@@ -177,6 +179,7 @@ final class BossDriver implements BossScene {
         show(BossLook.Mood.STAGGERED);
         if (first) {
             endAct(level);
+            ordinary.letGo(level);
             mob.playSound(SoundEvents.RAVAGER_STUNNED, 2, 0.8F);
         }
         if (mob.tickCount % 4 == 0) {
@@ -187,6 +190,7 @@ final class BossDriver implements BossScene {
 
     private void reset(ServerLevel level) {
         endAct(level);
+        ordinary.letGo(level);
         dismiss(level);
         mob.hold(false);
         mob.setTarget(null);
@@ -199,6 +203,7 @@ final class BossDriver implements BossScene {
 
     void die(ServerLevel level) {
         endAct(level);
+        ordinary.letGo(level);
         dismiss(level);
         bar.setProgress(0);
         tell(level, BossMoment.SEND_OFF);
@@ -267,7 +272,7 @@ final class BossDriver implements BossScene {
     }
 
     private void tell(ServerLevel level, BossMoment moment) {
-        staging.staged(def.factionId(), moment, staging.audience(level, mob, def.factionId()));
+        staging.staged(def.factionId(), moment, fight.phaseNumber(), staging.audience(level, mob, def.factionId()));
     }
 
     private void pace(double share) {
@@ -295,6 +300,12 @@ final class BossDriver implements BossScene {
         return level.getEntitiesOfClass(Mob.class, lairBox(), other -> other.isAlive() && other.entityTags().contains(TAG_HELPER));
     }
 
+    Optional<Mob> callDecoy(ServerLevel level, String offshoot, Vec3 at) {
+        Optional<Mob> called = hatchery.call(level, mob, offshoot, at);
+        called.ifPresent(decoy -> decoy.addTag(TAG_DECOY));
+        return called;
+    }
+
     void callHelper(ServerLevel level, String offshoot, Vec3 at) {
         hatchery.call(level, mob, offshoot, at).ifPresent(helper -> {
             helper.addTag(TAG_HELPER);
@@ -311,7 +322,7 @@ final class BossDriver implements BossScene {
 
     float admit(DamageSource source, float damage) {
         return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) ? damage
-                : (float) fight.admit(damage, mob.getHealth(), mob.getMaxHealth(), helpers);
+                : (float) fight.admit(ordinary.admit(source, damage), mob.getHealth(), mob.getMaxHealth(), helpers);
     }
 
     void stagger(int ticks) {
@@ -330,7 +341,7 @@ final class BossDriver implements BossScene {
         return def.phases().indexOf(fight.phase());
     }
 
-    private Lair lair() {
+    Lair lair() {
         return Territory.lairOf(mob).orElseThrow();
     }
 
@@ -357,7 +368,8 @@ final class BossDriver implements BossScene {
         for (int x = lair.minX() + 1; x < lair.maxX() - 1; x++) {
             for (int z = lair.minZ() + 1; z < lair.maxZ() - 1; z++) {
                 AABB body = new AABB(x + 0.2, floorHeight() + 0.1, z + 0.2, x + 0.8, floorHeight() + 1.9, z + 0.8);
-                if (level.noCollision(body) && !level.noCollision(body.move(0, -0.9, 0).setMaxY(floorHeight()))) {
+                AABB underfoot = body.move(0, -0.9, 0).setMaxY(floorHeight());
+                if (level.noCollision(body) && (!level.noCollision(underfoot) || !level.noCollision(underfoot.move(0, -1, 0)))) {
                     open.add(new StandingRoom.Spot(x, z));
                 }
             }

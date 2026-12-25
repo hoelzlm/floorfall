@@ -34,7 +34,13 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
     private final ModelPart orbit;
     private final boolean hasArms;
     private final RuinPoses ruinPoses;
+    private final ArcadePoses arcadePoses;
     private final BossPoses bossPoses;
+    private final GardenPoses gardenPoses;
+    private final RailPoses railPoses;
+    private final FinalePoses finalePoses;
+    private final BacklotPoses backlotPoses;
+    private final ColdPoses coldPoses;
 
     public CreatureModel(ModelPart root, CreatureShape shape) {
         super(root);
@@ -56,7 +62,13 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         wheel = parts.apply("wheel");
         orbit = parts.apply("orbit");
         ruinPoses = new RuinPoses(parts);
+        arcadePoses = new ArcadePoses(parts);
         bossPoses = new BossPoses(parts);
+        gardenPoses = new GardenPoses(parts);
+        railPoses = new RailPoses(parts);
+        finalePoses = new FinalePoses(parts);
+        backlotPoses = new BacklotPoses(parts);
+        coldPoses = new ColdPoses(parts);
     }
 
     private static Function<String, ModelPart> partsOrNothing(Function<String, ModelPart> lookup) {
@@ -81,7 +93,13 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         strike(state);
         act(state);
         ruinPoses.pose(state);
+        gardenPoses.pose(state);
+        arcadePoses.pose(state);
         bossPoses.pose(state);
+        railPoses.pose(state);
+        finalePoses.pose(state);
+        backlotPoses.pose(state);
+        coldPoses.pose(state);
     }
 
     protected void look(CreatureRenderState state) {

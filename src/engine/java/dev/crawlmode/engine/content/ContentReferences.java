@@ -16,6 +16,8 @@ import dev.crawlmode.engine.faction.Creatures;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.MobDef;
 import dev.crawlmode.engine.faction.Offshoot;
+import dev.crawlmode.engine.floorgen.FloorTemplate;
+import dev.crawlmode.engine.floorgen.TemplateLibrary;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
@@ -33,14 +35,14 @@ public final class ContentReferences {
         return this;
     }
 
-    public ContentReferences loot(LootTables tables, DataFile file) {
-        return goods(Stream.of(LootTier.values()).flatMap(tier -> tables.entries(tier).stream()).toList(), file);
+    public ContentReferences loot(LootTables tables, List<DataFile> files) {
+        return goods(Stream.of(LootTier.values()).flatMap(tier -> tables.entries(tier).stream()).toList(), files);
     }
 
-    public ContentReferences goods(List<LootItem> goods, DataFile file) {
+    public ContentReferences goods(List<LootItem> goods, List<DataFile> files) {
         List<LootItem> items = goods.stream().filter(item -> item.kind() != LootItem.Kind.AID).toList();
-        return add(Kind.ITEM, items.stream().map(LootItem::id), List.of(file))
-                .add(Kind.ENCHANTMENT, items.stream().flatMap(item -> item.enchants().keySet().stream()), List.of(file));
+        return add(Kind.ITEM, items.stream().map(LootItem::id), files)
+                .add(Kind.ENCHANTMENT, items.stream().flatMap(item -> item.enchants().keySet().stream()), files);
     }
 
     public ContentReferences safeRoom(SafeRoomRules rules, DataFile file) {
@@ -72,7 +74,14 @@ public final class ContentReferences {
     public ContentReferences bosses(Bosses bosses, List<DataFile> files) {
         List<BossDef> defs = bosses.all();
         return add(Kind.ENTITY, defs.stream().map(BossDef::entity), files)
-                .add(Kind.ITEM, defs.stream().flatMap(boss -> boss.gear().values().stream()), files);
+                .add(Kind.ITEM, defs.stream().flatMap(boss -> boss.gear().values().stream()), files)
+                .add(Kind.ITEM, defs.stream().flatMap(boss -> boss.trophies().stream()), files);
+    }
+
+    public ContentReferences dwellers(List<TemplateLibrary> libraries, List<DataFile> files) {
+        return add(Kind.ENTITY, libraries.stream()
+                .flatMap(library -> Stream.of(library.rooms(), library.corridors(), library.villages(), library.stairwellRooms()))
+                .flatMap(List::stream).flatMap(template -> template.dwellers().stream()).map(FloorTemplate.Dweller::entity), files);
     }
 
     private static String placeOf(String id, List<DataFile> files) {

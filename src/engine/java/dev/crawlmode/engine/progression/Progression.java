@@ -6,8 +6,10 @@ import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.engine.save.Saved;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -16,9 +18,20 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-public final class Progression {
+public final class Progression implements Saved<Progression.Snapshot> {
     private static final String LEVEL_UP_TOPIC = "level-up";
     private static final String LEVEL_PLACEHOLDER = "{level}";
+
+    private record SavedProgress(int level, int experience, int unspentPoints, double mana, Map<Stat, Integer> stats,
+            Map<Bonus, Double> passives) {}
+
+    public record Snapshot(Map<UUID, SavedProgress> byCrawler, long lastTick) {
+        public static final Snapshot NONE = new Snapshot(Map.of(), 0);
+
+        public Snapshot {
+            byCrawler = Map.copyOf(byCrawler);
+        }
+    }
 
     private static final class Progress {
         private int level = 1;
@@ -81,6 +94,13 @@ public final class Progression {
 
     public void achieved(UUID crawler, LootTier tier) {
         gain(crawler, rules.achievementAward(tier));
+    }
+
+    public void raiseTo(UUID crawler, int level) {
+        Progress progress = byCrawler.get(crawler);
+        while (progress != null && progress.level < Math.min(level, rules.maxLevel())) {
+            gain(crawler, rules.experienceToLeave(progress.level) - progress.experience);
+        }
     }
 
     public void spendPoints(UUID crawler, String statKey, int points) {
@@ -198,5 +218,29 @@ public final class Progression {
         }
         return new CharacterSheet(progress.level, progress.experience, rules.experienceToLeave(progress.level),
                 progress.unspentPoints, rules.maxStat(), (int) progress.mana, (int) maxMana(progress), stats, bonuses);
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        Map<UUID, SavedProgress> all = new HashMap<>();
+        byCrawler.forEach((crawler, progress) -> all.put(crawler, new SavedProgress(progress.level, progress.experience,
+                progress.unspentPoints, progress.mana, Map.copyOf(progress.stats), Map.copyOf(progress.passives))));
+        return new Snapshot(all, lastTick);
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        lastTick = snapshot.lastTick();
+        byCrawler.clear();
+        snapshot.byCrawler().forEach((crawler, saved) -> {
+            Progress progress = new Progress();
+            progress.level = saved.level();
+            progress.experience = saved.experience();
+            progress.unspentPoints = saved.unspentPoints();
+            progress.mana = saved.mana();
+            progress.stats.putAll(saved.stats());
+            progress.passives.putAll(saved.passives());
+            byCrawler.put(crawler, progress);
+        });
     }
 }

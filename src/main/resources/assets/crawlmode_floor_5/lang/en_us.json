@@ -1,0 +1,17 @@
+{
+  "tide.crawlmode.rising": "A bell rings. The water is coming in.",
+  "tide.crawlmode.falling": "A bell rings. The water is going out.",
+  "entity.crawlmode.arcade_deckhand": "Bubble Deckhand",
+  "entity.crawlmode.arcade_bell_diver": "Bell Diver",
+  "entity.crawlmode.arcade_pump_keeper": "Pump Keeper",
+  "entity.crawlmode.arcade_sea_mine": "Sea Mine",
+  "entity.crawlmode.arcade_till_crab": "Till Crab",
+  "entity.crawlmode.arcade_safe_crab": "Safecracker Crab",
+  "entity.crawlmode.arcade_pearl_broker": "Pearl Broker",
+  "entity.crawlmode.arcade_live_wire": "Live Wire",
+  "entity.crawlmode.arcade_siren_tenor": "Siren Tenor",
+  "entity.crawlmode.arcade_high_note": "High Note",
+  "entity.crawlmode.arcade_old_ballast": "Old Ballast",
+  "entity.crawlmode.arcade_carousel_crab": "The Merry-Go-Drown",
+  "entity.crawlmode.arcade_prima_donna": "Prima Donna Undertow"
+}

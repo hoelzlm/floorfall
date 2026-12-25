@@ -5,9 +5,7 @@ import dev.crawlmode.creature.CrawlCreature;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.MobDef;
 import dev.crawlmode.engine.faction.Rank;
-import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
-import java.io.StringReader;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.commands.CommandSourceStack;
@@ -35,7 +33,7 @@ final class CreatureGameTests {
     private CreatureGameTests() {}
 
     static Factions factions() {
-        return Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
+        return Factions.shipped();
     }
 
     static ServerPlayer crawler(GameTestHelper helper) {
@@ -190,6 +188,14 @@ final class CreatureGameTests {
         ServerPlayer crawler = crawler(helper);
         onlyAbilities(spawn(helper, LLAMAS, Rank.GRUNT, 7, 4));
         helper.succeedWhen(() -> helper.assertTrue(crawler.hasEffect(MobEffects.SLOWNESS), "not slowed"));
+    }
+
+    @CrawlGameTest(maxTicks = PATIENCE)
+    static void aShotThatStopsRightBeforeTheCrawlerDoesNotPassThrough(GameTestHelper helper) {
+        ServerPlayer crawler = crawler(helper);
+        CrawlCreature llama = onlyAbilities(spawn(helper, LLAMAS, Rank.GRUNT, 6, 4));
+        llama.snapTo(helper.absoluteVec(new Vec3(6.060814703814685, 1, 4.939185296185315)), 90, 0);
+        succeedWhenHurt(helper, crawler, llama);
     }
 
     @CrawlGameTest(maxTicks = PATIENCE)

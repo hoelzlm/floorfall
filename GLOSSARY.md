@@ -9,8 +9,16 @@ The moment the vanilla world is sealed off and every **Crawler**, including anyo
 _Avoid_: Start, intro, opt-in trigger
 
 **Crawl**:
-The whole forced descent through a stack of **Floors**, from the first **Floor** down as far as a **Crawler** survives. It is over when the last **Floor** collapses or nobody is left in it; whoever joins then stays in the overworld.
+The whole forced descent through a stack of **Floors**, from the first **Floor** down as far as a **Crawler** survives. It is over when the last **Floor** collapses or nobody is left in it; whoever joins then stays in the overworld. It survives a restart of the server.
 _Avoid_: Run, campaign, dungeon
+
+**Save Point**:
+A moment at which the **Crawl**, what every **Crawler** carries and all Safe Rooms are saved together. A restart goes on from the last one, and a crash loses what came after it.
+_Avoid_: Checkpoint, autosave
+
+**Fallen**:
+The monsters of a **Floor** that have died. They stay dead when a restart builds the **Floor** again, as dead **Bosses** do.
+_Avoid_: Kill list
 
 **Crawler**:
 A player participating in the **Crawl**, keeping whatever they owned at the **Apocalypse**.
@@ -33,7 +41,7 @@ The final ten minutes of a **Floor Timer**, the only time a **Stairwell** can be
 _Avoid_: Grace period, open period
 
 **Stairwell**:
-An unguarded exit of a **Floor** that leads down to the next **Floor**, built as a recognisable old stone stairway going down. Its place is unknown until a **Crawler** finds it by exploring, with **Stairwell Aids**, or by chance, but once seen it is plain to recognise and needs no digging. A **Floor** has several.
+An unguarded exit of a **Floor** that leads down to the next **Floor**, built as a wide stairway that goes down between two walls to a tall gate, one shape on every **Floor** in the material of that **Floor**. While it is sealed the gate is shut, its lamps are red and a board counts down to the **Descent Window**; then the gate opens, the lamps turn green and light falls out of the way down. Its place is unknown until a **Crawler** finds it by exploring, with **Stairwell Aids**, or by chance, but once seen it is plain to recognise and needs no digging. A **Floor** has several.
 _Avoid_: Portal, stairs, exit
 
 **Faction**:
@@ -55,6 +63,10 @@ _Avoid_: Captain, mage
 **Boss**:
 The top rank of a **Faction**, optional and not guarding a **Stairwell**. Defeating it opens a larger area of the **Floor** and may reveal a **Stairwell**.
 _Avoid_: Guardian, miniboss
+
+**Trophy**:
+A weapon a **Boss** leaves to the **Crawler** who defeats it, handed over at once and not in a **Loot Box**. Some **Signature Weapons** exist only as Trophies.
+_Avoid_: Boss drop, unique drop
 
 **Lair**:
 The room a **Boss** stands in. It never leaves it, takes harm only from **Crawlers** and pets that stand inside it, and heals and starts over when no **Crawler** has been inside for five seconds, or when it cannot find the one who is.
@@ -96,6 +108,18 @@ _Avoid_: Skill, power, **Spell** (those belong to **Crawlers**)
 The visible moment between a monster starting an **Ability** and the **Ability** striking, long enough for a **Crawler** to react.
 _Avoid_: Cast time, telegraph
 
+**Night Train**:
+The train that passes through the tunnels of Floor 4 by a fixed timetable. The rails glow red and a horn sounds five seconds ahead; then it hurts everyone on the **Track**, monsters included.
+_Avoid_: Express (the **Stationmaster**'s attack), minecart
+
+**Track**:
+The rows of a room or tunnel on which the **Night Train** runs. There is always a place beside it within a few steps.
+_Avoid_: Rails (the blocks), lane
+
+**Blind**:
+Said of a **Creature** that notices only noise: steps, blows and bursts. It forgets a **Crawler** who sneaks or stands still.
+_Avoid_: Deaf, sleeping
+
 **Fade**:
 The **Ability** of a ghost to become a faint outline for a moment: it cannot be hit and cannot hit, and once back it is open to attack before it strikes.
 _Avoid_: Invisibility, teleport, phase
@@ -127,7 +151,7 @@ The setting that makes the monsters of the **Crawl**, **Bosses** included, weake
 _Avoid_: Game mode, world difficulty (that is Minecraft's)
 
 **Level**:
-How far a **Crawler** has grown in this **Crawl**, from 1 to 30. Experience from kills, **Bosses**, descents and **Achievements** raises it, and every Level gives **Stat** points. It ends with the **Crawl** and is separate from vanilla experience levels.
+How far a **Crawler** has grown in this **Crawl**, from 1 to 60. Experience from kills, **Bosses**, descents and **Achievements** raises it, and every Level gives **Stat** points. It ends with the **Crawl** and is separate from vanilla experience levels.
 _Avoid_: Rank (that is a monster's), experience level
 
 **Stat**:
@@ -150,6 +174,10 @@ _Avoid_: Level (that is the Crawler's), spell level
 All **Spells** a **Crawler** knows, with their **Spell Ranks** and cooldowns, and which one is chosen. It is no item.
 _Avoid_: Spell list, tome
 
+**Spell Wheel**:
+All **Spells** a **Crawler** knows in rings around the middle of the screen, for as long as the key for the next Spell is held. Letting go chooses the Spell pointed at, a click casts it at once.
+_Avoid_: Spell menu, radial menu
+
 **Spell Tome**:
 A book from a **Loot Box** that teaches the **Spell** on its cover and is used up. To a **Crawler** who knows the Spell it counts as practice towards the next **Spell Rank**.
 _Avoid_: Scroll, **Spellbook** (that is what a **Crawler** knows)
@@ -162,6 +190,10 @@ _Avoid_: Skill tree, profile
 What a **Crawler** becomes on arriving on Floor 3, one of three offers or the **Host**'s pick after a minute: a change of **Stats**, a **Passive** and a starting **Spell** or item. It is kept until the **Crawl** ends for that Crawler, and there is only one.
 _Avoid_: Class, race, job, profession
 
+**Improvement**:
+One of the two directions a **Calling** can take when it grows on Floor 6: the same **Passive** played another way, chosen by the **Crawler** or after a minute by the **Host**. It cannot be changed later.
+_Avoid_: Upgrade, specialisation, subclass, talent
+
 **Passive**:
 What a **Calling** does by itself in every fight, without a key and without **Mana**. Each Calling has one of its own kind, and it can be seen when it acts.
 _Avoid_: Perk, trait, talent, ability (that is a Shaman's)
@@ -171,7 +203,7 @@ The record of how one **Crawler** has played in this **Crawl**, counted in deeds
 _Avoid_: Statistics, history, log
 
 **Truce**:
-The time a **Crawler** has an open choice of **Calling**: monsters do not notice them, nothing hurts them, and neither they nor their pets hurt anything.
+The time a **Crawler** has an open choice of **Calling** or **Improvement**: monsters do not notice them, nothing hurts them, and neither they nor their pets hurt anything.
 _Avoid_: Invulnerability, god mode, grace period
 
 **Audience**:
@@ -195,24 +227,40 @@ An invented brand with a taste for certain **Moments**. The one whose Moments wo
 _Avoid_: Patron, donor, advertiser
 
 **Sponsor Crate**:
-The gift of a **Sponsor**, falling on a parachute near the **Crawler** it is for. Only that **Crawler** can open it, on the spot, and finds a **Loot Box** and an extra from the brand.
+The gift of a **Sponsor**, falling on a parachute near the **Crawler** it is for. Only that **Crawler** can open it, on the spot, and finds a **Loot Box** and an extra from the brand. A **Crawler** who leaves the **Floor** before opening it gets it again where they are.
 _Avoid_: Airdrop, supply drop, **Loot Box** (that is inside)
 
 **Loot Box**:
-A tiered container of rewards handed out by the **System**, kept unopened in a **Crawler**'s inventory and opened only inside the **Safe Room**.
+A tiered container of rewards handed out by the **System**, kept unopened in a **Crawler**'s inventory and opened only inside the **Safe Room**; used anywhere else it bursts and everything in it is lost. From worst to best the tiers are copper, silver, gold, radiant, midnight and jackpot. The last two come only from a given **Floor** on; before it the **System** hands out the best tier the **Floor** allows instead.
 _Avoid_: Chest, crate, drop
+
+**Unboxing**:
+The show of a **Loot Box** being opened in the **Safe Room**: it lands, rattles, opens and gives its prizes one after the other. A second click, leaving, dying or logging out ends it early and hands out the rest at once. What is in the box is settled when it begins.
+_Avoid_: Opening animation, reveal
 
 **Crawl Enchantment**:
 An enchantment that exists only in the **Crawl**, found on gear from **Loot Boxes** and never offered by an enchanting table. A plain sentence under its name on the item says what it does; some exclude each other.
 _Avoid_: Perk, affix, custom enchant
+
+**Style**:
+What a **Floor** says about the look of its **Stairwells** and **Safe Room Doors**: their blocks, the picture of the gate and the colour of the light behind it. The shapes are shared by all **Floors**.
+_Avoid_: Theme, skin
 
 **Safe Room**:
 A **Crawler**'s own private refuge, the same one across every **Floor** of the **Crawl**, furnished as a cosy old farmhouse with no view of the outside, holding their stored items, a food supply (a refilling pot plus a starter pantry stocked once on first entry) and the only place **Loot Boxes** can be opened. Nothing can hurt a **Crawler** inside, but the **Floor Timer** keeps running and a collapse of the **Floor** they entered from still kills them. A light regeneration soothes them while inside.
 _Avoid_: Lobby, hub, bunker
 
 **Safe Room Door**:
-A visible entrance to the **Safe Room** found on a **Floor**, at least four per **Floor**, looking like a small farmhouse door in a wooden frame. Every door leads to the same **Safe Room** of the **Crawler** using it, and leaving returns them to the door they came through.
+A visible entrance to the **Safe Room** found on a **Floor**, at least four per **Floor**, looking like the front of a small farmhouse built against the wall: a lit window on each side, a red and white awning, a lantern and the sign of the house. It is the same promise on every **Floor**, with some of its material from there. The way back out of the **Safe Room** looks the same. Every door leads to the same **Safe Room** of the **Crawler** using it, and leaving returns them to the door they came through.
 _Avoid_: Portal, entrance
+
+**Basin**:
+A hollow in the floor of a room that holds still water, never deeper than a Crawler's waist.
+_Avoid_: pool, pit
+
+**Tide**:
+The water that rises and falls in some halls of Floor 5, announced by a bell. High and low water each open ways that the other closes.
+_Avoid_: flood, water level
 
 **Floor Map**:
 A **Crawler**'s own map of the **Floor** they are on, part of the game's interface and shown as a corner minimap or held open full-screen. It starts empty on every **Floor** and fills in as the **Crawler** explores, with **Safe Room Doors** shown prominently once revealed, and a **Boss** defeat revealing a larger area. North is always up and an arrow shows where the **Crawler** stands and looks. It draws **Terrain**, marks monsters in red, **NPCs** in white, other **Crawlers** in blue and a living **Boss** with a crowned skull wherever it stands on revealed cells; a **Stairwell** is never marked and looks like plain floor. It zooms on a key, and the full-screen view has a legend. It is hidden inside the **Safe Room** and for an eliminated **Crawler**.
@@ -245,7 +293,7 @@ _Avoid_: Tutor, helper, tutorial
 
 **Trader**:
 An **NPC** that sells things for **Crawl Coins**. What it sells changes with the **Floor**, each **Crawler** has their own stock with it, and **Presence** lowers its prices. It buys nothing.
-_In-fiction names_: **Madam Pica** in the **Safe Room**, **Uncle Gullet** in the villages of Floor 3.
+_In-fiction names_: **Madam Pica** in the **Safe Room**, **Uncle Gullet** in the villages of some Floors.
 _Avoid_: Shop, merchant, vendor
 
 **Crawl Coin**:
@@ -258,7 +306,7 @@ _In-fiction name_: **Boxling**, a small walking box with teeth.
 _Avoid_: Familiar, minion, tamed mob
 
 **Pet Egg**:
-The item a **Pet** hatches from when used, found in gold and radiant **Loot Boxes**, the ones **Bosses** pay with. Useless, but not spent, while the **Crawler** already has a **Pet**.
+The item a **Pet** hatches from when used, found in **Loot Boxes** from gold up, the ones **Bosses** pay with. Useless, but not spent, while the **Crawler** already has a **Pet**.
 _In-fiction name_: **Rattling Egg**.
 _Avoid_: Spawn egg
 
@@ -267,11 +315,23 @@ What a beaten **Pet** does for a minute: it shuts its lid, stays where it is, ca
 _Avoid_: Death, respawn, faint
 
 **Signature Weapon**:
-A weapon that exists only in the **Crawl**, found in **Loot Boxes**, with its own look and one ability on use that then cools down. Its ability strikes monsters only.
+A weapon that exists only in the **Crawl**, found in **Loot Boxes** or left by a **Boss** as its **Trophy**, with its own look and one ability on use that then cools down. Its ability strikes monsters only.
 _Avoid_: Artifact, unique, legendary
 
+**Held Weapon**:
+A **Signature Weapon** whose ability works as long as the use key is held down, up to a limit. Its cooldown starts when it is let go.
+_Avoid_: Channelled weapon
+
+**Mark**:
+What **Cause** leaves on a monster for a few seconds and **Effect** makes burst.
+_Avoid_: Debuff, tag
+
+**Role**:
+The part The Understudy plays, taken from the rank of the monster it killed last: the extra (**Grunt**), the heavy (**Elite**), the medic (**Shaman**) or the lead (**Boss**).
+_Avoid_: Form, mode
+
 **Explosive**:
-A thrown item spent on use that hurts monsters and its thrower. It never hurts another **Crawler** and never breaks a block.
+A thrown item spent on use that acts on monsters, and nearly always hurts its thrower too. It never hurts another **Crawler** and never breaks a block.
 _Avoid_: Bomb (for the whole group), grenade
 
 **Grudge**:
@@ -279,9 +339,92 @@ One stored hit of the **Signature Weapon** Grudgekeeper, kept on the weapon unti
 _Avoid_: Stack, charge
 
 **Armour Set**:
-Four pieces of armour that belong together and give their set effect only when all four are worn. The first is Stunt Double: less damage from the wearer's own **Explosives** and a **Rescue**.
-_Avoid_: Outfit, kit
+Four pieces of armour that belong together and give their power only when all four are worn. Stunt Double gives a **Rescue** and softens the wearer's own **Explosives**, Marching Band drums after a walk, Couch Potato protects who stands still, Double Act trades blows for Mana and **Spells** for harder blows, Deep End dives and bursts.
+_Avoid_: Suit, outfit
+
+**Trinket**:
+An item that works while it is worn in the one Trinket slot every **Crawler** has. Only one is ever worn, and a freshly worn one has to settle first.
+_Avoid_: Bauble, charm, accessory
+
+**Potion**:
+Something to drink that restores at once or changes the drinker for a while. All potions share one cooldown, and what one gives always ends before the next can be drunk.
 
 **Rescue**:
 Surviving a deadly blow with half a heart thanks to a full **Armour Set**, with a long cooldown that leaving the game does not reset but a new **Crawl** does. The collapse of a **Floor** cannot be survived this way.
 _Avoid_: Totem, extra life
+
+**Spring Leaf**:
+A slime block between the leaves of the Hothouse that throws a **Crawler** up to a ledge and spares it the fall. Whoever sneaks is not thrown.
+_Avoid_: Bounce pad, trampoline, jump pad
+
+**Stub**:
+What is left of a Damp Novice. It grows into a second Novice in the shade, and withers under open sky.
+_Avoid_: Corpse, egg, spore
+
+**Scent**:
+The mark a Scent Warden sprays on a **Crawler**. Every insect near hunts who wears it, faster and harder, until it wears off or water washes it away.
+_Avoid_: Perfume, aggro, taunt
+
+**Blast Freeze**:
+The cold that strikes a whole room of Cold Storage at once. An alarm counts down five seconds; then it takes a fifth of the health of every **Crawler** who is not beside a **Heater**, and puts every monster there in an **Ice Block**.
+_Avoid_: Frost wave, blizzard, cold damage
+
+**Heater**:
+The glowing block of Cold Storage beside which a **Blast Freeze** harms nobody. A ring on the floor shows how far its warmth reaches while the alarm sounds.
+_Avoid_: Campfire, safe spot, warm zone
+
+**Ice Block**:
+The ice around a frozen monster. It stands still in it and takes half as much harm again, and the first hit frees it a moment later. A Salt Curer makes a thick one for a wounded mate, which keeps harm out and heals until it is broken.
+_Avoid_: Frozen status, stun, cage
+
+**Conveyor**:
+A belt in the floor of Cold Storage that carries along whoever stands on it.
+_Avoid_: Moving floor, treadmill
+
+**Changing Set**:
+A room of The Backlot with two scenes. After a five-second notice with chalk on the floor the one is struck and the other set up, and never into a living thing.
+_Avoid_: Stage, morphing room, moving walls
+
+**Playing Dead**:
+How a stunt performer of The Backlot takes what would have killed it: it lies down and gets up with half its health, unless it is struck while it lies.
+_Avoid_: Revive, second life, respawn
+
+**Falling Front**:
+A house front that falls flat and spares whoever stands where a window is. Breakneck Bruno drops them, and so does the weapon Curb Appeal.
+_Avoid_: Falling wall, facade attack
+
+**Stand-in**:
+The double Old Zipperback puts in the Lair. It mirrors the steps of its Crawler and then goes off.
+_Avoid_: Clone, decoy, mirror image
+
+**Shot List**:
+The Signature Attack of The Auteur: three quarters of the Lair, shown and then taken in that order.
+_Avoid_: Camera attack, sequence
+
+**House**:
+The spectators who sit in the rooms of the Finale. They answer what a **Crawler** does near them, and their ovation for a great **Moment** brings roses that heal everyone in the room. They are scenery and cannot be hurt.
+_Avoid_: Crowd, fans, Audience (that is everyone who watches, not only those in the room)
+
+**Footlight**:
+A lamp at the edge of a stage in the Finale. It glows, burns and rests on a fixed cue, one half of the row after the other, and never takes a **Crawler**'s last heart.
+_Avoid_: Flame trap, burner
+
+**Second Mask**:
+What a Mask Maker gives to a mate. It takes one blow, however big or small, and breaks.
+_Avoid_: Shield, barrier
+
+**Comeback**:
+What a Comeback Kid does once. Instead of dying it goes down and is counted out from three. Blows do nothing to it then: it gets up with half its health unless a **Crawler** stands on it for half of the count.
+_Avoid_: Revive, second phase, Playing Dead (that is ended by a blow)
+
+**Quote**:
+A **Signature Attack** of a **Boss** of an earlier **Floor**, performed by a later Boss in one of its later phases.
+_Avoid_: Copy, reused attack
+
+**Closing Credits**:
+The screen a winner sees after the last **Stairwell**: which place they took, how many are still inside, and what they did in this **Crawl**.
+_Avoid_: Win screen, scoreboard, statistics
+
+**Winner's Cup**:
+The cup every winner takes home, engraved with their name, their place and what they beat.
+_Avoid_: Trophy (that is what a Boss leaves), award

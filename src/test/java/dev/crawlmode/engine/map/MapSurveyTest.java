@@ -9,12 +9,10 @@ import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.engine.floorgen.Side;
 import dev.crawlmode.engine.floorgen.TemplateLibrary;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -57,12 +55,8 @@ class MapSurveyTest {
     }
 
     private static Stream<FloorTemplate> templates(int floor) {
-        try (InputStream in = MapSurveyTest.class.getResourceAsStream(FloorSpec.forFloor(floor).orElseThrow().templatesResource())) {
-            TemplateLibrary library = TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-            return Stream.of(library.rooms(), library.corridors(), library.villages(), library.stairwellRooms()).flatMap(List::stream);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        TemplateLibrary library = TemplateLibrary.shipped(FloorSpec.forFloor(floor).orElseThrow());
+        return Stream.of(library.rooms(), library.corridors(), library.villages(), library.stairwellRooms()).flatMap(List::stream);
     }
 
     private static FloorTemplate template(int floor, String name) {
@@ -129,13 +123,12 @@ class MapSurveyTest {
     @Test
     void aStairwellLooksLikePlainFloor() {
         for (FloorSpec spec : FloorSpec.ALL) {
-            FloorTemplate room = templates(spec.floor()).filter(t -> t.role() == FloorTemplate.Role.STAIRWELL_ROOM)
-                    .findFirst().orElseThrow();
-            List<String> map = draw(room, ALL_SIDES);
-
-            for (int z = 1; z <= 6; z++) {
-                assertEquals("#........", map.get(z).replace('+', '#').substring(0, 9), room.name() + " row " + z);
-            }
+            templates(spec.floor()).filter(t -> t.role() == FloorTemplate.Role.STAIRWELL_ROOM).forEach(room -> {
+                List<String> map = draw(room, ALL_SIDES);
+                for (int z = 1; z <= 14; z++) {
+                    assertEquals("..............", map.get(z).substring(1, 15), room.name() + " row " + z);
+                }
+            });
         }
     }
 
@@ -143,8 +136,14 @@ class MapSurveyTest {
     void everyTemplateHasWayThroughEveryOpenSide() {
         for (FloorSpec spec : FloorSpec.ALL) {
             templates(spec.floor()).forEach(template -> {
-                List<String> map = draw(template, ALL_SIDES);
-                for (String edge : List.of(map.get(0).substring(6, 10), map.get(15).substring(6, 10))) {
+                Set<Side> through = Set.of(Side.NORTH, Side.SOUTH);
+                boolean corridor = template.role() == FloorTemplate.Role.CORRIDOR;
+                List<String> map = corridor ? draw(template.lyingAlong(through), through) : draw(template, ALL_SIDES);
+                Map<Side, String> edges = new EnumMap<>(Map.of(Side.NORTH, map.get(0).substring(6, 10), Side.SOUTH, map.get(15).substring(6, 10)));
+                if (template.standsAtTheHead()) {
+                    edges.remove(template.front().opposite());
+                }
+                for (String edge : edges.values()) {
                     assertFalse(edge.contains("#") || edge.contains("o"), template.name() + " is blocked: " + edge);
                 }
             });

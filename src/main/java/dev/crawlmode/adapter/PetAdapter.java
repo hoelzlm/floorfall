@@ -1,5 +1,6 @@
 package dev.crawlmode.adapter;
 
+import dev.crawlmode.combat.LoadedBlocks;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.pet.PetState;
@@ -104,7 +105,7 @@ final class PetAdapter {
         for (int reach = 1; reach <= SPAWN_REACH; reach++) {
             for (BlockPos at : BlockPos.betweenClosed(centre.offset(-reach, 0, -reach), centre.offset(reach, 0, reach))) {
                 Vec3 spot = Vec3.atBottomCenterOf(at);
-                boolean ground = !crawler.level().getBlockState(at.below()).getCollisionShape(crawler.level(), at.below()).isEmpty();
+                boolean ground = !LoadedBlocks.at(crawler.level(), at.below()).getCollisionShape(crawler.level(), at.below()).isEmpty();
                 if (!at.equals(centre) && ground && crawler.level().noCollision(pet, pet.getDimensions(pet.getPose()).makeBoundingBox(spot))) {
                     return spot;
                 }

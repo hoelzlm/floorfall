@@ -1,0 +1,20 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+silver gear minecraft:diamond_boots weight=2 enchant=minecraft:protection:3
+gold gear minecraft:netherite_boots weight=3 enchant=minecraft:protection:3
+gold gear crawlmode:deep_end_helmet weight=2
+gold gear crawlmode:deep_end_chestplate weight=2
+gold gear crawlmode:deep_end_leggings weight=2
+gold gear crawlmode:deep_end_boots weight=2
+radiant gear crawlmode:deep_end_helmet weight=1 enchant=minecraft:protection:4
+radiant gear crawlmode:deep_end_chestplate weight=1 enchant=minecraft:protection:4
+radiant gear crawlmode:deep_end_leggings weight=1 enchant=minecraft:protection:4
+radiant gear crawlmode:deep_end_boots weight=1 enchant=minecraft:protection:4
+
+gold gear crawlmode:crowd_work_tome weight=1
+gold gear crawlmode:rented_critic_tome weight=1
+radiant gear crawlmode:group_rate_tome weight=1
+
+silver gear minecraft:iron_sword weight=2 enchant=crawlmode:splash_zone:1
+gold gear minecraft:diamond_sword weight=2 enchant=crawlmode:splash_zone:2 enchant=minecraft:sharpness:2
+radiant gear minecraft:netherite_axe weight=2 enchant=crawlmode:splash_zone:3

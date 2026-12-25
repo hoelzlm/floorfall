@@ -1,5 +1,9 @@
 {
   "values": [
-    "crawlmode:stunt_double_chestplate"
+    "crawlmode:stunt_double_chestplate",
+    "crawlmode:marching_band_chestplate",
+    "crawlmode:couch_potato_chestplate",
+    "crawlmode:double_act_chestplate",
+    "crawlmode:deep_end_chestplate"
   ]
 }

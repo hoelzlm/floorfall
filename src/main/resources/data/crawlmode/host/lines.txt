@@ -5,14 +5,19 @@ apocalypse: Congratulations, contestant! The world is closed, the dungeon is ope
 apocalypse: Surprise! Everything you knew is gone. A Loot Box opened outside a Safe Room simply poofs, so do be tidy about it!
 apocalypse: Welcome to the Crawl! Do try to die entertainingly. And remember, a Loot Box will only open in a Safe Room!
 
-lootbox.first: Your very first Loot Box, contestant, safely in your inventory! Find a Safe Room before you open it, because out here it pops like a sad balloon!
+lootbox.first: Your very first Loot Box, contestant! A {box}, safely in your inventory! Find a Safe Room before you open it, because out here it pops like a sad balloon!
 saferoom.welcome: Welcome to your Safe Room! Chests for your clutter, a bottomless snack bar, and the only place a Loot Box will open. Nothing can hurt you in here, but the Floor Timer keeps ticking!
 
 lootbox.copper: A copper box! Truly, the participation trophy of the dungeon!
 lootbox.silver: Silver! Someone is being almost competent. Open wide!
 lootbox.gold: Gold! The audience is on its feet! Do not trip over the loot!
 lootbox.radiant: A RADIANT box! Savor it, contestant. It may be the last nice thing that happens to you!
-lootbox.granted: A new Loot Box is in your inventory! Find a Safe Room to open it, or watch it pop!
+lootbox.midnight: Midnight! It has horns, it has teeth and it has been asking about you! Fingers clear of the lid, contestant!
+lootbox.midnight: The Midnight box! Our lawyers asked us not to open it, so you are doing it! Smile back, it hates that!
+lootbox.jackpot: JACKPOT! JACKPOT! Ring the bells, wake the monsters, somebody hold my cards! I am crying, and this is not even my box!
+lootbox.jackpot: Three sevens! The machine has not paid out since the last contestant with your haircut! Take EVERYTHING!
+# {box} becomes the name of the Loot Box, such as: Copper Loot Box.
+lootbox.granted: A new {box} is in your inventory! Find a Safe Room to open it, or watch it pop!
 apocalypse-start: Welcome, contestant! The end of the world is already in the schedule. Do enjoy the brief remainder of your freedom!
 apocalypse-start: Ooh, a fresh face! Pack a snack. Soon you will not be leaving this planet, or what remains of it!
 apocalypse-soon: Five minutes, contestants! Say goodbye to the sun. It never really liked you anyway!
@@ -34,8 +39,23 @@ game-over: Game over, contestant! A dazzling failure. Shall we begin again, or w
 crawl-over: You are late, contestant! The Crawl is over and they are sweeping up the confetti. The world is yours again, until somebody starts the next one!
 crawl-over: Ooh, awkward! The show has already ended. Stay up here in the fresh air, the next season will find you soon enough!
 
-win: Congratulations, survivor! You passed the last stairwell. The audience weeps. So do I, a little. Take your loot and go.
-win: Incredible! Against all odds and several of my best traps, you have won the Crawl. Off you go, with your spoils!
+crawl-lost: Dreadful news, contestant! The recording of your last Crawl is beyond saving, so that season is cancelled. Do look surprised when the new one starts!
+crawl-lost: Technical difficulties! Your old Crawl has gone off the air for good. What you carry is yours, and the next season is already in the schedule!
+
+encore: Look who is back in the winners' lounge! Another Crawl, champion, or do you quit while you are ahead?
+
+# The first winner of a Crawl hears win, the next ones win.next, and win.last is for whoever leaves nobody behind.
+win: LADIES! GENTLEMEN! THINGS IN THE FRONT ROW! We have a WINNER! Nine Floors, contestant, and you walked out of every single one! Take a bow! I am NOT crying!
+win: You did it! YOU ACTUALLY DID IT! I had a speech ready for when you lost. It was a very good speech! I have never been happier to throw something away!
+win: The last Stairwell! The last step! AND THE DOOR CLOSES BEHIND A WINNER! Go home, champion! You have a home! Isn't that WONDERFUL?
+win.next: ANOTHER WINNER! They are coming out in pairs now! Keep the applause going, people, we are not finished!
+win.next: And there is one MORE! Move over up there, make room on the podium! What a season! WHAT a season!
+win.last: And here comes the LAST ONE! We kept the lights on for you, contestant! We kept EVERYTHING on for you! THAT is a season! GOOD NIGHT, EVERYBODY!
+win.last: Last one out, contestant! They are all standing up, look at them! Turn off the light when you go, and thank you. No, really. THANK YOU!
+# {crawler} becomes the name of the winner. Everyone else hears it, inside or already out.
+win.others: {crawler} IS OUT! {crawler} HAS WON THE CRAWL! Make some NOISE!
+win.others: Stop whatever you are hitting! {crawler} just walked through the last Stairwell! A WINNER, live on air!
+
 lootbox.poof: You opened a Loot Box in the open? Nothing happens. The box simply... pops. Safe Rooms exist for a reason, contestant!
 saferoom.buffet-cooldown: The snack bar is still refilling, contestant! Patience is a virtue, and also the only thing on the menu right now!
 
@@ -71,6 +91,16 @@ calling.chosen: Ladies, gentlemen and others: the {calling}! Please keep hands a
 calling.chosen: Say hello to the {calling}! Your family will tell the neighbours you work in an office!
 calling.host-picked: Time is up, and I love deciding things for people! You are the {calling} now, since {reason}!
 calling.host-picked: Too slow! The audience voted, I ignored them, and you are the {calling}!
+
+# {improvement} becomes the name of the improvement that was chosen for the {calling}.
+calling.grows: Six Floors, and the {calling} has potential! Two ways to grow, one minute, no way back! The monsters are waiting politely!
+calling.grows: Performance review for the {calling}! We offer two promotions and you may have one! One minute, contestant!
+calling.grows: The producers feel the {calling} is getting predictable! Pick one of two improvements, and pick it within a minute!
+calling.grown: {improvement}! Bold choice! The other one was a trap! No it was not! You will never know!
+calling.grown: The {calling} goes with {improvement}! Update the posters, burn the old ones!
+calling.grown: {improvement} it is! No refunds, no second thoughts, and definitely no apologies to the monsters!
+calling.host-grew: You think, I decide! The {calling} gets {improvement}, and I get my lunch break!
+calling.host-grew: Silence means yes! {improvement} it is, whatever that does!
 
 # The Audience. These wait behind every other line and keep their distance (chatter in audience/audience.txt).
 # audience.<moment> is said of a big moment; plain kills get none. {viewers} and {sponsor} work in audience.milestone.
@@ -108,54 +138,10 @@ audience.sponsor.try_it_on: Try-It-On Tools! No returns, no refunds, no idea wha
 
 # Boss fights. boss.<moment>.<faction>: entrance when a Crawler walks into the lair, phase when the Boss gets worse, reset
 # when it was left alone and has healed, sendoff when it dies. The entrance line hints at how to live through its signature.
-boss.entrance.marble_goblins: The Goblin Warlord! That marble column was holding up my dressing room! When he lifts it, contestant, step ASIDE, never back!
-boss.entrance.marble_goblins: Make way for the Goblin Warlord! He stole a pillar and swings it straight down. Be somewhere to the left of that!
-boss.entrance.brass_constructs: Gears, steam and no warranty! The Clockwork Colossus! If it starts winding itself up, hit it hard, or be elsewhere!
-boss.entrance.brass_constructs: The Clockwork Colossus is on its feet! Somebody has to jam that spring before it pops, and I nominate YOU!
-boss.entrance.sour_llamas: The Llama Overlord, contestants! He never brakes and he hates walls. I wonder what you could do with that!
-boss.entrance.sour_llamas: Out of the hay and into the spotlight, the Llama Overlord! Stand in front of something solid, then do not!
-boss.entrance.mash_grubs: Say hello to the Brood Mother! Every egg is a tiny surprise party. Smash the party before it starts!
-boss.entrance.mash_grubs: The Brood Mother! She is expecting, contestant! Triplets! You may want to visit the eggs first!
-boss.entrance.dune_dingoes: All rise for the Dingo King! While his pack is around him you will hardly scratch the man. So, dogs first!
-boss.entrance.dune_dingoes: The Dingo King holds court! Loyal pack, thick sand, terrible breath. Send the pack home and he is only a man with a spear!
-boss.entrance.rust_wasps: Eyes up! The Hive Queen! Let her aim for you, then do not be there. A stinger in the floor is hard to pull out!
-boss.entrance.rust_wasps: The Hive Queen descends! Wait for the dive, step away, and give her stuck behind my regards!
-boss.entrance.ghost_bandits: The Hollow King of Thieves! He is about to play a little shell game. Only the real one has a lit crown!
-boss.entrance.ghost_bandits: Hold on to your pockets, here is the Hollow King! Many kings, one glowing crown. Point at it with something sharp!
-boss.entrance.wild_beasts: The ground is shaking, so the Mother of Tusks is up! When she stamps, the ceiling joins in. Mind the marked spots!
-boss.entrance.wild_beasts: Mother of Tusks, everybody! She raised a hundred beasts and one landslide. Stand in the gaps, contestant!
-boss.entrance.ash_cult: Dim the lights for the Pale Prophet! No, really, he will. When it gets dark, run for the lamplight!
-boss.entrance.ash_cult: The Pale Prophet has one sermon and it ends in fire! The front row seats are the lit circles. Take one!
 
-boss.phase.marble_goblins: You made a Warlord angry! He is calling for backup and lifting with his back!
-boss.phase.brass_constructs: Something fell off the Colossus, and it runs FASTER without it! Engineering is a mystery!
-boss.phase.sour_llamas: The Overlord whistles for his gang! They are late, as always, and in a mood!
-boss.phase.mash_grubs: The Brood Mother is out of patience! And out of diapers!
-boss.phase.dune_dingoes: The King throws off his cloak! Under it, more King!
-boss.phase.rust_wasps: The Queen calls her drones! It is getting loud in here, contestant!
-boss.phase.ghost_bandits: He took off his face! Why did he take off his face? Keep filming!
-boss.phase.wild_beasts: Now she is bleeding, and the little ones saw it. Oh, you should not have let them see it!
-boss.phase.ash_cult: The Prophet has started page two! It is much hotter than page one!
-
-boss.reset.marble_goblins: You left the Warlord on his own, so he had a nap and a snack! Good as new!
-boss.reset.brass_constructs: The Colossus has wound itself back up while you were gone! From the top, please!
-boss.reset.sour_llamas: The Overlord is chewing calmly again! All that hard work, contestant, digested!
-boss.reset.mash_grubs: The Brood Mother has patched herself up with something sticky! Do not ask with what!
-boss.reset.dune_dingoes: The King licked his wounds! All of them! It took a while and we filmed it!
-boss.reset.rust_wasps: Walk away from a Queen and she grows right back! Royal jelly, contestant!
-boss.reset.ghost_bandits: The Hollow King has stolen his health back! Technically it was his!
-boss.reset.wild_beasts: Mother of Tusks has slept it off! She is well rested, and she remembers you!
-boss.reset.ash_cult: The Prophet has relit every lamp you put out! He would like to start again from page one!
-
-boss.sendoff.marble_goblins: Down goes the Warlord, and down goes my pillar! The Marble Goblins are hiring, contestant!
-boss.sendoff.brass_constructs: Ding! The Colossus has struck its last hour! Mind the loose cogs on your way out!
-boss.sendoff.sour_llamas: The Overlord has spat his last! The gang is already dividing up his hay!
-boss.sendoff.mash_grubs: Pop! The Brood Mother is all over the place! I do mean all over!
-boss.sendoff.dune_dingoes: The King is dead! Long live whoever picks up that crown! The pack is looking at YOU!
-boss.sendoff.rust_wasps: The Hive Queen has buzzed off for good! Swat of the season!
-boss.sendoff.ghost_bandits: You cannot kill a ghost, they said! And yet there is a very empty coat on my floor!
-boss.sendoff.wild_beasts: Timber! The Mother of Tusks is down, and the whole Floor just jumped an inch!
-boss.sendoff.ash_cult: Lights out, Prophet! He always said it would end like this. He was right once!
+# When a Boss leaves its own weapon to its killer.
+boss.trophy: Oh, it dropped something! Finders keepers, contestant! The last owner will not be needing it!
+boss.trophy: One careful previous owner, slightly deceased! That weapon is in your inventory, and nowhere else in the dungeon!
 
 # {direction} becomes where the revealed Stairwell lies from the Crawler: north, north-east and so on.
 boss.stairwell: And look what fell out of that Boss: a hint! There is a Stairwell somewhere to the {direction}. I coloured your map in, roughly!

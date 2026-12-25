@@ -1,5 +1,9 @@
 {
   "values": [
-    "crawlmode:stunt_double_helmet"
+    "crawlmode:stunt_double_helmet",
+    "crawlmode:marching_band_helmet",
+    "crawlmode:couch_potato_helmet",
+    "crawlmode:double_act_helmet",
+    "crawlmode:deep_end_helmet"
   ]
 }

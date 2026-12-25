@@ -5,19 +5,21 @@ import dev.crawlmode.CrawlMode;
 import dev.crawlmode.arms.Arms;
 import dev.crawlmode.arms.CrawlHooks;
 import dev.crawlmode.calling.CallingHooks;
+import dev.crawlmode.cold.ColdBlocks;
 import dev.crawlmode.creature.BossStaging;
 import dev.crawlmode.creature.CreatureCombat;
 import dev.crawlmode.creature.CreatureTypes;
+import dev.crawlmode.engine.Achievements;
 import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.CrawlConfig;
 import dev.crawlmode.engine.CrawlEngine;
 import dev.crawlmode.engine.DataFileHostLineSource;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
-import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.LootTables;
 import dev.crawlmode.engine.SafeRoomRules;
 import dev.crawlmode.engine.arms.Arsenal;
+import dev.crawlmode.engine.arms.SetPower;
 import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.boss.BossMoment;
 import dev.crawlmode.engine.boss.Bosses;
@@ -30,27 +32,34 @@ import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.feat.FeatLog;
+import dev.crawlmode.engine.floorgen.FloorFile;
 import dev.crawlmode.engine.floorgen.FloorSpec;
+import dev.crawlmode.engine.floorgen.TemplateLibrary;
 import dev.crawlmode.engine.handbook.Handbook;
 import dev.crawlmode.engine.npc.Npc;
 import dev.crawlmode.engine.npc.Npcs;
 import dev.crawlmode.engine.pet.PetRules;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.ProgressionRules;
+import dev.crawlmode.engine.save.SaveFormat;
 import dev.crawlmode.engine.settings.CrawlSettings;
 import dev.crawlmode.engine.trade.ShopRules;
+import dev.crawlmode.finale.Spectators;
+import dev.crawlmode.hothouse.SpringLeaves;
 import dev.crawlmode.npc.NpcTypes;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
+import dev.crawlmode.passage.Passages;
+import dev.crawlmode.scenery.Scenery;
+import dev.crawlmode.stairwell.StairwellGates;
+import dev.crawlmode.train.NightTrain;
+import dev.crawlmode.train.Trains;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Random;
+import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -69,20 +78,22 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 
 public final class CrawlAdapter {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final String HOST_LINES_RESOURCE = "/data/crawlmode/host/lines.txt";
 
     private static CrawlEngine engine;
     private static MinecraftServer server;
     private static TimerHud timerHud;
     private static EliminationBridge elimination;
+    private static SaveAdapter save;
 
     private CrawlAdapter() {}
 
@@ -97,7 +108,10 @@ public final class CrawlAdapter {
         SettingsFile.register(container);
         DifficultyAdapter.register(() -> Optional.ofNullable(engine).map(CrawlEngine::difficulty));
         HandbookAdapter.register(modBus, CrawlAdapter::pass);
+        WinAdapter.register(modBus);
         CreatureTypes.register(modBus);
+        Trains.register(modBus);
+        ColdBlocks.register(modBus);
         CreatureCombat.register(modBus, FactionMobs::factions, BossAdapter::loadBosses,
                 (level, x, z) -> TemplateFloorAdapter.layoutFor(level).filter(layout -> layout.isVillage(x, z)).isPresent(),
                 new BossStaging() {
@@ -112,8 +126,8 @@ public final class CrawlAdapter {
                     }
 
                     @Override
-                    public void staged(String factionId, BossMoment moment, Collection<ServerPlayer> audience) {
-                        pass(new Event.BossStaged(factionId, moment,
+                    public void staged(String factionId, BossMoment moment, int phase, Collection<ServerPlayer> audience) {
+                        pass(new Event.BossStaged(factionId, moment, phase,
                                     audience.stream().map(ServerPlayer::getUUID).collect(Collectors.toSet())));
                     }
                 });
@@ -147,6 +161,8 @@ public final class CrawlAdapter {
                 pass(new Event.ManaRestored(crawler, amount));
             }
         });
+        TrinketAdapter.register(modBus);
+        Spectators.register(modBus);
         CallingAdapter.register(modBus, new CallingHooks() {
             @Override
             public Optional<Passive> passive(UUID crawler) {
@@ -162,11 +178,30 @@ public final class CrawlAdapter {
             public boolean isChoosing(UUID crawler) {
                 return engine != null && engine.isChoosingCalling(crawler);
             }
+
+            @Override
+            public long viewers(UUID crawler) {
+                return engine == null ? 0 : engine.viewers(crawler);
+            }
         }, CrawlAdapter::pass);
         LootBoxAdapter.register(modBus, CrawlAdapter::pass);
+        Passages.register(modBus);
+        Scenery.register(modBus);
+        StairwellGates.register(modBus);
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> TemplateFloorAdapter.deleteLeftovers(e.getServer()));
-        NeoForge.EVENT_BUS.addListener(CrawlAdapter::onServerStarting);
-        NeoForge.EVENT_BUS.addListener(CrawlAdapter::onServerStopped);
+        NeoForge.EVENT_BUS.addListener((ServerStartingEvent event) -> start(event.getServer()));
+        NeoForge.EVENT_BUS.addListener((ServerStoppingEvent event) -> everyoneLeaves());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> stop());
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.SaveToFile event) -> {
+            if (save != null) {
+                save.playerSaved();
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((LevelEvent.Save event) -> {
+            if (save != null && event.getLevel() == server.overworld()) {
+                save.allPlayersSaved();
+            }
+        });
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onServerTick);
@@ -176,6 +211,7 @@ public final class CrawlAdapter {
         BossAdapter.register(CrawlAdapter::pass);
         TemplateFloorAdapter.register(CrawlAdapter::pass);
         SafeRoomAdapter.register(CrawlAdapter::pass);
+        SpringLeaves.register(level -> Floors.numberOf(level).isPresent());
         SafeRoomAdapter.registerRules(crawler -> engine != null && engine.isInSafeRoom(crawler));
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent e) -> {
             if (engine != null) {
@@ -215,9 +251,14 @@ public final class CrawlAdapter {
                             List<Effect> effects = engine.handle(new Event.CallingGranted(player.getUUID(), calling));
                             apply(effects);
                             if (effects.isEmpty()) {
-                                source.sendFailure(Component.literal("No Calling " + calling + ", or this Crawler has one"));
+                                source.sendFailure(Component.literal("No Calling or improvement " + calling + " for this Crawler"));
                             }
                         }
+                    }
+
+                    @Override
+                    public void floor(CommandSourceStack source, int floor) {
+                        CrawlAdapter.moveToFloor(source, floor);
                     }
 
                     @Override
@@ -264,6 +305,19 @@ public final class CrawlAdapter {
         }
     }
 
+    private static void moveToFloor(CommandSourceStack source, int floor) {
+        if (engine == null || !(source.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        List<Effect> effects = engine.handle(new Event.FloorChosen(player.getUUID(), floor));
+        apply(effects);
+        if (effects.contains(new Effect.PullToFloor(player.getUUID(), floor))) {
+            source.sendSuccess(() -> Component.literal("Moved to Floor " + floor), true);
+        } else {
+            source.sendFailure(Component.literal("No Crawl is running for you, or there is no Floor " + floor));
+        }
+    }
+
     private static void skip(CommandSourceStack source, OptionalInt minutes) {
         if (engine == null) {
             return;
@@ -307,84 +361,128 @@ public final class CrawlAdapter {
             return;
         }
         BlockPos spawn = TemplateFloorAdapter.prepareSpawn(level);
+        TemplateFloorAdapter.gateLightOf(player.level()).ifPresent(light -> Passages.arriveOutOf(player, light));
         player.teleport(new TeleportTransition(level, Vec3.atBottomCenterOf(spawn), Vec3.ZERO, 0f, 0f, TeleportTransition.DO_NOTHING));
     }
 
-    private static void onServerStarting(ServerStartingEvent event) {
-        server = event.getServer();
+    static void start(MinecraftServer starting) {
+        server = starting;
         TemplateFloorAdapter.init(server);
-        SafeRoomAdapter.deleteLeftovers(server);
-        LootTables lootTables = LootBoxAdapter.loadTables();
+        LootTables lootTables = LootTables.shipped();
         SafeRoomRules safeRoomRules = SafeRoomAdapter.loadRules();
         AudienceRules audienceRules = AudienceAdapter.loadRules();
         requireKnownContent(lootTables, safeRoomRules, audienceRules);
-        Clock clock = () -> server.getTickCount();
         CrawlSettings settings = SettingsFile.read();
         LOGGER.info("Crawl settings: {}", settings.describe());
         CrawlConfig config = settings.crawlConfig();
         ProgressionRules progressionRules = ProgressionAdapter.loadRules();
         Arsenal arsenal = Arsenal.shipped();
-        engine = new CrawlEngine(clock, config, loadHostLines(),
+        save = new SaveAdapter(server, new TreeMap<>(SafeRoomAdapter.plannedDoors()).toString(), () -> engine.snapshot(),
+                TemplateFloorAdapter::traces, SafeRoomAdapter::saveRooms);
+        continueOrBegin(() -> planned(new CrawlEngine(save.clock(), config, DataFileHostLineSource.shipped(new Random()::nextInt),
                 lootTables, new Random()::nextInt, settings.eliminationConfig(server.isSingleplayer()),
                 safeRoomRules)
-                .withAchievements(AchievementAdapter.load())
+                .withAchievements(Achievements.shipped())
                 .withFloorMap(FloorMapAdapter.config())
                 .withProgression(progressionRules)
                 .withSpells(SpellAdapter.rules())
                 .withAudience(audienceRules)
                 .withCallings(CallingAdapter.rules())
-                .withArmourSet(arsenal.armour())
+                .withRescue(arsenal.power(SetPower.Rescue.class))
                 .withFeats(new FeatLog(arsenal))
                 .withDifficulty(settings.difficulty())
                 .withHandbook(Handbook.shipped().write(settings, server.isSingleplayer(), progressionRules, SpellAdapter.rules()))
                 .withNpcs(NpcAdapter.loadService())
-                .withPets(NpcTypes.PET_RULES);
-        SafeRoomAdapter.plannedDoors().forEach((floor, doors) -> {
-            engine.handle(new Event.SafeRoomDoorsPlanned(floor, doors));
-            LOGGER.info("Safe Room Doors reached the engine: floor {} count {}", floor, doors.size());
-        });
-        TemplateFloorAdapter.surveys().forEach((floor, tiles) -> engine.handle(new Event.FloorSurveyed(floor, tiles)));
+                .withPets(NpcTypes.PET_RULES)));
         timerHud = new TimerHud(config.floorTimerTicks());
         elimination = new EliminationBridge(() -> server, e -> engine.handle(e), CrawlAdapter::apply);
+        SafeRoomAdapter.deleteLeftovers(server, engine.safeRooms());
+        engine.safeRooms().forEach(crawler -> SafeRoomAdapter.reopen(server, crawler));
+        apply(engine.resume());
         LOGGER.info("Crawl engine ready");
+    }
+
+    private static void continueOrBegin(Supplier<CrawlEngine> newEngine) {
+        switch (save.read().orElse(null)) {
+            case null -> engine = newEngine.get();
+            case SaveFormat.Reading.Unusable unusable -> beginAfterALostCrawl(unusable.reason(), newEngine);
+            case SaveFormat.Reading.Whole whole -> {
+                try {
+                    save.continueAt(whole.save().now());
+                    engine = newEngine.get();
+                    engine.restore(whole.save().crawl());
+                    TemplateFloorAdapter.restore(whole.save().floors());
+                    LOGGER.info("The saved Crawl goes on");
+                } catch (RuntimeException e) {
+                    TemplateFloorAdapter.init(server);
+                    beginAfterALostCrawl("it does not fit this version of the mod: " + e, newEngine);
+                }
+            }
+        }
+    }
+
+    private static void beginAfterALostCrawl(String reason, Supplier<CrawlEngine> newEngine) {
+        save.setAside(reason);
+        save.continueAt(0);
+        engine = newEngine.get().afterALostCrawl();
+    }
+
+    private static CrawlEngine planned(CrawlEngine planned) {
+        SafeRoomAdapter.plannedDoors().forEach((floor, doors) -> {
+            planned.handle(new Event.SafeRoomDoorsPlanned(floor, doors));
+            LOGGER.info("Safe Room Doors reached the engine: floor {} count {}", floor, doors.size());
+        });
+        TemplateFloorAdapter.surveys().forEach((floor, tiles) -> planned.handle(new Event.FloorSurveyed(floor, tiles)));
+        return planned;
     }
 
     private static void requireKnownContent(LootTables lootTables, SafeRoomRules safeRoomRules,
             AudienceRules audienceRules) {
         Factions factions = FactionMobs.factions();
         Bosses bosses = BossAdapter.loadBosses();
-        ShopRules shops = ShopRules.load(DataFile.read(ShopRules.RESOURCE), NpcTypes.NPCS);
+        ShopRules shops = ShopRules.shipped(NpcTypes.NPCS);
         ContentCheck.requireKnown(server.registryAccess(), new ContentReferences()
-                .loot(lootTables, DataFile.read(LootBoxAdapter.TABLES_RESOURCE))
+                .loot(lootTables, LootTables.files())
                 .safeRoom(safeRoomRules, DataFile.read(SafeRoomAdapter.RULES_RESOURCE))
                 .audience(audienceRules, DataFile.read(AudienceAdapter.RULES_RESOURCE))
                 .callings(CallingAdapter.rules(), DataFile.read(CallingRules.RESOURCE))
-                .factions(factions, FloorSpec.factionFiles(FactionMobs.DATA_KIND))
-                .creatures(CreatureTypes.creatures(), FloorSpec.factionFiles(CreatureTypes.DATA_KIND))
-                .bosses(bosses, FloorSpec.factionFiles(BossAdapter.DATA_KIND))
-                .goods(shops.goods(), DataFile.read(ShopRules.RESOURCE))
+                .factions(factions, FloorFile.FACTIONS.ofEveryFloor())
+                .creatures(CreatureTypes.creatures(), FloorFile.CREATURES.ofEveryFloor())
+                .bosses(bosses, FloorFile.BOSSES.ofEveryFloor())
+                .dwellers(FloorSpec.ALL.stream().map(TemplateLibrary::shipped).toList(), FloorFile.TEMPLATES.ofEveryFloor())
+                .goods(shops.goods(), FloorFile.SHOPS.ofEveryFloor())
                 .add(ContentReference.Kind.SOUND, NpcTypes.NPCS.all().stream().map(Npc::voice), List.of(DataFile.read(Npcs.RESOURCE)))
                 .add(ContentReference.Kind.SOUND, NpcTypes.PET_RULES.requiredSounds().stream(), List.of(DataFile.read(PetRules.RESOURCE)))
                 .all());
         ContentCheck.requireFittingEnchantments(server.registryAccess(), lootTables);
-        ContentCheck.requireFittingEnchantments(server.registryAccess(), ShopRules.RESOURCE, shops.goods());
+        ContentCheck.requireFittingEnchantments(server.registryAccess(), "the shops", shops.goods());
     }
 
-    private static void onServerStopped(ServerStoppedEvent event) {
+    static void everyoneLeaves() {
+        if (engine != null) {
+            List.copyOf(server.getPlayerList().getPlayers())
+                    .forEach(player -> apply(engine.handle(new Event.CrawlerLeft(player.getUUID()))));
+            save.saveEverything();
+        }
+    }
+
+    static void stop() {
         if (timerHud != null) {
             timerHud.clear();
         }
         timerHud = null;
         TemplateFloorAdapter.clear();
         SafeRoomAdapter.clear();
+        AidAdapter.clear();
+        save = null;
         engine = null;
         server = null;
     }
 
     private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (engine != null && event.getEntity() instanceof ServerPlayer player) {
-            SafeRoomAdapter.leaveGoneRoom(server, player);
-            if (Floors.numberOf(player.level()).isPresent()) {
+            boolean roomIsGone = SafeRoomAdapter.leaveGoneRoom(server, player);
+            if (roomIsGone || Floors.numberOf(player.level()).isPresent()) {
                 apply(engine.handle(new Event.CrawlerFoundOnFloor(player.getUUID())));
             }
             apply(engine.handle(new Event.CrawlerJoined(player.getUUID())));
@@ -396,29 +494,22 @@ public final class CrawlAdapter {
             apply(engine.handle(new Event.CrawlerLeft(player.getUUID())));
             PetAdapter.dismiss(server, player.getUUID());
             timerHud.remove(player.getUUID());
+            save.saveEverything();
         }
     }
 
     private static void onServerTick(ServerTickEvent.Post event) {
         if (engine != null) {
+            save.allPlayersSaved();
             apply(engine.tick());
-            TemplateFloorAdapter.tick(server, e -> apply(engine.handle(e)));
+            TemplateFloorAdapter.tick(server, e -> apply(engine.handle(e)), engine::stairwellSign);
             SafeRoomAdapter.tick(server);
             PetAdapter.tick(server, engine::pet);
             BossAdapter.tick(server, e -> apply(engine.handle(e)));
             FloorMapAdapter.tick(server, e -> apply(engine.handle(e)));
-        }
-    }
-
-    private static HostLineSource loadHostLines() {
-        try (InputStream in = CrawlAdapter.class.getResourceAsStream(HOST_LINES_RESOURCE)) {
-            if (in == null) {
-                throw new IllegalStateException("Missing " + HOST_LINES_RESOURCE);
-            }
-            Random random = new Random();
-            return DataFileHostLineSource.load(new InputStreamReader(in, StandardCharsets.UTF_8), random::nextInt);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+            TemplateFloorAdapter.callTrains(server, NightTrain::depart);
+            TemplateFloorAdapter.chill(server);
+            save.tick();
         }
     }
 
@@ -430,7 +521,16 @@ public final class CrawlAdapter {
         }
     }
 
+    private static void react(Effect.HouseReacts house) {
+        ServerPlayer player = server.getPlayerList().getPlayer(house.crawler());
+        if (player != null) {
+            TemplateFloorAdapter.layoutFor(player.level()).flatMap(layout -> layout.cellAt(player.getX(), player.getZ()))
+                    .ifPresent(cell -> Spectators.react(player, cell, house.reaction()));
+        }
+    }
+
     private static void apply(List<Effect> effects) {
+        save.noticed(effects);
         for (Effect effect : effects) {
             if (elimination != null && elimination.applyEffect(effect)) {
                 continue;
@@ -455,9 +555,14 @@ public final class CrawlAdapter {
                 case Effect.StairwellSealed sealed -> StairwellAdapter.sealed(server, sealed);
                 case Effect.Collapse collapse -> StairwellAdapter.collapse(server, collapse);
                 case Effect.ShowWinScreen win -> WinAdapter.showWinScreen(server, win);
+                case Effect.TellOfAWin told -> WinAdapter.tell(server, told);
+                case Effect.EndTheSeason end -> WinAdapter.endTheSeason(server, end);
                 case Effect.GiveLootBox box -> LootBoxAdapter.give(server, box);
                 case Effect.ConsumeLootBox consume -> LootBoxAdapter.consume(server, consume);
-                case Effect.LootBoxOpening opening -> LootBoxAdapter.animate(server, opening);
+                case Effect.LootBoxOpening opening -> LootBoxAdapter.open(server, opening);
+                case Effect.RevealPrize reveal -> LootBoxAdapter.reveal(server, reveal);
+                case Effect.HandOutPrizes rest -> LootBoxAdapter.handOut(server, rest);
+                case Effect.LootBoxBursts bursts -> LootBoxAdapter.burst(server, bursts);
                 case Effect.GrantLoot grant -> LootBoxAdapter.grant(server, grant);
                 case Effect.EnterSafeRoom enter -> SafeRoomAdapter.enter(server, enter);
                 case Effect.HandOverSafeRoomContents handOver -> SafeRoomAdapter.handOver(server, handOver);
@@ -494,9 +599,12 @@ public final class CrawlAdapter {
                 case Effect.ClearSpellbook clear -> SpellAdapter.clear(server, clear);
                 case Effect.ShowCalling show -> CallingAdapter.show(server, show);
                 case Effect.CallingBegins begins -> CallingAdapter.begin(server, begins);
+                case Effect.CallingGrows grows -> CallingAdapter.grow(server, grows);
+                case Effect.PayInBlood pay -> CallingAdapter.payInBlood(server, pay);
                 case Effect.PassiveStrikes strikes -> CallingAdapter.strike(server, strikes);
                 case Effect.ShowAudience show -> AudienceAdapter.show(server, show);
                 case Effect.ClearAudience clear -> AudienceAdapter.clear(server, clear);
+                case Effect.HouseReacts house -> react(house);
                 case Effect.DropSponsorCrate drop -> dropCrate(drop);
                 case Effect.OpenSponsorCrate open -> AudienceAdapter.open(server, open);
                 case Effect.RefuseSponsorCrate refuse -> AudienceAdapter.refuse(server, refuse);

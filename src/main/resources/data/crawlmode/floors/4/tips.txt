@@ -1,0 +1,9 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+always | More Floors than you hoped, fewer than you feared. The next one is always the worst one. That is how they sell tickets.
+always | Rails that glow red are not decoration. Five seconds, dear, and a refuge in the wall every few steps. The train never says sorry.
+always | A train does not care whose side you are on. Neither does it care whose side THEY are on. Think about that near a track.
+always | The Undertrack is blind. Crouch, and you are furniture. Swing something, and you are supper.
+always | Got a penalty fare? Hit the Warden who wrote it, or get out of his sight. Paying is for tourists.
+always | Red lamp up: stand still. It is that easy, and nobody ever manages it.
+always | That door only covers his front. He turns like a cupboard. You do not.

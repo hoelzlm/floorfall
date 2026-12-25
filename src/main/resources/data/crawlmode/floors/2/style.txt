@@ -1,0 +1,23 @@
+# The blocks of the Stairwells and Safe Room Doors on this Floor, see "Style" in docs/adr/0004.
+
+wall | minecraft:stone_bricks minecraft:stone_bricks minecraft:stone_bricks minecraft:cracked_stone_bricks
+base | minecraft:waxed_cut_copper
+floor | minecraft:light_gray_concrete minecraft:gray_concrete minecraft:light_gray_concrete
+ceiling | minecraft:deepslate_tiles
+beam | minecraft:waxed_copper_chain
+pillar | minecraft:waxed_copper_block
+lamp | minecraft:shroomlight
+step | minecraft:polished_andesite_stairs
+runner | minecraft:waxed_cut_copper_stairs
+shaft | minecraft:deepslate_bricks minecraft:deepslate_bricks minecraft:cracked_deepslate_bricks
+frame | minecraft:waxed_cut_copper minecraft:waxed_copper_block
+rail | minecraft:iron_bars
+post | minecraft:waxed_copper_block
+deep | minecraft:shroomlight
+gate | steel | rises | FF9A3D | tunnel
+
+house | minecraft:white_terracotta
+timber | minecraft:stripped_dark_oak_log
+footing | minecraft:bricks
+plant | minecraft:potted_azure_bluet
+lantern | minecraft:lantern

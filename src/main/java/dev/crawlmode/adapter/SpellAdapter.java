@@ -1,6 +1,8 @@
 package dev.crawlmode.adapter;
 
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.arms.Sips;
+import dev.crawlmode.calling.Donations;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.magic.SpellDef;
@@ -9,6 +11,7 @@ import dev.crawlmode.engine.magic.TomeOutcome;
 import dev.crawlmode.magic.Magic;
 import dev.crawlmode.magic.Spells;
 import dev.crawlmode.network.CastSpellPayload;
+import dev.crawlmode.network.ChooseSpellPayload;
 import dev.crawlmode.network.CycleSpellsPayload;
 import dev.crawlmode.network.SpellbookPayload;
 import java.util.Optional;
@@ -32,10 +35,12 @@ final class SpellAdapter {
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(CrawlMode.PROTOCOL_VERSION)
                 .playToClient(SpellbookPayload.TYPE, SpellbookPayload.CODEC)
                 .playToServer(CastSpellPayload.TYPE, CastSpellPayload.CODEC, (payload, context) -> context.enqueueWork(() -> {
-                    if (context.player().isAlive() && !context.player().isSpectator()) {
-                        sink.accept(new Event.SpellCastAsked(context.player().getUUID()));
+                    if (context.player().isAlive() && !context.player().isSpectator() && !Sips.isStatue(context.player())) {
+                        sink.accept(new Event.SpellCastAsked(context.player().getUUID(), Donations.spendable(context.player())));
                     }
                 }))
+                .playToServer(ChooseSpellPayload.TYPE, ChooseSpellPayload.CODEC, (payload, context) -> context.enqueueWork(
+                        () -> sink.accept(new Event.SpellChosen(context.player().getUUID(), payload.spell()))))
                 .playToServer(CycleSpellsPayload.TYPE, CycleSpellsPayload.CODEC, (payload, context) -> context.enqueueWork(
                         () -> sink.accept(new Event.SpellsCycled(context.player().getUUID(), payload.forwards() ? 1 : -1)))));
     }

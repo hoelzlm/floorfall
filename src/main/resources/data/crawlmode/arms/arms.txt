@@ -1,5 +1,6 @@
-# Signature Weapons, explosives, potions and the armour set. Format: docs/adr/0004.
+# Signature Weapons, explosives, potions, armour sets and Trinkets. Format: docs/adr/0004.
 # Seconds, blocks and points of damage (2 points are one heart). power and reach belong to the ability.
+# Where a weapon is found: loot/tables.txt, or a trophy line in a boss file.
 
 weapon bellringer        ability=slam      attack=10 speed=0.9 durability=600 cooldown=8  power=10 reach=5
 weapon second_opinion    ability=lunge     attack=6  speed=2.0 durability=450 cooldown=5  power=9  reach=6
@@ -9,7 +10,45 @@ weapon party_line        ability=chain     attack=3  speed=1.6 durability=350 co
 weapon cold_shoulder     ability=frost     attack=3  speed=1.6 durability=350 cooldown=7  power=6  reach=7 seconds=5
 weapon long_goodbye      ability=hook      attack=4  speed=1.4 durability=350 cooldown=5  power=6  reach=20
 weapon return_to_sender  ability=boomerang attack=5  speed=1.6 durability=400 cooldown=3  power=8  reach=14
+weapon compound_interest ability=ricochet  attack=5  speed=1.6 durability=450 cooldown=4  power=7  reach=32 bounces=4 gain=3
 weapon small_change      ability=scatter   attack=2  speed=2.4 durability=300 cooldown=2  power=4  reach=12 pieces=6
+
+# Held: they work as long as the use key is down, seconds is the longest.
+weapon personal_space    ability=brace     attack=7  speed=1.1 durability=600 cooldown=6  power=7  reach=5.5 seconds=4 length=4.5
+weapon talk_to_the_hand  ability=parry     attack=5  speed=1.6 durability=500 cooldown=4  power=6  seconds=0.6 returns=2 most=24 stun=2
+weapon door_policy       ability=evict     attack=6  speed=1.0 durability=700 cooldown=6  power=5  reach=4 crash=10
+weapon limelight         ability=beam      attack=3  speed=1.6 durability=400 cooldown=8  power=2  reach=20 seconds=4 rise=0.4
+weapon ups_and_downs     ability=yoyo      attack=3  speed=1.8 durability=400 cooldown=5  power=5  reach=9 seconds=4
+
+# Done in one stroke.
+weapon dead_lift         ability=bowl      attack=11 speed=0.8 durability=700 cooldown=6  power=6  reach=4 pins=12
+weapon final_verdict     ability=verdict   attack=10 speed=0.9 durability=600 cooldown=10 power=9  reach=5 below=30
+weapon cutting_remark    ability=hush      attack=4  speed=1.8 durability=450 cooldown=4  power=6  reach=8 seconds=5
+weapon rain_check        ability=updraft   attack=5  speed=1.6 durability=400 cooldown=8  power=4  reach=4 seconds=4
+weapon trading_places    ability=swap      attack=5  speed=2.0 durability=400 cooldown=5  power=7  reach=18
+weapon loose_cannon      ability=recoil    attack=6  speed=1.0 durability=400 cooldown=6  power=16 reach=8 kick=1.1
+weapon grassroots_movement ability=rally   attack=8  speed=1.2 durability=600 cooldown=7  power=9  reach=6 grows=4 seconds=2.5
+weapon right_of_way      ability=dispatch  attack=8  speed=1.1 durability=600 cooldown=9  power=15 reach=18
+weapon sinking_feeling   ability=engulf    attack=8  speed=1.1 durability=600 cooldown=8  power=6  reach=14 width=5 seconds=3
+weapon power_chord       ability=chord     attack=8  speed=1.1 durability=600 cooldown=4  power=12 reach=6 beat=0.8 slack=0.25
+
+weapon prime_cut         ability=mince     attack=10 speed=0.9 durability=650 cooldown=7  power=9  reach=7.5 last=18
+weapon special_delivery  ability=drop_off  attack=6  speed=1.4 durability=500 cooldown=9  power=15 reach=16 radius=2.6 stun=3
+weapon snowball_effect   ability=roll_up   attack=7  speed=1.4 durability=550 cooldown=8  power=6  reach=16 grows=1.1
+
+# What they do lasts for a while or waits for something.
+weapon last_dance        ability=dance     attack=8  speed=1.7 durability=700 cooldown=9  power=6  reach=4 seconds=3 rise=1
+weapon slow_burn         ability=trail     attack=8  speed=1.4 durability=700 cooldown=7  power=20 reach=20 radius=3.5
+weapon showstopper       ability=medley    attack=12 speed=0.9 durability=900 cooldown=9  power=12 reach=9 near=4 last=16
+weapon cause             ability=mark      attack=5  speed=2.2 durability=450 cooldown=6  power=2  reach=10 seconds=8
+weapon effect            ability=settle    attack=5  speed=2.2 durability=450 cooldown=6  power=4  reach=16 marked=14
+weapon understudy        ability=perform   attack=7  speed=1.6 durability=600 cooldown=5  power=7  reach=5 heal=6
+weapon stage_left        ability=vanish    attack=5  speed=2.6 durability=450 cooldown=14 power=18 seconds=4
+weapon red_tape          ability=bind      attack=5  speed=1.6 durability=450 cooldown=12 reach=10 seconds=10 share=50 most=5
+weapon glass_ceiling     ability=jar       attack=6  speed=1.2 durability=500 cooldown=9  power=12 reach=12 seconds=3 shards=3.5
+weapon cut_to_the_chase  ability=replay    attack=7  speed=1.6 durability=500 cooldown=14 reach=24 seconds=6 share=60
+weapon curb_appeal       ability=front     attack=9  speed=1.0 durability=600 cooldown=9  power=11 reach=5 seconds=1.5
+weapon borrowed_time     ability=postpone  attack=8  speed=1.1 durability=600 cooldown=45 seconds=6 share=50 forgives=3
 
 explosive short_fuse        effect=blast   power=18 radius=4.5 self=0.5 fuse=2
 explosive firewater_jug     effect=burn    power=4  radius=3.5 self=0.5 seconds=6
@@ -17,8 +56,46 @@ explosive chimney_bomb      effect=smoke   power=3  radius=5   self=0.5 seconds=
 explosive doorstep_surprise effect=mine    power=22 radius=3.5 self=0.5 trigger=2 arm=1.5 seconds=90
 explosive group_hug         effect=implode power=12 radius=7   self=0.5 fuse=1.5
 
-potions cooldown=45
-potion red_rescue  restores=health percent=50
-potion blue_refill restores=mana   percent=50
+# self=0: it never hurts who throws it. share and boss are how much weaker they hit, in percent.
+explosive plus_one          effect=cling   power=16 radius=4   self=0.5 fuse=2.5
+explosive rolling_stock     effect=roll    power=14 radius=3.5 self=0.5 speed=0.5 seconds=3 ram=6
+explosive extended_family   effect=cluster power=7  radius=2.5 self=0.5 fuse=1.2 pieces=6
+explosive on_my_cue         effect=cue     power=20 radius=4   self=0.5 seconds=90 most=3
+explosive flash_photography effect=flash   power=2  radius=10  self=0.5 fuse=1.2 seconds=3.5
+explosive group_therapy     effect=heal    power=8  radius=4.5 self=0   each=2 most=10
+explosive prop_department   effect=disarm  power=3  radius=5   self=0.5 seconds=7 share=60 boss=20
+explosive tip_jar           effect=tips    power=15 radius=4.5 self=0.5 fuse=1.8 times=3
+explosive gas_leak          effect=gas     power=28 radius=4.5 self=0.5 seconds=14
+explosive eager_intern      effect=runner  power=15 radius=3.5 self=0.5 speed=0.3 reach=16 seconds=8
 
-armour stunt_double helmet=3 chestplate=7 leggings=5 boots=3 durability=28 self_blast=0.25 rescue_cooldown=300
+potions cooldown=45
+potion red_rescue       gives=health  percent=50
+potion blue_refill      gives=mana    percent=50
+# What lasts has to end before the cooldown does. each, most, faster, softer, swings, steps are percent.
+potion liquid_courage   gives=courage seconds=20 each=8 most=40 reach=6
+potion short_drink      gives=shrink  seconds=20 size=50 faster=25
+potion spicy_regret     gives=breath  seconds=15 power=3 reach=5 every=0.5
+potion stone_cold_sober gives=statue  seconds=6  softer=80
+potion triple_espresso  gives=rush    seconds=15 swings=40 steps=30 crash=6
+potion wallflower       gives=climb   seconds=20 speed=0.17
+
+# What a set gives works with all four pieces on. below, softer and share are percent.
+armour stunt_double  helmet=3 chestplate=7 leggings=5 boots=3 durability=28 gives=rescue self_blast=0.25 cooldown=300
+armour marching_band helmet=2 chestplate=6 leggings=5 boots=2 durability=24 gives=drums  blocks=16 power=9 reach=4
+armour couch_potato  helmet=3 chestplate=8 leggings=6 boots=3 durability=30 gives=couch  seconds=1.5 softer=35
+armour double_act    helmet=2 chestplate=6 leggings=4 boots=2 durability=26 gives=duet   mana=2 every=1 share=50 most=12
+armour deep_end      helmet=3 chestplate=8 leggings=6 boots=3 durability=32 gives=dive   below=30 power=6 reach=5 cooldown=60
+
+# Trinkets: exactly one is worn, in a slot of its own (ADR 0020). softer, share, each and most of a record are percent.
+trinket catchers_mitt        gives=mitt      every=8
+trinket magnetic_personality gives=magnet    reach=10 speed=0.45
+trinket rear_view_mirror     gives=mirror    softer=50 reach=12
+trinket squeaky_toy          gives=squeak    reach=14 every=12
+trinket extended_warranty    gives=warranty  every=10
+trinket overtime_card        gives=overtime  seconds=2
+trinket insurance_policy     gives=insurance share=33 coins=2
+trinket treat_pouch          gives=pouch     power=6 every=6 reach=16
+trinket banana_stand         gives=peels     every=1.5 seconds=10 most=5 slip=2
+trinket crazy_straw          gives=straw     times=3 reach=8
+trinket perfect_record       gives=record    each=5 most=40
+trinket pogo_spring          gives=spring    power=7 most=14 lift=0.85 every=1

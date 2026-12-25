@@ -2,7 +2,10 @@ package dev.crawlmode.creature;
 
 import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.AppliedEffect;
+import dev.crawlmode.magic.Hexes;
 import java.util.List;
+import java.util.Optional;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,7 +14,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -23,6 +28,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 final class AbilityStrikes {
+    private static final int DAZED = 9;
+
     private AbilityStrikes() {}
 
     static boolean hurt(ServerLevel level, LivingEntity attacker, LivingEntity victim, DamageSource source, Ability ability, double damage) {
@@ -55,9 +62,18 @@ final class AbilityStrikes {
                 ClipContext.Fluid.NONE, owner)).getLocation();
     }
 
+    static Optional<Holder.Reference<MobEffect>> effect(AppliedEffect effect) {
+        return BuiltInRegistries.MOB_EFFECT.get(Identifier.parse(effect.effect()));
+    }
+
+    static void daze(LivingEntity who, int ticks) {
+        who.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, DAZED));
+        who.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, DAZED));
+    }
+
     static void applyEffects(LivingEntity from, LivingEntity to, Ability ability) {
         for (AppliedEffect effect : ability.effects()) {
-            BuiltInRegistries.MOB_EFFECT.get(Identifier.parse(effect.effect())).ifPresent(holder ->
+            effect(effect).ifPresent(holder ->
                     to.addEffect(new MobEffectInstance(holder, effect.ticks(), effect.level() - 1), from));
         }
     }
@@ -82,7 +98,8 @@ final class AbilityStrikes {
 
     static List<LivingEntity> foesIn(ServerLevel level, LivingEntity owner, AABB box) {
         return level.getEntitiesOfClass(LivingEntity.class, box,
-                foe -> foe != owner && foe.isAlive() && !foe.isSpectator() && !Allegiance.sameFaction(owner, foe));
+                foe -> foe != owner && foe.isAlive() && !foe.isSpectator() && !Allegiance.sameFaction(owner, foe)
+                        && Hexes.mayHarm(owner, foe));
     }
 
     static void particles(ServerLevel level, Ability ability, Vec3 at, int count, double spread, double speed) {

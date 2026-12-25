@@ -1,0 +1,23 @@
+{
+  "entity.crawlmode.finale_duellist": "Masked Duellist",
+  "entity.crawlmode.finale_waltzing_pair": "Waltzing Pair",
+  "entity.crawlmode.finale_mask_maker": "Mask Maker",
+  "entity.crawlmode.finale_faceless_duke": "The Duke of Nobody",
+  "entity.crawlmode.finale_footlight_imp": "Footlight Imp",
+  "entity.crawlmode.finale_burning_glass": "Burning Glass",
+  "entity.crawlmode.finale_prompter": "Burnt-out Prompter",
+  "entity.crawlmode.finale_madame_flashpoint": "Madame Flashpoint",
+  "entity.crawlmode.finale_comeback_kid": "Comeback Kid",
+  "entity.crawlmode.finale_old_rival": "Old Rival",
+  "entity.crawlmode.finale_corner_coach": "Corner Coach",
+  "entity.crawlmode.finale_undisputed": "The Undisputed",
+  "message.crawlmode.finale.pin": "It is down! Stand on it before the count is over!",
+  "message.crawlmode.finale.candle": "You hold a lit candle! Hit a monster to pass it on",
+  "message.crawlmode.finale.candle_passed": "The candle is theirs now",
+  "message.crawlmode.finale.chairs": "Musical chairs! When the music stops, find a chair",
+  "message.crawlmode.finale.chairs_last": "Last round! One of the chairs is HIS",
+  "message.crawlmode.finale.chairs_sit": "The music stopped. SIT DOWN!",
+  "message.crawlmode.finale.chairs_taken": "You are in his chair, and he has none!",
+  "message.crawlmode.finale.fuses": "Stamp out the sparks before they reach the kegs!",
+  "message.crawlmode.finale.medley": "Watch the medley, then dance it: out, in, jump!"
+}

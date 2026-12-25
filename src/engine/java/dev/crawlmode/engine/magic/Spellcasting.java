@@ -4,8 +4,11 @@ import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.progression.Bonus;
+import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.Progression;
+import dev.crawlmode.engine.save.Saved;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -14,11 +17,23 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public final class Spellcasting {
+public final class Spellcasting implements Saved<Spellcasting.Snapshot> {
     private static final String LEARNED_TOPIC = "spell.learned";
     private static final String RANK_UP_TOPIC = "spell.rank-up";
     private static final String SPELL_PLACEHOLDER = "{spell}";
     private static final String RANK_PLACEHOLDER = "{rank}";
+
+    private record SavedPractice(String spell, int rank, int experience, int casts, long readyAt) {}
+
+    private record SavedStudies(List<SavedPractice> known, int selected) {}
+
+    public record Snapshot(Map<UUID, SavedStudies> byCrawler) {
+        public static final Snapshot NONE = new Snapshot(Map.of());
+
+        public Snapshot {
+            byCrawler = Map.copyOf(byCrawler);
+        }
+    }
 
     private static final class Practice {
         private final SpellDef spell;
@@ -32,7 +47,7 @@ public final class Spellcasting {
         }
     }
 
-    private record Pending(Practice practice, int cost) {}
+    private record Pending(Practice practice, int mana, double health, double seconds) {}
 
     private static final class Studies {
         private final List<Practice> known = new ArrayList<>();
@@ -115,7 +130,15 @@ public final class Spellcasting {
         studies.changed = true;
     }
 
-    public List<Effect> cast(UUID crawler, boolean inSafeRoom, long now) {
+    public void choose(UUID crawler, String spell) {
+        Studies studies = byCrawler.get(crawler);
+        if (studies != null && studies.of(spell) != null) {
+            studies.selected = studies.known.indexOf(studies.of(spell));
+            studies.changed = true;
+        }
+    }
+
+    public List<Effect> cast(UUID crawler, Circumstances around, long now) {
         Studies studies = byCrawler.get(crawler);
         if (studies == null) {
             return List.of();
@@ -123,22 +146,30 @@ public final class Spellcasting {
         if (studies.known.isEmpty()) {
             return refused(crawler, Refusal.NO_SPELL);
         }
-        if (inSafeRoom) {
+        if (around.inSafeRoom()) {
             return refused(crawler, Refusal.SAFE_ROOM);
+        }
+        if (around.inATruce()) {
+            return refused(crawler, Refusal.TRUCE);
         }
         Practice practice = studies.known.get(studies.selected);
         if (now < practice.readyAt) {
             return refused(crawler, Refusal.COOLING_DOWN);
         }
         int cost = practice.spell.cost(practice.rank);
-        if (!progression.spendMana(crawler, cost)) {
+        int mana = Math.min(cost, manaOf(crawler));
+        boolean donates = mana < cost;
+        if (donates && (practice.spell.shape().givesHealthBack() || !around.donation().covers(cost - mana))
+                || !progression.spendMana(crawler, mana)) {
             return refused(crawler, Refusal.NOT_ENOUGH_MANA);
         }
         practice.readyAt = now + practice.spell.cooldownTicks(practice.rank);
-        studies.pending = new Pending(practice, cost);
+        studies.pending = new Pending(practice, mana, around.donation().priceOf(cost - mana), around.donation().seconds());
         studies.changed = true;
+        double applause = practice.spell.shape().isForTheCrowd() ? SpellEffects.applause(around.viewers()) : 1;
+        double blood = donates ? 1 + around.donation().stronger() : 1;
         return List.of(new Effect.CastSpell(crawler, practice.spell.id(),
-                practice.spell.strength(practice.rank, progression.bonus(crawler, Bonus.SPELL_POWER))));
+                practice.spell.strength(practice.rank, (1 + progression.bonus(crawler, Bonus.SPELL_POWER)) * applause * blood - 1)));
     }
 
     public List<Effect> resolve(UUID crawler, String spell, boolean tookHold) {
@@ -150,18 +181,27 @@ public final class Spellcasting {
         studies.pending = null;
         if (tookHold) {
             cast.practice().casts++;
-            return practise(crawler, studies, cast.practice(), 1);
+            List<Effect> effects = new ArrayList<>(practise(crawler, studies, cast.practice(), 1));
+            if (cast.health() > 0) {
+                effects.add(new Effect.PayInBlood(crawler, cast.health(), cast.seconds()));
+            }
+            return effects;
         }
-        progression.restoreMana(crawler, cast.cost());
+        progression.restoreMana(crawler, cast.mana());
         cast.practice().readyAt = 0;
         studies.changed = true;
         return refused(crawler, Refusal.NOTHING_TO_DO);
     }
 
-    public void readyAll(UUID crawler) {
+    private int manaOf(UUID crawler) {
+        return progression.sheet(crawler).map(CharacterSheet::mana).orElse(0);
+    }
+
+    public void hasten(UUID crawler, double share, long now) {
         Studies studies = byCrawler.get(crawler);
         if (studies != null) {
-            studies.known.forEach(practice -> practice.readyAt = 0);
+            studies.known.stream().filter(practice -> practice.readyAt > now)
+                    .forEach(practice -> practice.readyAt -= Math.round(share * (practice.readyAt - now)));
             studies.changed = true;
         }
     }
@@ -218,5 +258,32 @@ public final class Spellcasting {
                 practice.experience, rules.castsToLeave(practice.rank), practice.spell.cost(practice.rank),
                 practice.spell.cooldownTicks(practice.rank), (int) Math.max(0, practice.readyAt - now))).toList(),
                 studies.selected);
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        Map<UUID, SavedStudies> all = new HashMap<>();
+        byCrawler.forEach((crawler, studies) -> all.put(crawler, new SavedStudies(studies.known.stream().map(practice ->
+                new SavedPractice(practice.spell.id(), practice.rank, practice.experience, practice.casts, practice.readyAt)).toList(),
+                studies.selected)));
+        return new Snapshot(all);
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        byCrawler.clear();
+        snapshot.byCrawler().forEach((crawler, saved) -> {
+            Studies studies = new Studies();
+            saved.known().forEach(known -> {
+                Practice practice = new Practice(rules.find(known.spell()).orElseThrow());
+                practice.rank = known.rank();
+                practice.experience = known.experience();
+                practice.casts = known.casts();
+                practice.readyAt = known.readyAt();
+                studies.known.add(practice);
+            });
+            studies.selected = saved.selected();
+            byCrawler.put(crawler, studies);
+        });
     }
 }

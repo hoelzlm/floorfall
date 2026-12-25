@@ -1,0 +1,54 @@
+# The Factions of The Night Line. See "How to fill a Floor" in docs/adr/0004.
+
+ability night_penalty_fare rail_penalty cooldown=70 windup=20 active=70 range=0-14 damage=14 particle=minecraft:wax_on sound=minecraft:entity.villager.work_cartographer
+ability night_red_signal rail_halt cooldown=90 windup=26 active=34 range=0-12 damage=15 particle=minecraft:small_flame sound=minecraft:block.bell.use
+ability night_last_call rail_regroup cooldown=140 windup=22 active=26 range=0-18 radius=16 count=3 particle=minecraft:soul sound=minecraft:item.goat_horn.sound.2
+ability night_first_aid heal cooldown=140 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:entity.evoker.cast_spell
+ability night_ticket_volley shoot cooldown=70 windup=16 range=3-18 damage=8 speed=0.85 look=ticket particle=minecraft:crit sound=minecraft:item.book.page_turn
+
+ability night_undermine rail_burrow cooldown=70 windup=16 active=48 range=0-14 damage=13 radius=1.5 particle=minecraft:dust_plume sound=minecraft:block.rooted_dirt.break
+ability night_sinkhole rail_sinkhole cooldown=120 windup=22 range=2-12 damage=7 radius=3.2 look=night_sinkhole lasts=110 particle=minecraft:dust_plume sound=minecraft:block.gravel.break
+ability night_ping shoot cooldown=80 windup=16 range=2-20 damage=8 speed=0.75 effect=minecraft:glowing:1:120 look=echo particle=minecraft:glow sound=minecraft:entity.warden.sonic_charge
+ability night_lullaby heal cooldown=150 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:block.amethyst_block.chime
+
+ability night_jaw_traps rail_trap cooldown=80 windup=16 range=2-12 damage=10 radius=0.9 count=3 lasts=200 effect=minecraft:slowness:7:30 look=night_trap particle=minecraft:crit sound=minecraft:block.chain.place
+ability night_bulkhead rail_guard cooldown=80 windup=14 active=64 range=0-12 damage=16 radius=1.8 speed=0.13 particle=minecraft:crit sound=minecraft:block.iron_door.open
+ability night_plug_in brood cooldown=120 windup=22 into=night_fuse_box uses=2 count=1 particle=minecraft:electric_spark sound=minecraft:block.piston.extend
+ability night_live_wire rail_wire cooldown=80 windup=22 active=60 range=0-14 damage=10 radius=9 particle=minecraft:electric_spark sound=minecraft:block.beacon.activate
+ability night_patch_up heal cooldown=150 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:block.anvil.use
+ability night_box_spark shoot cooldown=80 windup=18 range=1-14 damage=8 speed=0.9 look=spark particle=minecraft:electric_spark sound=minecraft:entity.firework_rocket.twinkle
+offshoot night_fuse_box entity=crawlmode:night_fuse_box name="Fuse Box" health=24 damage=1 ability=night_box_spark
+
+faction night_shift floor=4 name="The Last Shift"
+mob night_shift grunt entity=crawlmode:night_fare_warden name="Fare Warden" health=42 damage=6 weight=62 ability=night_penalty_fare
+mob night_shift elite entity=crawlmode:night_signal_guard name="Signal Guard" health=108 damage=13 weight=26 ability=night_red_signal
+mob night_shift shaman entity=crawlmode:night_announcer name="Platform Announcer" health=65 damage=5 weight=12 ability=night_last_call ability=night_first_aid ability=night_ticket_volley
+
+faction night_burrowers floor=4 name="The Undertrack"
+mob night_burrowers grunt entity=crawlmode:night_ballast_mole name="Ballast Mole" health=44 damage=7 weight=62 ability=night_undermine
+mob night_burrowers elite entity=crawlmode:night_sleeper_crusher name="Sleeper Crusher" health=112 damage=13 weight=26 ability=night_sinkhole
+mob night_burrowers shaman entity=crawlmode:night_echo_matron name="Echo Matron" health=66 damage=5 weight=12 ability=night_lullaby ability=night_ping
+
+faction night_couplers floor=4 name="The Rear Carriage"
+mob night_couplers grunt entity=crawlmode:night_rail_rat name="Rail Rat" health=41 damage=7 weight=62 ability=night_jaw_traps
+mob night_couplers elite entity=crawlmode:night_door_keeper name="Door Keeper" health=106 damage=13 weight=26 ability=night_bulkhead
+mob night_couplers shaman entity=crawlmode:night_fuse_fitter name="Fuse Fitter" health=64 damage=5 weight=12 ability=night_plug_in ability=night_live_wire ability=night_patch_up
+
+# What the Bosses do (bosses.txt says in which phase), and the helpers they call.
+ability night_express rail_express cooldown=170 windup=30 active=135 damage=34 count=6 stun=80 particle=minecraft:cloud sound=minecraft:item.goat_horn.sound.6
+ability night_paddle_sweep slam cooldown=80 windup=22 range=0-5 damage=16 radius=4.5 particle=minecraft:sweep_attack sound=minecraft:entity.player.attack.sweep
+ability night_ticket_storm scatter cooldown=70 windup=22 active=6 range=0-14 damage=6 speed=1.0 look=ticket particle=minecraft:crit sound=minecraft:item.book.page_turn
+ability night_final_notice rail_penalty cooldown=150 windup=24 active=80 range=0-20 damage=18 particle=minecraft:wax_on sound=minecraft:entity.villager.work_cartographer
+offshoot night_trainee entity=crawlmode:night_fare_warden name="Eternal Trainee" health=30 damage=6 ability=night_penalty_fare
+
+ability night_breach rail_breach cooldown=160 windup=26 active=132 damage=34 radius=3.2 count=3 stun=80 particle=minecraft:dust_plume sound=minecraft:entity.ravager.roar
+ability night_gravel_spit lob cooldown=80 windup=22 range=4-18 damage=15 radius=3 speed=0.65 look=boulder particle=minecraft:dust_plume sound=minecraft:entity.hoglin.angry
+ability night_quake ripple cooldown=100 windup=24 active=32 range=0-10 damage=16 radius=11 particle=minecraft:dust_plume sound=minecraft:entity.iron_golem.damage
+ability night_deep_sink rail_sinkhole cooldown=150 windup=26 range=0-14 damage=9 radius=4.2 look=night_sinkhole lasts=130 particle=minecraft:dust_plume sound=minecraft:block.gravel.break
+offshoot night_grandchild entity=crawlmode:night_ballast_mole name="Favourite Grandchild" health=30 damage=6 ability=night_undermine
+
+ability night_turntable rail_turntable cooldown=170 windup=34 active=130 range=0-9 damage=30 radius=0.8 speed=2.4 particle=minecraft:crit sound=minecraft:block.piston.extend
+ability night_coupling_throw volley cooldown=70 windup=20 range=4-18 damage=13 speed=0.9 count=3 look=coupling particle=minecraft:crit sound=minecraft:block.chain.break
+ability night_full_steam charge cooldown=100 windup=24 active=16 range=4-15 damage=22 speed=0.8 particle=minecraft:cloud sound=minecraft:entity.goat.prepare_ram
+ability night_scrap_field rail_trap cooldown=120 windup=22 range=0-14 damage=14 radius=0.9 count=5 lasts=220 effect=minecraft:slowness:7:30 look=night_trap particle=minecraft:crit sound=minecraft:block.chain.place
+offshoot night_stowaway entity=crawlmode:night_rail_rat name="Loyal Stowaway" health=29 damage=6 ability=night_jaw_traps

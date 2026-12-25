@@ -1,0 +1,17 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+stock madam_pica item=crawlmode:red_rescue count=3 price=148 left=4
+stock madam_pica item=crawlmode:blue_refill count=3 price=122 left=3
+stock madam_pica item=crawlmode:hostile_takeover_tome price=760 left=1
+stock madam_pica item=minecraft:golden_apple count=3 price=200 left=2
+stock madam_pica aid=revealing_lantern price=430 left=1
+stock madam_pica item=minecraft:netherite_leggings price=1050 left=1 enchant=minecraft:protection:4
+stock madam_pica item=crawlmode:return_to_sender price=1200 left=1
+
+# The staff canteen. Everything here was frozen once, and most of it still is.
+stock uncle_gullet item=minecraft:cooked_beef count=12 price=54 left=4
+stock uncle_gullet item=minecraft:spectral_arrow count=32 price=92 left=4
+stock uncle_gullet item=crawlmode:firewater_jug count=4 price=170 left=3
+stock uncle_gullet aid=seekers_draught price=520 left=1
+stock uncle_gullet item=crawlmode:treat_pouch price=880 left=1
+stock uncle_gullet item=crawlmode:deep_end_chestplate price=1150 left=1

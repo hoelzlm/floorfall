@@ -1,0 +1,23 @@
+{
+  "entity.crawlmode.backlot_stair_tumbler": "Stair Tumbler",
+  "entity.crawlmode.backlot_wire_walker": "Wire Walker",
+  "entity.crawlmode.backlot_stunt_coordinator": "Stunt Coordinator",
+  "entity.crawlmode.backlot_cardboard_cactus": "Cardboard Cactus",
+  "entity.crawlmode.backlot_player_piano": "Player Piano",
+  "entity.crawlmode.backlot_walking_wardrobe": "Walking Wardrobe",
+  "entity.crawlmode.backlot_best_boy": "Best Boy",
+  "entity.crawlmode.backlot_camera_dolly": "Camera Dolly",
+  "entity.crawlmode.backlot_continuity_keeper": "Continuity Keeper",
+  "entity.crawlmode.backlot_breakneck_bruno": "Breakneck Bruno",
+  "entity.crawlmode.backlot_old_zipperback": "Old Zipperback",
+  "entity.crawlmode.backlot_auteur": "The Auteur",
+  "entity.crawlmode.backlot_stand_in": "Stand-in",
+  "crawlmode.floor_8.notice.set_change": "SET CHANGE in %s: step off the chalk",
+  "crawlmode.floor_8.notice.flash": "Look away!",
+  "crawlmode.floor_8.notice.continuity": "Back to your mark: %s",
+  "crawlmode.floor_8.notice.continuity_kept": "Continuity: perfect",
+  "crawlmode.floor_8.notice.continuity_broken": "Continuity error!",
+  "crawlmode.floor_8.notice.stand_in": "The stand-in mirrors your steps. Walk it into the monster!",
+  "crawlmode.floor_8.notice.shot_shown": "Shot %s",
+  "crawlmode.floor_8.notice.shot_taken": "Shot %s, take one!"
+}

@@ -2,6 +2,8 @@ package dev.crawlmode.engine;
 
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
+import dev.crawlmode.engine.floorgen.FloorFile;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -9,17 +11,25 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
+import java.util.stream.Stream;
 
 public final class LootTables {
+    private static final String RESOURCE = "/data/crawlmode/loot/tables.txt";
     public static final Set<String> STAIRWELL_AIDS =
             Set.of("seekers_draught", "echo_chime", "revealing_lantern", "fragment_map");
 
-    private record Entry(LootItem item, int weight) {}
+    private record Entry(LootItem item, int weight, int fromFloor) {}
 
     private static final class Table {
         int rolls;
+        int fromFloor = 1;
         final List<Entry> entries = new ArrayList<>();
+
+        List<Entry> on(int floor) {
+            return entries.stream().filter(entry -> entry.fromFloor() <= floor).toList();
+        }
     }
 
     private final Map<LootTier, Table> tables;
@@ -28,13 +38,26 @@ public final class LootTables {
         this.tables = tables;
     }
 
+    public static List<DataFile> files() {
+        return Stream.concat(Stream.of(DataFile.read(RESOURCE)), FloorFile.LOOT.ofEveryFloor().stream()).toList();
+    }
+
+    public static LootTables shipped() {
+        return load(DataFile.read(RESOURCE), FloorFile.LOOT::of);
+    }
+
     public static LootTables load(Reader reader) {
+        return load(DataFile.of("tables.txt", reader), spec -> new DataFile(FloorFile.LOOT.name(), ""));
+    }
+
+    static LootTables load(DataFile common, Function<FloorSpec, DataFile> ofFloor) {
         Map<LootTier, Table> tables = new EnumMap<>(LootTier.class);
         for (LootTier tier : LootTier.values()) {
             tables.put(tier, new Table());
         }
-        DataFile.of("tables.txt", reader).forEachLine(line -> parseLine(line, tables));
+        common.forEachLine(line -> parseLine(line, 1, tables));
         int previous = 0;
+        int earliest = 1;
         for (LootTier tier : LootTier.values()) {
             Table table = tables.get(tier);
             if (table.rolls < 1) {
@@ -47,11 +70,18 @@ public final class LootTables {
                 throw new DataFormatException(tier.key() + ": rolls must not drop below the tier before it");
             }
             previous = table.rolls;
+            if (table.fromFloor < earliest) {
+                throw new DataFormatException(tier.key() + ": must not come on an earlier Floor than the tier before it");
+            }
+            earliest = table.fromFloor;
+        }
+        for (FloorSpec spec : FloorSpec.ALL) {
+            ofFloor.apply(spec).forEachLine(line -> parseLine(line, spec.floor(), tables));
         }
         return new LootTables(tables);
     }
 
-    private static void parseLine(String line, Map<LootTier, Table> tables) {
+    private static void parseLine(String line, int floor, Map<LootTier, Table> tables) {
         String[] parts = line.split("\\s+");
         LootTier tier = null;
         for (LootTier t : LootTier.values()) {
@@ -67,7 +97,17 @@ public final class LootTables {
         }
         Table table = tables.get(tier);
         if (parts[1].equals("rolls")) {
+            if (floor > 1) {
+                throw new DataFormatException("a Floor adds entries, it does not change 'rolls'");
+            }
             table.rolls = positive(parts[2], "rolls");
+            return;
+        }
+        if (parts[1].equals("from-floor")) {
+            if (floor > 1) {
+                throw new DataFormatException("a Floor adds entries, it does not change 'from-floor'");
+            }
+            table.fromFloor = positive(parts[2], "from-floor");
             return;
         }
         LootItem.Kind kind = switch (parts[1]) {
@@ -104,7 +144,7 @@ public final class LootTables {
         if (weight < 1) {
             throw new DataFormatException("missing 'weight'");
         }
-        table.entries.add(new Entry(new LootItem(kind, id, count, Map.copyOf(enchants)), weight));
+        table.entries.add(new Entry(new LootItem(kind, id, count, Map.copyOf(enchants)), weight, floor));
     }
 
     private static int positive(String text, String what) {
@@ -122,17 +162,32 @@ public final class LootTables {
         return tables.get(tier).rolls;
     }
 
+    public int fromFloor(LootTier tier) {
+        return tables.get(tier).fromFloor;
+    }
+
+    LootTier mostOn(int floor, LootTier wanted) {
+        LootTier most = LootTier.COPPER;
+        for (LootTier tier : LootTier.values()) {
+            if (tier.compareTo(wanted) <= 0 && fromFloor(tier) <= floor) {
+                most = tier;
+            }
+        }
+        return most;
+    }
+
     public List<LootItem> entries(LootTier tier) {
         return tables.get(tier).entries.stream().map(Entry::item).toList();
     }
 
-    public List<LootItem> open(LootTier tier, IntUnaryOperator pick) {
+    public List<LootItem> open(LootTier tier, int floor, IntUnaryOperator pick) {
         Table table = tables.get(tier);
-        int total = table.entries.stream().mapToInt(Entry::weight).sum();
+        List<Entry> entries = table.on(floor);
+        int total = entries.stream().mapToInt(Entry::weight).sum();
         List<LootItem> result = new ArrayList<>();
         for (int roll = 0; roll < table.rolls; roll++) {
             int at = pick.applyAsInt(total);
-            for (Entry entry : table.entries) {
+            for (Entry entry : entries) {
                 if (at < entry.weight()) {
                     result.add(entry.item());
                     break;

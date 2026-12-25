@@ -68,13 +68,4 @@ class AimTest {
         assertEquals(3, reap.healed(2), 1e-9);
         assertEquals(7.5, reap.healed(9), 1e-9);
     }
-
-    @Test
-    void aPotionRestoresItsShareWithoutOverfilling() {
-        Draught half = new Draught("red", Draught.Restores.HEALTH, 50);
-
-        assertEquals(10, half.amount(4, 20), 1e-9);
-        assertEquals(5, half.amount(15, 20), 1e-9);
-        assertEquals(0, half.amount(20, 20), 1e-9);
-    }
 }

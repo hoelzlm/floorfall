@@ -6,6 +6,7 @@ import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.Gate;
 import dev.crawlmode.engine.floorgen.Stairwell;
+import dev.crawlmode.engine.save.Saved;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -14,7 +15,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-public final class BossEncounter {
+public final class BossEncounter implements Saved<BossEncounter.Snapshot> {
+    public record Snapshot(Set<String> dead) {
+        public Snapshot {
+            dead = Set.copyOf(dead);
+        }
+    }
+
     private final FloorLayout layout;
     private final FactionAreas areas;
     private final BossPlan plan;
@@ -43,9 +50,11 @@ public final class BossEncounter {
             }
         }
         placement.get().reveals().ifPresent(revealed::add);
+        BossDef boss = placement.get().def();
         return Optional.of(new BossKill(List.copyOf(opened), placement.get().reveals(),
-                killer.map(crawler ->
-                new Event.LootBoxGranted(crawler, placement.get().def().tier(), LootSource.BOSS_KILL))));
+                killer.map(crawler -> new Event.LootBoxGranted(crawler, boss.tier(), LootSource.BOSS_KILL)),
+                killer.filter(crawler -> !boss.trophies().isEmpty())
+                        .map(crawler -> new Event.TrophyWon(crawler, boss.tier(), boss.trophies()))));
     }
 
     public boolean isGateClosed(Gate gate) {
@@ -62,5 +71,20 @@ public final class BossEncounter {
 
     public Set<Integer> reachableAreas() {
         return Reachability.areas(layout, areas, dead);
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        return new Snapshot(dead);
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        dead.clear();
+        revealed.clear();
+        for (String factionId : snapshot.dead()) {
+            dead.add(factionId);
+            plan.of(factionId).orElseThrow().reveals().ifPresent(revealed::add);
+        }
     }
 }

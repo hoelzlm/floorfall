@@ -43,6 +43,10 @@ public final class HostBannerClient {
         event.register(HostLinePayload.TYPE, (payload, context) -> BANNER.say(payload.text(), payload.aside()));
     }
 
+    static void hush() {
+        BANNER.clear();
+    }
+
     @SubscribeEvent
     static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         BANNER.clear();

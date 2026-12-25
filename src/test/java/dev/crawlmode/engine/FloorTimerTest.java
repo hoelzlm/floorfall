@@ -33,9 +33,9 @@ class FloorTimerTest {
     }
 
     @Test
-    void defaultFloorTimerIsNinetyMinutes() {
-        assertEquals(90 * MIN, CrawlConfig.DEFAULT.floorTimerTicks());
-        assertEquals(90 * MIN, new CrawlConfig(1).floorTimerTicks());
+    void defaultFloorTimerIsFortyFiveMinutes() {
+        assertEquals(45 * MIN, CrawlConfig.DEFAULT.floorTimerTicks());
+        assertEquals(45 * MIN, new CrawlConfig(1).floorTimerTicks());
     }
 
     @Test

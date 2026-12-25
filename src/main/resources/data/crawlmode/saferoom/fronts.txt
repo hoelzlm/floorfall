@@ -1,0 +1,62 @@
+// The fronts of the Safe Room Doors, shared by all Floors (docs/adr/0004). The first that fits a wall is built, so the largest stands on top.
+// Drawn with the wall to the north: every layer has three rows, the wall, the front and the porch. # is wall that stays, d and u are the door.
+// A word after @ is a part of the Floor's style.txt.
+front house
+palette h crawlmode:hearth[half=lower]
+palette g crawlmode:hearth[half=upper]
+palette T @timber[axis=y]
+palette B @timber[axis=x]
+palette F @footing
+palette H @house
+palette w crawlmode:lit_window
+palette E crawlmode:house_emblem[facing=south]
+palette a crawlmode:awning[facing=south]
+palette l @lantern[hanging=true]
+palette s crawlmode:house_sign[facing=south]
+palette m crawlmode:doormat[facing=south]
+palette p @plant
+layer 1
+##h##
+TFdFT
+p.m.p
+layer 2
+##g##
+TwuwT
+.....
+layer 3
+#####
+THEHT
+l...s
+layer 4
+.....
+BBBBB
+aaaaa
+---
+front booth
+palette h crawlmode:hearth[half=lower]
+palette g crawlmode:hearth[half=upper]
+palette T @timber[axis=y]
+palette B @timber[axis=x]
+palette F @footing
+palette w crawlmode:lit_window
+palette E crawlmode:house_emblem[facing=south]
+palette a crawlmode:awning[facing=south]
+palette l @lantern[hanging=true]
+palette s crawlmode:house_sign[facing=south]
+palette m crawlmode:doormat[facing=south]
+layer 1
+#h#
+FdF
+.m.
+layer 2
+#g#
+wuw
+...
+layer 3
+###
+TET
+l.s
+layer 4
+...
+BBB
+aaa

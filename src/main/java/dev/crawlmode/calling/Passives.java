@@ -3,6 +3,7 @@ package dev.crawlmode.calling;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.arms.Arms;
 import dev.crawlmode.arms.ThrownExplosive;
+import dev.crawlmode.combat.LoadedBlocks;
 import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.combat.Show;
 import dev.crawlmode.combat.Targets;
@@ -10,6 +11,7 @@ import dev.crawlmode.creature.Allegiance;
 import dev.crawlmode.enchanting.Enchanting;
 import dev.crawlmode.engine.calling.Calling;
 import dev.crawlmode.engine.calling.CallingRules;
+import dev.crawlmode.engine.calling.Deed;
 import dev.crawlmode.engine.calling.Passive;
 import dev.crawlmode.engine.calling.Punch;
 import dev.crawlmode.engine.homing.Homing;
@@ -19,6 +21,8 @@ import dev.crawlmode.magic.Spells;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.function.BiConsumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -62,21 +66,35 @@ public final class Passives {
     private static final CallingRules RULES = CallingRules.shipped();
     private static final String HIT_BEFORE_TAG = "crawlmode_ricochet:";
     private static final String SURPRISED_BY_TAG = "crawlmode_surprised_by:";
-    private static final int HURT_AGAIN_BELOW = 10;
+    private static final double SKIP_SPEED = 0.8;
+    private static final double SKIP_LIFT = 0.75;
+    private static final double PULLED = 0.22;
+    private static final int HICCUP_EVERY = 24;
+    private static final double BURP_WIDTH = 1.2;
     private static final double LIFT = 0.4;
     private static final float ARROW_SPEED = 2;
     private static final Homing ARROW_HOMING = new Homing(20, 60, 16);
 
-    private final CallingHooks hooks;
-    private final Later later = new Later();
-
-    private Passives(CallingHooks hooks) {
-        this.hooks = hooks;
+    private static final class Flight {
+        private int skips;
     }
 
-    public static void register(CallingHooks hooks) {
+    private final Crew crew;
+    private final CallingHooks hooks;
+    private final Later later;
+    private final Memory<Flight> flights;
+
+    private Passives(Crew crew) {
+        this.crew = crew;
+        this.hooks = crew.hooks();
+        this.later = crew.later();
+        this.flights = crew.memory(Flight::new);
+    }
+
+    public static void register(CallingHooks hooks, BiConsumer<UUID, Deed> film) {
         Truce.register(hooks);
-        Passives passives = new Passives(hooks);
+        Crew crew = new Crew(hooks);
+        Passives passives = new Passives(crew);
         NeoForge.EVENT_BUS.addListener(passives::rideTheBlast);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, passives::strikeFirst);
         NeoForge.EVENT_BUS.addListener(passives::punch);
@@ -86,6 +104,29 @@ public final class Passives {
         NeoForge.EVENT_BUS.addListener(passives::afterHit);
         NeoForge.EVENT_BUS.addListener(passives::belch);
         NeoForge.EVENT_BUS.addListener(passives::keepAppetite);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, passives::rage);
+        NeoForge.EVENT_BUS.addListener(passives::beForgotten);
+        Wildfire.register(crew);
+        Swoop.register(crew);
+        Bulwark.register(crew);
+        Variety.register(crew);
+        Bottles.register(crew);
+        Tether.register(crew);
+        Frost.register(crew);
+        Grudges.register(crew);
+        Employer.register(crew);
+        Costumes.register(crew);
+        Parcels.register(crew);
+        Gathering.register(crew);
+        Donations.register(crew);
+        Fans.register(crew);
+        Sidesteps.register(crew);
+        PetBond.register(crew);
+        Lectures.register(crew);
+        FallingScenery.register(crew);
+        Litter.register(crew);
+        WetFloor.register(crew);
+        Filming.register(film);
     }
 
     public static CallingRules rules() {
@@ -93,11 +134,10 @@ public final class Passives {
     }
 
     private <T extends Passive> Optional<T> passive(Entity entity, Class<T> kind) {
-        return entity instanceof ServerPlayer crawler
-                ? hooks.passive(crawler.getUUID()).filter(kind::isInstance).map(kind::cast) : Optional.empty();
+        return crew.passive(entity, kind);
     }
 
-    private static DamageSource harm(ServerLevel level, ServerPlayer crawler) {
+    static DamageSource harm(ServerLevel level, ServerPlayer crawler) {
         return level.damageSources().source(CALLING_DAMAGE, crawler);
     }
 
@@ -109,6 +149,7 @@ public final class Passives {
         passive(event.getEntity(), Passive.Cannonball.class).ifPresent(ball -> {
             event.setCanceled(true);
             if (source.getDirectEntity() instanceof ThrownExplosive bomb && bomb.throwsBack()) {
+                flights.of(event.getEntity()).skips = 0;
                 fire((ServerPlayer) event.getEntity(), ball);
             }
         });
@@ -116,7 +157,7 @@ public final class Passives {
 
     private static void fire(ServerPlayer crawler, Passive.Cannonball ball) {
         Vec3 ahead = Vec3.directionFromRotation(0, crawler.getYRot());
-        crawler.setDeltaMovement(ahead.scale(ball.throwSpeed()).add(0, Passive.Cannonball.LIFT, 0));
+        crawler.setDeltaMovement(ahead.scale(ball.throwSpeed()).add(0, ball.lift(), 0));
         crawler.syncVelocity = true;
         crawler.resetFallDistance();
         Show.puff(crawler.level(), ParticleTypes.CLOUD, crawler.position(), 24, 0.3, 0.12);
@@ -129,14 +170,26 @@ public final class Passives {
             double damage = ball.slam(event.getDistance());
             if (damage > 0) {
                 slam((ServerPlayer) event.getEntity(), ball.radius(), damage);
+                skip((ServerPlayer) event.getEntity(), ball);
             }
         });
+    }
+
+    private void skip(ServerPlayer crawler, Passive.Cannonball ball) {
+        Flight flight = flights.of(crawler);
+        if (flight.skips >= ball.skips()) {
+            flight.skips = 0;
+            return;
+        }
+        flight.skips++;
+        crawler.setDeltaMovement(Vec3.directionFromRotation(0, crawler.getYRot()).scale(SKIP_SPEED).add(0, SKIP_LIFT, 0));
+        crawler.syncVelocity = true;
     }
 
     private static void slam(ServerPlayer crawler, double radius, double damage) {
         ServerLevel level = crawler.level();
         hurtAround(crawler, radius, damage, Passive.Cannonball.PUSH);
-        BlockState ground = level.getBlockState(crawler.blockPosition().below());
+        BlockState ground = LoadedBlocks.at(level, crawler.blockPosition().below());
         for (double ring : new double[] {radius / 3, radius * 2 / 3, radius}) {
             int puffs = (int) (ring * 8);
             for (int i = 0; i < puffs; i++) {
@@ -150,7 +203,7 @@ public final class Passives {
         Show.sound(level, crawler.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.5F, 0.8F);
     }
 
-    private static void hurtAround(ServerPlayer crawler, double radius, double damage, double push) {
+    static void hurtAround(ServerPlayer crawler, double radius, double damage, double push) {
         ServerLevel level = crawler.level();
         for (LivingEntity monster : Targets.monstersInTheOpen(level, crawler.getEyePosition(), radius)) {
             monster.hurtServer(level, harm(level, crawler), (float) damage);
@@ -158,7 +211,7 @@ public final class Passives {
         }
     }
 
-    private static void throwAway(ServerPlayer from, LivingEntity monster, double push) {
+    static void throwAway(ServerPlayer from, LivingEntity monster, double push) {
         Vec3 away = monster.position().subtract(from.position()).horizontal();
         Vec3 way = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0, from.getYRot()) : away.normalize();
         Targets.push(monster, way.scale(push).add(0, LIFT, 0), 1);
@@ -166,7 +219,7 @@ public final class Passives {
 
     private void strikeFirst(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof Mob monster) || !Monsters.isMonster(monster)
-                || monster.damageCooldownTime > HURT_AGAIN_BELOW) {
+                || Crew.isStillHurting(monster)) {
             return;
         }
         Entity attacker = event.getSource().getEntity();
@@ -184,6 +237,20 @@ public final class Passives {
         return monster.getTarget() == crawler || monster.getLastHurtByMob() == crawler;
     }
 
+    private void beForgotten(LivingDeathEvent event) {
+        Crew.killer(event).ifPresent(crawler -> passive(crawler, Passive.Unseen.class).filter(unseen -> unseen.forget() > 0)
+                .ifPresent(unseen -> {
+                    for (LivingEntity witness : Targets.monstersAround(crawler.level(), crawler.position(), unseen.forget())) {
+                        if (witness instanceof Mob monster && !Monsters.isBoss(monster) && hasNoticed(monster, crawler)) {
+                            monster.setTarget(null);
+                            monster.setLastHurtByMob(null);
+                            monster.removeTag(SURPRISED_BY_TAG + crawler.getUUID());
+                            Show.puff(crawler.level(), ParticleTypes.POOF, monster.getEyePosition(), 6, 0.2, 0.02);
+                        }
+                    }
+                }));
+    }
+
     private void stayUnseen(LivingEvent.LivingVisibilityEvent event) {
         if (event.getLookingEntity() instanceof Mob monster && monster.getAttributes().hasAttribute(Attributes.FOLLOW_RANGE)
                 && !hasNoticed(monster, event.getEntity())) {
@@ -196,14 +263,27 @@ public final class Passives {
         LivingEntity monster = event.getEntity();
         if (!event.getSource().is(DamageTypes.PLAYER_ATTACK) || !(event.getSource().getEntity() instanceof ServerPlayer crawler)
                 || !crawler.getMainHandItem().isEmpty() || !Monsters.isMonster(monster)
-                || monster.damageCooldownTime > HURT_AGAIN_BELOW) {
+                || Crew.isStillHurting(monster)) {
             return;
         }
         hooks.punch(crawler.getUUID()).ifPresent(punch -> {
             double power = punch.power() * crawler.getAttackStrengthScale(0.5F);
             event.setAmount((float) ((event.getAmount() + power) * punch.factor()));
             show(crawler, monster, punch);
+            passive(crawler, Passive.Combo.class).filter(combo -> punch.finishes() && combo.sweep() > 0).ifPresent(combo -> {
+                float amount = event.getAmount();
+                later.in(1, () -> hurtOthers(crawler, monster, Targets.middle(crawler), combo.sweep(), amount));
+            });
         });
+    }
+
+    static void hurtOthers(ServerPlayer crawler, LivingEntity spared, Vec3 centre, double radius, double damage) {
+        ServerLevel level = crawler.level();
+        Targets.monstersInTheOpen(level, centre, radius).stream().filter(monster -> monster != spared).forEach(monster -> {
+            monster.hurtServer(level, harm(level, crawler), (float) damage);
+            Show.puff(level, ParticleTypes.CRIT, Targets.middle(monster), 12, 0.3, 0.3);
+        });
+        Show.ring(level, ParticleTypes.CLOUD, centre, radius);
     }
 
     private void show(ServerPlayer crawler, LivingEntity monster, Punch punch) {
@@ -234,8 +314,22 @@ public final class Passives {
             ServerLevel level = crawler.level();
             double damage = chain.burst(dead.getMaxHealth());
             Show.sound(level, dead.position(), SoundEvents.CREEPER_PRIMED, 1, 1.6F);
-            later.in(Passive.ChainBurst.FUSE_TICKS, () -> burst(level, crawler, Targets.middle(dead), chain.radius(), damage));
+            Vec3 at = Targets.middle(dead);
+            if (chain.pull() > 0) {
+                later.in(1, () -> pull(level, at, chain.radius(), chain.pull()));
+            }
+            later.in(chain.fuseTicks(), () -> burst(level, crawler, at, chain.radius(), damage));
         });
+    }
+
+    static void pull(ServerLevel level, Vec3 to, double radius, double strength) {
+        for (LivingEntity monster : Targets.monstersInTheOpen(level, to, radius)) {
+            Vec3 way = to.subtract(Targets.middle(monster)).horizontal();
+            if (!Monsters.isBoss(monster)) {
+                Targets.push(monster, way.scale(strength * PULLED).add(0, 0.15, 0));
+            }
+            Show.line(level, ParticleTypes.PORTAL, Targets.middle(monster), to, 0.8, 0.05);
+        }
     }
 
     private static void burst(ServerLevel level, ServerPlayer crawler, Vec3 at, double radius, double damage) {
@@ -256,6 +350,13 @@ public final class Passives {
         if (event.getSource().getDirectEntity() instanceof AbstractArrow arrow && !(arrow instanceof ThrownTrident)) {
             passive(crawler, Passive.Ricochet.class)
                     .ifPresent(ricochet -> bounce(crawler, arrow, victim, ricochet, event.getInflictedDamage()));
+        }
+    }
+
+    private void rage(LivingIncomingDamageEvent event) {
+        if (event.getSource().getEntity() instanceof ServerPlayer crawler && Monsters.isMonster(event.getEntity())) {
+            passive(crawler, Passive.Defiance.class).ifPresent(defiance -> event.setAmount((float) (event.getAmount()
+                    * defiance.times(crawler.getHealth() / crawler.getMaxHealth()))));
         }
     }
 
@@ -282,7 +383,7 @@ public final class Passives {
         Vec3 from = Targets.middle(victim);
         Targets.monstersInTheOpen(level, from, ricochet.range()).stream()
                 .filter(monster -> monster != victim && !hitBefore.contains(HIT_BEFORE_TAG + monster.getUUID()))
-                .min(Comparator.comparingDouble(monster -> monster.distanceToSqr(victim)))
+                .min(Comparator.comparingDouble(monster -> ricochet.biggest() ? -monster.getHealth() : monster.distanceToSqr(victim)))
                 .ifPresent(next -> {
                     Vec3 way = Targets.middle(next).subtract(from).normalize();
                     Vec3 start = from.add(way.scale(victim.getBbWidth() * 0.5 + 0.4));
@@ -308,17 +409,42 @@ public final class Passives {
         }
         passive(event.getEntity(), Passive.Belch.class).ifPresent(belch -> {
             ServerPlayer crawler = (ServerPlayer) event.getEntity();
-            ServerLevel level = crawler.level();
             crawler.heal((float) belch.heal());
+            burp(crawler, belch);
+            for (int i = 1; i <= belch.hiccups(); i++) {
+                later.in(i * HICCUP_EVERY, () -> {
+                    if (crawler.isAlive() && passive(crawler, Passive.Belch.class).isPresent()) {
+                        burp(crawler, belch);
+                    }
+                });
+            }
+        });
+    }
+
+    private static void burp(ServerPlayer crawler, Passive.Belch belch) {
+        ServerLevel level = crawler.level();
+        if (belch.reach() > 0) {
+            shoutAhead(level, crawler, belch);
+        } else {
             hurtAround(crawler, belch.radius(), belch.power(), Passive.Belch.PUSH);
             for (int i = 0; i < 40; i++) {
                 Vec3 out = Show.onCircle(i, 40);
                 Show.drift(level, ParticleTypes.SNEEZE, crawler.getEyePosition().add(out.scale(0.6)), out.scale(0.35));
                 Show.drift(level, ParticleTypes.CLOUD, crawler.position().add(out.scale(0.6)).add(0, 0.6, 0), out.scale(0.4));
             }
-            Show.sound(level, crawler.position(), SoundEvents.PLAYER_BURP, 3, 0.5F);
-            Show.sound(level, crawler.position(), SoundEvents.RAVAGER_ROAR, 0.7F, 1.6F);
-        });
+        }
+        Show.sound(level, crawler.position(), SoundEvents.PLAYER_BURP, 3, 0.5F);
+        Show.sound(level, crawler.position(), SoundEvents.RAVAGER_ROAR, 0.7F, 1.6F);
+    }
+
+    private static void shoutAhead(ServerLevel level, ServerPlayer crawler, Passive.Belch belch) {
+        Vec3 path = crawler.getLookAngle().scale(belch.reach());
+        for (LivingEntity monster : Targets.monstersAlong(level, crawler, path, BURP_WIDTH)) {
+            monster.hurtServer(level, harm(level, crawler), (float) belch.power());
+            throwAway(crawler, monster, Passive.Belch.PUSH);
+        }
+        Vec3 mouth = crawler.getEyePosition();
+        Show.line(level, ParticleTypes.SNEEZE, mouth, Targets.untilBlocked(crawler, mouth, mouth.add(path)), 0.4, 0.3);
     }
 
     private void keepAppetite(PlayerTickEvent.Post event) {
@@ -328,12 +454,12 @@ public final class Passives {
         });
     }
 
-    private static void tell(ServerPlayer crawler, String key, ChatFormatting colour) {
+    static void tell(ServerPlayer crawler, String key, ChatFormatting colour) {
         crawler.sendOverlayMessage(Component.translatable(key).withStyle(colour));
     }
 
-    public static void strike(ServerPlayer crawler, Calling calling) {
-        switch (calling.passive()) {
+    public static void strike(ServerPlayer crawler, Calling calling, Passive.RewardsKills passive) {
+        switch (passive) {
             case Passive.Encore ignored -> {
                 Show.puff(crawler.level(), ParticleTypes.NOTE, crawler.position().add(0, 1.8, 0), 8, 0.6, 1);
                 SpellShow.gesture(crawler.level(), crawler, calling.colour());
@@ -342,17 +468,21 @@ public final class Passives {
             }
             case Passive.Pack pack -> BorrowedHound.join(crawler.level(), crawler, calling.colour(), pack.power(), pack.ticks(), pack.most());
             case Passive.Showtime show -> {
-                Spells.spotlight(crawler.level(), crawler, calling.colour(), show.radius(), show.ticks(), show.bosses());
+                if (show.spellbound()) {
+                    captivate(crawler, show);
+                } else {
+                    Spells.spotlight(crawler.level(), crawler, calling.colour(), show.radius(), show.ticks(), show.bosses());
+                }
                 Show.sound(crawler.level(), crawler.position(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8F, 1.3F);
                 tell(crawler, "message.crawlmode.calling.showtime", ChatFormatting.YELLOW);
             }
-            case Passive.Cannonball ignored -> { }
-            case Passive.ChainBurst ignored -> { }
-            case Passive.Combo ignored -> { }
-            case Passive.Unseen ignored -> { }
-            case Passive.Defiance ignored -> { }
-            case Passive.Ricochet ignored -> { }
-            case Passive.Belch ignored -> { }
+        }
+    }
+
+    private static void captivate(ServerPlayer crawler, Passive.Showtime show) {
+        for (LivingEntity monster : Targets.monstersInTheOpen(crawler.level(), crawler.getEyePosition(), show.radius())) {
+            Holds.hold(monster, show.seconds());
+            Show.puff(crawler.level(), ParticleTypes.NOTE, monster.getEyePosition().add(0, 0.5, 0), 3, 0.2, 1);
         }
     }
 

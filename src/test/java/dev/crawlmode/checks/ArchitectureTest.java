@@ -27,7 +27,8 @@ import org.junit.jupiter.api.Test;
 class ArchitectureTest {
     private static final String ADAPTER_PACKAGE = "dev.crawlmode.adapter";
     private static final Set<String> STATE_CHECKED_PACKAGES = Set.of(ADAPTER_PACKAGE, "dev.crawlmode.arms", "dev.crawlmode.magic",
-            "dev.crawlmode.creature", "dev.crawlmode.npc", "dev.crawlmode.enchanting", "dev.crawlmode.calling", "dev.crawlmode.combat");
+            "dev.crawlmode.creature", "dev.crawlmode.npc", "dev.crawlmode.enchanting", "dev.crawlmode.calling", "dev.crawlmode.combat",
+            "dev.crawlmode.lootbox", "dev.crawlmode.train", "dev.crawlmode.cold");
     private static final String HUB = "CrawlAdapter";
 
     private static final Set<String> SHARED_HELPERS = Set.of("DynamicLevels", "Floors", "HostChat", "Inventories", "ItemStacks",
@@ -50,9 +51,10 @@ class ArchitectureTest {
             Map.entry("CreativeTab->LootBoxAdapter", Set.of("stack")),
             Map.entry("LootBoxAdapter->AidAdapter", Set.of("stack")),
             Map.entry("StairwellAdapter->TimerHud", Set.of("format")),
-            Map.entry("TemplateFloorAdapter->BossAdapter", Set.of("bossCells", "clear", "discard", "init", "isClosedGateBlock", "onCellBuilt")),
+            Map.entry("TemplateFloorAdapter->BossAdapter", Set.of("bossCells", "clear", "discard", "init", "isClosedGateBlock", "onCellBuilt",
+                    "restore", "snapshot")),
             Map.entry("TemplateFloorAdapter->FactionMobs", Set.of("clear", "factions", "spawnAll")),
-            Map.entry("TemplateFloorAdapter->SafeRoomAdapter", Set.of("onCellBuilt", "plan")),
+            Map.entry("TemplateFloorAdapter->SafeRoomAdapter", Set.of("plan")),
             Map.entry("TemplateFloorAdapter->NpcAdapter", Set.of("spawn")),
             Map.entry("SafeRoomAdapter->NpcAdapter", Set.of("spawn")),
             Map.entry("NpcAdapter->LootBoxAdapter", Set.of("stack")));
@@ -64,11 +66,11 @@ class ArchitectureTest {
             "dev.crawlmode.adapter.CrawlAdapter.server",
             "dev.crawlmode.adapter.CrawlAdapter.engine",
             "dev.crawlmode.adapter.CrawlAdapter.elimination",
+            "dev.crawlmode.adapter.CrawlAdapter.save",
             "dev.crawlmode.adapter.TemplateFloorAdapter.FLOORS",
             "dev.crawlmode.adapter.TemplateFloorAdapter.STATES",
             "dev.crawlmode.adapter.LootBoxAdapter.BOXES",
             "dev.crawlmode.adapter.FactionMobs.factions",
-            "dev.crawlmode.adapter.SafeRoomAdapter.PENDING_ENTRIES",
             "dev.crawlmode.adapter.SafeRoomAdapter.DOORS",
             "dev.crawlmode.adapter.SafeRoomAdapter.ROOMS",
             "dev.crawlmode.adapter.BossAdapter.FLOORS",

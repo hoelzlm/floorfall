@@ -32,14 +32,14 @@ public final class BorrowedHound extends Wolf {
     }
 
     static void lend(ServerLevel level, ServerPlayer owner, int colour, SpellStrength strength) {
-        level.getEntities(Magic.HOUND.get(), hound -> hound.isOwnedBy(owner)).forEach(BorrowedHound::vanish);
+        level.getEntities(Magic.HOUND.get(), hound -> hound.belongsTo(owner)).forEach(BorrowedHound::vanish);
         for (int i = 0; i < strength.count(); i++) {
             call(level, owner, colour, strength.power(), strength.ticks(), Show.onCircle(i, strength.count()));
         }
     }
 
     public static void join(ServerLevel level, ServerPlayer owner, int colour, double power, int ticks, int most) {
-        List<BorrowedHound> pack = new ArrayList<>(level.getEntities(Magic.HOUND.get(), hound -> hound.isOwnedBy(owner)));
+        List<BorrowedHound> pack = new ArrayList<>(level.getEntities(Magic.HOUND.get(), hound -> hound.belongsTo(owner)));
         if (pack.size() < most) {
             call(level, owner, colour, power, ticks, Show.onCircle(pack.size(), most));
             return;
@@ -48,6 +48,14 @@ public final class BorrowedHound extends Wolf {
             hound.life = Math.max(hound.life, hound.tickCount + ticks);
             Show.puff(level, SpellShow.mote(colour), Targets.middle(hound), 16, 0.3, 0.03);
         });
+    }
+
+    static void leaveWith(ServerLevel level, ServerPlayer owner) {
+        List.copyOf(level.getEntities(Magic.HOUND.get(), hound -> hound.belongsTo(owner))).forEach(BorrowedHound::discard);
+    }
+
+    private boolean belongsTo(ServerPlayer owner) {
+        return getOwnerReference() != null && getOwnerReference().matches(owner);
     }
 
     private static void call(ServerLevel level, ServerPlayer owner, int colour, double power, int ticks, Vec3 side) {
@@ -71,7 +79,7 @@ public final class BorrowedHound extends Wolf {
     protected void registerGoals() {
         super.registerGoals();
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 5, true, false,
-                (target, level) -> Monsters.isMonster(target)));
+                (target, level) -> Monsters.isMonster(target) && !Hexes.isLeftAlone(target)));
     }
 
     @Override

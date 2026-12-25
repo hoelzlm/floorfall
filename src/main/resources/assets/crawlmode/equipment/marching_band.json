@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crawlmode:marching_band"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crawlmode:marching_band"
+      }
+    ]
+  }
+}

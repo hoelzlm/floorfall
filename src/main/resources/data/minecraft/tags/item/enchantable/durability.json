@@ -4,6 +4,19 @@
     "crawlmode:cold_shoulder",
     "crawlmode:long_goodbye",
     "crawlmode:return_to_sender",
-    "crawlmode:small_change"
+    "crawlmode:compound_interest",
+    "crawlmode:special_delivery",
+    "crawlmode:small_change",
+    "crawlmode:talk_to_the_hand",
+    "crawlmode:door_policy",
+    "crawlmode:limelight",
+    "crawlmode:ups_and_downs",
+    "crawlmode:cutting_remark",
+    "crawlmode:rain_check",
+    "crawlmode:trading_places",
+    "crawlmode:loose_cannon",
+    "crawlmode:red_tape",
+    "crawlmode:right_of_way",
+    "crawlmode:sinking_feeling"
   ]
 }

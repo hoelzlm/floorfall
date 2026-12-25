@@ -5,10 +5,6 @@ import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.engine.floorgen.TemplateLibrary;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,6 +33,14 @@ public final class Crawls {
         run(crawler.level().getServer().createCommandSourceStack().withEntity(crawler), "stairwell");
     }
 
+    public static void visitFloor(ServerPlayer crawler, int floor) {
+        run(crawler.level().getServer().createCommandSourceStack().withEntity(crawler), "crawl floor " + floor);
+    }
+
+    public static void call(ServerPlayer crawler, String calling) {
+        run(crawler.level().getServer().createCommandSourceStack().withEntity(crawler), "crawl calling " + calling);
+    }
+
     public static void walkIntoFactionArea(ServerPlayer crawler, int floor) {
         CellPos cell = layout(crawler.level().getServer(), FloorSpec.forFloor(floor).orElseThrow()).cells().stream()
                 .filter(candidate -> candidate.area() > 0 && candidate.template().role() == FloorTemplate.Role.ROOM
@@ -50,11 +54,7 @@ public final class Crawls {
     }
 
     private static TemplateLibrary templates(FloorSpec spec) {
-        try (InputStream in = Crawls.class.getResourceAsStream(spec.templatesResource())) {
-            return TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        return TemplateLibrary.shipped(spec);
     }
 
     static void end(MinecraftServer server) {

@@ -1,6 +1,7 @@
 package dev.crawlmode.gametest;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.logging.LogUtils;
 import dev.crawlmode.CrawlMode;
 import java.lang.annotation.ElementType;
 import java.lang.reflect.InvocationTargetException;
@@ -45,10 +46,14 @@ public final class GameTestRegistry {
                 .getAnnotatedBy(CrawlGameTest.class, ElementType.METHOD)
                 .map(found -> method(found.clazz().getClassName(), found.memberName()))
                 .forEach(test -> tests.put(id(snakeCase(test.getDeclaringClass().getSimpleName()) + "/" + snakeCase(test.getName())), test));
-        if (tests.isEmpty()) {
+        TestPart part = TestPart.parse(System.getProperty(TestPart.PROPERTY, TestPart.ALL));
+        Map<Identifier, Method> chosen = new LinkedHashMap<>();
+        part.of(tests.keySet().stream().sorted().toList()).forEach(id -> chosen.put(id, tests.get(id)));
+        if (chosen.isEmpty()) {
             throw new IllegalStateException("No @CrawlGameTest methods found");
         }
-        return tests;
+        LogUtils.getLogger().info("Part {} of the game tests: {} of {}", part, chosen.size(), tests.size());
+        return chosen;
     }
 
     private static Method method(String className, String nameAndDescriptor) {
@@ -71,6 +76,7 @@ public final class GameTestRegistry {
 
     private static Consumer<GameTestHelper> function(Method test) {
         return helper -> {
+            FinishedTests.forget(helper);
             try {
                 test.invoke(null, helper);
             } catch (InvocationTargetException e) {

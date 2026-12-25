@@ -19,10 +19,12 @@ public final class AbilityRoutine {
     private long now;
     private long metACrawlerAt = NEVER;
     private long breatherUntil;
+    private long hushedUntil;
     private Ability current;
     private int elapsed;
     private int last = NONE;
     private boolean varied;
+    private double pressure;
 
     public AbilityRoutine(List<Ability> abilities, IntUnaryOperator random) {
         this(abilities, random, ability -> 0);
@@ -52,8 +54,28 @@ public final class AbilityRoutine {
         finish();
     }
 
+    public void hush(int ticks) {
+        hushedUntil = now + ticks;
+    }
+
+    public boolean press(double damage) {
+        if (current == null || current.specials().breaks() == 0) {
+            return false;
+        }
+        pressure += damage;
+        if (pressure < current.specials().breaks()) {
+            return false;
+        }
+        hush(current.specials().stun());
+        finish();
+        return true;
+    }
+
     public AbilityStep tick(Surroundings surroundings) {
         now++;
+        if (now <= hushedUntil && (current == null || isWindingUp())) {
+            return finish();
+        }
         if (metACrawlerAt == NEVER && surroundings.hasTarget()) {
             metACrawlerAt = now;
         }
@@ -70,6 +92,7 @@ public final class AbilityRoutine {
             used[next]++;
             last = next;
             elapsed = 0;
+            pressure = 0;
             return new AbilityStep.WindUp(current, true);
         }
         elapsed++;
@@ -131,16 +154,31 @@ public final class AbilityRoutine {
         }
         return switch (ability.kind()) {
             case SHOOT, LOB, CHARGE, SLAM, JET, DETONATE, FADE, SCATTER, GRASP, POUNCE, TOSS, ERUPT, WHIRL, RIPPLE,
-                    LEAP, DIVE, VOLLEY, SWARM, PUDDLE, LASSO, TOPPLE, RAMPAGE -> around.hasTarget()
-                    && around.targetDistance() >= ability.minRange()
-                    && around.targetDistance() <= ability.maxRange()
-                    && around.seesTarget();
-            case HEAL -> around.allyWithin(ability.radius(), true);
-            case RALLY -> around.hasTarget() && around.allyWithin(ability.radius(), false);
+                    LEAP, DIVE, VOLLEY, SWARM, PUDDLE, LASSO, TOPPLE, RAMPAGE, RAIL_PENALTY, RAIL_HALT, RAIL_BURROW,
+                    RAIL_SINKHOLE, RAIL_TRAP, RAIL_GUARD, BUBBLE, DRAG, GUARD, CLAMP, BOUNCE, CONDUCT, LURE, CRESCENDO,
+                    HOTHOUSE_CLAMP, HOTHOUSE_SWALLOW, HOTHOUSE_SHELTER, HOTHOUSE_LATCH, HOTHOUSE_SHEAR, HOTHOUSE_SCENT,
+                    FINALE_RIPOSTE, FINALE_WALTZ, FINALE_BLAZE_TRAIL, FINALE_BURNING_GLASS, FINALE_HOT_POTATO, FINALE_STUDIED,
+                    BACKLOT_SWING, BACKLOT_SQUIBS, BACKLOT_POSE, BACKLOT_SCALES, BACKLOT_LIMELIGHT, BACKLOT_FLASH, BACKLOT_CONTINUITY,
+                    COLD_BOOMERANG, COLD_CARVE, COLD_FRAGILE, COLD_SNOWBALL -> isInSight(ability, around);
+            case RAIL_REGROUP, RAIL_WIRE, COLD_DELIVERY, COLD_MUSH -> isInSight(ability, around) && around.allyWithin(ability.radius(), false);
+            case COLD_PRESERVE -> around.hasTarget() && around.allyWithin(ability.radius(), true);
+            case HEAL, FINALE_TOWEL, BACKLOT_ENCORE, BACKLOT_FITTING -> around.allyWithin(ability.radius(), true);
+            case HOTHOUSE_NECTAR -> around.healthShare() < 1 || around.allyWithin(ability.maxRange(), true);
+            case RALLY, HOTHOUSE_THREAD, FINALE_SECOND_MASK -> around.hasTarget() && around.allyWithin(ability.radius(), false);
             case HATCH -> metACrawlerAt != NEVER && now - metACrawlerAt >= ability.specials().after();
-            case BROOD, OVERLOAD, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT -> around.hasTarget();
+            case BROOD, OVERLOAD, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE,
+                    SWEEP, CAROM, BREAKER,
+                    HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR,
+                    FINALE_CHAIRS, FINALE_POWDER_TRAIL, FINALE_GREATEST_HITS,
+                    BACKLOT_FACADE, BACKLOT_STAND_IN, BACKLOT_SHOT_LIST,
+                    COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE -> around.hasTarget();
             case CLUTCH -> around.hasTarget() && around.helpers() < FEWEST_EGGS;
             case HOWL -> around.hasTarget() && around.helpers() == 0;
         };
+    }
+
+    private static boolean isInSight(Ability ability, Surroundings around) {
+        return around.hasTarget() && around.targetDistance() >= ability.minRange() && around.targetDistance() <= ability.maxRange()
+                && around.seesTarget();
     }
 }

@@ -1,0 +1,21 @@
+{
+  "crawlmode.floor_7.subtitle.alarm": "A freezer alarm beeps",
+  "crawlmode.floor_7.subtitle.blast": "Blast Freeze",
+  "crawlmode.floor_7.notice.freeze": "BLAST FREEZE in %s: get to a heater!",
+  "crawlmode.floor_7.notice.warm": "Blast Freeze in %s: you are warm here",
+  "crawlmode.floor_7.notice.delivery": "Parcels for you! Do not be at home when they land!",
+  "entity.crawlmode.cold_block_hand": "Block Hand",
+  "entity.crawlmode.cold_carver": "Night Carver",
+  "entity.crawlmode.cold_curer": "Salt Curer",
+  "entity.crawlmode.cold_big_brisket": "Big Brisket",
+  "entity.crawlmode.cold_snapping_parcel": "Snapping Parcel",
+  "entity.crawlmode.cold_fragile_crate": "Fragile Crate",
+  "entity.crawlmode.cold_dispatch_clerk": "Dispatch Clerk",
+  "entity.crawlmode.cold_undeliverable": "The Undeliverable",
+  "entity.crawlmode.cold_sledge_hound": "Sledge Hound",
+  "entity.crawlmode.cold_drift_ox": "Drift Ox",
+  "entity.crawlmode.cold_sledge_driver": "Sledge Driver",
+  "entity.crawlmode.cold_heavy_goods": "Heavy Goods",
+  "block.crawlmode.cold_heater": "Patio Heater",
+  "block.crawlmode.cold_conveyor": "Conveyor Belt"
+}

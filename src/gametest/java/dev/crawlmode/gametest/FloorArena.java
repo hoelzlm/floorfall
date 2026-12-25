@@ -49,7 +49,11 @@ record FloorArena(GameTestHelper helper, ServerPlayer crawler, ServerLevel level
     }
 
     boolean isAwake() {
-        return level.isPositionEntityTicking(origin) && level.isPositionEntityTicking(origin.offset(SIZE, 0, SIZE));
+        return Awake.at(helper, level, origin, origin.offset(SIZE, 0, SIZE));
+    }
+
+    void requireAwake() {
+        helper.assertTrue(isAwake(), "the Floor does not tick yet");
     }
 
     private AABB space() {
@@ -60,6 +64,18 @@ record FloorArena(GameTestHelper helper, ServerPlayer crawler, ServerLevel level
         ServerPlayer companion = MockCrawlers.join(helper);
         place(companion, new Vec3(x, 1, z));
         return companion;
+    }
+
+    ServerPlayer caster(String spell) {
+        ServerPlayer caster = companion(START.x, START.z);
+        SpellGameTests.read(caster, spell);
+        return caster;
+    }
+
+    void look(ServerPlayer player, float yaw, float pitch) {
+        player.setYRot(yaw);
+        player.setYHeadRot(yaw);
+        player.setXRot(pitch);
     }
 
     private void place(ServerPlayer player, Vec3 at) {
@@ -83,6 +99,18 @@ record FloorArena(GameTestHelper helper, ServerPlayer crawler, ServerLevel level
         return found;
     }
 
+    <T extends Mob> T place(T mob, double x, double z) {
+        mob.setPos(Vec3.atLowerCornerOf(origin).add(x, 1, z));
+        level.addFreshEntity(mob);
+        return mob;
+    }
+
+    Mob boss(double x, double z) {
+        Mob boss = dummy(x, z);
+        boss.addTag(SpellGameTests.ANY_BOSS);
+        return boss;
+    }
+
     Mob monster(double x, double z) {
         return spawn(EntityTypes.HUSK, x, z);
     }
@@ -101,10 +129,7 @@ record FloorArena(GameTestHelper helper, ServerPlayer crawler, ServerLevel level
     }
 
     private <T extends Mob> T spawn(EntityType<T> type, double x, double z) {
-        T mob = type.create(level, EntitySpawnReason.COMMAND);
-        mob.setPos(Vec3.atLowerCornerOf(origin).add(x, 1, z));
-        level.addFreshEntity(mob);
-        return mob;
+        return place(type.create(level, EntitySpawnReason.COMMAND), x, z);
     }
 
     Mob dummy(double x, double z) {

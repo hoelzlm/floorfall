@@ -20,7 +20,7 @@ MATERIALS = {
     "copper": (216, 122, 78), "rope": (206, 176, 118), "leather": (150, 92, 50), "clay": (170, 92, 54), "brick": (166, 72, 56),
     "smoke": (128, 130, 142), "smokelight": (186, 188, 198), "violet": (140, 74, 210), "pink": (246, 142, 196),
     "glass": (206, 228, 236), "cork": (188, 142, 88), "ruby": (232, 40, 62), "sapphire": (52, 104, 240), "white": (244, 244, 248),
-    "green": (92, 176, 72), "visor": (72, 200, 222), "soot": (48, 44, 56),
+    "green": (92, 176, 72), "visor": (72, 200, 222), "soot": (48, 44, 56), "coral": (236, 104, 78), "pearl": (240, 226, 244),
 }
 NAMES = list(MATERIALS)
 
@@ -175,6 +175,67 @@ def return_to_sender(s):
     s.rect("paper", 8, 9, 16, 15)
 
 
+def compound_interest(s):
+    s.line("rope", 2.4, (12, 22), (12, 13.4))
+    s.line("coral", 2.6, (12, 14), (7, 10.6), (6, 4))
+    s.line("coral", 2.6, (12, 14), (17, 10.6), (18, 4))
+    s.line("paper", 1.1, (6, 4.6), (12, 8.6), (18, 4.6))
+    s.disc("pearl", 12, 7, 3)
+    s.disc("gold", 12, 14.4, 1.8)
+
+
+def last_dance(s):
+    haft(s, 15.6, width=1.6)
+    s.disc("gold", 12, 15.6, 3.6)
+    s.disc("crimson", 12, 15.6, 1.8)
+    s.poly("white", (11, 13), (13, 13), (12.6, 0.8), (11.4, 0.8))
+    s.poly("crimson", (13.4, 17), (20, 20.4), (17, 21.4), (17.6, 23.4), (12.4, 18.6))
+
+
+def slow_burn(s):
+    haft(s, 7.6, width=2.4)
+    s.disc("crimson", 12, 6.4, 3.4)
+    s.disc("flame", 12, 4.6, 3)
+    s.disc("white", 12, 5.4, 1.4)
+    s.rect("rope", 10.2, 12, 13.8, 14)
+    s.rect("rope", 10.2, 17, 13.8, 19)
+
+
+def showstopper(s):
+    haft(s, 13, width=2.6)
+    s.poly("gold", (5, 1.4), (19, 1.4), (17.6, 9), (14, 12), (10, 12), (6.4, 9))
+    s.rect("gold", 2.4, 3, 5.6, 5)
+    s.rect("gold", 18.4, 3, 21.6, 5)
+    s.rect("gold", 9, 12, 15, 14)
+    s.disc("crimson", 12, 6.4, 2.4)
+    s.disc("white", 12, 6.4, 1)
+
+
+def prime_cut(s):
+    haft(s, 13, width=2.4)
+    s.poly("steel", (4.4, 2), (19.6, 2), (20.4, 12.4), (4.4, 13.6))
+    s.poly("white", (4.4, 11.8), (20.3, 10.6), (20.4, 12.4), (4.4, 13.6))
+    s.hole(17.4, 4.6, 1.1)
+    s.rect("crimson", 7, 5, 11.6, 9)
+    s.disc("pink", 9.2, 7, 1.2)
+
+
+def special_delivery(s):
+    s.rect("leather", 3.6, 7, 20.4, 20.4)
+    s.poly("cork", (3.6, 7), (7.2, 3.4), (22, 3.4), (20.4, 7))
+    s.rect("rope", 10.6, 3.4, 13.6, 20.4)
+    s.rect("paper", 5, 12.4, 10, 18)
+    s.disc("ice", 17, 14.8, 2.4)
+
+
+def snowball_effect(s):
+    haft(s, 12, width=2.2)
+    s.disc("frost", 12, 7.6, 6.6)
+    s.disc("white", 10.4, 6, 3.4)
+    s.disc("ice", 15.4, 10, 2)
+    s.rect("red", 9.6, 14, 14.6, 16)
+
+
 def small_change(s):
     s.disc("leather", 11.4, 14.4, 4.8)
     s.poly("leather", (8.4, 7.4), (14.4, 7.4), (13.4, 11), (9.4, 11))
@@ -182,6 +243,157 @@ def small_change(s):
     s.disc("gold", 16.6, 16.8, 2)
     s.disc("gold", 7.2, 17.6, 1.6)
     s.disc("gold", 16.8, 7.4, 1.7)
+
+
+def cause(s):
+    s.line("ember", 2.6, (12, 15), (11, 9), (9, 5.4), (6.4, 3.4))
+    s.line("flame", 1.2, (12.6, 14), (12, 9), (10.2, 5.8), (7.8, 3.8))
+    s.poly("dark", (8, 14.4), (17, 16.4), (16.6, 18), (7.6, 16))
+    s.rect("crimson", 11, 17, 13.4, 21.4)
+    s.disc("gold", 12.2, 22, 1.5)
+
+
+def effect(s):
+    s.line("blue", 2.6, (12, 15), (13, 9), (15, 5.4), (17.6, 3.4))
+    s.line("cyan", 1.2, (11.4, 14), (12, 9), (13.8, 5.8), (16.2, 3.8))
+    s.poly("dark", (16, 14.4), (7, 16.4), (7.4, 18), (16.4, 16))
+    s.rect("sapphire", 10.6, 17, 13, 21.4)
+    s.disc("steel", 11.8, 22, 1.5)
+
+
+def grassroots_movement(s):
+    haft(s, 9.5, 23, 2.2, "wood", 4)
+    s.line("clay", 2.4, (12, 11), (7, 9), (6.8, 3.6))
+    s.line("clay", 2.4, (12, 11), (17, 9), (17.2, 3.6))
+    s.line("clay", 2.4, (12, 12), (12, 0.8))
+    s.line("green", 1.5, (13, 20), (16.6, 17.2), (13.4, 14.6), (9, 12.6), (11.6, 10))
+    s.poly("green", (16, 18), (20.4, 15), (20.6, 19), (17.6, 20))
+    s.poly("green", (9.6, 13.6), (5, 12.4), (4.6, 16), (8, 16.2))
+    s.disc("gold", 12, 10.8, 1.7)
+
+
+def glass_ceiling(s):
+    haft(s, 14, 23.2, 2.2, "ink", 4)
+    s.poly("glass", (5.2, 13), (5.2, 6.6), (7.4, 3.4), (12, 2), (16.6, 3.4), (18.8, 6.6), (18.8, 13))
+    s.poly("ice", (7, 12), (7, 7.4), (8.6, 5), (12, 3.8), (15.4, 5), (17, 7.4), (17, 12))
+    s.poly("violet", (12, 10.6), (8, 6.4), (8.4, 9.8), (9.4, 11.6))
+    s.poly("pink", (12, 10.6), (16, 6.4), (15.6, 9.8), (14.6, 11.6))
+    s.line("ink", 1.1, (12, 6.8), (12, 12))
+    s.disc("gold", 12, 1.4, 1.4)
+    s.rect("gold", 4, 12.6, 20, 15)
+
+
+def cut_to_the_chase(s):
+    haft(s, 15, 23.4, 2.4, "red", 4)
+    s.rect("ink", 4.4, 6.4, 19.6, 15.4)
+    s.rect("white", 5.8, 10.6, 18.2, 11.6)
+    s.rect("white", 5.8, 12.8, 13, 13.8)
+    s.rect("white", 11.4, 10.6, 12.4, 13.8)
+    s.poly("white", (4, 5.6), (19, 1), (19.8, 3.6), (4.8, 8))
+    for x in (5.6, 10, 14.4):
+        s.poly("ink", (x, 7.6 - (x - 4.6) * 0.3), (x + 2.2, 6.9 - (x - 4.6) * 0.3), (x + 1.2, 4.2 - (x - 4.6) * 0.3), (x - 1, 4.9 - (x - 4.6) * 0.3))
+    s.disc("gold", 5, 7, 1)
+
+
+def curb_appeal(s):
+    haft(s, 15, 23.4, 2.2, "wood", 4)
+    s.poly("brick", (3.4, 6.4), (12, 0.6), (20.6, 6.4))
+    s.rect("paper", 5, 6.4, 19, 16)
+    s.rect("wood", 5, 9.8, 19, 10.8)
+    s.rect("cyan", 6.6, 7.2, 9.6, 9.4)
+    s.rect("cyan", 14.4, 7.2, 17.4, 9.4)
+    s.rect("cyan", 14.4, 11.8, 17.4, 14.2)
+    s.rect("green", 14, 14.2, 17.8, 15.4)
+    s.rect("red", 7, 11.6, 10.4, 16)
+    s.disc("gold", 9.6, 13.8, 0.5)
+
+
+def stage_left(s):
+    s.poly("steel", (11, 15), (11, 4), (12, 1), (13, 4), (13, 15))
+    s.poly("violet", (6, 15), (12, 12.8), (18, 15), (16.4, 17.4), (12, 16.4), (7.6, 17.4))
+    s.rect("soot", 11, 16.6, 13, 21.4)
+    s.disc("violet", 12, 22, 1.4)
+
+
+def trading_places(s):
+    s.poly("steel", (12, 0), (15.4, 7), (13, 11.4), (11, 11.4), (8.6, 7))
+    s.poly("violet", (12, 3), (13.6, 7), (12, 9.6), (10.4, 7))
+    s.rect("paper", 11, 11.4, 13, 17.6)
+    s.disc("gold", 12, 20, 2.9)
+    s.hole(12, 20, 1.5)
+    s.poly("red", (13, 12), (18, 11), (16.6, 13.4), (18.4, 15.4), (13, 14.6))
+
+
+def ups_and_downs(s):
+    s.disc("red", 12, 13.6, 6)
+    s.disc("white", 12, 13.6, 3.9)
+    s.disc("sapphire", 12, 13.6, 2.4)
+    s.line("paper", 1.1, (16.6, 9), (17.4, 5), (14.6, 4.2))
+
+
+def ups_and_downs_out(s):
+    s.disc("paper", 12, 15, 3.4)
+    s.hole(12, 15, 2)
+    s.line("paper", 1.1, (12, 12), (12, 7), (13, 2))
+
+
+def cutting_remark(s):
+    s.rect("leather", 5.4, 13, 8.4, 20)
+    s.disc("gold", 6.9, 19.6, 1.7)
+    s.line("rope", 1.6, (7, 13), (6.8, 9), (9, 5.8), (13, 5), (16.6, 7), (17, 11), (14.4, 13.6), (11.6, 12.6), (11.8, 9.8), (14, 9.6))
+    s.line("rope", 1.4, (17, 11), (18, 15), (17, 18.4))
+    s.disc("red", 16.8, 18.8, 1.4)
+
+
+def red_tape(s):
+    s.poly("wood", (11.4, 14), (15.4, 14), (18.6, 20), (14.4, 20))
+    s.poly("dark", (5.6, 13), (18.4, 12), (18.4, 15.4), (9, 15.4))
+    s.disc("red", 12.6, 9, 5)
+    s.disc("paper", 12.6, 9, 2.6)
+    s.hole(12.6, 9, 1.1)
+    s.line("red", 1.8, (8.4, 11.6), (5, 15), (5, 19.4))
+    s.rect("steel", 4.6, 12, 7, 14)
+
+
+def borrowed_time(s):
+    haft(s, 12, 22.6, 2.2, "wood", 5)
+    s.rect("gold", 6.6, 0.8, 17.4, 2.8)
+    s.rect("gold", 6.6, 11, 17.4, 13)
+    s.poly("cyan", (7.4, 2.8), (16.6, 2.8), (13.2, 6.9), (16.6, 11), (7.4, 11), (10.8, 6.9))
+    s.poly("ember", (9.6, 4.8), (14.4, 4.8), (12, 7.4))
+    s.poly("ember", (7.4, 11), (12, 8), (16.6, 11))
+
+
+def understudy(face, brow, extra):
+    def draw(s):
+        haft(s, 10, 22.6, 2, "gold", 4)
+        s.poly(face, (6.6, 1.6), (17.4, 1.6), (17.4, 7), (15, 11), (12, 12.4), (9, 11), (6.6, 7))
+        s.rect(brow, 6.6, 1, 17.4, 2.8)
+        s.poly("ink", (8.2, 4.6), (11, 5.2), (10.8, 6.6), (8.4, 6.4))
+        s.poly("ink", (15.8, 4.6), (13, 5.2), (13.2, 6.6), (15.6, 6.4))
+        extra(s)
+    return draw
+
+
+def smiling(s):
+    s.line("ink", 1.3, (9.4, 8.2), (12, 9.8), (14.6, 8.2))
+
+
+def growling(s):
+    s.rect("ink", 9, 8, 15, 9.8)
+    s.poly("dark", (6.6, 3), (3.6, 0), (4.4, 5))
+    s.poly("dark", (17.4, 3), (20.4, 0), (19.6, 5))
+
+
+def soothing(s):
+    s.line("ink", 1.2, (10.4, 9), (13.6, 9))
+    s.line("green", 1.8, (6, 6), (4.4, 10), (5.4, 13))
+    s.line("green", 1.8, (18, 6), (19.6, 10), (18.6, 13))
+
+
+def crowned(s):
+    s.poly("gold", (6.2, 2.8), (6, -1), (8.6, 0.8), (10, -1.8), (12, 0.6), (14, -1.8), (15.4, 0.8), (18, -1), (17.8, 2.8))
+    s.line("ink", 1.3, (9, 9.6), (12, 8), (15, 9.6))
 
 
 def short_fuse(s):
@@ -277,7 +489,31 @@ ITEMS = {
     "return_to_sender": (return_to_sender, False, (
         (4, 5, "ink"), (5, 6, "ink"), (6, 7, "ink"), (11, 5, "ink"), (10, 6, "ink"), (9, 7, "ink"),
         (7, 8, "red"), (8, 8, "red"), (7, 9, "red"), (8, 9, "red"))),
+    "compound_interest": (compound_interest, (0.95, 0.92), ()),
+    "last_dance": (last_dance, (0.95, 0.92), ()),
+    "slow_burn": (slow_burn, (0.95, 0.92), ()),
+    "showstopper": (showstopper, (0.78, 0.76), ()),
+    "prime_cut": (prime_cut, (0.9, 0.86), ()),
+    "special_delivery": (special_delivery, False, ()),
+    "snowball_effect": (snowball_effect, (0.9, 0.86), ()),
     "small_change": (small_change, False, ((6, 10, "gold"), (7, 9, "gold"), (8, 10, "gold"), (7, 11, "gold"))),
+    "cause": (cause, (0.95, 0.9), ()),
+    "effect": (effect, (0.95, 0.9), ()),
+    "grassroots_movement": (grassroots_movement, (0.76, 0.76), ()),
+    "glass_ceiling": (glass_ceiling, (0.8, 0.8), ()),
+    "cut_to_the_chase": (cut_to_the_chase, (0.82, 0.8), ()),
+    "curb_appeal": (curb_appeal, (0.82, 0.8), ()),
+    "stage_left": (stage_left, (0.95, 0.92), ()),
+    "trading_places": (trading_places, (0.95, 0.86), ()),
+    "ups_and_downs": (ups_and_downs, False, ()),
+    "ups_and_downs_out": (ups_and_downs_out, False, ()),
+    "cutting_remark": (cutting_remark, False, ()),
+    "red_tape": (red_tape, False, ()),
+    "borrowed_time": (borrowed_time, (0.8, 0.82), ()),
+    "understudy": (understudy("white", "violet", smiling), (0.8, 0.82), ()),
+    "understudy_heavy": (understudy("brick", "crimson", growling), (0.8, 0.8), ()),
+    "understudy_medic": (understudy("frost", "green", soothing), (0.8, 0.82), ()),
+    "understudy_lead": (understudy("pink", "gold", crowned), (0.8, 0.76), ()),
     "short_fuse": (short_fuse, (0.9, 0.85), ()),
     "firewater_jug": (firewater_jug, False, (
         (5, 9, "paper"), (7, 9, "paper"), (6, 10, "paper"), (5, 11, "paper"), (7, 11, "paper"),
@@ -395,16 +631,38 @@ def smoke_blind():
     return icon
 
 
+def effect_icon(draw):
+    sketch = Sketch()
+    draw(sketch)
+    icon = Image.new("RGBA", (18, 18))
+    icon.paste(shaded(sketch.pixels(False)), (1, 1))
+    return icon
+
+
+def marked(s):
+    s.disc("red", 12, 12, 7)
+    s.disc("white", 12, 12, 4.8)
+    s.disc("red", 12, 12, 2.6)
+
+
+def vanished(s):
+    s.poly("violet", (5, 9), (12, 6), (19, 9), (18, 14), (14.6, 15), (12, 13), (9.4, 15), (6, 14))
+    s.hole(9, 11, 1.4)
+    s.hole(15, 11, 1.4)
+
+
 def main():
     images = {ASSETS / f"item/{name}.png": item(name) for name in ITEMS}
     images[ASSETS / "entity/equipment/humanoid/stunt_double.png"] = worn_upper()
     images[ASSETS / "entity/equipment/humanoid_leggings/stunt_double.png"] = worn_leggings()
     images[ASSETS / "mob_effect/smoke_blind.png"] = smoke_blind()
+    images[ASSETS / "mob_effect/marked.png"] = effect_icon(marked)
+    images[ASSETS / "mob_effect/vanished.png"] = effect_icon(vanished)
     for path, image in images.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         image.save(path)
     if len(sys.argv) > 1:
-        sheet = Image.new("RGBA", (7 * 180, 4 * 180), (139, 139, 139, 255))
+        sheet = Image.new("RGBA", (7 * 180, 6 * 180), (139, 139, 139, 255))
         for i, image in enumerate(images.values()):
             zoom = 160 // image.width
             big = image.resize((image.width * zoom, image.height * zoom), Image.NEAREST)

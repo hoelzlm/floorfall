@@ -1,6 +1,7 @@
 package dev.crawlmode.engine.trade;
 
 import dev.crawlmode.engine.Effect;
+import dev.crawlmode.engine.save.Saved;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -8,8 +9,16 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-public final class Trading {
+public final class Trading implements Saved<Trading.Snapshot> {
     private record Shelf(String trader, int floor, int place) {}
+
+    private record Purchase(Shelf shelf, int count) {}
+
+    public record Snapshot(Map<UUID, List<Purchase>> bought) {
+        public Snapshot {
+            bought = Map.copyOf(bought);
+        }
+    }
 
     private final ShopRules rules;
     private final Map<UUID, String> tradingWith = new HashMap<>();
@@ -73,5 +82,23 @@ public final class Trading {
             offers.add(new Offer(on.goods(), rules.price(on.price(), discount), left(crawler, trader, floor, place, on)));
         }
         return new Effect.ShowShop(crawler, new Shop(trader, offers));
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        Map<UUID, List<Purchase>> purchases = new HashMap<>();
+        bought.forEach((crawler, shelves) -> purchases.put(crawler,
+                shelves.entrySet().stream().map(shelf -> new Purchase(shelf.getKey(), shelf.getValue())).toList()));
+        return new Snapshot(purchases);
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        bought.clear();
+        snapshot.bought().forEach((crawler, purchases) -> {
+            Map<Shelf, Integer> shelves = new HashMap<>();
+            purchases.forEach(purchase -> shelves.put(purchase.shelf(), purchase.count()));
+            bought.put(crawler, shelves);
+        });
     }
 }

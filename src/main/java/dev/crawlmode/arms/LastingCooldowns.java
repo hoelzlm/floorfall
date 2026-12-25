@@ -22,6 +22,26 @@ final class LastingCooldowns {
         crawler.getPersistentData().put(TAG, until);
     }
 
+    static int left(ServerPlayer crawler, ItemStack stack) {
+        CompoundTag until = crawler.getPersistentData().getCompoundOrEmpty(TAG);
+        return (int) Math.max(0, until.getLongOr(crawler.getCooldowns().getCooldownGroup(stack).toString(), 0) - now(crawler));
+    }
+
+    static boolean shorten(ServerPlayer crawler, ItemStack stack, int ticks) {
+        int left = left(crawler, stack);
+        if (left <= 0) {
+            return false;
+        }
+        int then = Math.max(0, left - ticks);
+        remember(crawler, stack, then);
+        if (then > 0) {
+            crawler.getCooldowns().addCooldown(stack, then);
+        } else {
+            crawler.getCooldowns().removeCooldown(crawler.getCooldowns().getCooldownGroup(stack));
+        }
+        return true;
+    }
+
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer crawler) {
             CompoundTag until = crawler.getPersistentData().getCompoundOrEmpty(TAG);

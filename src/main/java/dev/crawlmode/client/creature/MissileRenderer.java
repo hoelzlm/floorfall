@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.creature.AbilityMissile;
+import java.util.Set;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -25,8 +26,10 @@ public final class MissileRenderer extends EntityRenderer<AbilityMissile, Missil
     private static final float ROPE_WIDTH = 0.04F;
     private static final Identifier ROPE = Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "textures/entity/missile/rope.png");
 
-    private static final String BOULDER = "boulder";
-    private static final float BOULDER_SIZE = 2.2F;
+    private static final Identifier THREAD = Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "textures/entity/missile/hothouse_thread.png");
+    private static final String SPORE = "hothouse_spore";
+    private static final Set<String> HEAVY = Set.of("boulder", "cold_cargo");
+    private static final float HEAVY_SIZE = 2.2F;
 
     public static final class State extends EntityRenderState {
         private String look = "";
@@ -59,7 +62,7 @@ public final class MissileRenderer extends EntityRenderer<AbilityMissile, Missil
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         if (state.rope.lengthSqr() > 0) {
-            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(ROPE), (pose, buffer) -> {
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(state.look.equals(SPORE) ? THREAD : ROPE), (pose, buffer) -> {
                 strand(buffer, pose, state, ROPE_WIDTH, 0);
                 strand(buffer, pose, state, 0, ROPE_WIDTH);
             });
@@ -67,7 +70,7 @@ public final class MissileRenderer extends EntityRenderer<AbilityMissile, Missil
         if (!state.look.isEmpty()) {
             poseStack.pushPose();
             poseStack.translate(0, state.boundingBoxHeight / 2, 0);
-            float size = state.look.equals(BOULDER) ? BOULDER_SIZE : SIZE;
+            float size = HEAVY.contains(state.look) ? HEAVY_SIZE : SIZE;
             poseStack.scale(size, size, size);
             poseStack.rotate(camera.orientation);
             poseStack.rotateDegrees(Axis.ZP, state.ageInTicks * SPIN);

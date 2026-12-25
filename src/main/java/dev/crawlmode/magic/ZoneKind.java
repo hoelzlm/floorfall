@@ -8,5 +8,14 @@ public enum ZoneKind {
     CURTAIN,
     ROCKS,
     DOME,
-    VORTEX
+    VORTEX,
+    UNSEEN,
+    RAY,
+    SIGN,
+    CRITIC,
+    PRINT,
+    GUM,
+    PAPERS,
+    MIRRORS,
+    CHICKEN
 }

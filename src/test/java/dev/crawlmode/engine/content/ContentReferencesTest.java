@@ -9,6 +9,9 @@ import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.calling.CallingRules;
 import dev.crawlmode.engine.faction.Creatures;
 import dev.crawlmode.engine.faction.Factions;
+import dev.crawlmode.engine.floorgen.FloorFile;
+import dev.crawlmode.engine.floorgen.FloorSpec;
+import dev.crawlmode.engine.floorgen.TemplateLibrary;
 import java.io.StringReader;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -115,9 +118,13 @@ class ContentReferencesTest {
                 gold gear minecraft:bow weight=1 enchant=crawlmode:seeking:2
                 radiant rolls 1
                 radiant food minecraft:bread weight=1
+                midnight rolls 1
+                midnight food minecraft:bread weight=1
+                jackpot rolls 1
+                jackpot food minecraft:bread weight=1
                 """;
         ContentReferences references = new ContentReferences().loot(
-                LootTables.load(new StringReader(loot)), new DataFile("loot.txt", loot));
+                LootTables.load(new StringReader(loot)), List.of(new DataFile("loot.txt", loot)));
 
         assertEquals(List.of(
                 new ContentReference(ContentReference.Kind.ITEM, "minecraft:bow", "loot.txt line 4"),
@@ -146,6 +153,14 @@ class ContentReferencesTest {
         assertTrue(new ContentReferences().callings(CallingRules.shipped(), DataFile.read(CallingRules.RESOURCE)).all().stream()
                 .anyMatch(reference -> reference.kind() == ContentReference.Kind.ITEM && reference.id().equals("crawlmode:short_fuse")
                         && reference.place().contains("callings.txt line")));
+    }
+
+    @Test
+    void theAnimalsInAnAquariumAreReferenced() {
+        FloorSpec arcade = FloorSpec.forFloor(5).orElseThrow();
+        assertTrue(new ContentReferences().dwellers(List.of(TemplateLibrary.shipped(arcade)), List.of(FloorFile.TEMPLATES.of(arcade))).all().stream()
+                .anyMatch(reference -> reference.kind() == ContentReference.Kind.ENTITY && reference.id().equals("minecraft:tropical_fish")
+                        && reference.place().contains("floors/5/templates.txt line")));
     }
 
     @Test

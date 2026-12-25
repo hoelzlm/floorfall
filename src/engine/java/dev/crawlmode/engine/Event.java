@@ -2,6 +2,7 @@ package dev.crawlmode.engine;
 
 import dev.crawlmode.engine.audience.KillStyle;
 import dev.crawlmode.engine.boss.BossMoment;
+import dev.crawlmode.engine.calling.Deed;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.Stairwell;
 import dev.crawlmode.engine.map.MapCell;
@@ -67,11 +68,19 @@ public sealed interface Event {
 
     record BossKilled(UUID crawler, LootTier tier, int x, int z, List<MapRect> area) implements Event {}
 
-    record BossStaged(String factionId, BossMoment moment, Set<UUID> crawlers) implements Event {}
+    record TrophyWon(UUID crawler, LootTier tier, List<String> items) implements Event {}
+
+    record BossStaged(String factionId, BossMoment moment, int phase, Set<UUID> crawlers) implements Event {
+        public BossStaged(String factionId, BossMoment moment, Set<UUID> crawlers) {
+            this(factionId, moment, 0, crawlers);
+        }
+    }
 
     record StairwellRevealed(Stairwell stairwell, Map<UUID, MapCell> crawlers, long salt) implements Event {}
 
     record FloorSkipped(OptionalInt minutesRemaining) implements Event {}
+
+    record FloorChosen(UUID crawler, int floor) implements Event {}
 
     record BuffetUsed(UUID crawler) implements Event {}
 
@@ -79,9 +88,15 @@ public sealed interface Event {
 
     record SpellTomeRead(UUID crawler, String spell) implements Event {}
 
-    record SpellCastAsked(UUID crawler) implements Event {}
+    record SpellCastAsked(UUID crawler, double health) implements Event {
+        public SpellCastAsked(UUID crawler) {
+            this(crawler, 0);
+        }
+    }
 
     record SpellsCycled(UUID crawler, int steps) implements Event {}
+
+    record SpellChosen(UUID crawler, String spell) implements Event {}
 
     record SpellResolved(UUID crawler, String spell, boolean tookHold) implements Event {}
 
@@ -95,6 +110,8 @@ public sealed interface Event {
 
     record SponsorCrateOpened(UUID crawler, UUID crate) implements Event {}
 
+    record Filmed(UUID crawler, Deed deed) implements Event {}
+
     record CallingChosen(UUID crawler, String calling) implements Event {}
 
     record CallingGranted(UUID crawler, String calling) implements Event {}
@@ -103,7 +120,11 @@ public sealed interface Event {
 
     record CrawlerArrived(UUID crawler) implements Event {}
 
-    record MonsterLooted(UUID crawler, UUID monster, String rank) implements Event {}
+    record MonsterLooted(UUID crawler, UUID monster, String rank, int times) implements Event {
+        public MonsterLooted(UUID crawler, UUID monster, String rank) {
+            this(crawler, monster, rank, 1);
+        }
+    }
 
     record NpcTalkedTo(UUID crawler, String npc, Belongings belongings) implements Event {}
 

@@ -1,0 +1,11 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+name | The Finale
+areas | 4
+stairwells | 3 | 3
+levels | 53 | 58
+experience | 12.5
+coins | 9
+audience | 40
+least-box | radiant
+house

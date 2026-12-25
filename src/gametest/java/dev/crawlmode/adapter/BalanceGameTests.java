@@ -41,14 +41,18 @@ final class BalanceGameTests {
     private static final int MAX_TICKS = SparringBout.TIME_LIMIT * 4;
     private static final int APART = 32;
     private static final int PER_ROW = 8;
-    private static final int RINGS = 40;
+    private static final int RINGS = 80;
     private static final BlockPos FIRST = new BlockPos(1000, 120, 1000);
     private static final double CAREFUL = 0.75;
     private static final double CARELESS = 0;
     private static final int ROUNDS = Integer.getInteger("crawlmode.balance.rounds", 1);
+    private static final int ONLY_FLOOR = Integer.getInteger("crawlmode.balance.floor", 0);
     private static final int ROUNDS_PER_ROOM = Math.max(ROUNDS, 5);
     private static final int ROUNDS_PER_BOSS = Math.max(ROUNDS, 2);
+    private static final int ABOVE_THE_FLOOR = 150;
+    private static final List<String> CALLING_AND_IMPROVEMENT = List.of("sore_loser", "long_list");
     private static final String HEALTH_BARS = "health bars lost";
+    private static final double HARDEST_BOSS_HIT_AT_LEAST = 0.4;
 
     private BalanceGameTests() {}
 
@@ -106,7 +110,7 @@ final class BalanceGameTests {
             }
             Match match = new Match(gear + (attention == CARELESS ? " careless" : "") + " vs " + String.join(" + ", opponents), rounds);
             matches.add(match);
-            waiting.addAll(rounds);
+            rounds.forEach(Stream.of(opponents).anyMatch(name -> name.endsWith(Bosses.RANK_KEY)) ? waiting::addFirst : waiting::addLast);
             return match;
         }
 
@@ -167,15 +171,41 @@ final class BalanceGameTests {
                 String.format(Locale.ROOT, "%s: %s is %.2f, wanted %.2f to %.2f", match.label(), what, value, least, most));
     }
 
+    private static void hitsHard(GameTestHelper helper, FloorSpec spec, List<Match> bosses) {
+        double hardest = bosses.stream().mapToDouble(match -> match.worstHit().biggestShare()).max().orElseThrow();
+        helper.assertTrue(hardest >= HARDEST_BOSS_HIT_AT_LEAST, String.format(Locale.ROOT,
+                "no Boss of Floor %d takes more than %.2f of health with one hit, wanted %.2f",
+                spec.floor(), hardest, HARDEST_BOSS_HIT_AT_LEAST));
+    }
+
     @CrawlGameTest(ownCrawl = true, maxTicks = MAX_TICKS)
-    static void fightsAreAsHardAsIntended(GameTestHelper helper) {
+    static void theFirstFloorsAreAsHardAsIntended(GameTestHelper helper) {
+        fightThrough(helper, 1, 3);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = MAX_TICKS)
+    static void theMiddleFloorsAreAsHardAsIntended(GameTestHelper helper) {
+        fightThrough(helper, 4, 6);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = MAX_TICKS)
+    static void theLastFloorsAreAsHardAsIntended(GameTestHelper helper) {
+        fightThrough(helper, 7, FloorSpec.ALL.size());
+    }
+
+    private static void fightThrough(GameTestHelper helper, int from, int to) {
         Card card = new Card(helper);
         List<Runnable> judges = new ArrayList<>();
-        List<SparringGear> arriving = List.of(SparringGear.IRON, SparringGear.FLOOR_2, SparringGear.FLOOR_3);
-        List<SparringGear> later = List.of(SparringGear.FLOOR_1, SparringGear.FLOOR_2_LATE, SparringGear.FLOOR_3_LATE);
-        for (FloorSpec spec : FloorSpec.ALL) {
-            SparringGear gear = arriving.get(spec.floor() - 1);
-            SparringGear better = later.get(spec.floor() - 1);
+        List<FloorSpec> wanted = FloorSpec.ALL.stream().filter(spec -> spec.floor() >= from && spec.floor() <= to)
+                .filter(spec -> ONLY_FLOOR == 0 || ONLY_FLOOR == spec.floor()).toList();
+        if (wanted.isEmpty()) {
+            helper.succeed();
+            return;
+        }
+        for (FloorSpec spec : wanted) {
+            SparringGear gear = SparringGear.arriving(spec);
+            SparringGear better = SparringGear.later(spec);
+            List<Match> bosses = new ArrayList<>();
             for (Faction faction : FactionMobs.factions().forFloor(spec.floor())) {
                 String grunt = foe(faction, Rank.GRUNT);
                 String elite = foe(faction, Rank.ELITE);
@@ -196,12 +226,45 @@ final class BalanceGameTests {
                     judges.add(() -> between(helper, room, HEALTH_BARS, Result::healthBars, 0.05, 2));
                 }
                 Match boss = card.match(ROUNDS_PER_BOSS, better, CAREFUL, faction.id() + " " + Bosses.RANK_KEY);
-                Match tanked = card.match(better, CARELESS, faction.id() + " " + Bosses.RANK_KEY);
+                Match tanked = card.match(ROUNDS_PER_BOSS, better, CARELESS, faction.id() + " " + Bosses.RANK_KEY);
                 judges.add(() -> between(helper, boss, "seconds", Result::seconds, 35, 150));
                 judges.add(() -> between(helper, boss, HEALTH_BARS, Result::healthBars, 0.3, 8));
                 judges.add(() -> between(helper, tanked, "the worst hit as a share of health", Result::biggestShare, 0.05, 0.9));
+                bosses.add(boss);
+                bosses.add(tanked);
             }
+            judges.add(() -> hitsHard(helper, spec, bosses));
         }
+        card.fight(() -> judges.forEach(Runnable::run));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = MAX_TICKS)
+    static void theLastFloorIsStillAFightForAFullBuild(GameTestHelper helper) {
+        FloorSpec last = FloorSpec.last();
+        SparringGear full = SparringGear.full(last);
+        Card card = new Card(helper);
+        List<Runnable> judges = new ArrayList<>();
+        for (Faction faction : FactionMobs.factions().forFloor(last.floor())) {
+            Match room = card.match(1, full, CAREFUL, foe(faction, Rank.GRUNT), foe(faction, Rank.ELITE), foe(faction, Rank.SHAMAN),
+                    foe(faction, Rank.GRUNT));
+            Match boss = card.match(1, full, CAREFUL, faction.id() + " " + Bosses.RANK_KEY);
+            judges.add(() -> between(helper, room, HEALTH_BARS, Result::healthBars, 0.05, 2));
+            judges.add(() -> between(helper, boss, "seconds", Result::seconds, 30, 150));
+            judges.add(() -> between(helper, boss, HEALTH_BARS, Result::healthBars, 0.3, 8));
+        }
+        List<ServerPlayer> crawlers = Stream.generate(() -> MockCrawlers.join(helper)).limit(card.waiting.size()).toList();
+        Crawls.apocalypse(helper.getLevel().getServer());
+        for (int i = 0; i < crawlers.size(); i++) {
+            ServerPlayer crawler = crawlers.get(i);
+            Crawls.visitFloor(crawler, last.floor());
+            CALLING_AND_IMPROVEMENT.forEach(name -> Crawls.call(crawler, name));
+            SparringBout.Ring ring = SparringBout.Ring.build(helper, crawler.level(), crawler,
+                    new BlockPos(crawler.blockPosition().getX() + (i + 1) * APART, ABOVE_THE_FLOOR, crawler.blockPosition().getZ()));
+            card.rings.put(ring, card.waiting.poll());
+            card.rings.get(ring).enter(ring);
+            MockCrawlers.arrive(crawler);
+        }
+        helper.onEachTick(() -> crawlers.forEach(full::train));
         card.fight(() -> judges.forEach(Runnable::run));
     }
 
@@ -216,11 +279,11 @@ final class BalanceGameTests {
         Crawls.apocalypse(helper.getLevel().getServer());
         for (int i = 0; i < crawlers.size(); i++) {
             CellPos cell = rooms.get(i * 5 % rooms.size()).pos();
-            SparringBout bout = new SparringBout(SparringGear.IRON, List.of(), CAREFUL);
+            SparringBout bout = new SparringBout(SparringGear.arriving(spec), List.of(), CAREFUL);
             SparringBout.Ring ring = new SparringBout.Ring(helper, crawlers.get(i).level(), crawlers.get(i),
                     new BlockPos(cell.originX(), FloorLayout.FLOOR_Y, cell.originZ()));
             card.rings.put(ring, bout);
-            card.matches.add(new Match("IRON in the room at " + ring.corner().toShortString(), List.of(bout)));
+            card.matches.add(new Match("arriving in the room at " + ring.corner().toShortString(), List.of(bout)));
             bout.enter(ring);
         }
         card.fight(() -> {

@@ -1,0 +1,6 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+green-fingers | reach.floor.6 | gold | Floor 6! Your fingers are green, contestant! Please have somebody look at that! Box!
+light-weeding | kill.hothouse-stub | copper | You stamped on a mushroom before it grew up! Gardening is mostly that! A little box!
+best-in-show | kill.hothouse-prize | gold | You beat the prize plant! That makes YOU the prize plant! Stand still for the ribbon!
+do-not-tap-the-glass | kill.hothouse-collector | radiant | The Collector is finished, and the set is incomplete! What a tragedy! What a box!

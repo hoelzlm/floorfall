@@ -1,15 +1,9 @@
 package dev.crawlmode.adapter;
 
-import dev.crawlmode.engine.Achievements;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.SillyTriggers;
 import dev.crawlmode.engine.Triggers;
 import dev.crawlmode.engine.faction.Rank;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -25,20 +19,7 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 
 final class AchievementAdapter {
-    private static final String RESOURCE = "/data/crawlmode/achievement/achievements.txt";
-
     private AchievementAdapter() {}
-
-    static Achievements load() {
-        try (InputStream in = AchievementAdapter.class.getResourceAsStream(RESOURCE)) {
-            if (in == null) {
-                throw new IllegalStateException("Missing " + RESOURCE);
-            }
-            return Achievements.load(new InputStreamReader(in, StandardCharsets.UTF_8));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-    }
 
     static Optional<Event> eventFor(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();

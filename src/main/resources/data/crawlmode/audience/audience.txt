@@ -1,5 +1,5 @@
 # The Audience: who watches a Crawler, what they like and who pays for it. Fields are separated by |.
-# Pace aimed at: two to four sponsor crates on Floor 1, five to seven in a whole Crawl. AudiencePaceTest checks it.
+# Pace aimed at: two to four sponsor crates on Floor 1, about one on every later Floor. AudiencePaceTest checks it.
 
 # start | viewers at the beginning, also the fewest a Crawler can have
 start | 1000
@@ -17,9 +17,6 @@ moment | silly | 6000
 moment | boss-kill | 30000
 
 # on-floor | number | factor on every moment there
-on-floor | 1 | 1
-on-floor | 2 | 3
-on-floor | 3 | 7
 
 # low-health | share of health at or below which a kill or a hit is a close one
 low-health | 0.25
@@ -44,6 +41,10 @@ milestone | 400000 | gold
 milestone | 700000 | gold
 milestone | 1200000 | radiant
 milestone | 2000000 | radiant
+milestone | 3000000 | radiant
+milestone | 4000000 | radiant
+milestone | 5000000 | midnight
+milestone | 6200000 | jackpot
 
 # sponsor | id | brand | colour | moments it loves, separated by spaces | what it adds to the Loot Box | count
 # The sponsor whose moments won the most viewers since its last gift sends the next one.

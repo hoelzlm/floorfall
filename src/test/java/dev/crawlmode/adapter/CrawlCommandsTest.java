@@ -34,6 +34,11 @@ class CrawlCommandsTest {
             }
 
             @Override
+            public void floor(Source source, int floor) {
+                calls.add("floor " + floor);
+            }
+
+            @Override
             public void skip(Source source, OptionalInt minutes) {
                 calls.add("skip " + minutes);
             }
@@ -70,6 +75,15 @@ class CrawlCommandsTest {
         dispatcher.execute("crawl calling party_popper", new Source(true));
 
         assertEquals(List.of("calling party_popper"), calls);
+    }
+
+    @Test
+    void floorTakesANumberAndIsForOperatorsOnly() throws CommandSyntaxException {
+        assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("crawl floor 2", new Source(false)));
+        assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("crawl floor 0", new Source(true)));
+        dispatcher.execute("crawl floor 2", new Source(true));
+
+        assertEquals(List.of("floor 2"), calls);
     }
 
     @Test

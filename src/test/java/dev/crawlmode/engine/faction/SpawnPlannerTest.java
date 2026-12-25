@@ -5,10 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.floorgen.Cell;
 import dev.crawlmode.engine.floorgen.CellPos;
+import dev.crawlmode.engine.floorgen.FloorFile;
 import dev.crawlmode.engine.floorgen.FloorLayout;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.TemplateLibrary;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -18,15 +18,11 @@ import org.junit.jupiter.api.Test;
 
 class SpawnPlannerTest {
     private static Factions factions() throws Exception {
-        try (var in = SpawnPlannerTest.class.getResourceAsStream("/data/crawlmode/faction/factions.txt")) {
-            return Factions.load(new InputStreamReader(in, StandardCharsets.UTF_8));
-        }
+        return Factions.load(List.of(FloorFile.FACTIONS.of(FloorSpec.ALL.getFirst())));
     }
 
     private static FloorLayout layout(long seed) throws Exception {
-        try (var in = SpawnPlannerTest.class.getResourceAsStream("/data/crawlmode/floor/floor1_templates.txt")) {
-            return FloorLayout.generate(seed, TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8)));
-        }
+        return FloorLayout.generate(seed, TemplateLibrary.shipped(FloorSpec.ALL.getFirst()));
     }
 
     @Test

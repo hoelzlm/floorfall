@@ -1,6 +1,7 @@
 package dev.crawlmode.arms;
 
 import dev.crawlmode.combat.Monsters;
+import dev.crawlmode.combat.PointBlank;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -51,6 +52,12 @@ abstract class ArmProjectile extends ThrowableItemProjectile {
 
     @Override
     public void tick() {
+        if (level() instanceof ServerLevel) {
+            PointBlank.hit(this, this::canHitEntity).ifPresent(this::hitTargetOrDeflectSelf);
+        }
+        if (isRemoved()) {
+            return;
+        }
         super.tick();
         if (level() instanceof ServerLevel server && !isRemoved()) {
             trail(server);

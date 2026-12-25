@@ -1,0 +1,22 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+silver gear minecraft:diamond_leggings weight=2 enchant=minecraft:protection:2
+gold gear minecraft:diamond_sword weight=3 enchant=minecraft:sharpness:4
+
+silver gear crawlmode:double_act_helmet weight=1
+silver gear crawlmode:double_act_chestplate weight=1
+silver gear crawlmode:double_act_leggings weight=1
+silver gear crawlmode:double_act_boots weight=1
+gold gear crawlmode:double_act_helmet weight=2
+gold gear crawlmode:double_act_chestplate weight=2
+gold gear crawlmode:double_act_leggings weight=2
+gold gear crawlmode:double_act_boots weight=2
+radiant gear crawlmode:double_act_helmet weight=1 enchant=minecraft:protection:3
+radiant gear crawlmode:double_act_chestplate weight=1 enchant=minecraft:protection:3
+radiant gear crawlmode:double_act_leggings weight=1 enchant=minecraft:protection:3
+radiant gear crawlmode:double_act_boots weight=1 enchant=minecraft:protection:3
+
+silver gear crawlmode:spotless_record_tome weight=1
+gold gear crawlmode:elevator_pitch_tome weight=1
+gold gear crawlmode:group_rate_tome weight=1
+radiant gear crawlmode:career_change_tome weight=1

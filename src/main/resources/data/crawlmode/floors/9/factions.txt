@@ -1,0 +1,58 @@
+# The Factions of the Finale. See "How to fill a Floor" in docs/adr/0004.
+
+ability finale_en_garde finale_riposte cooldown=70 windup=12 active=84 range=0-4 damage=20 particle=minecraft:crit sound=minecraft:item.armor.equip_chain
+ability finale_last_waltz finale_waltz cooldown=100 windup=20 active=108 range=0-5.5 damage=22 radius=1.6 particle=minecraft:sweep_attack sound=minecraft:block.note_block.harp
+ability finale_new_face finale_second_mask cooldown=130 windup=20 radius=14 lasts=300 particle=minecraft:wax_on sound=minecraft:entity.evoker.prepare_summon
+ability finale_thrown_mask shoot cooldown=60 windup=16 range=2-18 damage=14 speed=0.9 look=finale_mask particle=minecraft:crit sound=minecraft:entity.witch.throw
+
+ability finale_hot_foot finale_blaze_trail cooldown=90 windup=16 active=16 range=3-10 damage=7 radius=1 speed=0.55 look=finale_scorch lasts=70 particle=minecraft:flame sound=minecraft:entity.blaze.burn
+ability finale_focus finale_burning_glass cooldown=90 windup=20 active=110 range=2-14 damage=22 radius=1.8 speed=0.13 particle=minecraft:flame sound=minecraft:block.beacon.activate
+ability finale_your_cue finale_hot_potato cooldown=150 windup=20 range=0-14 damage=17 radius=2.5 lasts=100 particle=minecraft:flame sound=minecraft:item.flintandsteel.use
+ability finale_warm_words heal cooldown=170 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:item.book.page_turn
+ability finale_spit_spark shoot cooldown=60 windup=16 range=2-18 damage=14 speed=0.85 look=ember particle=minecraft:flame sound=minecraft:entity.blaze.shoot
+
+ability finale_elbow_drop leap cooldown=90 windup=16 active=30 range=3-9 damage=19 radius=2.2 particle=minecraft:dust_plume sound=minecraft:entity.goat.long_jump
+ability finale_seen_it_all finale_studied cooldown=110 windup=16 active=80 range=0-8 particle=minecraft:enchant sound=minecraft:item.book.page_turn
+ability finale_big_swing slam cooldown=90 windup=20 range=0-3.5 damage=22 radius=3.2 particle=minecraft:sweep_attack sound=minecraft:entity.player.attack.strong
+ability finale_throw_the_towel finale_towel cooldown=130 windup=18 radius=14 damage=9 active=70 look=finale_towel breaks=16 stun=60 particle=minecraft:cloud sound=minecraft:entity.player.attack.sweep
+ability finale_bucket_shot shoot cooldown=70 windup=16 range=2-16 damage=11 speed=0.9 effect=minecraft:slowness:1:40 look=finale_towel particle=minecraft:splash sound=minecraft:item.bucket.empty
+
+faction finale_court floor=9 name="The Court of Masks"
+mob finale_court grunt entity=crawlmode:finale_duellist name="Masked Duellist" health=89 damage=12 weight=60 ability=finale_en_garde
+mob finale_court elite entity=crawlmode:finale_waltzing_pair name="Waltzing Pair" health=235 damage=19 weight=28 ability=finale_last_waltz
+mob finale_court shaman entity=crawlmode:finale_mask_maker name="Mask Maker" health=154 damage=8 weight=12 ability=finale_new_face ability=finale_thrown_mask
+
+faction finale_fire floor=9 name="The Footlight Fire"
+mob finale_fire grunt entity=crawlmode:finale_footlight_imp name="Footlight Imp" health=82 damage=12 weight=60 ability=finale_hot_foot
+mob finale_fire elite entity=crawlmode:finale_burning_glass name="Burning Glass" health=230 damage=18 weight=28 ability=finale_focus
+mob finale_fire shaman entity=crawlmode:finale_prompter name="Burnt-out Prompter" health=151 damage=8 weight=12 ability=finale_your_cue ability=finale_warm_words ability=finale_spit_spark
+
+faction finale_champions floor=9 name="The Old Champions"
+mob finale_champions grunt entity=crawlmode:finale_comeback_kid name="Comeback Kid" health=74 damage=12 weight=60 ability=finale_elbow_drop
+mob finale_champions elite entity=crawlmode:finale_old_rival name="Old Rival" health=221 damage=20 weight=28 ability=finale_seen_it_all ability=finale_big_swing
+mob finale_champions shaman entity=crawlmode:finale_corner_coach name="Corner Coach" health=154 damage=8 weight=12 ability=finale_throw_the_towel ability=finale_bucket_shot
+
+# What the Bosses do (bosses.txt says in which phase), and the helpers they call.
+ability finale_empty_seat finale_chairs cooldown=190 windup=40 active=236 damage=70 radius=1.5 count=3 stun=120 particle=minecraft:flame sound=minecraft:entity.evoker.prepare_summon
+ability finale_dukes_waltz finale_waltz cooldown=120 windup=24 active=108 range=0-7 damage=29 radius=1.9 particle=minecraft:sweep_attack sound=minecraft:block.note_block.harp
+ability finale_masquerade volley cooldown=70 windup=20 range=3-20 damage=20 speed=0.9 count=5 look=finale_mask particle=minecraft:crit sound=minecraft:entity.witch.throw
+ability finale_low_bow charge cooldown=100 windup=24 active=14 range=4-15 damage=36 speed=0.8 particle=minecraft:crit sound=minecraft:entity.player.attack.strong
+ability finale_cane_tap ripple cooldown=100 windup=24 active=30 range=0-9 damage=26 radius=10 particle=minecraft:enchanted_hit sound=minecraft:block.bell.use
+offshoot finale_footman entity=crawlmode:finale_duellist name="Masked Footman" health=52 damage=9 ability=finale_en_garde
+
+ability finale_grand_fuse finale_powder_trail cooldown=170 windup=76 damage=72 radius=4.2 count=3 stun=100 particle=minecraft:flame sound=minecraft:entity.tnt.primed
+ability finale_all_fuses finale_powder_trail cooldown=190 windup=88 damage=72 radius=4.2 count=4 stun=120 particle=minecraft:flame sound=minecraft:entity.tnt.primed
+ability finale_quick_change finale_blaze_trail cooldown=100 windup=22 active=20 range=3-16 damage=10 radius=1.3 speed=0.6 look=finale_scorch lasts=90 particle=minecraft:flame sound=minecraft:entity.blaze.burn
+ability finale_encore_fire volley cooldown=70 windup=20 range=3-20 damage=20 speed=0.85 count=5 look=ember particle=minecraft:flame sound=minecraft:entity.blaze.shoot
+ability finale_flash_pot erupt cooldown=70 windup=20 active=24 range=0-16 damage=29 radius=2.4 particle=minecraft:flame sound=minecraft:entity.blaze.burn
+offshoot finale_spark entity=crawlmode:finale_footlight_imp name="Stray Spark" health=46 damage=9 ability=finale_hot_foot
+
+ability finale_opening_number finale_greatest_hits cooldown=180 windup=76 active=100 damage=62 radius=4.5 count=3 stun=90 particle=minecraft:wax_on sound=minecraft:entity.ravager.roar
+ability finale_full_medley finale_greatest_hits cooldown=190 windup=100 active=132 damage=62 radius=4.5 count=4 stun=100 particle=minecraft:wax_on sound=minecraft:entity.ravager.roar
+ability finale_encore finale_greatest_hits cooldown=170 windup=124 active=164 damage=62 radius=4.5 count=5 stun=120 particle=minecraft:wax_on sound=minecraft:entity.ravager.roar
+ability finale_hit_of_floor_three rockfall cooldown=150 windup=40 damage=55 radius=2 count=9 look=boulder particle=minecraft:dust_plume sound=minecraft:entity.ravager.roar
+ability finale_hit_of_floor_seven cold_chopping_board cooldown=170 windup=34 active=92 damage=55 count=4 stun=60 particle=minecraft:crit sound=minecraft:entity.ravager.roar
+ability finale_title_shot leap cooldown=100 windup=24 active=36 range=4-16 damage=36 radius=3.4 particle=minecraft:dust_plume sound=minecraft:entity.goat.long_jump
+ability finale_cup_toss volley cooldown=70 windup=20 range=3-20 damage=22 speed=0.9 count=3 look=finale_cup particle=minecraft:wax_on sound=minecraft:entity.snowball.throw
+ability finale_one_two slam cooldown=80 windup=22 range=0-5 damage=32 radius=4.6 particle=minecraft:poof sound=minecraft:entity.iron_golem.attack
+offshoot finale_contender entity=crawlmode:finale_comeback_kid name="Young Contender" health=44 damage=9 ability=finale_elbow_drop

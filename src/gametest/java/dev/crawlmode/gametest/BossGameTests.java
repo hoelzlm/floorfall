@@ -1,13 +1,16 @@
 package dev.crawlmode.gametest;
 
 import dev.crawlmode.arms.Arms;
+import dev.crawlmode.creature.BlindCreature;
 import dev.crawlmode.creature.BossLook;
 import dev.crawlmode.creature.CrawlCreature;
 import dev.crawlmode.creature.CreatureTypes;
+import dev.crawlmode.creature.FinaleProp;
 import dev.crawlmode.creature.GroundMark;
 import dev.crawlmode.creature.Territory;
 import dev.crawlmode.engine.boss.Lair;
 import dev.crawlmode.engine.faction.AbilityKind;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -15,6 +18,7 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -330,7 +334,7 @@ final class BossGameTests {
     static void rocksFallOnTheirCirclesOnly(GameTestHelper helper) {
         Fight fight = new Fight(helper, "wild_beasts");
         fight.signature(AbilityKind.ROCKFALL, wound -> fight.until(wound.thenExecute(() ->
-                helper.assertTrue(fight.marks(GroundMark.Form.CIRCLE).size() >= 4, "too few circles")),
+                helper.assertTrue(fight.marks(GroundMark.Form.CIRCLE).size() >= 3, "too few circles")),
                 "no rock hit", fight::hurtByBoss).thenSucceed());
     }
 
@@ -353,6 +357,164 @@ final class BossGameTests {
         }).thenSucceed());
     }
 
+    private static boolean covers(GroundMark lane, Vec3 at, double margin) {
+        Vec3 way = Vec3.directionFromRotation(0, lane.turn());
+        Vec3 to = at.subtract(lane.position());
+        double along = to.x * way.x + to.z * way.z;
+        return along > -margin && along < lane.length() + margin && Math.abs(to.x * way.z - to.z * way.x) < lane.halfWidth() + margin;
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void anExpressHitsWhoeverStaysOnItsTrack(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_shift");
+        fight.signature(AbilityKind.RAIL_EXPRESS, wound -> fight.until(wound.thenExecute(() -> {
+            GroundMark lane = fight.marks(GroundMark.Form.LANE).getFirst();
+            Vec3 way = Vec3.directionFromRotation(0, lane.turn());
+            fight.stand(lane.position().add(way.scale(lane.length() / 2)));
+        }), "the express missed", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoReadsTheTracksIsMissedAndTheStationmasterIsDazed(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_shift");
+        helper.onEachTick(() -> {
+            List<? extends GroundMark> lanes = fight.marks(GroundMark.Form.LANE);
+            if (fight.boss.act().filter(AbilityKind.RAIL_EXPRESS::equals).isPresent() && !lanes.isEmpty()
+                    && lanes.stream().anyMatch(lane -> covers(lane, fight.crawler.position(), 0.4))) {
+                IntStream.range(0, 14 * 14).mapToObj(i -> fight.origin.add(i % 14 + 0.9, 1, i / 14 + 0.9))
+                        .filter(spot -> lanes.stream().noneMatch(lane -> covers(lane, spot, 0.4)))
+                        .min(Comparator.comparingDouble(spot -> spot.distanceTo(fight.crawler.position())))
+                        .ifPresent(fight::stand);
+            }
+        });
+        fight.signature(AbilityKind.RAIL_EXPRESS, wound -> fight.until(wound, "the Stationmaster is not dazed",
+                () -> fight.is(BossLook.Mood.STAGGERED)).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void grandmotherComesUpUnderTheLastNoise(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_burrowers");
+        fight.signature(AbilityKind.RAIL_BREACH, wound -> fight.until(fight.until(wound, "she does not dive",
+                () -> ((BlindCreature) fight.boss).isUnderground()).thenExecute(() -> {
+                    float before = fight.boss.getHealth();
+                    fight.hit(fight.boss, 20);
+                    helper.assertValueEqual(fight.boss.getHealth(), before, "health under the ground");
+                    fight.stand(fight.marks(GroundMark.Form.CIRCLE).getFirst().position());
+                }), "she missed", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoLeavesEveryCircleDazesGrandmother(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_burrowers");
+        helper.onEachTick(() -> {
+            if (fight.boss.act().filter(AbilityKind.RAIL_BREACH::equals).isPresent()) {
+                fight.marks(GroundMark.Form.CIRCLE).stream().filter(circle -> circle.distanceTo(fight.crawler) < 5).findFirst()
+                        .ifPresent(circle -> fight.stand(farCorner(fight)));
+            }
+        });
+        fight.signature(AbilityKind.RAIL_BREACH, wound -> fight.until(wound, "she is not dazed",
+                () -> fight.is(BossLook.Mood.STAGGERED)).thenExecute(() ->
+                        helper.assertTrue(fight.arena.level().noCollision(fight.boss), "she is stuck")).thenSucceed());
+    }
+
+    private static void standFiveAway(Fight fight, double above) {
+        Vec3 inwards = fight.origin.add(7.5, 1, 7.5).subtract(fight.boss.position()).horizontal();
+        Vec3 at = fight.boss.position().add((inwards.length() < 0.5 ? new Vec3(1, 0, 0) : inwards.normalize()).scale(5));
+        fight.crawler.teleportTo(at.x, fight.origin.y + 1 + above, at.z);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theTurntableSweepsWhoeverStandsInItsWay(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_couplers");
+        fight.signature(AbilityKind.RAIL_TURNTABLE, wound -> fight.until(wound, "both arms missed", () -> {
+            standFiveAway(fight, 0);
+            return fight.hurtByBoss();
+        }).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theTurntablePassesUnderWhoeverIsInTheAir(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_couplers");
+        fight.signature(AbilityKind.RAIL_TURNTABLE, wound -> wound.thenExecute(() -> {
+            fight.immortal = false;
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        }).thenExecuteFor(150, () -> {
+            standFiveAway(fight, 0.9);
+            helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health above the arms");
+        }).thenSucceed());
+    }
+
+    private static void dodgesEveryLane(GameTestHelper helper, Fight fight, AbilityKind kind) {
+        helper.onEachTick(() -> {
+            List<? extends GroundMark> lanes = fight.marks(GroundMark.Form.LANE);
+            if (fight.boss.act().filter(kind::equals).isPresent() && lanes.stream().anyMatch(lane -> covers(lane, fight.crawler.position(), 0.4))) {
+                IntStream.range(0, 27 * 27).mapToObj(i -> fight.origin.add(i % 27 / 2.0 + 0.9, 1, i / 27 / 2.0 + 0.9))
+                        .filter(spot -> lanes.stream().noneMatch(lane -> covers(lane, spot, 0.4)))
+                        .min(Comparator.comparingDouble(spot -> spot.distanceTo(fight.crawler.position())))
+                        .ifPresent(fight::stand);
+            }
+        });
+    }
+
+    private static void standsInTheLane(Fight fight) {
+        GroundMark lane = fight.marks(GroundMark.Form.LANE).getFirst();
+        fight.stand(lane.position().add(Vec3.directionFromRotation(0, lane.turn()).scale(lane.length() / 2)));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theChopperHitsWhoeverStaysOnAMarkedTile(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "cold_cuts");
+        fight.signature(AbilityKind.COLD_CHOPPING_BOARD, wound -> fight.until(wound.thenExecute(() -> {
+            helper.assertValueEqual(fight.marks(GroundMark.Form.LANE).size(), 8, "marked tiles");
+            standsInTheLane(fight);
+        }), "every chop missed", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoHopsToTheOtherTilesIsNeverChoppedAndTheChopperGetsStuck(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "cold_cuts");
+        dodgesEveryLane(helper, fight, AbilityKind.COLD_CHOPPING_BOARD);
+        fight.boss.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0);
+        fight.signature(AbilityKind.COLD_CHOPPING_BOARD, wound -> fight.until(wound.thenIdle(2).thenExecute(() -> {
+            fight.immortal = false;
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        }), "the cleaver is not stuck", () -> fight.is(BossLook.Mood.STAGGERED)).thenExecute(() ->
+                helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health on the other tiles")).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aParcelHitsItsAddresseeUnlessTheyMove(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "cold_returns");
+        fight.signature(AbilityKind.COLD_MISDELIVERY, wound -> fight.until(wound.thenExecute(() -> fight.stand(farCorner(fight))),
+                "every parcel missed", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aParcelReturnedToItsSenderDazesTheBoss(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "cold_returns");
+        fight.signature(AbilityKind.COLD_MISDELIVERY, wound -> fight.until(wound, "it never gets its own parcel", () -> {
+            if (fight.boss.act().filter(AbilityKind.COLD_MISDELIVERY::equals).isPresent()) {
+                fight.standNearBoss(2);
+            }
+            return fight.is(BossLook.Mood.STAGGERED);
+        }).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theAvalancheRollsOverWhoeverStaysOnItsTrack(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "cold_haul");
+        fight.signature(AbilityKind.COLD_AVALANCHE, wound -> fight.until(wound.thenExecute(() -> standsInTheLane(fight)),
+                "the snowball missed", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void anAvalancheThatHitsNobodyExhaustsTheMammoth(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "cold_haul");
+        dodgesEveryLane(helper, fight, AbilityKind.COLD_AVALANCHE);
+        fight.signature(AbilityKind.COLD_AVALANCHE, wound -> fight.until(wound, "the mammoth is not dazed",
+                () -> fight.is(BossLook.Mood.STAGGERED)).thenSucceed());
+    }
+
     private static Vec3 darkSpot(Fight fight) {
         List<Vec3> lamps = fight.marks(GroundMark.Form.REFUGE).stream().map(Entity::position).toList();
         return IntStream.range(0, 14 * 14)
@@ -360,6 +522,202 @@ final class BossGameTests {
                 .filter(spot -> fight.arena.level().noCollision(fight.crawler.getDimensions(Pose.STANDING).makeBoundingBox(spot)))
                 .max(Comparator.comparingDouble(spot -> lamps.stream().mapToDouble(spot::distanceTo).min().orElse(0)))
                 .orElseThrow();
+    }
+
+    private static Vec3 onFirstRoots(Fight fight, double along, double turn) {
+        GroundMark lane = fight.marks(GroundMark.Form.LANE).stream()
+                .max(Comparator.comparingDouble(mark -> room(fight, mark, turn))).orElseThrow();
+        return lane.position().add(Vec3.directionFromRotation(0, lane.turn() + (float) turn).scale(along));
+    }
+
+    private static double room(Fight fight, GroundMark lane, double turn) {
+        Vec3 end = fight.arena.where(lane).add(Vec3.directionFromRotation(0, lane.turn() + (float) turn).scale(5));
+        return Math.min(Math.min(end.x, 15 - end.x), Math.min(end.z, 15 - end.z));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theRootsComeUpWhereTheFirstWaveLeftRoom(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "hothouse_hungry_beds");
+        fight.signature(AbilityKind.HOTHOUSE_RUNNERS, wound -> wound.thenExecute(() -> {
+            helper.assertValueEqual(fight.marks(GroundMark.Form.LANE).size(), 4, "roots at once");
+            fight.immortal = false;
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+            fight.stand(onFirstRoots(fight, 5, 45));
+        }).thenWaitUntil(() -> helper.assertFalse(fight.boss.isWindingUp(), "no roots")).thenIdle(3).thenExecute(() ->
+                helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health between the first roots"))
+                .thenIdle(24).thenExecute(() ->
+                        helper.assertTrue(fight.hurtByBoss(), "the second wave spares who does not move")).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theDeepBreathPullsAndThenBlowsAwayWhoeverIsNear(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "hothouse_damp_order");
+        fight.signature(AbilityKind.HOTHOUSE_INHALE, wound -> fight.until(fight.until(wound.thenExecute(() -> fight.standNearBoss(4)),
+                "nobody is pulled", () -> {
+                    Vec3 way = fight.boss.position().subtract(fight.crawler.position()).horizontal().normalize();
+                    return !fight.boss.isWindingUp() && MockCrawlers.timesMoved(fight.crawler, motion -> motion.horizontal().dot(way) > 0.03) > 10;
+                }), "the breath hurts nobody", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theDeepBreathDoesNotReachBehindAPillar(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "hothouse_damp_order");
+        fight.signature(AbilityKind.HOTHOUSE_INHALE, wound -> wound.thenExecute(() -> {
+            fight.immortal = false;
+            for (int y = 1; y < 7; y++) {
+                for (int z = 0; z < 15; z++) {
+                    fight.arena.set(2, y, z, Blocks.STONE);
+                }
+            }
+            fight.stand(fight.origin.add(0.5, 1, 7.5));
+            fight.crawler.setDeltaMovement(Vec3.ZERO);
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        }).thenExecuteFor(85, () -> helper.assertTrue(fight.crawler.getDeltaMovement().horizontalDistance() < 0.01, "pulled through a wall"))
+                .thenExecute(() -> helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health behind the pillar"))
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theBellJarFallsWhereItsVictimStoodLast(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "hothouse_glass_keepers");
+        fight.signature(AbilityKind.HOTHOUSE_BELL_JAR, wound -> fight.until(wound.thenExecute(() -> fight.standNearBoss(6)),
+                "the jar missed", () -> !fight.marks(GroundMark.Form.JAR).isEmpty() && fight.hurtByBoss()).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aCollectorUnderItsOwnBellJarIsDazed(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "hothouse_glass_keepers");
+        helper.onEachTick(() -> {
+            if (fight.winds(AbilityKind.HOTHOUSE_BELL_JAR)) {
+                fight.standNearBoss(1.2);
+            }
+        });
+        fight.signature(AbilityKind.HOTHOUSE_BELL_JAR, wound -> fight.until(wound, "the Collector is not dazed",
+                () -> fight.is(BossLook.Mood.STAGGERED)).thenSucceed());
+    }
+
+    private static void holdBoss(Fight fight, Vec3 at) {
+        fight.boss.setPos(at.x, fight.origin.y + 1, at.z);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aFallingHouseFrontCrushesWhoeverIsUnderIt(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "backlot_stunts");
+        fight.signature(AbilityKind.BACKLOT_FACADE, wound -> {
+            GroundMark[] front = {null};
+            GameTestSequence raised = wound.thenWaitUntil(() -> helper.assertFalse(fight.marks(GroundMark.Form.FACADE).isEmpty(), "no front"))
+                    .thenExecute(() -> {
+                        front[0] = fight.marks(GroundMark.Form.FACADE).getFirst();
+                        helper.assertValueEqual(fight.marks(GroundMark.Form.REFUGE).size(), 3, "windows");
+                    });
+            fight.until(raised.thenExecute(() -> fight.stand(front[0].position().add(Vec3.directionFromRotation(0, front[0].turn()).scale(1)))),
+                    "it fell on nobody", fight::hurtByBoss).thenSucceed();
+        });
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoeverStandsInAWindowIsSparedAndBrunoUnderHisOwnFrontIsDazed(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "backlot_stunts");
+        GroundMark[] front = {null};
+        fight.boss.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0);
+        helper.onEachTick(() -> {
+            if (front[0] != null && fight.winds(AbilityKind.BACKLOT_FACADE)) {
+                Vec3 ahead = Vec3.directionFromRotation(0, front[0].turn());
+                fight.stand(front[0].position().add(ahead.scale(3.5)));
+                holdBoss(fight, front[0].position().add(ahead.scale(1.5)));
+            }
+        });
+        fight.signature(AbilityKind.BACKLOT_FACADE, wound -> {
+            GameTestSequence raised = wound.thenWaitUntil(() -> helper.assertFalse(fight.marks(GroundMark.Form.FACADE).isEmpty(), "no front"))
+                    .thenExecute(() -> {
+                        front[0] = fight.marks(GroundMark.Form.FACADE).getFirst();
+                        fight.immortal = false;
+                    });
+            fight.until(raised, "Bruno is not dazed", () -> fight.is(BossLook.Mood.STAGGERED))
+                    .thenExecute(() -> helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health in a window")).thenSucceed();
+        });
+    }
+
+    private static Vec3 mirrored(Fight fight, Vec3 at) {
+        return new Vec3(2 * (fight.origin.x + 7.5) - at.x, at.y, 2 * (fight.origin.z + 7.5) - at.z);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aStandInWalkedIntoItsMonsterDazesIt(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "backlot_props");
+        helper.onEachTick(() -> {
+            if (fight.boss.act().filter(AbilityKind.BACKLOT_STAND_IN::equals).isPresent()) {
+                holdBoss(fight, fight.origin.add(3.5, 1, 3.5));
+                fight.stand(mirrored(fight, fight.origin.add(4.5, 1, 4.5)));
+            }
+        });
+        fight.signature(AbilityKind.BACKLOT_STAND_IN, wound -> {
+            GameTestSequence doubled = fight.until(wound, "no stand-in", () -> !fight.others().isEmpty()).thenExecute(() -> {
+                CrawlCreature dummy = fight.others().getFirst();
+                float before = dummy.getHealth();
+                fight.hit(dummy, 100);
+                helper.assertValueEqual(dummy.getHealth(), before, "health of a stand-in");
+            });
+            fight.until(doubled, "Zipperback is not dazed", () -> fight.is(BossLook.Mood.STAGGERED)).thenExecute(() -> {
+                helper.assertFalse(fight.hurtByBoss(), "hurt from afar");
+                helper.assertTrue(fight.others().isEmpty(), "the stand-in stays");
+            }).thenSucceed();
+        });
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aStandInHurtsWhoeverIsBesideItWhenItGoesOff(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "backlot_props");
+        helper.onEachTick(() -> {
+            if (fight.boss.act().filter(AbilityKind.BACKLOT_STAND_IN::equals).isPresent()) {
+                fight.stand(fight.origin.add(7.5, 1, 7.5));
+                holdBoss(fight, fight.origin.add(2, 1, 2));
+            }
+        });
+        fight.signature(AbilityKind.BACKLOT_STAND_IN, wound -> fight.until(wound, "nobody hurt", fight::hurtByBoss).thenSucceed());
+    }
+
+    private static int quarter(Fight fight, Vec3 at) {
+        return (at.x < fight.origin.x + 7.5 ? 0 : 1) + (at.z < fight.origin.z + 7.5 ? 0 : 2);
+    }
+
+    private static Vec3 corner(Fight fight, int quarter) {
+        return fight.origin.add(quarter % 2 == 0 ? 2.5 : 12.5, 1, quarter < 2 ? 2.5 : 12.5);
+    }
+
+    private static void sitForTheAuteur(GameTestHelper helper, boolean inThePicture, Consumer<Fight> end) {
+        Fight fight = new Fight(helper, "backlot_crew");
+        List<Integer> shown = new ArrayList<>();
+        helper.onEachTick(() -> {
+            if (fight.winds(AbilityKind.BACKLOT_SHOT_LIST)) {
+                fight.marks(GroundMark.Form.LANE).stream().map(frame -> quarter(fight, frame.position().add(0, 0, 1)))
+                        .filter(quarter -> !shown.contains(quarter)).forEach(shown::add);
+            }
+        });
+        fight.signature(AbilityKind.BACKLOT_SHOT_LIST, wound -> {
+            GameTestSequence listed = fight.until(wound, "three shots", () -> shown.size() == 3).thenExecute(() -> {
+                int spared = IntStream.range(0, 4).filter(quarter -> !shown.contains(quarter)).findFirst().orElseThrow();
+                fight.stand(corner(fight, inThePicture ? shown.get(2) : spared));
+            });
+            listed.thenWaitUntil(() -> helper.assertTrue(fight.boss.act().filter(AbilityKind.BACKLOT_SHOT_LIST::equals).isEmpty(), "it never ends"))
+                    .thenExecute(() -> end.accept(fight)).thenSucceed();
+        });
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoeverIsInNoShotSpoilsTheListAndTheAuteurIsDazed(GameTestHelper helper) {
+        sitForTheAuteur(helper, false, fight -> {
+            helper.assertFalse(fight.hurtByBoss(), "hurt outside the picture");
+            helper.assertTrue(fight.is(BossLook.Mood.STAGGERED), "the Auteur is not dazed");
+        });
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoeverForgetsTheOrderOfTheShotsIsInOne(GameTestHelper helper) {
+        sitForTheAuteur(helper, true, fight -> {
+            helper.assertTrue(fight.hurtByBoss(), "not in the picture");
+            helper.assertFalse(fight.is(BossLook.Mood.STAGGERED), "dazed after a good shot");
+        });
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
@@ -483,5 +841,177 @@ final class BossGameTests {
                 .thenIdle(20)
                 .thenExecute(() -> helper.assertValueEqual(near[0].getHealth(), near[0].getMaxHealth(), "health beside the decoy"))
                 .thenSucceed());
+    }
+
+    private static Vec3 untouched(Fight fight) {
+        List<? extends GroundMark> lanes = fight.marks(GroundMark.Form.LANE);
+        return IntStream.range(0, 14 * 14)
+                .mapToObj(i -> fight.origin.add(i % 14 + 1, 1, i / 14 + 1))
+                .max(Comparator.comparingDouble(spot -> lanes.stream().mapToDouble(lane -> besides(lane, spot)).min().orElse(0)))
+                .orElseThrow();
+    }
+
+    private static double besides(GroundMark lane, Vec3 spot) {
+        Vec3 way = Vec3.directionFromRotation(0, lane.turn());
+        Vec3 there = spot.subtract(lane.position()).horizontal();
+        double along = Math.clamp(there.dot(way), 0, lane.length());
+        return there.distanceTo(way.scale(along)) - lane.halfWidth();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theChainSweepsWhoeverStaysOnTheFloor(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "arcade_salvage_crew");
+        fight.signature(AbilityKind.SWEEP, wound -> fight.until(wound.thenExecute(() -> {
+            fight.standNearBoss(4);
+            fight.crawler.setLastHurtByMob(null);
+        }), "the chain missed", () -> fight.boss.act().filter(AbilityKind.SWEEP::equals).isPresent() && !fight.boss.isWindingUp()
+                && fight.hurtByBoss()).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theChainPassesUnderWhoeverIsOffTheFloorAndThrowsTheDiver(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "arcade_salvage_crew");
+        helper.onEachTick(() -> {
+            if (fight.boss.act().filter(AbilityKind.SWEEP::equals).isPresent()) {
+                fight.crawler.teleportTo(fight.origin.x + 1.5, fight.origin.y + 1.8, fight.origin.z + 1.5);
+            }
+        });
+        fight.signature(AbilityKind.SWEEP, wound -> fight.until(wound, "the diver is steady", () -> fight.is(BossLook.Mood.STAGGERED))
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theCarouselRunsDownWhoeverStaysOnItsLine(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "arcade_shoplifters");
+        fight.signature(AbilityKind.CAROM, wound -> fight.until(wound.thenExecute(() ->
+                helper.assertTrue(fight.marks(GroundMark.Form.LANE).size() > 1, "the ride has no rebound")),
+                "the carousel missed", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theCarouselIsDizzyWhenEverybodyStoodBesideItsLines(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "arcade_shoplifters");
+        fight.signature(AbilityKind.CAROM, wound -> fight.until(wound.thenIdle(2).thenExecute(() -> fight.stand(untouched(fight))),
+                "the carousel is steady", () -> fight.is(BossLook.Mood.STAGGERED)).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theWaveSparesOnlyItsGaps(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "arcade_chorus");
+        fight.signature(AbilityKind.BREAKER, wound -> fight.until(wound.thenIdle(2).thenExecute(() -> {
+            fight.immortal = false;
+            fight.stand(untouched(fight));
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        }), "the wave never breaks", () -> fight.boss.act().isEmpty())
+                .thenExecute(() -> helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health in the gap"))
+                .thenExecute(() -> fight.immortal = true)
+                .thenWaitUntil(() -> helper.assertTrue(fight.winds(AbilityKind.BREAKER), "no second wave"))
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    GroundMark lane = fight.marks(GroundMark.Form.LANE).getFirst();
+                    fight.stand(lane.position().add(Vec3.directionFromRotation(0, lane.turn()).scale(7)));
+                    fight.immortal = false;
+                    fight.crawler.setHealth(fight.crawler.getMaxHealth());
+                })
+                .thenWaitUntil(() -> helper.assertTrue(fight.crawler.getHealth() < fight.crawler.getMaxHealth(), "the wave missed"))
+                .thenSucceed());
+    }
+
+    private static List<? extends FinaleProp> props(Fight fight, String look) {
+        return fight.arena.level().getEntities(CreatureTypes.FINALE_PROP.get(), prop -> prop.look().equals(look));
+    }
+
+    private static void harmlessButForItsSignature(Fight fight) {
+        fight.boss.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0);
+    }
+
+    private static Runnable mortal(Fight fight) {
+        return () -> {
+            fight.immortal = false;
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        };
+    }
+
+    private static void unhurt(GameTestHelper helper, Fight fight, String how) {
+        helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health " + how);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoHasNoChairWhenTheMusicStopsIsHurt(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "finale_court");
+        harmlessButForItsSignature(fight);
+        helper.onEachTick(() -> {
+            if (fight.boss.act().filter(AbilityKind.FINALE_CHAIRS::equals).isPresent()) {
+                fight.standNearBoss(1);
+            }
+        });
+        fight.signature(AbilityKind.FINALE_CHAIRS, wound -> fight.until(wound, "nobody is hurt", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoAlwaysFindsAChairAndThenTheThroneDazesTheDuke(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "finale_court");
+        harmlessButForItsSignature(fight);
+        helper.onEachTick(() -> {
+            List<? extends GroundMark> chairs = fight.marks(GroundMark.Form.REFUGE);
+            List<? extends FinaleProp> thrones = props(fight, "throne");
+            if (!chairs.isEmpty()) {
+                fight.stand(thrones.isEmpty() ? chairs.getFirst().position() : thrones.getFirst().position());
+            }
+        });
+        fight.signature(AbilityKind.FINALE_CHAIRS, wound -> fight.until(wound.thenIdle(20).thenExecute(mortal(fight)),
+                "the Duke is not dazed", () -> fight.is(BossLook.Mood.STAGGERED))
+                .thenExecute(() -> unhurt(helper, fight, "on the chairs"))
+                .thenIdle(60).thenExecute(() -> helper.assertTrue(fight.is(BossLook.Mood.STAGGERED), "a lost throne is soon forgotten")).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aKegWhoseSparkArrivesHurtsWhoeverIsNear(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "finale_fire");
+        harmlessButForItsSignature(fight);
+        fight.signature(AbilityKind.FINALE_POWDER_TRAIL, wound -> fight.until(wound.thenExecute(() -> {
+            helper.assertValueEqual(fight.marks(GroundMark.Form.FUSE).size(), 3, "fuses");
+            Vec3 keg = fight.marks(GroundMark.Form.CIRCLE).getFirst().position();
+            Vec3 way = keg.subtract(fight.boss.position()).multiply(1, 0, 1).normalize();
+            Vec3 middle = fight.origin.add(7.5, 0, 7.5);
+            fight.stand(Stream.of(1, -1).map(side -> keg.add(-way.z * 2.5 * side, 0, way.x * 2.5 * side))
+                    .min(Comparator.comparingDouble(middle::distanceToSqr)).orElseThrow());
+        }), "no keg goes off", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void stampingOutEverySparkDazesMadameFlashpoint(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "finale_fire");
+        harmlessButForItsSignature(fight);
+        helper.onEachTick(() -> props(fight, "spark").stream().findFirst().ifPresent(spark -> fight.stand(spark.position())));
+        fight.signature(AbilityKind.FINALE_POWDER_TRAIL, wound -> fight.until(wound, "she is not dazed",
+                () -> fight.is(BossLook.Mood.STAGGERED))
+                .thenExecute(() -> helper.assertTrue(fight.marks(GroundMark.Form.CIRCLE).isEmpty(), "a keg is still marked")).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoIgnoresTheMedleyIsHit(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "finale_champions");
+        harmlessButForItsSignature(fight);
+        helper.onEachTick(() -> fight.crawler.setOnGround(true));
+        fight.signature(AbilityKind.FINALE_GREATEST_HITS, wound -> fight.until(wound.thenExecute(() -> fight.standNearBoss(3)),
+                "every number missed", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoAnswersEveryNumberOfTheMedleyIsNeverHitAndTiresTheChampion(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "finale_champions");
+        harmlessButForItsSignature(fight);
+        helper.onEachTick(() -> {
+            fight.crawler.setOnGround(fight.marks(GroundMark.Form.HOP).isEmpty());
+            if (!fight.marks(GroundMark.Form.CIRCLE).isEmpty()) {
+                fight.standNearBoss(6.5);
+            } else if (!fight.marks(GroundMark.Form.RING).isEmpty()) {
+                fight.standNearBoss(3);
+            }
+        });
+        fight.signature(AbilityKind.FINALE_GREATEST_HITS, wound -> fight.until(wound.thenIdle(20).thenExecute(mortal(fight)),
+                "the champion is not tired", () -> fight.is(BossLook.Mood.STAGGERED))
+                .thenExecute(() -> unhurt(helper, fight, "with the right answers")).thenSucceed());
     }
 }

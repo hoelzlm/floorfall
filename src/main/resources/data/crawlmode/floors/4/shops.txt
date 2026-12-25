@@ -1,0 +1,18 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+stock madam_pica item=crawlmode:red_rescue count=3 price=82 left=4
+stock madam_pica item=crawlmode:blue_refill count=3 price=68 left=3
+stock madam_pica item=crawlmode:group_rate_tome price=430 left=1
+stock madam_pica item=minecraft:golden_apple count=2 price=110 left=2
+stock madam_pica aid=revealing_lantern price=250 left=1
+stock madam_pica item=minecraft:diamond_leggings price=560 left=1 enchant=minecraft:protection:3
+stock madam_pica item=crawlmode:bellringer price=720 left=1
+
+# The buffet car never left the station, and neither did the sandwiches.
+stock uncle_gullet item=minecraft:baked_potato count=10 price=26 left=4
+stock uncle_gullet item=minecraft:spectral_arrow count=24 price=46 left=4
+stock uncle_gullet item=crawlmode:doorstep_surprise count=3 price=95 left=3
+stock uncle_gullet item=crawlmode:firewater_jug count=3 price=80 left=3
+stock uncle_gullet aid=seekers_draught price=310 left=1
+stock uncle_gullet item=minecraft:diamond_helmet price=400 left=1 enchant=minecraft:protection:3
+stock uncle_gullet item=crawlmode:second_opinion price=690 left=1

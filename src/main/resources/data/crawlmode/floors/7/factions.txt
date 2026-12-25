@@ -1,0 +1,51 @@
+# The Factions of Cold Storage. See "How to fill a Floor" in docs/adr/0004.
+
+ability cold_flying_cleaver cold_boomerang cooldown=90 windup=18 active=34 range=3-10 damage=17 particle=minecraft:crit sound=minecraft:item.trident.throw
+ability cold_three_cuts cold_carve cooldown=90 windup=24 active=34 range=0-4.5 damage=19 radius=5.5 count=3 particle=minecraft:sweep_attack sound=minecraft:block.grindstone.use
+ability cold_keep_fresh cold_preserve cooldown=170 windup=22 active=110 radius=14 breaks=34 particle=minecraft:snowflake sound=minecraft:entity.evoker.prepare_summon
+ability cold_salt_shot shoot cooldown=60 windup=16 range=2-18 damage=15 speed=0.8 effect=minecraft:weakness:1:60 look=cold_salt particle=minecraft:snowflake sound=minecraft:entity.snowball.throw
+
+ability cold_unboxing pounce cooldown=60 windup=12 active=10 range=2-6 damage=15 speed=0.7 particle=minecraft:dust_plume sound=minecraft:entity.evoker_fangs.attack
+ability cold_fragile_label cold_fragile cooldown=110 windup=18 active=70 range=0-6 damage=18 radius=3 particle=minecraft:crit sound=minecraft:block.glass.hit
+ability cold_same_day cold_delivery cooldown=130 windup=20 active=22 range=3-16 damage=19 radius=12 stun=70 particle=minecraft:cloud sound=minecraft:item.crossbow.loading_end
+ability cold_paper_cut shoot cooldown=60 windup=16 range=2-18 damage=15 speed=0.95 look=cold_label particle=minecraft:crit sound=minecraft:item.book.page_turn
+
+ability cold_from_behind pounce cooldown=60 windup=14 active=10 range=2-7 damage=17 speed=0.8 particle=minecraft:snowflake sound=minecraft:entity.polar_bear.warning
+ability cold_rolling_snow cold_snowball cooldown=100 windup=24 active=30 range=0-13 damage=24 radius=1.5 speed=0.5 particle=minecraft:snowflake sound=minecraft:block.snow.break
+ability cold_mush cold_mush cooldown=150 windup=24 active=14 range=3-16 damage=19 radius=14 speed=0.75 count=3 particle=minecraft:cloud sound=minecraft:entity.firework_rocket.blast
+ability cold_hot_soup heal cooldown=170 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:entity.generic.drink
+ability cold_whip_crack shoot cooldown=70 windup=16 range=2-14 damage=15 speed=1.0 look=cold_salt particle=minecraft:snowflake sound=minecraft:entity.firework_rocket.blast
+
+faction cold_cuts floor=7 name="The Cold Cuts"
+mob cold_cuts grunt entity=crawlmode:cold_block_hand name="Block Hand" health=58 damage=11 weight=62 ability=cold_flying_cleaver
+mob cold_cuts elite entity=crawlmode:cold_carver name="Night Carver" health=156 damage=19 weight=26 ability=cold_three_cuts
+mob cold_cuts shaman entity=crawlmode:cold_curer name="Salt Curer" health=97 damage=8 weight=12 ability=cold_keep_fresh ability=cold_salt_shot
+
+faction cold_returns floor=7 name="The Returns Department"
+mob cold_returns grunt entity=crawlmode:cold_snapping_parcel name="Snapping Parcel" health=55 damage=11 weight=62 ability=cold_unboxing
+mob cold_returns elite entity=crawlmode:cold_fragile_crate name="Fragile Crate" health=162 damage=19 weight=26 ability=cold_fragile_label
+mob cold_returns shaman entity=crawlmode:cold_dispatch_clerk name="Dispatch Clerk" health=95 damage=8 weight=12 ability=cold_same_day ability=cold_paper_cut
+
+faction cold_haul floor=7 name="The Long Haul"
+mob cold_haul grunt entity=crawlmode:cold_sledge_hound name="Sledge Hound" health=55 damage=11 weight=62 ability=cold_from_behind
+mob cold_haul elite entity=crawlmode:cold_drift_ox name="Drift Ox" health=160 damage=19 weight=26 ability=cold_rolling_snow
+mob cold_haul shaman entity=crawlmode:cold_sledge_driver name="Sledge Driver" health=97 damage=8 weight=12 ability=cold_mush ability=cold_hot_soup ability=cold_whip_crack
+
+# What the Bosses do (bosses.txt says in which phase), and the helpers they call.
+ability cold_chopping cold_chopping_board cooldown=170 windup=32 active=132 damage=58 count=6 stun=70 particle=minecraft:crit sound=minecraft:entity.ravager.roar
+ability cold_long_slice cold_carve cooldown=80 windup=26 active=39 range=0-7 damage=22 radius=8 count=3 particle=minecraft:sweep_attack sound=minecraft:block.grindstone.use
+ability cold_spare_ribs volley cooldown=70 windup=20 range=4-18 damage=19 speed=0.9 count=3 look=cold_rib particle=minecraft:crit sound=minecraft:item.trident.throw
+ability cold_tenderise ripple cooldown=100 windup=24 active=30 range=0-9 damage=19 radius=10 particle=minecraft:snowflake sound=minecraft:entity.iron_golem.damage
+offshoot cold_apprentice entity=crawlmode:cold_block_hand name="Butcher's Apprentice" health=46 damage=11 ability=cold_flying_cleaver
+
+ability cold_wrong_address cold_misdelivery cooldown=170 windup=28 active=150 damage=59 radius=2.4 count=6 stun=80 particle=minecraft:dust_plume sound=minecraft:entity.evoker.prepare_summon
+ability cold_postage slam cooldown=80 windup=24 range=0-5 damage=20 radius=4.5 particle=minecraft:poof sound=minecraft:entity.iron_golem.attack
+ability cold_junk_mail volley cooldown=70 windup=20 range=4-18 damage=18 speed=0.85 count=5 look=cold_label particle=minecraft:crit sound=minecraft:item.book.page_turn
+ability cold_express_parcel charge cooldown=100 windup=26 active=14 range=4-14 damage=26 speed=0.8 particle=minecraft:cloud sound=minecraft:entity.goat.prepare_ram
+offshoot cold_complaint entity=crawlmode:cold_snapping_parcel name="Open Complaint" health=44 damage=11 ability=cold_unboxing
+
+ability cold_whiteout cold_avalanche cooldown=170 windup=36 active=130 damage=61 radius=1.7 speed=0.72 stun=80 particle=minecraft:snowflake sound=minecraft:entity.ravager.roar
+ability cold_stamp ripple cooldown=90 windup=24 active=30 range=0-9 damage=20 radius=10 particle=minecraft:snowflake sound=minecraft:entity.iron_golem.damage
+ability cold_right_of_way charge cooldown=100 windup=26 active=16 range=4-15 damage=27 speed=0.8 particle=minecraft:cloud sound=minecraft:entity.goat.prepare_ram
+ability cold_falling_cargo lob cooldown=80 windup=22 range=4-18 damage=19 radius=3 speed=0.62 look=cold_cargo particle=minecraft:snowflake sound=minecraft:entity.hoglin.angry
+offshoot cold_lead_dog entity=crawlmode:cold_sledge_hound name="Lead Dog" health=44 damage=11 ability=cold_from_behind

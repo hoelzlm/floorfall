@@ -1,8 +1,9 @@
-# Achievements. Format: id | trigger | tier | Host line   (tier: copper, silver, gold, radiant)
+# Achievements. Format: id | trigger | tier | Host line   (tier: copper, silver, gold, radiant, midnight, jackpot;
+# a tier the Floor does not know yet is paid with the best it knows, see from-floor in loot/tables.txt)
 # Add an entry here to add an Achievement; no code needed for existing triggers.
 # Triggers: kill.grunt, kill.elite, kill.shaman, kill.boss, reach.stairwell,
 #           Silly triggers (death.*, kill.*, eat.*, jump.N, kill.any.N) come from SillyTriggers.
-#           reach.descent-window, death.fall, lootbox.poof, crawl.won.
+#           reach.floor.<number>, kill.boss.<faction>, reach.descent-window, death.fall, lootbox.poof, crawl.won.
 # Counted triggers end in the number they need, any number from 1: level.N, spells.known.N, spells.rank.N,
 #           kill.signature.N (different Signature Weapons killed with), kill.explosion.N, hurt.own-blast.N (survived),
 #           viewers.N, crates.opened.N, kill.boss.N, calling.begun.1, goods.bought.N, coins.spent.N, pet.hatched.N, pet.rests.N.
@@ -29,6 +30,7 @@ smitten | death.lightning | gold | Struck by LIGHTNING! The sky itself picked yo
 anvil-fan | death.anvil | silver | An ANVIL! From above! Classic! I did not even have to arrange it! Box!
 popsicle | death.freeze | copper | You froze to death. Chill out, contestant. Chilly box!
 berry-sad | death.berry-bush | copper | Killed by a berry bush! A BERRY BUSH! Berry, berry embarrassing! Here is a box!
+stood-in-the-timetable | death.train | silver | The Night Train ran on time, and you were standing in the timetable! Mind the gap you left, contestant! Box!
 wall-kisser | death.wall | copper | You kissed a wall and the wall won. Smooch! Here is a consolation box!
 chicken-chaser | kill.chicken | copper | You murdered a chicken! Cluck you too! The crowd is divided, but the box is real!
 sheep-sheerer | kill.sheep | copper | A sheep! Gone! Wool you accept this box? Wool you?
@@ -50,26 +52,31 @@ wasted-box | lootbox.poof | copper | You right-clicked a Loot Box in the open! I
 # --- Bosses, the Calling and the way out ---
 
 boss-hat-trick | kill.boss.3 | silver | THREE Bosses! Somewhere a very large vacancy has just been advertised! Three, in fact! Box!
-clean-sweep | kill.boss.9 | radiant | ALL NINE BOSSES! There is nobody left to manage this dungeon, contestant! I had to answer the phone myself!
+clean-sweep | kill.boss.9 | radiant | NINE Bosses! The board of directors is down to a quorum, contestant! I had to answer the phone myself!
+empty-throne-room | kill.boss.18 | midnight | EIGHTEEN Bosses! We are running out of dressing rooms to clear! Please, contestant, think of the catering!
 career-change | calling.begun.1 | copper | You have a Calling! Your mother can finally tell the neighbours what you do! Perhaps not in detail! Box!
-roll-credits | crawl.won | radiant | You WON the Crawl! Here is the last box. It opens in a Safe Room only, and yours is gone. Frame it!
+roll-credits | crawl.won | jackpot | You WON the Crawl! Here is the last box. You are home, so you may open it wherever you like.
 
 # --- Levels ---
 
 growing-pains | level.5 | copper | Level 5! You have outgrown your first obituary, so we are writing a longer one! Box!
 double-digits | level.10 | silver | Level 10! Two whole digits! The monsters have started to whisper your name, mostly wrong!
 main-attraction | level.20 | gold | Level 20! You are no longer the warm-up act, contestant! Gold for the main attraction!
+season-regular | level.35 | gold | Level 35! You are in the opening credits now, contestant! Your name is spelled wrong, but it is THERE!
+living-legend | level.50 | radiant | Level 50! We had to order a bigger poster! And a bigger ambulance, for whoever meets you next!
 
 # --- Spells ---
 
 first-page | spells.known.1 | copper | You read a book and now you can break physics! School never mentioned that part! Box!
 small-library | spells.known.3 | silver | Three Spells! That is nearly a library, and nobody has asked you to be quiet!
+whole-shelf | spells.known.12 | gold | Twelve Spells! Hold the key and look at that wheel! Our lawyer is looking at it too!
 encore | spells.rank.5 | gold | A Spell at its highest rank! You did one thing over and over until it was art! Gold!
 
 # --- Signature Weapons ---
 
 brand-loyalty | kill.signature.1 | copper | A kill with a Signature Weapon! It has a name, it has a temper, and now it has a victim!
 arms-collector | kill.signature.3 | silver | Kills with three different Signature Weapons! Commitment issues have never looked this good!
+walking-armoury | kill.signature.9 | midnight | Kills with NINE different Signature Weapons! You are not a contestant any more, you are an armoury with legs! Careful with this box, it bites!
 
 # --- Explosives ---
 
@@ -81,6 +88,7 @@ self-delivery | hurt.own-blast.1 | copper | You threw it, you forgot it, you met
 
 household-name | viewers.100000 | silver | One hundred thousand viewers! There is a sandwich named after you, and it is terrible!
 prime-time | viewers.1000000 | gold | A MILLION viewers! Somebody moved the news for you, contestant! The news!
+everybody-watches | viewers.5000000 | radiant | FIVE million viewers! Whole streets are empty tonight! Well. More empty!
 free-sample | crates.opened.1 | copper | Your first Sponsor Crate! You have sold out, and it took no time at all! I am so proud!
 
 # --- Trading ---

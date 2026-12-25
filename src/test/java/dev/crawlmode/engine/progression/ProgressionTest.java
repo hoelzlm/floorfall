@@ -27,19 +27,21 @@ class ProgressionTest {
             points-per-level | 3
             max-stat | 5
             curve | 100 | 50
+            late-levels | 3 | 1
             award | kill.grunt | 10
             award | kill.elite | 20
             award | kill.shaman | 30
             award | boss.gold | 100
             award | boss.radiant | 200
+            award | boss.midnight | 300
+            award | boss.jackpot | 400
             award | descent | 80
             award | achievement.copper | 1
             award | achievement.silver | 2
             award | achievement.gold | 3
             award | achievement.radiant | 5000
-            floor | 1 | 1
-            floor | 2 | 2
-            floor | 3 | 4
+            award | achievement.midnight | 6000
+            award | achievement.jackpot | 7000
             mana | 40 | 2
             per-point | melee-damage | 0.5
             per-point | movement-speed | 0.02
@@ -77,7 +79,8 @@ class ProgressionTest {
         progression.mobKilled(CRAWLER, Rank.GRUNT, 1);
         assertEquals(10, sheet().experience());
         progression.mobKilled(CRAWLER, Rank.SHAMAN, 2);
-        assertEquals(70, sheet().experience());
+        assertEquals(2, sheet().level());
+        assertEquals(0, sheet().experience());
     }
 
     @Test
@@ -90,11 +93,35 @@ class ProgressionTest {
 
     @Test
     void experienceBeyondALevelCarriesOverAndEachLevelCostsMore() {
-        progression.descended(CRAWLER, 2);
+        progression.descended(CRAWLER, 1);
+        progression.descended(CRAWLER, 1);
         assertEquals(2, sheet().level());
         assertEquals(60, sheet().experience());
         assertEquals(150, sheet().experienceForNextLevel());
         assertEquals(3, sheet().unspentPoints());
+    }
+
+    @Test
+    void raisingToALevelGivesItsPointsAndNeverLowersOne() {
+        progression.mobKilled(CRAWLER, Rank.GRUNT, 1);
+        progression.raiseTo(CRAWLER, 3);
+        assertEquals(3, sheet().level());
+        assertEquals(0, sheet().experience());
+        assertEquals(6, sheet().unspentPoints());
+        progression.raiseTo(CRAWLER, 2);
+        assertEquals(3, sheet().level());
+        progression.raiseTo(CRAWLER, 99);
+        assertEquals(4, sheet().level());
+    }
+
+    @Test
+    void lateLevelsCostMore() {
+        Progression slower = new Progression(ProgressionRules.load(new StringReader(RULES.replace("late-levels | 3 | 1", "late-levels | 3 | 2"))));
+        slower.begin(CRAWLER);
+        slower.raiseTo(CRAWLER, 2);
+        assertEquals(150, slower.sheet(CRAWLER).orElseThrow().experienceForNextLevel());
+        slower.raiseTo(CRAWLER, 3);
+        assertEquals(400, slower.sheet(CRAWLER).orElseThrow().experienceForNextLevel());
     }
 
     @Test

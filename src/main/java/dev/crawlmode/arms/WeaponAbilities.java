@@ -4,7 +4,14 @@ import dev.crawlmode.combat.Show;
 import dev.crawlmode.combat.Targets;
 import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.arms.Aim;
+import dev.crawlmode.engine.arms.ColdAbility;
+import dev.crawlmode.engine.arms.FinaleAbility;
+import dev.crawlmode.engine.arms.GardenAbility;
+import dev.crawlmode.engine.arms.HeldAbility;
+import dev.crawlmode.engine.arms.LastingAbility;
 import dev.crawlmode.engine.arms.Sight;
+import dev.crawlmode.engine.arms.StageAbility;
+import dev.crawlmode.engine.arms.TrickAbility;
 import dev.crawlmode.engine.arms.WeaponAbility;
 import java.util.List;
 import java.util.Optional;
@@ -31,30 +38,44 @@ final class WeaponAbilities {
     private static final int FROST_FLAKES = 90;
     private static final float HOOK_SPEED = 2.2F;
     private static final float BOOMERANG_SPEED = 1.3F;
+    private static final float PEARL_SPEED = 1.2F;
     private static final float COIN_SPEED = 1.8F;
     private static final float COIN_SPREAD = 9.0F;
 
     private WeaponAbilities() {}
 
-    static boolean perform(WeaponAbility ability, ServerLevel level, ServerPlayer crawler, ItemStack stack) {
+    static Outcome perform(WeaponAbility ability, ServerLevel level, ServerPlayer crawler, ItemStack stack) {
         return switch (ability) {
-            case WeaponAbility.Slam slam -> slam(slam, level, crawler);
-            case WeaponAbility.Lunge lunge -> lunge(lunge, level, crawler);
-            case WeaponAbility.Reap reap -> reap(reap, level, crawler);
-            case WeaponAbility.Vent vent -> vent(vent, level, crawler, stack);
-            case WeaponAbility.Chain chain -> chain(chain, level, crawler);
-            case WeaponAbility.Frost frost -> frost(frost, level, crawler);
+            case HeldAbility held -> throw new IllegalArgumentException("held, not performed at once: " + held);
+            case TrickAbility trick -> Tricks.perform(trick, level, crawler, stack);
+            case FinaleAbility finale -> Outcome.of(FinaleArms.perform(finale, level, crawler));
+            case ColdAbility cold -> Outcome.of(ColdArms.perform(cold, level, crawler));
+            case LastingAbility lasting -> LastingAbilities.perform(lasting, level, crawler, stack);
+            case GardenAbility garden -> Outcome.of(GardenArms.perform(garden, level, crawler));
+            case StageAbility stage -> Outcome.of(StageArms.perform(stage, level, crawler));
+            case WeaponAbility.Slam slam -> Outcome.of(slam(slam, level, crawler));
+            case WeaponAbility.Lunge lunge -> Outcome.of(lunge(lunge, level, crawler));
+            case WeaponAbility.Reap reap -> Outcome.of(reap(reap, level, crawler));
+            case WeaponAbility.Vent vent -> Outcome.of(vent(vent, level, crawler, stack));
+            case WeaponAbility.Chain chain -> Outcome.of(chain(chain, level, crawler));
+            case WeaponAbility.Frost frost -> Outcome.of(frost(frost, level, crawler));
             case WeaponAbility.Hook hook -> {
                 Projectile.spawnProjectileFromRotation((l, owner, item) -> new HookProjectile(level, owner, hook),
                         level, stack, crawler, 0.0F, HOOK_SPEED, 0.0F);
                 Show.sound(crawler, SoundEvents.FISHING_BOBBER_THROW, 1.0F, 0.6F);
-                yield true;
+                yield Outcome.SPENT;
             }
             case WeaponAbility.Boomerang boomerang -> {
                 Projectile.spawnProjectileFromRotation((l, owner, item) -> new BoomerangProjectile(level, owner, item, boomerang),
                         level, stack, crawler, 0.0F, BOOMERANG_SPEED, 0.0F);
                 Show.sound(crawler, SoundEvents.TRIDENT_THROW, 1.0F, 1.4F);
-                yield true;
+                yield Outcome.SPENT;
+            }
+            case WeaponAbility.Ricochet ricochet -> {
+                Projectile.spawnProjectileFromRotation((l, owner, item) -> new RicochetProjectile(level, owner, ricochet),
+                        level, stack, crawler, 0.0F, PEARL_SPEED, 0.0F);
+                Show.sound(crawler, SoundEvents.AMETHYST_BLOCK_HIT, 1.0F, 0.8F);
+                yield Outcome.SPENT;
             }
             case WeaponAbility.Scatter scatter -> {
                 for (int i = 0; i < scatter.pieces(); i++) {
@@ -62,16 +83,16 @@ final class WeaponAbilities {
                             level, stack, crawler, 0.0F, COIN_SPEED, COIN_SPREAD);
                 }
                 Show.sound(crawler, SoundEvents.CHAIN_BREAK, 1.0F, 1.8F);
-                yield true;
+                yield Outcome.SPENT;
             }
         };
     }
 
-    private static Optional<LivingEntity> aimedAt(ServerPlayer crawler, ServerLevel level, double reach) {
+    static Optional<LivingEntity> aimedAt(ServerPlayer crawler, ServerLevel level, double reach) {
         return Targets.aimedAt(crawler, Targets.monstersSeen(crawler, level, reach), reach, Sight.WEAPON);
     }
 
-    private static Vec3 muzzle(ServerPlayer crawler) {
+    static Vec3 muzzle(LivingEntity crawler) {
         return crawler.getEyePosition().add(0, -MUZZLE_BELOW_THE_EYE, 0).add(crawler.getLookAngle().scale(MUZZLE_AHEAD));
     }
 

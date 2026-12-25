@@ -30,6 +30,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -57,19 +58,23 @@ final class SparringBout {
 
     record Ring(GameTestHelper helper, ServerLevel level, ServerPlayer crawler, BlockPos corner) {
         static Ring build(GameTestHelper helper, BlockPos corner) {
-            ServerLevel level = helper.getLevel();
+            return build(helper, helper.getLevel(), MockCrawlers.join(helper), corner);
+        }
+
+        static Ring build(GameTestHelper helper, ServerLevel level, ServerPlayer crawler, BlockPos corner) {
             for (BlockPos at : BlockPos.betweenClosed(corner, corner.offset(ROOM, TALL, ROOM))) {
                 boolean edge = at.getX() == corner.getX() || at.getX() == corner.getX() + ROOM
                         || at.getZ() == corner.getZ() || at.getZ() == corner.getZ() + ROOM;
                 level.setBlock(at, (at.getY() == corner.getY() || edge ? Blocks.STONE : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS);
             }
-            return new Ring(helper, level, MockCrawlers.join(helper), corner);
+            return new Ring(helper, level, crawler, corner);
         }
 
         private void enter() {
             crawler.teleportTo(level, corner.getX() + 3.5, corner.getY() + 1, corner.getZ() + 8.5, Set.of(), -90, 0, false);
             level.getChunkSource().move(crawler);
             crawler.removeAllEffects();
+            level.getEntitiesOfClass(CrawlCreature.class, space().inflate(ROOM, TALL, ROOM)).forEach(Entity::discard);
         }
 
         private boolean isAwake() {
@@ -103,6 +108,7 @@ final class SparringBout {
     private final Map<UUID, Integer> seen = new HashMap<>();
     private final Set<UUID> missed = new HashSet<>();
     private final Map<String, Double> sources = new HashMap<>();
+    private final Set<CrawlCreature> bosses = new HashSet<>();
     private Ring ring;
     private ServerPlayer crawler;
     private ServerLevel level;
@@ -167,6 +173,7 @@ final class SparringBout {
         ticks++;
         List<CrawlCreature> enemies = level.getEntitiesOfClass(CrawlCreature.class, ring.space().inflate(ROOM, 0, ROOM),
                 enemy -> enemy.isAlive() && (ring.holds(enemy) || enemy.getTarget() == crawler));
+        bosses.stream().filter(boss -> boss.isAlive() && !enemies.contains(boss)).forEach(enemies::add);
         quiet = enemies.isEmpty() ? quiet + 1 : 0;
         if (quiet > (opponents.isEmpty() ? QUIET : 0) || ticks >= TIME_LIMIT) {
             result = new Result(ticks / 20.0, damage, biggest, biggestFrom, crawler.getMaxHealth(), enemies.isEmpty(),
@@ -186,8 +193,10 @@ final class SparringBout {
         CommandSourceStack source = level.getServer().createCommandSourceStack().withLevel(level).withPosition(at);
         source.getServer().getCommands().performPrefixedCommand(source, "crawl spawn " + opponent);
         BlockPos corner = ring.corner();
-        level.getEntitiesOfClass(CrawlCreature.class, ring.space(), CrawlCreature::isBoss).forEach(boss -> Territory.bindTo(boss,
-                new Lair(corner.getX() + 1, corner.getZ() + 1, corner.getX() + ROOM, corner.getZ() + ROOM)));
+        level.getEntitiesOfClass(CrawlCreature.class, ring.space(), CrawlCreature::isBoss).forEach(boss -> {
+            bosses.add(boss);
+            Territory.bindTo(boss, new Lair(corner.getX() + 1, corner.getZ() + 1, corner.getX() + ROOM, corner.getZ() + ROOM));
+        });
     }
 
     private CrawlCreature prey(List<CrawlCreature> enemies) {
@@ -206,6 +215,14 @@ final class SparringBout {
         Vec3 towards = prey.position().subtract(crawler.position()).multiply(1, 0, 1);
         double gap = towards.length() - prey.getBbWidth() / 2;
         Vec3 way = danger(enemies).map(this::withinTheRing).orElse(gap > 1.8 ? towards : gap < 0.8 ? towards.scale(-1) : Vec3.ZERO);
+        if (enemies.stream().anyMatch(this::halts)) {
+            way = Vec3.ZERO;
+        }
+        crawler.setLastClientInput(new Input(way.length() >= 0.01, false, false, false, false, false, false));
+        if (way.y > 0) {
+            crawler.move(MoverType.SELF, way);
+            return;
+        }
         double pace = crawler.getAttributeValue(Attributes.MOVEMENT_SPEED) * RUN;
         crawler.move(MoverType.SELF, way.length() < 0.01 ? new Vec3(0, -0.4, 0) : way.normalize().scale(pace).add(0, -0.4, 0));
         crawler.lookAt(EntityAnchorArgument.Anchor.EYES, prey.getEyePosition());
@@ -214,7 +231,14 @@ final class SparringBout {
         }
     }
 
+    private boolean halts(CrawlCreature enemy) {
+        return enemy.act().filter(AbilityKind.RAIL_HALT::equals).isPresent() && notices(enemy, true);
+    }
+
     private Vec3 withinTheRing(Vec3 way) {
+        if (way.y > 0) {
+            return way;
+        }
         Vec3 inwards = Vec3.atLowerCornerOf(ring.corner()).add(ROOM / 2.0 + 0.5, 0, ROOM / 2.0 + 0.5).subtract(crawler.position()).multiply(1, 0, 1);
         Vec3 step = way.length() < 0.1 ? inwards.normalize() : way.normalize();
         Vec3 there = inwards.subtract(step.scale(2));
@@ -241,6 +265,10 @@ final class SparringBout {
                 continue;
             }
             Vec3 off = crawler.position().subtract(mark.position()).multiply(1, 0, 1);
+            Optional<Vec3> finale = FinaleManners.answer(crawler, mark, off);
+            if (finale.isPresent()) {
+                return finale;
+            }
             if (mark.form() == GroundMark.Form.REFUGE) {
                 Vec3 lamp = level.getEntities(CreatureTypes.GROUND_MARK.get(), ring.space(), other -> other.form() == GroundMark.Form.REFUGE).stream()
                         .map(Entity::position).min(Comparator.comparingDouble(at -> at.distanceToSqr(crawler.position()))).orElseThrow();
@@ -271,13 +299,17 @@ final class SparringBout {
                 continue;
             }
             Vec3 off = crawler.position().subtract(enemy.position()).multiply(1, 0, 1);
+            Optional<Vec3> learnt = HothouseManners.answer(crawler, enemy, off).or(() -> FinaleManners.answer(enemy, off));
+            if (learnt.isPresent()) {
+                return learnt;
+            }
             switch (act.orElseThrow()) {
                 case SLAM, DETONATE, WHIRL, TOSS, JET, RIPPLE -> {
                     if (off.length() < SAFE_DISTANCE) {
                         return Optional.of(off);
                     }
                 }
-                case CHARGE, DIVE, POUNCE, LEAP, SCATTER, SHOOT, VOLLEY, GRASP, SWARM, LASSO, LOB, ERUPT, PUDDLE -> {
+                case CHARGE, DIVE, POUNCE, LEAP, SCATTER, SHOOT, VOLLEY, GRASP, SWARM, LASSO, LOB, ERUPT, PUDDLE, RAIL_GUARD -> {
                     return Optional.of(new Vec3(-off.z, 0, off.x));
                 }
                 case RAMPAGE -> {

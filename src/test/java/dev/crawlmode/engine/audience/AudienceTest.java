@@ -7,6 +7,7 @@ import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,9 +36,6 @@ class AudienceTest {
             moment | multi-kill | 90
             moment | silly | 200
             moment | boss-kill | 1000
-            on-floor | 1 | 1
-            on-floor | 2 | 2
-            on-floor | 3 | 3
             low-health | 0.25
             multi-kill | 3 | 4
             repeat | 0.5 | 20
@@ -194,7 +192,7 @@ class AudienceTest {
     @Test
     void deeperFloorsAreBiggerShows() {
         floor = 2;
-        assertEquals(2000, wonBy(() -> audience.bossKilled(ANA)));
+        assertEquals(1000 * FloorSpec.nearest(2).audienceFactor(), wonBy(() -> audience.bossKilled(ANA)));
     }
 
     @Test

@@ -1,0 +1,20 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+arrival: Floor 5, the Drowned Arcade! Everything must go, and most of it went under! Mind the wet floor, contestant. It is all wet floor!
+
+boss.entrance.arcade_salvage_crew: Old Ballast! He went down to fix a leak and never came back up! When that chain swings, contestant, JUMP!
+boss.entrance.arcade_salvage_crew: Here comes Old Ballast, all four tons of him! One anchor, one chain, one full circle. Up is the only way out!
+boss.entrance.arcade_shoplifters: The Merry-Go-Drown! Tickets are free, the exits are not! Follow the painted line with your eyes and with nothing else!
+boss.entrance.arcade_shoplifters: Somebody stole the carousel, and somebody is WEARING it! It bounces off walls, contestant! You do not!
+boss.entrance.arcade_chorus: Silence, please, for Prima Donna Undertow! When she raises her arms the sea stands up too! Find the gap in the wave!
+boss.entrance.arcade_chorus: She drowned on opening night and took no break since! Prima Donna Undertow! Her waves have gaps. Be one!
+boss.phase.arcade_salvage_crew: Old Ballast has opened a valve! He should not have opened that valve! The crew is coming to look at the valve!
+boss.phase.arcade_shoplifters: The music is speeding up! Who is turning the handle? NOBODY is turning the handle!
+boss.phase.arcade_chorus: She has changed key! Bring in the backing singers, and somebody bring in a towel!
+boss.phase.arcade_chorus: This is the big finish! She is going for the high note, and the windows are WORRIED! Do not stay for the encore!
+boss.reset.arcade_salvage_crew: Old Ballast has patched his suit while you were out! Rubber, glue and spite!
+boss.reset.arcade_shoplifters: The carousel is back at the start, and so are you! Another ride, contestant?
+boss.reset.arcade_chorus: The diva has rested her voice and found all of it again! From the overture, please!
+boss.sendoff.arcade_salvage_crew: Glug! Old Ballast has sprung his last leak! Somebody get the plug, and somebody else get the anchor!
+boss.sendoff.arcade_shoplifters: The ride is over! Please leave the crab by the exit on your left!
+boss.sendoff.arcade_chorus: And that was the final curtain! She would have wanted flowers. She would have wanted ALL the flowers!

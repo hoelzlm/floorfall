@@ -27,6 +27,10 @@ final class LootEnchantmentGameTests {
                 gold gear minecraft:diamond_sword weight=1 enchant=crawlmode:blazing:1 enchant=crawlmode:weeping:1
                 radiant rolls 1
                 radiant gear minecraft:diamond_sword weight=1 enchant=crawlmode:blazing:2 enchant=minecraft:sharpness:5
+                midnight rolls 1
+                midnight food minecraft:bread weight=1
+                jackpot rolls 1
+                jackpot food minecraft:bread weight=1
                 """));
         try {
             ContentCheck.requireFittingEnchantments(helper.getLevel().registryAccess(), tables);
@@ -44,7 +48,7 @@ final class LootEnchantmentGameTests {
 
     @CrawlGameTest
     static void everyCrawlEnchantmentCanBeFoundInALootBox(GameTestHelper helper) {
-        Set<String> inLoot = Stream.of(LootTier.values()).flatMap(tier -> LootBoxAdapter.loadTables().entries(tier).stream())
+        Set<String> inLoot = Stream.of(LootTier.values()).flatMap(tier -> LootTables.shipped().entries(tier).stream())
                 .map(LootItem::enchants).flatMap(enchants -> enchants.keySet().stream())
                 .filter(id -> Identifier.parse(id).getNamespace().equals(CrawlMode.MOD_ID)).collect(Collectors.toSet());
         Set<String> existing = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).listElementIds()

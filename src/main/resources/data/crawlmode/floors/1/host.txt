@@ -1,0 +1,18 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+boss.entrance.marble_goblins: The Goblin Warlord! That marble column was holding up my dressing room! When he lifts it, contestant, step ASIDE, never back!
+boss.entrance.marble_goblins: Make way for the Goblin Warlord! He stole a pillar and swings it straight down. Be somewhere to the left of that!
+boss.entrance.brass_constructs: Gears, steam and no warranty! The Clockwork Colossus! If it starts winding itself up, hit it hard, or be elsewhere!
+boss.entrance.brass_constructs: The Clockwork Colossus is on its feet! Somebody has to jam that spring before it pops, and I nominate YOU!
+boss.entrance.sour_llamas: The Llama Overlord, contestants! He never brakes and he hates walls. I wonder what you could do with that!
+boss.entrance.sour_llamas: Out of the hay and into the spotlight, the Llama Overlord! Stand in front of something solid, then do not!
+boss.phase.marble_goblins: You made a Warlord angry! He is calling for backup and lifting with his back!
+boss.phase.marble_goblins: He is down to his last goblin manners! The crown is crooked, the temper is not! FINISH IT!
+boss.phase.brass_constructs: Something fell off the Colossus, and it runs FASTER without it! Engineering is a mystery!
+boss.phase.sour_llamas: The Overlord whistles for his gang! They are late, as always, and in a mood!
+boss.reset.marble_goblins: You left the Warlord on his own, so he had a nap and a snack! Good as new!
+boss.reset.brass_constructs: The Colossus has wound itself back up while you were gone! From the top, please!
+boss.reset.sour_llamas: The Overlord is chewing calmly again! All that hard work, contestant, digested!
+boss.sendoff.marble_goblins: Down goes the Warlord, and down goes my pillar! The Marble Goblins are hiring, contestant!
+boss.sendoff.brass_constructs: Ding! The Colossus has struck its last hour! Mind the loose cogs on your way out!
+boss.sendoff.sour_llamas: The Overlord has spat his last! The gang is already dividing up his hay!

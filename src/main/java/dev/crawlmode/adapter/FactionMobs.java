@@ -6,13 +6,13 @@ import dev.crawlmode.creature.Territory;
 import dev.crawlmode.engine.boss.BossDef;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.faction.Factions;
+import dev.crawlmode.engine.faction.Fallen;
 import dev.crawlmode.engine.faction.GearSlot;
 import dev.crawlmode.engine.faction.MobDef;
 import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.faction.Rank;
-import dev.crawlmode.engine.floorgen.FloorSpec;
+import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.space.Body;
-import java.io.StringReader;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -26,7 +26,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 
 final class FactionMobs {
-    static final String DATA_KIND = "factions";
     private static final int MOST_STEPS_UP = 3;
 
     private static Factions factions;
@@ -35,7 +34,7 @@ final class FactionMobs {
 
     static Factions factions() {
         if (factions == null) {
-            factions = Factions.load(new StringReader(FloorSpec.readFactionData(DATA_KIND)));
+            factions = Factions.shipped();
         }
         return factions;
     }
@@ -49,9 +48,14 @@ final class FactionMobs {
         return new Body(size.width(), size.height());
     }
 
-    static void spawnAll(ServerLevel level, List<PlannedSpawn> spawns) {
-        for (PlannedSpawn spawn : spawns) {
-            spawn(level, spawn);
+    static void spawnAll(ServerLevel level, CellPos cell, List<PlannedSpawn> spawns, Fallen fallen) {
+        for (int number = 0; number < spawns.size(); number++) {
+            if (!fallen.isEmptied(cell, number)) {
+                Mob mob = spawn(level, spawns.get(number));
+                if (mob != null) {
+                    mob.addTag(Fallen.tag(cell, number));
+                }
+            }
         }
     }
 

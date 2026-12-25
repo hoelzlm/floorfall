@@ -1,7 +1,25 @@
 {
   "values": [
     "crawlmode:bellringer",
+    "crawlmode:prime_cut",
+    "crawlmode:last_dance",
+    "crawlmode:slow_burn",
+    "crawlmode:showstopper",
+    "crawlmode:snowball_effect",
     "crawlmode:second_opinion",
-    "crawlmode:overdue_notice"
+    "crawlmode:overdue_notice",
+    "crawlmode:dead_lift",
+    "crawlmode:final_verdict",
+    "crawlmode:grassroots_movement",
+    "crawlmode:glass_ceiling",
+    "crawlmode:cut_to_the_chase",
+    "crawlmode:curb_appeal",
+    "crawlmode:cause",
+    "crawlmode:effect",
+    "crawlmode:understudy",
+    "crawlmode:stage_left",
+    "crawlmode:power_chord",
+    "crawlmode:borrowed_time",
+    "crawlmode:personal_space"
   ]
 }

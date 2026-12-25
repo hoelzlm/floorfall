@@ -1,0 +1,21 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+arrival: Floor 9! THE FINALE! One palace, one fire, one contestant and the WHOLE PLANET watching! I had my good jacket cleaned for this! Make it LOUD!
+
+boss.entrance.finale_court: His Grace the Duke of Nobody! There is a mask, there is a crown, and there is nobody in between! When the music stops, SIT DOWN!
+boss.entrance.finale_court: The Duke will now play musical chairs! He cheats! In the last round one chair is his throne, and I would pay GOOD money to see you in it!
+boss.entrance.finale_fire: She lit every candle in this house, and then she lit the house! Madame FLASHPOINT! Stamp on those sparks, contestant!
+boss.entrance.finale_fire: Three kegs, three fuses, one lady with a match! Put out all of them and she has nothing prepared! She HATES having nothing prepared!
+boss.entrance.finale_champions: Everybody on your feet! Eight seasons! Eight titles! Never beaten, never sorry, never on time! THE! UNDISPUTED!
+boss.entrance.finale_champions: This is it! The last fight of the last Floor! Behind that cape is the way out, and in front of it is THE UNDISPUTED! I have goosebumps, and I do not even have skin!
+boss.phase.finale_court: He has bowed! Never trust it when he bows! Here come the footmen, and they have brought their own swords!
+boss.phase.finale_fire: She has gone up a size! More sparks, more kegs, less insurance! Can we keep the front row? We could NOT keep the front row!
+boss.phase.finale_champions: They are playing the OLD HITS! You have seen this one, contestant! You have LIVED through this one!
+boss.phase.finale_champions: The house is standing! The Undisputed is smiling! That is not a good smile! KEEP GOING!
+boss.phase.finale_champions: That belt has never been this close to the floor! I am not supposed to have favourites! I have a favourite!
+boss.reset.finale_court: The Duke has put his face back on! Nobody saw a thing! NOBODY!
+boss.reset.finale_fire: Madame has been topped up! New dress, new fuses, same terrible temper!
+boss.reset.finale_champions: A rest for the champion! A towel, a sip of water, a full recovery! The title stays where it is, contestant!
+boss.sendoff.finale_court: The mask is off! And under the mask there is, there is, oh. Well. Nobody will miss him!
+boss.sendoff.finale_fire: She went out the way she came in, with a BANG and half the curtains! Give her a hand, and somebody bring a bucket!
+boss.sendoff.finale_champions: NEW! CHAMPION! NEW CHAMPION! Eight seasons, and it ends with YOU! The last Stairwell is open to you, winner! Do not trip on the cape!

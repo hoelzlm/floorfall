@@ -16,23 +16,18 @@ import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.Gate;
 import dev.crawlmode.engine.floorgen.TemplateLibrary;
-import java.io.StringReader;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class FloorTwoCrawlTest {
-    private static final Factions FACTIONS = Factions.load(new StringReader(FloorSpec.readFactionData("factions")));
-    private static final Bosses BOSSES = Bosses.load(new StringReader(FloorSpec.readFactionData("bosses")), FACTIONS);
+    private static final Factions FACTIONS = Factions.shipped();
+    private static final Bosses BOSSES = Bosses.shipped(FACTIONS);
     private static final FloorSpec SPEC = FloorSpec.forFloor(2).orElseThrow();
     private static final TemplateLibrary LIBRARY = library();
 
     private static TemplateLibrary library() {
-        try (var in = FloorTwoCrawlTest.class.getResourceAsStream(SPEC.templatesResource())) {
-            return TemplateLibrary.parse(new String(in.readAllBytes()));
-        } catch (Exception e) {
-            throw new IllegalStateException(e);
-        }
+        return TemplateLibrary.shipped(SPEC);
     }
 
     @Test

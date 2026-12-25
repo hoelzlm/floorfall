@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -242,32 +243,32 @@ class SafeRoomTest {
     }
 
     @Test
-    void winningHandsOverTheContentsThenDeletesTheRoomBeforeRestoringTheWorld() {
+    void winningRestoresTheWorldThenHandsOverTheContentsThenDeletesTheRoom() {
         CrawlEngine engine = timedCrawl(CARL);
         engine.handle(new Event.SafeRoomDoorUsed(CARL, FLOOR_ONE_DOOR));
         engine.handle(new Event.SafeRoomExited(CARL));
-        for (long floorStart : new long[] {0, TIMER}) {
-            tickTo(engine, floorStart + 22 * MIN);
+        for (int floor = 1; floor < FloorSpec.last().floor(); floor++) {
+            tickTo(engine, (floor - 1) * TIMER + 22 * MIN);
             engine.handle(new Event.StairwellUsed(CARL));
         }
-        tickTo(engine, 2 * TIMER + 25 * MIN);
+        tickTo(engine, (FloorSpec.last().floor() - 1) * TIMER + 25 * MIN);
 
         List<Effect> effects = engine.handle(new Event.StairwellUsed(CARL));
 
         int handOver = effects.indexOf(new Effect.HandOverSafeRoomContents(CARL));
         int delete = effects.indexOf(new Effect.DeleteSafeRoom(CARL));
         int restore = effects.indexOf(new Effect.RestoreWorld(CARL));
-        assertTrue(handOver >= 0 && handOver < delete && delete < restore);
+        assertTrue(restore >= 0 && restore < handOver && handOver < delete);
     }
 
     @Test
     void winningWithoutEverEnteringTheRoomHandsOverNothing() {
         CrawlEngine engine = timedCrawl(CARL);
-        for (long floorStart : new long[] {0, TIMER}) {
-            tickTo(engine, floorStart + 22 * MIN);
+        for (int floor = 1; floor < FloorSpec.last().floor(); floor++) {
+            tickTo(engine, (floor - 1) * TIMER + 22 * MIN);
             engine.handle(new Event.StairwellUsed(CARL));
         }
-        tickTo(engine, 2 * TIMER + 25 * MIN);
+        tickTo(engine, (FloorSpec.last().floor() - 1) * TIMER + 25 * MIN);
 
         List<Effect> effects = engine.handle(new Event.StairwellUsed(CARL));
 

@@ -4,8 +4,6 @@ import dev.crawlmode.CrawlMode;
 import dev.crawlmode.engine.faction.Behaviour;
 import dev.crawlmode.engine.faction.Creature;
 import dev.crawlmode.engine.faction.Creatures;
-import dev.crawlmode.engine.floorgen.FloorSpec;
-import java.io.StringReader;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -19,11 +17,12 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class CreatureTypes {
-    public static final String DATA_KIND = "creatures";
     private static final double SEES_ITS_OWN_ROOM = 12;
     private static final double SEES_A_WHOLE_LAIR = 28;
+    private static final double A_STEP = 0.6;
+    private static final double OUT_OF_A_BASIN = 1.1;
     private static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(CrawlMode.MOD_ID);
-    private static final Creatures CREATURES = Creatures.load(new StringReader(FloorSpec.readFactionData(DATA_KIND)));
+    private static final Creatures CREATURES = Creatures.shipped();
     private static final Map<String, DeferredHolder<EntityType<?>, EntityType<CrawlCreature>>> TYPES = registerAll();
 
     public static final DeferredHolder<EntityType<?>, EntityType<AbilityMissile>> MISSILE =
@@ -38,6 +37,13 @@ public final class CreatureTypes {
             ENTITIES.registerEntityType("ground_mark", GroundMark::new, MobCategory.MISC,
                     builder -> builder.sized(1, 0.1F).clientTrackingRange(6).updateInterval(1).noSave().noLootTable());
 
+    public static final DeferredHolder<EntityType<?>, EntityType<FinaleProp>> FINALE_PROP =
+            ENTITIES.registerEntityType("finale_prop", FinaleProp::new, MobCategory.MISC,
+                    builder -> builder.sized(0.4F, 0.4F).clientTrackingRange(6).updateInterval(1).noSave().noLootTable());
+    public static final DeferredHolder<EntityType<?>, EntityType<ColdProp>> COLD_PROP =
+            ENTITIES.registerEntityType("cold_prop", ColdProp::new, MobCategory.MISC,
+                    builder -> builder.sized(1, 1).clientTrackingRange(6).updateInterval(1).noSave().noLootTable());
+
     private CreatureTypes() {}
 
     public static void register(IEventBus modBus) {
@@ -49,6 +55,8 @@ public final class CreatureTypes {
                     .add(Attributes.FLYING_SPEED, traits.speed() * FlyingCreature.SPEED_SHARE)
                     .add(Attributes.FOLLOW_RANGE, traits.keepsToItsLair() ? SEES_A_WHOLE_LAIR : SEES_ITS_OWN_ROOM)
                     .add(Attributes.KNOCKBACK_RESISTANCE, traits.steadiness())
+                    .add(Attributes.WATER_MOVEMENT_EFFICIENCY, traits.wades() ? 1 : 0)
+                    .add(Attributes.STEP_HEIGHT, traits.wades() ? OUT_OF_A_BASIN : A_STEP)
                     .build());
         }));
     }
@@ -73,6 +81,13 @@ public final class CreatureTypes {
             case FLYER -> FlyingCreature::new;
             case GHOST -> GhostCreature::new;
             case STILL -> StillCreature::new;
+            case SHADE -> ShadeCreature::new;
+            case PERFORMER -> PerformerCreature::new;
+            case PROP -> PropCreature::new;
+            case BLIND -> BlindCreature::new;
+            case PARCEL -> ParcelCreature::new;
+            case STALKER -> StalkerCreature::new;
+            case CHAMPION -> ChampionCreature::new;
         };
     }
 

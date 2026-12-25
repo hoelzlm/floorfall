@@ -1,0 +1,7 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+always | A bell on this Floor means the water is about to move. It never comes higher than your belt, but it does open some ways and close others. Wait a minute and it changes its mind.
+always | The eels put current into the water, not into you. If you see sparks, climb on anything dry. A bench will do.
+always | Crabs only close up in front. They paid for half a shell, walk around to the other half.
+always | If a tall eel sings and your feet start walking, look at something else. The wallpaper here is very nice.
+always | Bubbles pop when you hit them. So do the people who blow them, only slower.

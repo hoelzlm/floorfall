@@ -4,18 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.floorgen.FloorLayout;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.Gate;
 import dev.crawlmode.engine.floorgen.TemplateLibrary;
-import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 
 class GateGeometryTest {
     @Test
     void gateSealsTheWholeCorridorCrossSectionWithoutTouchingStructure() throws Exception {
-        TemplateLibrary lib;
-        try (var in = GateGeometryTest.class.getResourceAsStream("/data/crawlmode/floor/floor1_templates.txt")) {
-            lib = TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-        }
+        TemplateLibrary lib = TemplateLibrary.shipped(FloorSpec.ALL.getFirst());
         for (long seed = 0; seed < 30; seed++) {
             FloorLayout layout = FloorLayout.generate(seed, lib);
             for (Gate gate : layout.gates()) {

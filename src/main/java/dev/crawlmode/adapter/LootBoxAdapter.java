@@ -4,35 +4,30 @@ import dev.crawlmode.CrawlMode;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.LootItem;
-import dev.crawlmode.engine.LootTables;
 import dev.crawlmode.engine.LootTier;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
+import dev.crawlmode.lootbox.LootBoxShow;
+import dev.crawlmode.lootbox.LootBoxShows;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.Holder;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
@@ -40,7 +35,6 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 final class LootBoxAdapter {
-    static final String TABLES_RESOURCE = "/data/crawlmode/loot/tables.txt";
 
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CrawlMode.MOD_ID);
     private static final Map<LootTier, DeferredItem<Item>> BOXES = new EnumMap<>(LootTier.class);
@@ -53,6 +47,7 @@ final class LootBoxAdapter {
                     props -> new LootBoxItem(tier, events, props)));
         }
         ITEMS.register(modBus);
+        LootBoxShows.register(modBus);
     }
 
     static ItemStack stack(LootTier tier) {
@@ -86,7 +81,8 @@ final class LootBoxAdapter {
         private final Consumer<Event> events;
 
         LootBoxItem(LootTier tier, Consumer<Event> events, Item.Properties props) {
-            super(props.stacksTo(64));
+            super(props.stacksTo(64).component(DataComponents.LORE,
+                    new ItemLore(List.of(Component.translatable("item.crawlmode.loot_box.desc")))));
             this.tier = tier;
             this.events = events;
         }
@@ -99,31 +95,54 @@ final class LootBoxAdapter {
             events.accept(new Event.LootBoxOpened(crawler.getUUID(), tier));
             return InteractionResult.SUCCESS;
         }
+
+        @Override
+        public Component getName(ItemStack stack) {
+            return super.getName(stack).copy().withColor(tier.colour());
+        }
     }
 
-    static LootTables loadTables() {
-        try (InputStream in = LootBoxAdapter.class.getResourceAsStream(TABLES_RESOURCE)) {
-            if (in == null) {
-                throw new IllegalStateException("Missing " + TABLES_RESOURCE);
+    static void open(MinecraftServer server, Effect.LootBoxOpening opening) {
+        withPlayer(server, opening.crawler(), player -> LootBoxShow.open(player, opening.tier(), opening.ticksToFirstPrize()));
+    }
+
+    static void burst(MinecraftServer server, Effect.LootBoxBursts bursts) {
+        withPlayer(server, bursts.crawler(), player -> LootBoxShow.burst(player, bursts.tier()));
+    }
+
+    static void reveal(MinecraftServer server, Effect.RevealPrize reveal) {
+        withPlayer(server, reveal.crawler(), player -> {
+            ItemStack prize = stackFor(server, reveal.prize());
+            LootBoxShow.of(player).ifPresent(show -> show.reveal(prize, reveal.last()));
+            handPrize(player, prize);
+        });
+    }
+
+    static void handOut(MinecraftServer server, Effect.HandOutPrizes rest) {
+        withPlayer(server, rest.crawler(), player -> {
+            LootBoxShow.of(player).ifPresent(LootBoxShow::hurry);
+            List<ItemStack> prizes = rest.prizes().stream().map(prize -> stackFor(server, prize)).toList();
+            player.sendSystemMessage(Component.translatable("message.crawlmode.loot_box.rest", ComponentUtils.formatList(prizes,
+                    prize -> Component.literal(prize.getCount() + "x ").append(prize.getStyledHoverName()))));
+            prizes.forEach(prize -> handPrize(player, prize));
+        });
+    }
+
+    private static void withPlayer(MinecraftServer server, UUID crawler, Consumer<ServerPlayer> action) {
+        ServerPlayer player = server.getPlayerList().getPlayer(crawler);
+        if (player != null) {
+            action.accept(player);
+        }
+    }
+
+    private static void handPrize(ServerPlayer player, ItemStack prize) {
+        if (!prize.isEmpty() && !player.getInventory().add(prize)) {
+            ItemEntity dropped = player.spawnAtLocation(player.level(), prize);
+            if (dropped != null) {
+                dropped.setUnlimitedLifetime();
+                dropped.setTarget(player.getUUID());
             }
-            return LootTables.load(new InputStreamReader(in, StandardCharsets.UTF_8));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
         }
-    }
-
-    static void animate(MinecraftServer server, Effect.LootBoxOpening opening) {
-        ServerPlayer player = server.getPlayerList().getPlayer(opening.crawler());
-        if (player == null) {
-            return;
-        }
-        player.sendSystemMessage(Component.literal("A " + opening.tier().key() + " Loot Box bursts open!"));
-        player.connection.send(new ClientboundSoundPacket(
-                Holder.direct(SoundEvents.CHEST_OPEN), SoundSource.PLAYERS,
-                player.getX(), player.getY(), player.getZ(), 1.0f, 1.0f, player.getRandom().nextLong()));
-        if (player.level() instanceof ServerLevel level) level.sendParticles(
-                ParticleTypes.FIREWORK, player.getX(), player.getY() + 1, player.getZ(),
-                30, 0.5, 0.8, 0.5, 0.05);
     }
 
     static void grant(MinecraftServer server, Effect.GrantLoot grant) {

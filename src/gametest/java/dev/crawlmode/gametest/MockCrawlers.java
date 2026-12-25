@@ -3,6 +3,7 @@ package dev.crawlmode.gametest;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -13,12 +14,14 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.NameAndId;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.level.GameType;
@@ -41,13 +44,18 @@ public final class MockCrawlers {
         return keepTicking(helper, join(helper.getLevel(), crawler.getGameProfile()));
     }
 
-    static ServerPlayer comeBackWhereTheyLeft(GameTestHelper helper, ServerPlayer crawler) {
-        ServerLevel level = crawler.level().getServer().getLevel(crawler.level().dimension());
+    public static ServerPlayer comeBackWhereTheyLeft(GameTestHelper helper, ServerPlayer crawler) {
+        MinecraftServer server = crawler.level().getServer();
+        ServerLevel level = Objects.requireNonNullElseGet(server.getLevel(crawler.level().dimension()), server::overworld);
         return keepTicking(helper, enter(level, crawler.getGameProfile()));
     }
 
     private static ServerPlayer keepTicking(GameTestHelper helper, ServerPlayer crawler) {
+        PlayerList players = crawler.level().getServer().getPlayerList();
         helper.onEachTick(() -> {
+            if (!players.getPlayers().contains(crawler)) {
+                return;
+            }
             arrive(crawler);
             crawler.connection.tick();
         });
@@ -126,5 +134,11 @@ public final class MockCrawlers {
         private MockCrawler(MinecraftServer server, ServerLevel level, CommonListenerCookie cookie) {
             super(server, level, cookie.gameProfile(), cookie.clientInformation());
         }
+    }
+
+    static long timesMoved(ServerPlayer crawler, Predicate<Vec3> motion) {
+        return packets(crawler, ClientboundSetEntityMotionPacket.class).stream()
+                .filter(sent -> sent.id() == crawler.getId() && motion.test(sent.movement()))
+                .count();
     }
 }

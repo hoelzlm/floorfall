@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.DoorPos;
-import dev.crawlmode.engine.content.DataFile;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -14,8 +13,8 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 class TraderPlannerTest {
-    private static final String VILLAGES = DataFile.read("/data/crawlmode/floor/floor3_templates.txt").text();
-    private static final TemplateLibrary LIBRARY = TemplateLibrary.parse(VILLAGES);
+    private static final String VILLAGES = FloorFile.TEMPLATES.of(FloorSpec.forFloor(3).orElseThrow()).text();
+    private static final TemplateLibrary LIBRARY = TemplateLibrary.shipped(FloorSpec.forFloor(3).orElseThrow());
 
     @Test
     void everyVillageHasOneTraderAndTheFirstStandsWhereCrawlersArrive() {
@@ -39,7 +38,7 @@ class TraderPlannerTest {
     void aTraderHasGroundBelowRoomToStandAndNoDoorOnTheSpot() {
         for (long seed = 0; seed < 40; seed++) {
             FloorLayout layout = VillageRuinsLayout.generate(seed, LIBRARY);
-            List<DoorPos> doors = SafeRoomDoorPlanner.plan(3, layout, Set.of());
+            List<DoorPos> doors = SafeRoomDoorPlanner.plan(3, layout, Set.of()).stream().map(Entrance::door).toList();
             for (TraderSpot spot : TraderPlanner.plan(layout, List.of("one"))) {
                 assertTrue(layout.blockAt(spot.x(), spot.y() - 1, spot.z()).isPresent());
                 assertEquals(Optional.empty(), layout.blockAt(spot.x(), spot.y(), spot.z()));
@@ -52,7 +51,7 @@ class TraderPlannerTest {
 
     @Test
     void floorsWithoutVillagesHaveNoTraders() {
-        TemplateLibrary library = TemplateLibrary.parse(DataFile.read(FloorSpec.forFloor(1).orElseThrow().templatesResource()).text());
+        TemplateLibrary library = TemplateLibrary.shipped(FloorSpec.forFloor(1).orElseThrow());
         assertEquals(List.of(), TraderPlanner.plan(FloorLayout.generate(1, library), List.of("one")));
     }
 

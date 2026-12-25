@@ -4,6 +4,9 @@ import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
+import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.finale.Reaction;
+import dev.crawlmode.engine.save.Saved;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -18,13 +21,30 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
-public final class Audience {
+public final class Audience implements Saved<Audience.Snapshot> {
     private static final double SECONDS_PER_MINUTE = 60;
     private static final String BORED = "bored";
     private static final String MILESTONE = "milestone";
 
     private record Repeats(double count, long at) {}
+
+    private record SavedGift(String sponsor, LootTier tier) {}
+
+    private record SavedFollowing(double viewers, double idleSeconds, long lastGain, long lastAudienceLine, long lastOtherLine,
+            int milestonesReached, Map<Moment, Repeats> repeats, List<Long> recentKills, Set<String> weapons,
+            Map<String, Double> wonForSponsor, Map<String, Integer> gifts, List<SavedGift> onTheWay) {}
+
+    public record Snapshot(Map<UUID, SavedFollowing> byCrawler, long ticksToSecond, long lastTick) {
+        public static final Snapshot NONE = new Snapshot(Map.of(), 0, 0);
+
+        public Snapshot {
+            byCrawler = Map.copyOf(byCrawler);
+        }
+    }
+
+    private record Fallen(SponsorGift gift, int floor) {}
 
     private static final class Following {
         private double viewers;
@@ -35,6 +55,7 @@ public final class Audience {
         private int milestonesReached;
         private String talkingPoint = "";
         private int talkingPointWeight = -1;
+        private Reaction reaction;
         private AudienceView shown;
         private final Map<Moment, Repeats> repeats = new EnumMap<>(Moment.class);
         private final Deque<Long> recentKills = new ArrayDeque<>();
@@ -43,7 +64,7 @@ public final class Audience {
         private final Map<Sponsor, Integer> gifts = new LinkedHashMap<>();
         private final Deque<SponsorGift> announced = new ArrayDeque<>();
         private final Deque<SponsorGift> onTheWay = new ArrayDeque<>();
-        private final Map<UUID, SponsorGift> crates = new HashMap<>();
+        private final Map<UUID, Fallen> crates = new HashMap<>();
     }
 
     private final AudienceRules rules;
@@ -144,12 +165,27 @@ public final class Audience {
     public void crateDropped(UUID crawler, UUID crate) {
         Following following = byCrawler.get(crawler);
         if (following != null && !following.onTheWay.isEmpty()) {
-            following.crates.put(crate, following.onTheWay.remove());
+            following.crates.put(crate, new Fallen(following.onTheWay.remove(), stage.floor(crawler)));
         }
     }
 
     public Optional<SponsorGift> open(UUID crawler, UUID crate) {
-        return Optional.ofNullable(byCrawler.get(crawler)).map(following -> following.crates.remove(crate));
+        return Optional.ofNullable(byCrawler.get(crawler)).map(following -> {
+            recallLeftBehind(crawler, following);
+            Fallen found = following.crates.remove(crate);
+            return found == null ? null : found.gift();
+        });
+    }
+
+    private void recallLeftBehind(UUID crawler, Following following) {
+        int floor = stage.floor(crawler);
+        following.crates.values().removeIf(fallen -> {
+            if (fallen.floor() == floor) {
+                return false;
+            }
+            following.onTheWay.add(fallen.gift());
+            return true;
+        });
     }
 
     public Optional<AudienceView> view(UUID crawler) {
@@ -169,6 +205,7 @@ public final class Audience {
         byCrawler.forEach((crawler, following) -> {
             if (present.contains(crawler)) {
                 loseTheBored(following, seconds);
+                recallLeftBehind(crawler, following);
                 if (!following.onTheWay.isEmpty() && stage.canReceiveCrate(crawler)) {
                     effects.add(new Effect.DropSponsorCrate(crawler, following.onTheWay.element(), rules.crateLanding()));
                 }
@@ -185,6 +222,7 @@ public final class Audience {
         }
         if (!alreadyBored) {
             talkAbout(following, BORED, 0);
+            following.reaction = Reaction.BOO;
         }
         double boredFor = Math.min(seconds, following.idleSeconds - rules.boredAfterSeconds());
         following.viewers = Math.max(rules.start(),
@@ -207,6 +245,10 @@ public final class Audience {
         cleared.clear();
         byCrawler.forEach((crawler, following) -> {
             speak(host, following).forEach(line -> effects.add(new Effect.HostSays(crawler, line)));
+            if (following.reaction != null && stage.playsToAHouse(crawler)) {
+                effects.add(new Effect.HouseReacts(crawler, following.reaction));
+            }
+            following.reaction = null;
             AudienceView view = viewOf(following);
             if (!view.equals(following.shown)) {
                 following.shown = view;
@@ -257,6 +299,7 @@ public final class Audience {
         following.lastGain = clock.nowTicks();
         rules.sponsors().stream().filter(sponsor -> sponsor.loves().contains(moment))
                 .forEach(sponsor -> following.wonForSponsor.merge(sponsor, won, Double::sum));
+        following.reaction = Reaction.to(moment).orStronger(following.reaction);
         if (moment != Moment.KILL) {
             talkAbout(following, moment.key(), 1 + moment.ordinal());
         }
@@ -308,5 +351,51 @@ public final class Audience {
         return new AudienceView(Math.round(following.viewers), rising ? Trend.RISING : falling ? Trend.FALLING : Trend.STEADY,
                 next, following.gifts.entrySet().stream()
                         .map(e -> new AudienceView.Backer(e.getKey().brand(), e.getKey().colour(), e.getValue())).toList());
+    }
+
+    @Override
+    public Snapshot snapshot() {
+        Map<UUID, SavedFollowing> all = new HashMap<>();
+        byCrawler.forEach((crawler, following) -> all.put(crawler, saved(following)));
+        return new Snapshot(all, ticksToSecond, lastTick);
+    }
+
+    private static SavedFollowing saved(Following following) {
+        Map<String, Double> won = new LinkedHashMap<>();
+        following.wonForSponsor.forEach((sponsor, viewers) -> won.put(sponsor.id(), viewers));
+        Map<String, Integer> gifts = new LinkedHashMap<>();
+        following.gifts.forEach((sponsor, count) -> gifts.put(sponsor.id(), count));
+        return new SavedFollowing(following.viewers, following.idleSeconds, following.lastGain, following.lastAudienceLine,
+                following.lastOtherLine, following.milestonesReached, Map.copyOf(following.repeats),
+                List.copyOf(following.recentKills), Set.copyOf(following.weapons), won, gifts,
+                Stream.concat(following.crates.values().stream().map(Fallen::gift), following.onTheWay.stream())
+                        .map(gift -> new SavedGift(gift.sponsor().id(), gift.tier())).toList());
+    }
+
+    @Override
+    public void restore(Snapshot snapshot) {
+        ticksToSecond = snapshot.ticksToSecond();
+        lastTick = snapshot.lastTick();
+        byCrawler.clear();
+        snapshot.byCrawler().forEach((crawler, saved) -> {
+            Following following = new Following();
+            following.viewers = saved.viewers();
+            following.idleSeconds = saved.idleSeconds();
+            following.lastGain = saved.lastGain();
+            following.lastAudienceLine = saved.lastAudienceLine();
+            following.lastOtherLine = saved.lastOtherLine();
+            following.milestonesReached = saved.milestonesReached();
+            following.repeats.putAll(saved.repeats());
+            following.recentKills.addAll(saved.recentKills());
+            following.weapons.addAll(saved.weapons());
+            saved.wonForSponsor().forEach((sponsor, viewers) -> following.wonForSponsor.put(sponsor(sponsor), viewers));
+            saved.gifts().forEach((sponsor, count) -> following.gifts.put(sponsor(sponsor), count));
+            saved.onTheWay().forEach(gift -> following.onTheWay.add(new SponsorGift(sponsor(gift.sponsor()), gift.tier())));
+            byCrawler.put(crawler, following);
+        });
+    }
+
+    private Sponsor sponsor(String id) {
+        return rules.sponsors().stream().filter(sponsor -> sponsor.id().equals(id)).findFirst().orElseThrow();
     }
 }

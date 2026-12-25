@@ -1,11 +1,11 @@
 package dev.crawlmode.adapter;
 
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.arms.ThrownExplosive;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.LootItem;
 import dev.crawlmode.engine.LootTier;
-import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.npc.Belongings;
 import dev.crawlmode.engine.npc.NpcService;
@@ -70,8 +70,8 @@ final class NpcAdapter {
     }
 
     static NpcService loadService() {
-        return new NpcService(NpcTypes.NPCS, Tips.load(DataFile.read(Tips.RESOURCE)),
-                ShopRules.load(DataFile.read(ShopRules.RESOURCE), NpcTypes.NPCS));
+        return new NpcService(NpcTypes.NPCS, Tips.shipped(),
+                ShopRules.shipped(NpcTypes.NPCS));
     }
 
     private static Belongings belongings(ServerPlayer crawler) {
@@ -100,7 +100,8 @@ final class NpcAdapter {
     static Optional<Event> looted(LivingDeathEvent death) {
         return KillCredit.of(death).flatMap(crawler -> death.getEntity().entityTags().stream()
                 .filter(tag -> tag.startsWith(Rank.MOB_TAG)).map(tag -> tag.substring(Rank.MOB_TAG.length()))
-                .findFirst().map(rank -> new Event.MonsterLooted(crawler.getUUID(), death.getEntity().getUUID(), rank)));
+                .findFirst().map(rank -> new Event.MonsterLooted(crawler.getUUID(), death.getEntity().getUUID(), rank,
+                        death.getSource().getDirectEntity() instanceof ThrownExplosive bomb ? bomb.coinsTimes() : 1)));
     }
 
     static void dropCoins(MinecraftServer server, Effect.DropCoins drop) {

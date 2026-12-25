@@ -1,0 +1,144 @@
+package dev.crawlmode.adapter;
+
+import com.mojang.logging.LogUtils;
+import dev.crawlmode.CrawlMode;
+import dev.crawlmode.engine.Clock;
+import dev.crawlmode.engine.CrawlEngine;
+import dev.crawlmode.engine.Effect;
+import dev.crawlmode.engine.save.CrawlClock;
+import dev.crawlmode.engine.save.CrawlSave;
+import dev.crawlmode.engine.save.FloorTraces;
+import dev.crawlmode.engine.save.SaveFormat;
+import dev.crawlmode.engine.save.SavePoints;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Supplier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.storage.LevelResource;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.IOUtilities;
+import org.slf4j.Logger;
+
+final class SaveAdapter {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final String FILE = "crawl.save";
+
+    private final MinecraftServer server;
+    private final Supplier<CrawlEngine.Snapshot> crawl;
+    private final Supplier<Map<Integer, FloorTraces>> floors;
+    private final Runnable safeRooms;
+    private final Path file;
+    private final String edition;
+    private Clock clock;
+    private String written = "";
+    private long pointAt;
+    private boolean due = true;
+    private boolean savingEverything;
+    private boolean roomsOwed;
+
+    SaveAdapter(MinecraftServer server, String groundPlan, Supplier<CrawlEngine.Snapshot> crawl,
+            Supplier<Map<Integer, FloorTraces>> floors, Runnable safeRooms) {
+        this.server = server;
+        this.clock = clockFrom(0);
+        this.floors = floors;
+        this.crawl = crawl;
+        this.safeRooms = safeRooms;
+        this.file = fileOf(server);
+        this.edition = String.join("/", ModList.get().getModContainerById(CrawlMode.MOD_ID).orElseThrow().getModInfo().getVersion().toString(),
+                String.valueOf(server.overworld().getSeed()), SaveFormat.checksum(groundPlan));
+    }
+
+    private Clock clockFrom(long savedTicks) {
+        return new CrawlClock(server::getTickCount, savedTicks);
+    }
+
+    void continueAt(long savedTicks) {
+        clock = clockFrom(savedTicks);
+    }
+
+    Clock clock() {
+        return clock;
+    }
+
+    static Path fileOf(MinecraftServer server) {
+        return server.getWorldPath(LevelResource.DATA).resolve(CrawlMode.MOD_ID).resolve(FILE);
+    }
+
+    Optional<SaveFormat.Reading> read() {
+        if (!Files.exists(file)) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(SaveFormat.read(new String(Files.readAllBytes(file), StandardCharsets.UTF_8), edition));
+        } catch (IOException e) {
+            return Optional.of(new SaveFormat.Reading.Unusable("it cannot be read: " + e.getMessage()));
+        }
+    }
+
+    void setAside(String reason) {
+        Path aside = file.resolveSibling(FILE + "-unusable");
+        LOGGER.warn("The saved Crawl cannot go on, {}. A new one begins; the old save is kept as {}", reason, aside);
+        try {
+            Files.move(file, aside, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            LOGGER.warn("Could not keep the unusable save: {}", e.getMessage());
+        }
+    }
+
+    void noticed(List<Effect> effects) {
+        due = due || SavePoints.isDueAfter(effects);
+    }
+
+    void tick() {
+        if (due || server.getTickCount() - pointAt >= SavePoints.TICKS_BETWEEN) {
+            saveEverything();
+        }
+    }
+
+    void saveEverything() {
+        due = false;
+        pointAt = server.getTickCount();
+        savingEverything = true;
+        try {
+            writeCrawl();
+            server.getPlayerList().saveAll();
+            safeRooms.run();
+            roomsOwed = false;
+        } finally {
+            savingEverything = false;
+        }
+    }
+
+    void playerSaved() {
+        if (!savingEverything && !roomsOwed) {
+            writeCrawl();
+            roomsOwed = true;
+        }
+    }
+
+    void allPlayersSaved() {
+        if (roomsOwed) {
+            roomsOwed = false;
+            safeRooms.run();
+        }
+    }
+
+    private void writeCrawl() {
+        try {
+            String text = SaveFormat.write(new CrawlSave(clock.nowTicks(), crawl.get(), floors.get()), edition);
+            if (!text.equals(written)) {
+                Files.createDirectories(file.getParent());
+                IOUtilities.atomicWrite(file, stream -> stream.write(text.getBytes(StandardCharsets.UTF_8)));
+                written = text;
+            }
+        } catch (IOException | RuntimeException e) {
+            LOGGER.error("Could not save the Crawl", e);
+        }
+    }
+}

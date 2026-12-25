@@ -5,9 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.List;
@@ -19,19 +16,11 @@ class FloorLayoutTest {
     private static final TemplateLibrary LIBRARY = bundled();
 
     private static TemplateLibrary bundled() {
-        try (InputStream in = FloorLayoutTest.class.getResourceAsStream("/data/crawlmode/floor/floor1_templates.txt")) {
-            return TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
+        return TemplateLibrary.shipped(FloorSpec.ALL.getFirst());
     }
 
     private static TemplateLibrary library(FloorSpec spec) {
-        try (InputStream in = FloorLayoutTest.class.getResourceAsStream(spec.templatesResource())) {
-            return TemplateLibrary.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
+        return TemplateLibrary.shipped(spec);
     }
 
     private static FloorLayout layout(long seed) {

@@ -1,0 +1,61 @@
+# Floor 8 Factions: The Backlot. See "How to fill a Floor" in docs/adr/0004.
+
+# The Stunt Union falls for a living. A Stair Tumbler dies once for the camera before it dies for you.
+ability backlot_tumble leap cooldown=80 windup=14 active=14 range=2.5-7 damage=16 radius=1.3 particle=minecraft:dust_plume sound=minecraft:entity.goat.long_jump
+ability backlot_wire_swing backlot_swing cooldown=90 windup=22 active=36 range=3-13 damage=19 radius=1.2 particle=minecraft:crit sound=minecraft:item.crossbow.loading_start
+ability backlot_clothesline slam cooldown=100 windup=18 range=0-3 damage=19 radius=3.2 particle=minecraft:sweep_attack sound=minecraft:entity.player.attack.sweep
+ability backlot_squib_row backlot_squibs cooldown=90 windup=24 active=42 range=3-14 damage=18 radius=1.5 count=5 particle=minecraft:flame sound=minecraft:entity.tnt.primed
+ability backlot_curtain_call backlot_encore cooldown=150 windup=24 radius=14 effect=minecraft:speed:2:100 particle=minecraft:happy_villager sound=minecraft:entity.villager.celebrate
+
+# The Prop Department was built to be looked at.
+ability backlot_hold_still backlot_pose cooldown=90 windup=12 active=36 range=0-4 damage=19 radius=2.6 breaks=20 stun=40 particle=minecraft:composter sound=minecraft:item.armor.equip_leather
+ability backlot_scale_run backlot_scales cooldown=80 windup=22 active=20 range=0-9 damage=19 radius=0.75 count=7 particle=minecraft:note sound=minecraft:block.note_block.bass
+ability backlot_piano_roll charge cooldown=110 windup=20 active=16 range=4-13 damage=19 speed=0.7 particle=minecraft:dust_plume sound=minecraft:block.anvil.land
+ability backlot_quick_change backlot_fitting cooldown=140 windup=16 active=60 radius=9 breaks=26 stun=50 particle=minecraft:enchant sound=minecraft:block.wooden_door.open
+ability backlot_hangers volley cooldown=70 windup=18 range=3-16 damage=15 speed=0.8 count=3 look=backlot_hanger particle=minecraft:crit sound=minecraft:entity.arrow.shoot
+
+# The Second Unit lights you, films you and complains about you.
+ability backlot_follow_spot backlot_limelight cooldown=80 windup=14 active=120 range=0-16 radius=2.2 speed=0.12 particle=minecraft:end_rod sound=minecraft:block.lever.click
+ability backlot_wrench_throw shoot cooldown=50 windup=14 range=0-14 damage=14 speed=0.9 look=backlot_hanger particle=minecraft:crit sound=minecraft:entity.witch.throw
+ability backlot_flashbulb backlot_flash cooldown=110 windup=36 range=0-12 damage=19 effect=minecraft:blindness:1:40 particle=minecraft:end_rod sound=minecraft:block.beacon.activate
+ability backlot_tracking_shot charge cooldown=80 windup=18 active=16 range=3-13 damage=19 speed=0.8 particle=minecraft:dust_plume sound=minecraft:entity.minecart.riding
+ability backlot_back_to_one backlot_continuity cooldown=110 windup=20 active=70 range=0-14 damage=19 radius=1.4 particle=minecraft:enchanted_hit sound=minecraft:item.book.page_turn
+ability backlot_red_pencil shoot cooldown=60 windup=14 range=3-18 damage=15 speed=0.8 look=backlot_script particle=minecraft:enchanted_hit sound=minecraft:item.book.page_turn
+ability backlot_coffee_run heal cooldown=140 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:entity.generic.drink
+
+faction backlot_stunts floor=8 name="The Stunt Union"
+mob backlot_stunts grunt entity=crawlmode:backlot_stair_tumbler name="Stair Tumbler" health=50 damage=14 weight=60 ability=backlot_tumble
+mob backlot_stunts elite entity=crawlmode:backlot_wire_walker name="Wire Walker" health=168 damage=19 weight=28 ability=backlot_wire_swing ability=backlot_clothesline
+mob backlot_stunts shaman entity=crawlmode:backlot_stunt_coordinator name="Stunt Coordinator" health=122 damage=10 weight=12 ability=backlot_curtain_call ability=backlot_squib_row
+
+faction backlot_props floor=8 name="The Prop Department"
+mob backlot_props grunt entity=crawlmode:backlot_cardboard_cactus name="Cardboard Cactus" health=66 damage=14 weight=60 ability=backlot_hold_still
+mob backlot_props elite entity=crawlmode:backlot_player_piano name="Player Piano" health=182 damage=19 weight=28 ability=backlot_scale_run ability=backlot_piano_roll
+mob backlot_props shaman entity=crawlmode:backlot_walking_wardrobe name="Walking Wardrobe" health=128 damage=12 weight=12 ability=backlot_quick_change ability=backlot_hangers
+
+faction backlot_crew floor=8 name="The Second Unit"
+mob backlot_crew grunt entity=crawlmode:backlot_best_boy name="Best Boy" health=62 damage=12 weight=60 ability=backlot_follow_spot ability=backlot_wrench_throw
+mob backlot_crew elite entity=crawlmode:backlot_camera_dolly name="Camera Dolly" health=170 damage=19 weight=28 ability=backlot_flashbulb ability=backlot_tracking_shot
+mob backlot_crew shaman entity=crawlmode:backlot_continuity_keeper name="Continuity Keeper" health=124 damage=10 weight=12 ability=backlot_back_to_one ability=backlot_coffee_run ability=backlot_red_pencil
+
+# What the Bosses do (bosses.txt says in which phase), and the helpers they call.
+ability backlot_house_front backlot_facade cooldown=170 windup=44 active=1 damage=62 count=1 stun=90 particle=minecraft:campfire_cosy_smoke sound=minecraft:block.chain.break
+ability backlot_whole_street backlot_facade cooldown=200 windup=44 active=114 damage=60 count=3 stun=90 particle=minecraft:campfire_cosy_smoke sound=minecraft:block.chain.break
+ability backlot_fire_gag backlot_squibs cooldown=70 windup=26 active=58 range=0-20 damage=19 radius=1.8 count=7 particle=minecraft:flame sound=minecraft:entity.tnt.primed
+ability backlot_big_swing backlot_swing cooldown=100 windup=26 active=40 range=4-16 damage=20 radius=1.8 particle=minecraft:crit sound=minecraft:item.crossbow.loading_start
+ability backlot_crutch_sweep whirl cooldown=90 windup=22 active=24 range=0-4 damage=19 radius=3.6 particle=minecraft:sweep_attack sound=minecraft:entity.player.attack.sweep
+offshoot backlot_trainee entity=crawlmode:backlot_stair_tumbler name="Trainee Tumbler" health=30 damage=12 ability=backlot_tumble
+
+offshoot backlot_dummy entity=crawlmode:backlot_stand_in name="Stand-in" health=20 damage=1
+ability backlot_body_double backlot_stand_in cooldown=180 windup=30 active=100 damage=61 radius=3.6 into=backlot_dummy stun=100 particle=minecraft:white_smoke sound=minecraft:entity.illusioner.prepare_mirror
+ability backlot_monster_leap leap cooldown=100 windup=24 active=20 range=3-14 damage=20 radius=3 particle=minecraft:dust_plume sound=minecraft:entity.ravager.ambient
+ability backlot_lost_stuffing puddle cooldown=90 windup=20 range=0-16 damage=6 radius=2.6 speed=0.6 lasts=130 effect=minecraft:slowness:2:25 look=backlot_stuffing particle=minecraft:item_snowball sound=minecraft:block.wool.break
+ability backlot_city_stomp slam cooldown=90 windup=24 range=0-4 damage=20 radius=4.4 particle=minecraft:dust_plume sound=minecraft:entity.ravager.step
+offshoot backlot_extra entity=crawlmode:backlot_cardboard_cactus name="Background Cactus" health=36 damage=12 ability=backlot_hold_still
+
+ability backlot_three_shots backlot_shot_list cooldown=170 windup=66 active=60 damage=63 stun=80 particle=minecraft:end_rod sound=minecraft:block.note_block.bell
+ability backlot_rewrites volley cooldown=60 windup=20 range=0-20 damage=19 speed=0.85 count=5 look=backlot_script particle=minecraft:enchanted_hit sound=minecraft:item.book.page_turn
+ability backlot_key_light backlot_limelight cooldown=110 windup=20 active=130 range=0-20 radius=2.8 speed=0.14 particle=minecraft:end_rod sound=minecraft:block.lever.click
+ability backlot_close_up backlot_flash cooldown=110 windup=40 range=0-20 damage=20 effect=minecraft:blindness:1:40 particle=minecraft:end_rod sound=minecraft:block.beacon.activate
+ability backlot_again backlot_continuity cooldown=100 windup=22 active=70 range=0-20 damage=20 radius=1.6 particle=minecraft:enchanted_hit sound=minecraft:entity.evoker.prepare_attack
+offshoot backlot_runner entity=crawlmode:backlot_best_boy name="Unpaid Intern" health=36 damage=10 ability=backlot_wrench_throw

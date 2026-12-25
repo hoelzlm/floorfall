@@ -1,5 +1,6 @@
 package dev.crawlmode.engine;
 
+import dev.crawlmode.engine.save.Saved;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -18,6 +19,7 @@ public final class SillyTriggers {
             Map.entry("minecraft:explosion", "death.explosion"),
             Map.entry("minecraft:player_explosion", "death.explosion"),
             Map.entry(ModId.of("blast"), "death.explosion"),
+            Map.entry(ModId.of("night_train"), "death.train"),
             Map.entry("minecraft:starve", "death.starve"),
             Map.entry("minecraft:out_of_world", "death.void"),
             Map.entry("minecraft:lightning_bolt", "death.lightning"),
@@ -27,12 +29,16 @@ public final class SillyTriggers {
             Map.entry("minecraft:fly_into_wall", "death.wall"),
             Map.entry("minecraft:in_wall", "death.wall"));
 
-    private static final Map<String, String> KILLS = Map.of(
-            "minecraft:chicken", "kill.chicken",
-            "minecraft:sheep", "kill.sheep",
-            "minecraft:cat", "kill.cat",
-            "minecraft:bat", "kill.bat",
-            "minecraft:pig", "kill.pig");
+    private static final Map<String, String> KILLS = Map.ofEntries(
+            Map.entry("minecraft:chicken", "kill.chicken"),
+            Map.entry("minecraft:sheep", "kill.sheep"),
+            Map.entry("minecraft:cat", "kill.cat"),
+            Map.entry("minecraft:bat", "kill.bat"),
+            Map.entry("minecraft:pig", "kill.pig"),
+            Map.entry(ModId.of("hothouse_novice_stub"), "kill.hothouse-stub"),
+            Map.entry(ModId.of("hothouse_prize_specimen"), "kill.hothouse-prize"),
+            Map.entry(ModId.of("hothouse_grand_collector"), "kill.hothouse-collector"),
+            Map.entry(ModId.of("backlot_cardboard_cactus"), "kill.backlot-cactus"));
 
     private static final Map<String, String> EATS = Map.of(
             "minecraft:rotten_flesh", "eat.rotten-flesh",
@@ -73,12 +79,27 @@ public final class SillyTriggers {
         return trigger.equals(WASTED_BOX) || allTriggers().contains(trigger);
     }
 
-    public static final class Tally {
+    public static final class Tally implements Saved<Tally.Snapshot> {
+        public record Snapshot(Map<UUID, Map<String, Integer>> counts) {}
+
         private final Map<UUID, Map<String, Integer>> counts = new HashMap<>();
 
         public List<String> count(UUID crawler, String kind) {
             int n = counts.computeIfAbsent(crawler, c -> new HashMap<>()).merge(kind, 1, Integer::sum);
             return MILESTONES.getOrDefault(kind, List.of()).contains(n) ? List.of(kind + "." + n) : List.of();
+        }
+
+        @Override
+        public Snapshot snapshot() {
+            Map<UUID, Map<String, Integer>> copy = new HashMap<>();
+            counts.forEach((crawler, kinds) -> copy.put(crawler, Map.copyOf(kinds)));
+            return new Snapshot(copy);
+        }
+
+        @Override
+        public void restore(Snapshot snapshot) {
+            counts.clear();
+            snapshot.counts().forEach((crawler, kinds) -> counts.put(crawler, new HashMap<>(kinds)));
         }
     }
 }

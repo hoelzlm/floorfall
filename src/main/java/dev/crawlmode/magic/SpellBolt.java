@@ -1,6 +1,7 @@
 package dev.crawlmode.magic;
 
 import dev.crawlmode.combat.Monsters;
+import dev.crawlmode.combat.PointBlank;
 import dev.crawlmode.combat.Show;
 import dev.crawlmode.combat.Targets;
 import dev.crawlmode.enchanting.Enchanting;
@@ -36,18 +37,23 @@ public final class SpellBolt extends ThrowableProjectile {
 
     static void volley(ServerLevel level, ServerPlayer caster, int colour, SpellStrength strength) {
         for (int i = 0; i < strength.count(); i++) {
-            SpellBolt bolt = new SpellBolt(Magic.BOLT.get(), level);
-            bolt.colour = colour;
-            bolt.damage = strength.power();
-            bolt.flight = (int) Math.ceil(strength.range() / SPEED);
-            bolt.setOwner(caster);
             float fan = (i - (strength.count() - 1) / 2F) * FAN_DEGREES;
             Vec3 heading = Vec3.directionFromRotation(caster.getXRot(), caster.getYRot() + fan);
-            bolt.setPos(caster.getEyePosition().add(heading.scale(0.4)).add(0, -0.15, 0));
-            bolt.shoot(heading.x, heading.y, heading.z, (float) SPEED, 0);
-            Enchanting.makeHoming(bolt, HOMING);
-            level.addFreshEntity(bolt);
+            shoot(level, caster, colour, strength.power(), caster.getEyePosition().add(heading.scale(0.4)).add(0, -0.15, 0), heading,
+                    strength.range());
         }
+    }
+
+    static void shoot(ServerLevel level, ServerPlayer caster, int colour, double damage, Vec3 from, Vec3 heading, double range) {
+        SpellBolt bolt = new SpellBolt(Magic.BOLT.get(), level);
+        bolt.colour = colour;
+        bolt.damage = damage;
+        bolt.flight = (int) Math.ceil(range / SPEED);
+        bolt.setOwner(caster);
+        bolt.setPos(from);
+        bolt.shoot(heading.x, heading.y, heading.z, (float) SPEED, 0);
+        Enchanting.makeHoming(bolt, HOMING);
+        level.addFreshEntity(bolt);
     }
 
     @Override
@@ -70,6 +76,12 @@ public final class SpellBolt extends ThrowableProjectile {
 
     @Override
     public void tick() {
+        if (level() instanceof ServerLevel) {
+            PointBlank.hit(this, this::canHitEntity).ifPresent(this::hitTargetOrDeflectSelf);
+        }
+        if (isRemoved()) {
+            return;
+        }
         super.tick();
         if (level() instanceof ServerLevel level && !isRemoved()) {
             if (tickCount > flight) {

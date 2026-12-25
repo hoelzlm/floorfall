@@ -8,4 +8,12 @@ public interface DoorTerrain {
     boolean gate(int x, int y, int z);
 
     boolean stairwell(int x, int y, int z);
+
+    default boolean keptFree(int x, int z) {
+        return false;
+    }
+
+    default boolean wet(int x, int y, int z) {
+        return false;
+    }
 }

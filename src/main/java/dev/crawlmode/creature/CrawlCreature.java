@@ -1,8 +1,11 @@
 package dev.crawlmode.creature;
 
+import dev.crawlmode.engine.cold.IceBlock;
 import dev.crawlmode.engine.faction.AbilityKind;
 import dev.crawlmode.engine.faction.Creature;
+import dev.crawlmode.engine.rail.CarriageDoor;
 import java.util.Optional;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -10,25 +13,31 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 
 public class CrawlCreature extends Monster {
     private static final int NO_ACT = 0;
+    private static final double IN_THE_BELLY = 0.4;
     private static final EntityDataAccessor<Integer> ACT =
             SynchedEntityData.defineId(CrawlCreature.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ACT_TICKS =
@@ -37,11 +46,20 @@ public class CrawlCreature extends Monster {
     private static final EntityDataAccessor<Integer> LOOK =
             SynchedEntityData.defineId(CrawlCreature.class, EntityDataSerializers.INT);
 
+    private static final EntityDataAccessor<Integer> ICE =
+            SynchedEntityData.defineId(CrawlCreature.class, EntityDataSerializers.INT);
+    private static final int NO_ICE = 0;
+    private static final int CLEAR_ICE = 1;
+    private static final int THICK_ICE = 2;
+    private static final int WAKES_UP_WITHIN = 20;
+
+    private IceBlock ice;
     private int actStarted;
     private int moodStarted;
     private BossLook look = BossLook.NONE;
     private Grounds grounds = Grounds.OPEN;
     private boolean held;
+    private boolean busy;
 
     public CrawlCreature(EntityType<? extends CrawlCreature> type, Level level) {
         super(type, level);
@@ -54,14 +72,19 @@ public class CrawlCreature extends Monster {
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(0, new FloatGoal(this));
+        if (traits().wades()) {
+            setPathfindingMalus(PathType.WATER, 0);
+            setPathfindingMalus(PathType.WATER_BORDER, 0);
+        } else {
+            goalSelector.addGoal(0, new FloatGoal(this));
+        }
         goalSelector.addGoal(2, fightingGoal());
         goalSelector.addGoal(6, new GoHomeGoal(this));
         goalSelector.addGoal(7, wanderingGoal());
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(2, noticingGoal());
     }
 
     protected Goal fightingGoal() {
@@ -70,8 +93,12 @@ public class CrawlCreature extends Monster {
                 : new MeleeAttackGoal(this, 1.0, true);
     }
 
+    protected Goal noticingGoal() {
+        return new NearestAttackableTargetGoal<>(this, Player.class, true);
+    }
+
     protected Goal wanderingGoal() {
-        return new WaterAvoidingRandomStrollGoal(this, 0.7);
+        return traits().wades() ? new RandomStrollGoal(this, 0.7) : new WaterAvoidingRandomStrollGoal(this, 0.7);
     }
 
     public boolean isHelpless() {
@@ -94,6 +121,49 @@ public class CrawlCreature extends Monster {
         builder.define(ACT_TICKS, 0);
         builder.define(ACT, NO_ACT);
         builder.define(LOOK, BossLook.NONE.packed());
+        builder.define(ICE, NO_ICE);
+    }
+
+    public void freeze(int ticks) {
+        if (!isBoss() && ice().filter(IceBlock::isKeepingFresh).isEmpty()) {
+            encase(IceBlock.bare(level().getGameTime(), ticks));
+            playSound(SoundEvents.GLASS_PLACE, 1, 0.6F);
+        }
+    }
+
+    void encase(IceBlock block) {
+        ice = block;
+        getEntityData().set(ICE, block.isKeepingFresh() ? THICK_ICE : CLEAR_ICE);
+        setDeltaMovement(Vec3.ZERO);
+        getNavigation().stop();
+        CreatureCombat.hush(this, WAKES_UP_WITHIN);
+    }
+
+    Optional<IceBlock> ice() {
+        return Optional.ofNullable(ice);
+    }
+
+    public boolean isInIce() {
+        return getEntityData().get(ICE) != NO_ICE;
+    }
+
+    public boolean isInThickIce() {
+        return getEntityData().get(ICE) == THICK_ICE;
+    }
+
+    void waitInTheIce() {
+        if (!(level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (ice != null && ice.lasts(level.getGameTime())) {
+            heal((float) ice.healsPerTick());
+            return;
+        }
+        ice = null;
+        getEntityData().set(ICE, NO_ICE);
+        setDeltaMovement(Vec3.ZERO);
+        level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY(0.5), getZ(), 14, getBbWidth() / 2, getBbHeight() / 3, getBbWidth() / 2, 0.05);
+        playSound(SoundEvents.GLASS_BREAK, 1, 1.1F);
     }
 
     void standOn(Grounds grounds) {
@@ -116,6 +186,25 @@ public class CrawlCreature extends Monster {
             setTarget(null);
             getNavigation().stop();
         }
+    }
+
+    void keepBusy(boolean busy) {
+        this.busy = busy;
+    }
+
+    @Override
+    public boolean isWithinMeleeAttackRange(LivingEntity target) {
+        return !busy && super.isWithinMeleeAttackRange(target);
+    }
+
+    @Override
+    public boolean canRiderInteract() {
+        return true;
+    }
+
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
+        return new Vec3(0, dimensions.height() * IN_THE_BELLY, 0);
     }
 
     void hold(boolean held) {
@@ -178,6 +267,22 @@ public class CrawlCreature extends Monster {
         getEntityData().set(ACT, NO_ACT);
     }
 
+    private boolean clings() {
+        return !isWindingUp() && act().filter(AbilityKind.HOTHOUSE_LATCH::equals).isPresent();
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !clings() && super.isPushable();
+    }
+
+    @Override
+    protected void doPush(Entity entity) {
+        if (!clings()) {
+            super.doPush(entity);
+        }
+    }
+
     public Optional<AbilityKind> act() {
         int act = getEntityData().get(ACT);
         return act == NO_ACT ? Optional.empty() : Optional.of(AbilityKind.values()[(act - 1) / 2]);
@@ -190,6 +295,24 @@ public class CrawlCreature extends Monster {
     public float actProgress(float partialTicks) {
         int ticks = getEntityData().get(ACT_TICKS);
         return ticks == 0 ? 0 : Math.clamp((tickCount - actStarted + partialTicks) / ticks, 0F, 1F);
+    }
+
+    boolean stopsWithItsDoor(DamageSource source) {
+        Vec3 from = source.getSourcePosition();
+        return from != null && !isWindingUp() && act().filter(AbilityKind.RAIL_GUARD::equals).isPresent()
+                && CarriageDoor.stops(yBodyRot, from.x - getX(), from.z - getZ());
+    }
+
+    public float depth(float partialTicks) {
+        return 0;
+    }
+
+    public float lying(float partialTicks) {
+        return 0;
+    }
+
+    public float closed(float partialTicks) {
+        return 0;
     }
 
     public float opacity(float partialTicks) {
@@ -219,6 +342,11 @@ public class CrawlCreature extends Monster {
     @Override
     protected boolean canRide(Entity vehicle) {
         return false;
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        return true;
     }
 
     @Override

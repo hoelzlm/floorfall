@@ -1,0 +1,20 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+arrival: Floor 7, Cold Storage! Wrap up warm, contestant! Down here fresh meat is kept cold, and you look VERY fresh!
+
+boss.entrance.cold_cuts: Big Brisket! He carries his own table on his head, and the special today is contestant! Watch which tiles light up!
+boss.entrance.cold_cuts: Ladies and gentlemen, the butcher! When he marks the floor he means to chop it! Stand on the OTHER squares!
+boss.entrance.cold_returns: The Undeliverable! Nobody ever signed for it, so it signed for itself! If a parcel has your name on it, be somewhere else, or be next to IT!
+boss.entrance.cold_returns: It was returned forty times, and it kept the boxes! The Undeliverable! Here is a tip: return to SENDER!
+boss.entrance.cold_haul: Out of the drifts, fully loaded and four legs wide, Heavy Goods! When the big snowball rolls, find the gap between two laps!
+boss.entrance.cold_haul: That is a mammoth. That is a mammoth with a driver. That is a mammoth with a driver and an avalanche. Good luck!
+boss.phase.cold_cuts: You have tenderised him, and he liked it! Here come the apprentices, and they brought the good knives!
+boss.phase.cold_returns: Something inside it has come loose, and now everything inside it is COMPLAINING! Mind the small ones, contestant!
+boss.phase.cold_returns: It is coming apart at the tape! Do NOT sign for anything! Keep hitting until it stays returned!
+boss.phase.cold_haul: The driver has thrown away the brake! Who gave a mammoth a brake? It does not matter now!
+boss.reset.cold_cuts: Big Brisket has put himself on ice while you were gone! He came out fresher than you did!
+boss.reset.cold_returns: It has been taped back together! Returns are free, contestant, so back you go!
+boss.reset.cold_haul: The mammoth has been fed, watered and reloaded! All the way back to the depot, please!
+boss.sendoff.cold_cuts: Big Brisket is OFF the menu! Somebody take his table, and somebody else take his number!
+boss.sendoff.cold_returns: Delivered at last! The Undeliverable has found a permanent address, and it is the floor!
+boss.sendoff.cold_haul: Heavy Goods has been unloaded! There will be delays on all routes, and mammoth on all menus!

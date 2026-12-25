@@ -1,0 +1,13 @@
+# See "How to fill a Floor" in docs/adr/0004.
+
+gold gear minecraft:netherite_helmet weight=3 enchant=minecraft:protection:3
+radiant gear minecraft:netherite_sword weight=3 enchant=minecraft:sharpness:5
+
+gold gear crawlmode:commercial_break_tome weight=1
+radiant gear crawlmode:commercial_break_tome weight=1
+radiant gear crawlmode:crowd_work_tome weight=1
+midnight gear crawlmode:commercial_break_tome weight=2
+
+gold gear crawlmode:wallflower weight=2 count=2
+gold gear crawlmode:firewater_jug weight=2 count=4
+radiant gear crawlmode:pogo_spring weight=1

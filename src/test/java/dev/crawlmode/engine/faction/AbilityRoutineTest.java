@@ -1,6 +1,7 @@
 package dev.crawlmode.engine.faction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -87,6 +88,18 @@ class AbilityRoutineTest {
         int first = steps.indexOf(new AbilityStep.WindUp(SPIT, true));
         assertEquals(List.of(first + 10), strikes(steps));
         assertEquals(9, steps.stream().filter(new AbilityStep.WindUp(SPIT, false)::equals).count());
+    }
+
+    @Test
+    void aHushedMonsterBreaksOffItsWindupAndUsesNothingForAWhile() {
+        AbilityRoutine routine = routine(SPIT);
+        run(routine, 8);
+        assertTrue(routine.isWindingUp());
+
+        routine.hush(40);
+
+        assertTrue(run(routine, 40).stream().allMatch(new AbilityStep.Rest()::equals));
+        assertFalse(strikes(run(routine, 150)).isEmpty());
     }
 
     @Test
@@ -211,5 +224,20 @@ class AbilityRoutineTest {
         AbilityRoutine reloaded = new AbilityRoutine(List.of(BROOD), bound -> 0, ability -> 2);
 
         assertEquals(1, strikes(run(reloaded, 1000)).size());
+    }
+
+    @Test
+    void enoughHarmBreaksAnAbilityThatCanBeBrokenAndHushesItsOwner() {
+        Ability song = ability("song crescendo cooldown=20 windup=40 range=0-12 damage=9 radius=12 breaks=10 stun=30");
+        AbilityRoutine routine = routine(song);
+        run(routine, 5);
+        assertTrue(routine.isWindingUp());
+
+        assertFalse(routine.press(6));
+        assertTrue(routine.press(4));
+
+        assertTrue(routine.current().isEmpty());
+        assertTrue(run(routine, 30).stream().allMatch(AbilityStep.Rest.class::isInstance));
+        assertFalse(routine(SPIT).press(100));
     }
 }
