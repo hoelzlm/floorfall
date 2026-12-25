@@ -24,6 +24,11 @@ class CrawlCommandsTest {
             }
 
             @Override
+            public void end(Source source) {
+                calls.add("end");
+            }
+
+            @Override
             public void spawn(Source source, String faction, String rank) {
                 calls.add("spawn " + faction + " " + rank);
             }
@@ -72,6 +77,14 @@ class CrawlCommandsTest {
         dispatcher.execute("crawl spawn marble_goblins grunt", new Source(true));
 
         assertEquals(List.of("spawn marble_goblins grunt"), calls);
+    }
+
+    @Test
+    void endIsForOperatorsOnly() throws CommandSyntaxException {
+        assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("crawl end", new Source(false)));
+        dispatcher.execute("crawl end", new Source(true));
+
+        assertEquals(List.of("end"), calls);
     }
 
     @Test

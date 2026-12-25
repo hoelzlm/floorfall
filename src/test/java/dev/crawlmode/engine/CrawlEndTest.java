@@ -276,4 +276,95 @@ class CrawlEndTest {
                         new Event.StairwellRevealed(new Stairwell(new CellPos(0, 0), 10, 64, 10), Map.of(ANA, new MapCell(0, 0)), 1))
                 .flatMap(event -> engine.handle(event).stream()).toList();
     }
+
+    @Test
+    void theTimerCanBeSkippedWhileOnlyAnOfflineCrawlerIsLeft() {
+        CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA, BEN);
+        engine.handle(new Event.CrawlerLeft(ANA));
+        engine.handle(new Event.CrawlerDied(BEN));
+
+        List<Effect> skipped = engine.handle(new Event.FloorSkipped(OptionalInt.of(0)));
+        engine.tick();
+
+        assertTrue(skipped.contains(new Effect.TimerSkipped(0)));
+        assertTrue(engine.handle(new Event.ApocalypseCommanded()).contains(new Effect.BeginAnew()));
+    }
+
+    @Test
+    void skippingFindsTheFloorOfAnOfflineCrawlerWhoIsAhead() {
+        CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA, BEN);
+        engine.handle(new Event.FloorSkipped(OptionalInt.of(1)));
+        engine.tick();
+        engine.handle(new Event.StairwellUsed(ANA));
+        engine.handle(new Event.CrawlerLeft(ANA));
+        engine.handle(new Event.CrawlerDied(BEN));
+
+        engine.handle(new Event.FloorSkipped(OptionalInt.of(0)));
+        engine.tick();
+
+        assertTrue(engine.handle(new Event.ApocalypseCommanded()).contains(new Effect.BeginAnew()));
+    }
+
+    @Test
+    void aRunningCrawlWithoutAnybodyInItCanStillBeSkipped() {
+        CrawlEngine engine = crawl(EliminationConfig.DEFAULT);
+
+        assertTrue(engine.handle(new Event.FloorSkipped(OptionalInt.of(3)))
+                .contains(new Effect.TimerSkipped(3 * CrawlConfig.TICKS_PER_MINUTE)));
+    }
+
+    @Test
+    void theApocalypseIsRefusedWhileACrawlIsRunning() {
+        CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA);
+
+        assertEquals(List.of(new Effect.ApocalypseRefused()), engine.handle(new Event.ApocalypseCommanded()));
+    }
+
+    @Test
+    void endingACrawlHasToBeAskedTwice() {
+        CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA);
+
+        assertEquals(List.of(new Effect.ConfirmTheEnd(10)), engine.handle(new Event.EndCommanded()));
+        assertTrue(engine.apocalypseHappened());
+
+        engine.handle(new Event.EndCommanded());
+        assertFalse(engine.apocalypseHappened());
+    }
+
+    @Test
+    void aSecondRequestThatComesTooLateOnlyAsksAgain() {
+        CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA);
+        engine.handle(new Event.EndCommanded());
+        clock.advance(201);
+
+        assertEquals(List.of(new Effect.ConfirmTheEnd(10)), engine.handle(new Event.EndCommanded()));
+        assertTrue(engine.apocalypseHappened());
+    }
+
+    @Test
+    void anEndedCrawlBringsEverybodyBackAndCountsDownAnew() {
+        CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA, BEN, CLEO);
+        engine.handle(new Event.CrawlerLeft(CLEO));
+        engine.handle(new Event.CrawlerDied(BEN));
+        engine.handle(new Event.SafeRoomDoorUsed(ANA, DOOR));
+        engine.handle(new Event.EndCommanded());
+
+        List<Effect> ended = engine.handle(new Event.EndCommanded());
+
+        assertTrue(ended.containsAll(List.of(says(ANA, "crawl-called-off"), says(BEN, "crawl-called-off"),
+                new Effect.RestoreWorld(BEN), new Effect.DiscardFloor(1), new Effect.DeleteSafeRoom(ANA), new Effect.CrawlEnded())));
+        assertFalse(pulls(ended));
+        clock.advance(71_999);
+        assertFalse(pulls(engine.tick()));
+        clock.advance(1);
+        List<Effect> again = engine.tick();
+        assertTrue(again.containsAll(List.of(new Effect.PullToFloor(ANA, 1), new Effect.PullToFloor(BEN, 1))));
+    }
+
+    @Test
+    void thereIsNothingToEndBeforeTheApocalypse() {
+        CrawlEngine engine = new CrawlEngine(clock, new CrawlConfig(72_000));
+
+        assertEquals(List.of(new Effect.EndRefused()), engine.handle(new Event.EndCommanded()));
+    }
 }

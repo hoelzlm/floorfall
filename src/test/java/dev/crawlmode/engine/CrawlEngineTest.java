@@ -91,11 +91,11 @@ class CrawlEngineTest {
     }
 
     @Test
-    void commandAfterTheApocalypseDoesNothing() {
+    void commandAfterTheApocalypseIsRefused() {
         CrawlEngine engine = new CrawlEngine(clock, new CrawlConfig(72_000));
         engine.handle(new Event.CrawlerJoined(CARL));
         engine.handle(new Event.ApocalypseCommanded());
 
-        assertEquals(List.of(), engine.handle(new Event.ApocalypseCommanded()));
+        assertEquals(List.of(new Effect.ApocalypseRefused()), engine.handle(new Event.ApocalypseCommanded()));
     }
 }

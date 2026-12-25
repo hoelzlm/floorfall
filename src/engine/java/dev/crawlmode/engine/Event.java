@@ -34,6 +34,8 @@ public sealed interface Event {
 
     record ApocalypseCommanded() implements Event {}
 
+    record EndCommanded() implements Event {}
+
     record CrawlerDied(UUID crawler) implements Event {}
 
     record FreshCrawlChosen(UUID crawler) implements Event {}

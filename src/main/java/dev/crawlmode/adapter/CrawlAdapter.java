@@ -244,7 +244,14 @@ public final class CrawlAdapter {
                     public void apocalypse(CommandSourceStack source) {
                         if (engine != null) {
                             LOGGER.info("Apocalypse triggered by command");
-                            apply(engine.handle(new Event.ApocalypseCommanded()));
+                            answer(source, engine.handle(new Event.ApocalypseCommanded()));
+                        }
+                    }
+
+                    @Override
+                    public void end(CommandSourceStack source) {
+                        if (engine != null) {
+                            answer(source, engine.handle(new Event.EndCommanded()));
                         }
                     }
 
@@ -339,7 +346,10 @@ public final class CrawlAdapter {
         if (engine == null) {
             return;
         }
-        List<Effect> effects = engine.handle(new Event.FloorSkipped(minutes));
+        answer(source, engine.handle(new Event.FloorSkipped(minutes)));
+    }
+
+    private static void answer(CommandSourceStack source, List<Effect> effects) {
         apply(effects);
         for (Effect effect : effects) {
             switch (effect) {
@@ -348,6 +358,15 @@ public final class CrawlAdapter {
                         true);
                 case Effect.SkipRefused ignored -> source.sendFailure(
                         Component.literal("No Crawl or Floor is running, nothing to skip"));
+                case Effect.ApocalypseRefused ignored -> source.sendFailure(Component.literal(
+                        "A Crawl is running already. /crawl end calls it off for everybody, then /crawl apocalypse starts a new one"));
+                case Effect.ConfirmTheEnd confirm -> source.sendSuccess(() -> Component.literal(
+                        "This ends the Crawl for everybody: Floors, Levels and Safe Rooms with all they hold are lost. Type /crawl end again within "
+                                + confirm.seconds() + " seconds to do it"), false);
+                case Effect.EndRefused ignored -> source.sendFailure(
+                        Component.literal("No Crawl is running, the countdown to the Apocalypse is on"));
+                case Effect.CrawlEnded ignored -> source.sendSuccess(() -> Component.literal(
+                        "The Crawl is over and a new countdown has begun. /crawl apocalypse starts the next one at once"), true);
                 default -> {}
             }
         }

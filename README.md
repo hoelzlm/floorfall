@@ -117,6 +117,7 @@ Change them under *Options > Controls > Key Binds*. Everything else (opening, th
 | `/crawl spawn <faction> <rank>` | Spawns one monster, for example `/crawl spawn marble_goblins grunt` (ranks: `grunt`, `elite`, `shaman`) | Operators |
 | `/crawl calling <id>` | Gives you a Calling, for example `/crawl calling party_popper` (ids: `data/crawlmode/calling/callings.txt`) | Operators, for themselves |
 | `/crawl floor <number>` | Takes you straight to a Floor, at the Level usual there and, if nobody stays behind above, with a fresh Floor Timer. Starts no Crawl by itself | Operators, for themselves |
+| `/crawl end` | Ends the running Crawl for everybody and begins a new countdown; type it twice within ten seconds | Operators |
 | `/crawlgame skip [minutes]` | Sets the time left on the Floor Timer. Without a number: 10 minutes, when the Stairwells open | Operators |
 | `/stairwell` | Takes you down as if you stood in a Stairwell. Sealed Stairwells stay sealed | Operators, for themselves |
 | `/crawlgame fresh` | Starts a fresh Crawl | An eliminated player in single-player |

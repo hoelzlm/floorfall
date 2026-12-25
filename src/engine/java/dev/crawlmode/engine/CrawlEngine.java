@@ -98,6 +98,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     }
 
     private static final int STANDINGS_EVERY_TICKS = 100;
+    private static final int CONFIRM_THE_END_SECONDS = 10;
 
     private final Clock clock;
     private final CrawlConfig config;
@@ -166,6 +167,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     private final Set<UUID> haveHandbook = new LinkedHashSet<>();
     private Difficulty difficulty = Difficulty.NORMAL;
     private boolean lostACrawl;
+    private Long endAskedAt;
     private final Set<UUID> toldOfTheLoss = new LinkedHashSet<>();
 
     public CrawlEngine(Clock clock, CrawlConfig config) {
@@ -465,7 +467,12 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                 effects.addAll(tellOfTheLoss(found.crawler()));
                 yield effects;
             }
-            case Event.ApocalypseCommanded ignored -> phase == Phase.OVER ? beginAnew() : apocalypse();
+            case Event.ApocalypseCommanded ignored -> switch (phase) {
+                case WAITING -> apocalypse();
+                case RUNNING -> List.of(new Effect.ApocalypseRefused());
+                case OVER -> beginAnew();
+            };
+            case Event.EndCommanded ignored -> endOnConfirmation();
             case Event.CrawlerDied died -> died(died.crawler());
             case Event.FreshCrawlChosen chosen -> freshCrawl(chosen.crawler());
             case Event.LeaveChosen chosen -> canChoose(chosen.crawler())
@@ -1354,6 +1361,21 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         return effects;
     }
 
+    private List<Effect> endOnConfirmation() {
+        if (phase == Phase.WAITING) {
+            return List.of(new Effect.EndRefused());
+        }
+        long now = clock.nowTicks();
+        if (endAskedAt == null || now - endAskedAt > CONFIRM_THE_END_SECONDS * Clock.TICKS_PER_SECOND) {
+            endAskedAt = now;
+            return List.of(new Effect.ConfirmTheEnd(CONFIRM_THE_END_SECONDS));
+        }
+        List<Effect> effects = clearTheCrawl();
+        crawlers.forEach(crawler -> effects.addAll(said("crawl-called-off", crawler)));
+        effects.add(new Effect.CrawlEnded());
+        return effects;
+    }
+
     private List<Effect> clearTheCrawl() {
         List<Effect> effects = new ArrayList<>();
         for (UUID inside : List.copyOf(safeRoomOrigin.keySet())) {
@@ -1400,6 +1422,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         windowAnnounced = false;
         onLanding.clear();
         startedAt = clock.nowTicks();
+        endAskedAt = null;
         spectators.forEach(crawler -> effects.add(new Effect.RestoreWorld(crawler)));
         return effects;
     }
@@ -1548,12 +1571,12 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     }
 
     private List<Effect> skipFloor(Event.FloorSkipped skipped) {
-        if (phase != Phase.RUNNING || crawlers.stream().noneMatch(floorOf::containsKey)) {
+        if (phase != Phase.RUNNING) {
             return List.of(new Effect.SkipRefused());
         }
         floorTimer.advance(clock.nowTicks(), !crawlers.isEmpty());
         List<Effect> effects = new ArrayList<>();
-        while (crawlersOn(timerFloor).isEmpty()) {
+        while (isDeserted(timerFloor)) {
             floorTimer.setRemaining(0);
             effects.addAll(collapse(List.of()));
         }
@@ -1568,6 +1591,11 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             windowAnnounced = false;
         }
         return effects;
+    }
+
+    private boolean isDeserted(int floor) {
+        return crawlers.stream().anyMatch(floorOf::containsKey) ? crawlersOn(floor).isEmpty()
+                : stillInside() > 0 && !floorOf.containsValue(floor);
     }
 
     private long untilCollapseOf(int floor) {

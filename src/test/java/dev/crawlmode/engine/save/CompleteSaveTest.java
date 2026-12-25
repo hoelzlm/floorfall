@@ -102,6 +102,7 @@ class CompleteSaveTest {
             Map.entry("CrawlEngine.handbook", SETUP),
             Map.entry("CrawlEngine.difficulty", SETUP),
             Map.entry("CrawlEngine.lostACrawl", "true only until the next server start"),
+            Map.entry("CrawlEngine.endAskedAt", "a request to end the Crawl runs out after seconds"),
             Map.entry("CrawlEngine.toldOfTheLoss", "belongs to lostACrawl"),
             Map.entry("Achievements.byId", DATA),
             Map.entry("audience.Audience.cleared", ONE_CALL),

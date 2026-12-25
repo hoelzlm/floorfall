@@ -12,6 +12,8 @@ final class CrawlCommands {
     interface Hooks<S> {
         void apocalypse(S source);
 
+        void end(S source);
+
         void spawn(S source, String faction, String rank);
 
         void calling(S source, String calling);
@@ -39,6 +41,10 @@ final class CrawlCommands {
                 }))
                 .then(LiteralArgumentBuilder.<S>literal("apocalypse").requires(operator).executes(ctx -> {
                     hooks.apocalypse(ctx.getSource());
+                    return 1;
+                }))
+                .then(LiteralArgumentBuilder.<S>literal("end").requires(operator).executes(ctx -> {
+                    hooks.end(ctx.getSource());
                     return 1;
                 }))
                 .then(LiteralArgumentBuilder.<S>literal("calling").requires(operator)

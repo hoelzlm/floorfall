@@ -132,6 +132,14 @@ public sealed interface Effect {
 
     record SkipRefused() implements Effect {}
 
+    record ApocalypseRefused() implements Effect {}
+
+    record ConfirmTheEnd(int seconds) implements Effect {}
+
+    record EndRefused() implements Effect {}
+
+    record CrawlEnded() implements Effect {}
+
     record ShowCharacterSheet(UUID crawler, CharacterSheet sheet) implements Effect {}
 
     record ClearCharacterSheet(UUID crawler) implements Effect {}

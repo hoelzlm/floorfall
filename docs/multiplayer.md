@@ -183,6 +183,12 @@ Friends may come and go in between. Whoever leaves or loses the connection while
 
 A Crawl that is over can be followed by a new one: `crawl apocalypse`.
 
+### End a Crawl early and start again
+
+An operator can call off a running Crawl, for example when it started by accident or everybody left in it is offline. Type `crawl end` in the console (`/crawl end` in the game) and, within ten seconds, the same again. The Host tells everybody, all stand in the overworld again with what they carry, and a new countdown begins. Floors, Levels, Spells and Safe Rooms **with everything in their chests** are gone; Parties stay. Start the next Crawl with `crawl apocalypse` or by getting ready.
+
+To only shorten the wait, `crawlgame skip 0` lets the current Floor collapse at once. It takes everybody on it, also those who are away, and works as well when all who are online have fallen.
+
 ## If something goes wrong
 
 | What you see | What to do |

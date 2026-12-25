@@ -39,6 +39,10 @@ game-over: Game over, contestant! A dazzling failure. Shall we begin again, or w
 crawl-over: You are late, contestant! The Crawl is over and they are sweeping up the confetti. The world is yours again, until somebody starts the next one!
 crawl-over: Ooh, awkward! The show has already ended. Stay up here in the fresh air, the next season will find you soon enough!
 
+# Said to everybody when an operator ends a Crawl before its time.
+crawl-called-off: Cut! CUT! The management has called off this Crawl! Everybody back to the surface, the next season is already counting down!
+crawl-called-off: Stop the cameras! This season is cancelled from the very top! Keep what you carry, contestants, the next one starts before you can miss us!
+
 crawl-lost: Dreadful news, contestant! The recording of your last Crawl is beyond saving, so that season is cancelled. Do look surprised when the new one starts!
 crawl-lost: Technical difficulties! Your old Crawl has gone off the air for good. What you carry is yours, and the next season is already in the schedule!
 
