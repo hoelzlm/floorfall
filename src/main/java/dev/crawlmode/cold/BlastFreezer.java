@@ -2,6 +2,7 @@ package dev.crawlmode.cold;
 
 import dev.crawlmode.creature.CrawlCreature;
 import dev.crawlmode.creature.GroundMark;
+import dev.crawlmode.engine.ModId;
 import dev.crawlmode.engine.cold.BlastFreeze;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorLayout;
@@ -23,9 +24,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class BlastFreezer {
-    private static final String NAMESPACE = "crawlmode_floor_7";
-    private static final SoundEvent ALARM = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(NAMESPACE, "freeze_alarm"));
-    private static final SoundEvent BLAST = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(NAMESPACE, "freeze_blast"));
     private static final int MIDDLE = FloorTemplate.SIZE / 2;
     private static final int ROOM_HEIGHT = 12;
     private static final int WORTH_IT = 24;
@@ -68,7 +66,7 @@ public final class BlastFreezer {
                     new Vec3(cell.originX() + heater.x() + 0.5, centre.y, cell.originZ() + heater.z() + 0.5), BlastFreeze.WARMS_WITHIN, left));
         }
         if (left % SECOND == 0) {
-            level.playSound(null, centre.x, centre.y + 2, centre.z, ALARM, SoundSource.BLOCKS, 1.2F, 1);
+            level.playSound(null, centre.x, centre.y + 2, centre.z, sound("freeze_alarm"), SoundSource.BLOCKS, 1.2F, 1);
             eachCrawler(crawler -> crawler.sendOverlayMessage(isWarm(crawler.position())
                     ? Component.translatable("crawlmode.floor_7.notice.warm", left / SECOND).withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)
                     : Component.translatable("crawlmode.floor_7.notice.freeze", left / SECOND).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD)));
@@ -77,7 +75,7 @@ public final class BlastFreezer {
     }
 
     private void blast() {
-        level.playSound(null, centre.x, centre.y + 2, centre.z, BLAST, SoundSource.BLOCKS, 1.6F, 1);
+        level.playSound(null, centre.x, centre.y + 2, centre.z, sound("freeze_blast"), SoundSource.BLOCKS, 1.6F, 1);
         level.sendParticles(ParticleTypes.SNOWFLAKE, centre.x, centre.y + OVERHEAD, centre.z, 160, MIDDLE / 2.0, 0.8, MIDDLE / 2.0, 0.1);
         eachCrawler(crawler -> {
             if (!isWarm(crawler.position()) && !crawler.hasInfiniteMaterials()) {
@@ -86,6 +84,11 @@ public final class BlastFreezer {
         });
         level.getEntitiesOfClass(CrawlCreature.class, room(), monster -> !isWarm(monster.position()))
                 .forEach(monster -> monster.freeze(BlastFreeze.MONSTERS_STAND_FOR));
+    }
+
+    private SoundEvent sound(String name) {
+        String namespace = ModId.assetsOf(level.dimension().identifier().getPath());
+        return SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(namespace, name));
     }
 
     private void chill(ServerPlayer crawler) {
