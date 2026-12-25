@@ -86,6 +86,7 @@ class CompleteSaveTest {
             Map.entry("party.Parties.countdownEndsAt", ONLINE),
             Map.entry("party.Parties.quietUntil", ONLINE),
             Map.entry("party.Parties.shown", VIEW),
+            Map.entry("party.Throttle.last", "only spaces out what a connected client asks for"),
             Map.entry("CrawlEngine.onLanding", "who stands on a Stairwell; scanned every tick"),
             Map.entry("CrawlEngine.seeTheTimer", VIEW),
             Map.entry("CrawlEngine.safeRoomDoorCells", REPLANNED),

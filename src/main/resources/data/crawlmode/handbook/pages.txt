@@ -28,12 +28,13 @@ page | Your Keys
 {key key.crawlmode.floor_map}: hold for the big map
 {key key.crawlmode.floor_map_zoom}: zoom the map
 {key key.crawlmode.character_sheet}: Character Sheet
+{key key.crawlmode.party}: Party, {key key.crawlmode.party_accept}: join
 {key key.crawlmode.cast_spell}: cast your Spell
 {key key.crawlmode.next_spell}: next Spell; hold: all
 {key key.crawlmode.previous_spell}: previous Spell
 {key key.crawlmode.calling}: your Calling
 {key key.use}: use, open, throw, talk
-Change them in Options, Controls. This page will notice.
+Change them in Options.
 
 page | The Floor Map
 It fills in where you walk. The arrow is you. Red dots are monsters, white dots NPCs, blue dots other Crawlers. A crowned skull is a Boss.

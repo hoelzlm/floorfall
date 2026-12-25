@@ -38,6 +38,8 @@ public sealed interface Effect {
 
     record ShowParty(UUID crawler, PartyView view) implements Effect {}
 
+    record HintAtParties(UUID crawler) implements Effect {}
+
     record PartyInvitation(UUID crawler, String party, String from) implements Effect {}
 
     record PartySays(UUID crawler, String from, String text) implements Effect {}

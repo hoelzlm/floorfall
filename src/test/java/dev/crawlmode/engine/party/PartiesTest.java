@@ -444,4 +444,60 @@ class PartiesTest {
         assertEquals(List.of(new Party(1, "One", ANA, List.of(ANA, BEN, CLEO))), after.parties());
         assertEquals(List.of("Ana", "Ben", "Cleo"), after.partyView(ANA).members().stream().map(PartyView.Member::name).toList());
     }
+
+    @Test
+    void theBoardShowsEveryPartyAndWhoHasNone() {
+        three();
+        order(ANA, new PartyOrder.Found("The Plumbers"));
+        order(CLEO, new PartyOrder.Ready(true));
+
+        PartyBoard board = engine.partyBoard(BEN);
+
+        assertEquals(List.of(new PartyBoard.Listing("The Plumbers", false,
+                List.of(new PartyBoard.Entry("Ana", true, true, false, false)))), board.parties());
+        assertEquals(List.of(new PartyBoard.Unattached("Ben", false), new PartyBoard.Unattached("Cleo", true)),
+                board.alone());
+        assertEquals(1, board.readyCount());
+        assertEquals(3, board.present());
+    }
+
+    @Test
+    void theBoardSaysWhoMayActAsLeader() {
+        three();
+        order(ANA, new PartyOrder.Found("The Plumbers"));
+        recruit(ANA, BEN, "Ben");
+        engine.handle(new Event.CrawlerLeft(ANA));
+
+        assertTrue(engine.partyBoard(BEN).leads());
+        assertFalse(engine.partyBoard(CLEO).leads());
+    }
+
+    @Test
+    void aJoinerIsPointedToTheParties() {
+        engine.handle(new Event.CrawlerNamed(ANA, "Ana"));
+
+        List<Effect> effects = engine.handle(new Event.CrawlerJoined(ANA));
+
+        assertTrue(effects.contains(new Effect.HintAtParties(ANA)));
+    }
+
+    @Test
+    void partyChatCarriesNoControlCharacters() {
+        three();
+        order(ANA, new PartyOrder.Found("The Plumbers"));
+
+        List<Effect> effects = order(ANA, new PartyOrder.Say("he\nllo\u0007 \u00a7cred"));
+
+        assertTrue(effects.contains(new Effect.PartySays(ANA, "Ana", "hello cred")));
+    }
+
+    @Test
+    void ordersThatComeTooFastAreRefused() {
+        Throttle throttle = new Throttle(4);
+
+        assertTrue(throttle.allows(ANA, 100));
+        assertFalse(throttle.allows(ANA, 103));
+        assertTrue(throttle.allows(BEN, 103));
+        assertTrue(throttle.allows(ANA, 104));
+    }
 }

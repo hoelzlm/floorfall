@@ -134,8 +134,9 @@ public final class CrawlAdapter {
                     }
                 });
         HostChat.register(modBus);
-        PartyAdapter.register(CrawlAdapter::pass,
-                crawler -> engine == null ? PartyView.NONE : engine.partyView(crawler));
+        PartyAdapter.register(modBus, container, CrawlAdapter::pass,
+                crawler -> engine == null ? PartyView.NONE : engine.partyView(crawler),
+                crawler -> Optional.ofNullable(engine).map(running -> running.partyBoard(crawler)));
         CreativeTab.register(modBus);
         AidAdapter.register(modBus, CrawlAdapter::pass);
         NpcTypes.register(modBus);
@@ -555,6 +556,18 @@ public final class CrawlAdapter {
                     ServerPlayer player = server.getPlayerList().getPlayer(invitation.crawler());
                     if (player != null) {
                         PartyAdapter.invite(player, invitation);
+                    }
+                }
+                case Effect.ShowParty show -> {
+                    ServerPlayer player = server.getPlayerList().getPlayer(show.crawler());
+                    if (player != null) {
+                        PartyAdapter.show(player, show);
+                    }
+                }
+                case Effect.HintAtParties hint -> {
+                    ServerPlayer player = server.getPlayerList().getPlayer(hint.crawler());
+                    if (player != null) {
+                        PartyAdapter.hint(player);
                     }
                 }
                 case Effect.PartySays said -> {

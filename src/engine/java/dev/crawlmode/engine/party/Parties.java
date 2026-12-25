@@ -6,6 +6,7 @@ import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.save.Saved;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -24,6 +25,7 @@ public final class Parties implements Saved<Parties.Snapshot> {
     private static final int SHORTEST_NAME = 3;
     private static final int LONGEST_NAME = 24;
     private static final Pattern NAME = Pattern.compile("[\\p{L}\\p{N}]++(?:[ '\\-][\\p{L}\\p{N}]++)*+");
+    private static final Pattern UNPRINTABLE = Pattern.compile("[§\\p{Cc}]");
     private static final long INVITATION_TICKS = 2_400;
     private static final long COUNTDOWN_TICKS = 200;
     private static final long QUIET_TICKS = 300;
@@ -87,6 +89,21 @@ public final class Parties implements Saved<Parties.Snapshot> {
                 member, nameOf(member), member.equals(party.leader()), crawl.online().contains(member), crawl.fallen(member),
                 ready.contains(member), crawl.floor(member))).toList(), offers))
                 .orElseGet(() -> new PartyView("", List.of(), offers));
+    }
+
+    public PartyBoard board(UUID viewer) {
+        Optional<Party> own = of(viewer);
+        List<PartyBoard.Listing> listings = parties.values().stream().map(party -> new PartyBoard.Listing(party.name(),
+                party.members().contains(viewer), party.members().stream().map(member -> new PartyBoard.Entry(nameOf(member),
+                        member.equals(party.leader()), crawl.online().contains(member), crawl.fallen(member),
+                        ready.contains(member))).toList())).toList();
+        List<PartyBoard.Unattached> alone = crawl.online().stream().filter(crawler -> of(crawler).isEmpty())
+                .map(crawler -> new PartyBoard.Unattached(nameOf(crawler), ready.contains(crawler)))
+                .sorted(Comparator.comparing(PartyBoard.Unattached::name, String.CASE_INSENSITIVE_ORDER)).toList();
+        boolean leads = own.map(party -> acting(party).equals(viewer)).orElse(false);
+        int readyCount = (int) crawl.online().stream().filter(ready::contains).count();
+        return new PartyBoard(nameOf(viewer), listings, alone, view(viewer).invitations(), leads, ready.contains(viewer),
+                readyCount, crawl.online().size(), crawl.begun());
     }
 
     public void named(UUID crawler, String name) {
@@ -336,9 +353,12 @@ public final class Parties implements Saved<Parties.Snapshot> {
         if (party == null) {
             return tell(crawler, "party.none");
         }
-        UUID acting = crawl.online().contains(party.leader()) ? party.leader()
+        return acting(party).equals(crawler) ? action.apply(party) : tell(crawler, "party.not-leader");
+    }
+
+    private UUID acting(Party party) {
+        return crawl.online().contains(party.leader()) ? party.leader()
                 : party.members().stream().filter(crawl.online()::contains).findFirst().orElse(party.leader());
-        return acting.equals(crawler) ? action.apply(party) : tell(crawler, "party.not-leader");
     }
 
     private List<Effect> ready(UUID crawler, boolean wish) {
@@ -356,7 +376,7 @@ public final class Parties implements Saved<Parties.Snapshot> {
         if (party == null) {
             return tell(crawler, "party.none");
         }
-        String plain = text.replace("§", "").strip();
+        String plain = UNPRINTABLE.matcher(text).replaceAll("").strip();
         return plain.isEmpty() ? List.of() : party.members().stream().filter(crawl.online()::contains)
                 .<Effect>map(member -> new Effect.PartySays(member, nameOf(crawler), plain)).toList();
     }
