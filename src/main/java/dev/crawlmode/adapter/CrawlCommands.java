@@ -10,7 +10,7 @@ import java.util.function.Predicate;
 
 final class CrawlCommands {
     interface Hooks<S> {
-        void apocalypse(S source);
+        void apocalypse(S source, boolean atOnce);
 
         void end(S source);
 
@@ -40,9 +40,12 @@ final class CrawlCommands {
                     return 1;
                 }))
                 .then(LiteralArgumentBuilder.<S>literal("apocalypse").requires(operator).executes(ctx -> {
-                    hooks.apocalypse(ctx.getSource());
+                    hooks.apocalypse(ctx.getSource(), false);
                     return 1;
-                }))
+                }).then(LiteralArgumentBuilder.<S>literal("now").executes(ctx -> {
+                    hooks.apocalypse(ctx.getSource(), true);
+                    return 1;
+                })))
                 .then(LiteralArgumentBuilder.<S>literal("end").requires(operator).executes(ctx -> {
                     hooks.end(ctx.getSource());
                     return 1;

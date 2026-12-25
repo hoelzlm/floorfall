@@ -5,8 +5,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class FloorTimer implements Saved<FloorTimer.Snapshot> {
-    private static final long[] WARNING_TICKS = {10 * 60 * Clock.TICKS_PER_SECOND, 60 * Clock.TICKS_PER_SECOND, 10 * Clock.TICKS_PER_SECOND};
-    private static final String[] WARNING_TOPICS = {"timer-10m", "timer-1m", "timer-10s"};
+    private static final long[] WARNING_TICKS = {10 * 60 * Clock.TICKS_PER_SECOND, 60 * Clock.TICKS_PER_SECOND,
+        30 * Clock.TICKS_PER_SECOND, 10 * Clock.TICKS_PER_SECOND};
+    private static final String[] WARNING_TOPICS = {"timer-10m", "timer-1m", "timer-30s", "timer-10s"};
 
     record Snapshot(long totalTicks, boolean running, long elapsed, long lastSeen, long lastShownSecond, int warningsGiven) {}
 

@@ -19,8 +19,8 @@ class CrawlCommandsTest {
     CrawlCommandsTest() {
         CrawlCommands.register(dispatcher, Source::operator, new CrawlCommands.Hooks<>() {
             @Override
-            public void apocalypse(Source source) {
-                calls.add("apocalypse");
+            public void apocalypse(Source source, boolean atOnce) {
+                calls.add(atOnce ? "apocalypse now" : "apocalypse");
             }
 
             @Override
@@ -130,6 +130,13 @@ class CrawlCommandsTest {
         dispatcher.execute("crawl ranks", new Source(false));
 
         assertEquals(List.of("ranks"), calls);
+    }
+
+    @Test
+    void apocalypseNowSkipsTheUpheaval() throws CommandSyntaxException {
+        dispatcher.execute("crawl apocalypse now", new Source(true));
+
+        assertEquals(List.of("apocalypse now"), calls);
     }
 
     @Test

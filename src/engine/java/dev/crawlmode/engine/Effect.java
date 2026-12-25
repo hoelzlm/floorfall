@@ -7,6 +7,7 @@ import dev.crawlmode.engine.audience.SponsorGift;
 import dev.crawlmode.engine.calling.Calling;
 import dev.crawlmode.engine.calling.CallingView;
 import dev.crawlmode.engine.calling.Passive;
+import dev.crawlmode.engine.ending.Show;
 import dev.crawlmode.engine.feat.Credits;
 import dev.crawlmode.engine.finale.Reaction;
 import dev.crawlmode.engine.handbook.HandbookPage;
@@ -71,6 +72,8 @@ public sealed interface Effect {
     record OpenStairwells(int floor) implements Effect {}
 
     record SealStairwells(int floor) implements Effect {}
+
+    record ShowEnding(UUID crawler, Show show) implements Effect {}
 
     record Collapse(UUID crawler, int floor) implements Effect {}
 

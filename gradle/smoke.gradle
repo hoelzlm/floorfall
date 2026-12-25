@@ -62,7 +62,7 @@ class SmokeOutput extends OutputStream {
         readySeen = readySeen || text.contains('Crawl engine ready')
         if (!commandSent && doneSeen && readySeen) {
             commandSent = true
-            console.send('crawl apocalypse')
+            console.send('crawl apocalypse now')
         } else if (commandSent && !stopSent && text.contains('Apocalypse triggered')) {
             stopSent = true
             console.send('stop')
@@ -127,7 +127,7 @@ var smokeDamagedSave = tasks.register('smokeDamagedSave') {
 
 tasks.register('smokeTest') {
     group = 'verification'
-    description = 'Boots the dedicated server, runs "crawl apocalypse", with a damaged saved Crawl in the world, asserts the log, stops. Log: build/smoke/server.log'
+    description = 'Boots the dedicated server, runs "crawl apocalypse now", with a damaged saved Crawl in the world, asserts the log, stops. Log: build/smoke/server.log'
     dependsOn smokeEulaCheck, smokeDamagedSave, 'runServer'
     doLast {
         var text = smokeLog.text
@@ -136,7 +136,7 @@ tasks.register('smokeTest') {
             failures << 'mod did not start: no "Crawl engine ready" line'
         }
         if (!text.contains('Apocalypse triggered')) {
-            failures << 'no "Apocalypse triggered" line after "crawl apocalypse"'
+            failures << 'no "Apocalypse triggered" line after "crawl apocalypse now"'
         }
         var doorCounts = (text =~ /Safe Room Doors reached the engine: floor \d+ count (\d+)/).collect { it[1] as int }
         if (!doorCounts.any { it > 0 }) {

@@ -58,6 +58,7 @@ class CompleteSaveTest {
             Map.entry("magic.SpellRules", DATA),
             Map.entry("magic.SpellShape", "a kind of Spell with its fixed measures"),
             Map.entry("trade.ShopRules", DATA),
+            Map.entry("ending.RuinPlan", "made from the layout of a Floor for one packet"),
             Map.entry("map.MapSurvey", "lives for one survey"),
             Map.entry("arms.Turns", "belongs to one flying weapon"),
             Map.entry("boss.BossFight", "belongs to a Boss, and a rebuilt Floor has a fresh one"),
@@ -82,6 +83,9 @@ class CompleteSaveTest {
     private static final Map<String, String> NOT_SAVED = Map.ofEntries(
             Map.entry("CrawlEngine.crawlers", ONLINE),
             Map.entry("CrawlEngine.guests", ONLINE),
+            Map.entry("CrawlEngine.endings", "remembers only what was shown, see its own fields"),
+            Map.entry("ending.Endings.told", VIEW),
+            Map.entry("ending.Endings.upheavalLasts", "only how long a show of seconds is; after a restart it goes on as the long one"),
             Map.entry("CrawlEngine.awayFromTheirPlace", "the Floors are rebuilt when the server starts, so everybody comes back to their Arrival Slot"),
             Map.entry("CrawlEngine.placeKept", "lives between two events of one join"),
             Map.entry("party.Parties.ready", ONLINE),

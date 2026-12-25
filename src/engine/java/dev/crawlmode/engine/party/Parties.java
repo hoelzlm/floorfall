@@ -169,6 +169,14 @@ public final class Parties implements Saved<Parties.Snapshot> {
         return crawl.online().size() >= (crawl.singlePlayer() ? 1 : FEWEST_TO_START);
     }
 
+    public boolean isAboutToStart() {
+        return countdownEndsAt != 0;
+    }
+
+    public long ticksToTheStart() {
+        return countdownEndsAt == 0 ? Long.MAX_VALUE : Math.max(0, countdownEndsAt - clock.nowTicks());
+    }
+
     public boolean startIsDue() {
         return countdownEndsAt != 0 && clock.nowTicks() >= countdownEndsAt;
     }
