@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 class StageCraftTest {
     private static final Lair LAIR = new Lair(0, 0, 16, 16);
+    private static final Facade.Solid OPEN = (x, up, z) -> false;
 
     @Test
     void aPerformerFakesItsDeathOnceAndOnlyOnce() {
@@ -108,12 +109,31 @@ class StageCraftTest {
 
     @Test
     void theHouseFrontFallsOverTheHalfWhereTheCrawlerStandsAndNowhereElse() {
-        Facade facade = Facade.over(LAIR, 7, 3);
+        Facade facade = Facade.over(LAIR, 7, 3, OPEN);
         assertEquals(Side.NORTH, facade.from());
         assertTrue(facade.strikes(5.7, 4));
         assertTrue(facade.strikes(14.5, 1.5));
         assertFalse(facade.strikes(8, 9));
-        assertEquals(Side.EAST, Facade.over(LAIR, 14, 6).from());
+        assertEquals(Side.EAST, Facade.over(LAIR, 14, 6, OPEN).from());
+    }
+
+    @Test
+    void aFrontNeverComesFromASideWhereTheSetWouldHideIt() {
+        Facade.Solid castle = (x, up, z) -> z == 3 && up >= 2;
+        assertEquals(Side.WEST, Facade.over(LAIR, 7, 3, castle).from());
+        assertEquals(Side.EAST, Facade.over(LAIR, 9, 3, castle).from());
+    }
+
+    @Test
+    void aFewPropsDoNotBlockASide() {
+        Facade.Solid lampPosts = (x, up, z) -> z == 3 && x % 4 == 0;
+        assertEquals(Side.NORTH, Facade.over(LAIR, 7, 3, lampPosts).from());
+    }
+
+    @Test
+    void whenNoSideStandsFreeTheFreestOneIsTaken() {
+        Facade.Solid crowded = (x, up, z) -> z == 3 || z == 13 || x == 13 || x == 3 && up < 5;
+        assertEquals(Side.WEST, Facade.over(LAIR, 7, 3, crowded).from());
     }
 
     @Test

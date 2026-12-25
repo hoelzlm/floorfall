@@ -15,6 +15,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
@@ -226,6 +227,28 @@ final class BossGameTests {
         fight.signature(AbilityKind.TOPPLE, wound -> fight.until(wound.thenExecute(() ->
                 helper.assertValueEqual(fight.marks(GroundMark.Form.LANE).size(), 1, "lanes")),
                 "the column missed", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void noHouseFrontRisesOnASideWhereTheSetHidesIt(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "backlot_stunts");
+        for (int x = 0; x <= 14; x++) {
+            for (int up = 1; up <= 7; up++) {
+                fight.arena.set(x, up, 2, Blocks.STONE_BRICKS);
+            }
+        }
+        AtomicBoolean seeking = new AtomicBoolean(true);
+        helper.onEachTick(() -> {
+            if (seeking.get()) {
+                fight.stand(fight.origin.add(7, 1, 4.5));
+            }
+        });
+        fight.signature(AbilityKind.BACKLOT_FACADE, wound -> wound.thenExecute(() -> {
+            seeking.set(false);
+            List<? extends GroundMark> fronts = fight.marks(GroundMark.Form.FACADE);
+            helper.assertValueEqual(fronts.size(), 1, "fronts");
+            helper.assertTrue(fronts.getFirst().getZ() - fight.origin.z > 2, "the front rises behind the set");
+        }).thenSucceed());
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
