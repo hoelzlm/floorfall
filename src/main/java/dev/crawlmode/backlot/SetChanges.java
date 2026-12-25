@@ -6,6 +6,7 @@ import dev.crawlmode.engine.floorgen.Cell;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -43,9 +44,9 @@ public final class SetChanges {
     private final Set<CellPos> changed = new HashSet<>();
     private final Map<CellPos, SetChange> running = new HashMap<>();
 
-    public SetChanges(FloorLayout layout, Set<CellPos> lairs, Function<String, BlockState> states) {
+    public SetChanges(Collection<Cell> cells, Set<CellPos> lairs, Function<String, BlockState> states) {
         this.states = states;
-        layout.cells().stream().filter(cell -> cell.template().otherScene().isPresent() && !lairs.contains(cell.pos()))
+        cells.stream().filter(cell -> cell.template().otherScene().isPresent() && !lairs.contains(cell.pos()))
                 .forEach(cell -> stages.put(cell.pos(), cell));
     }
 

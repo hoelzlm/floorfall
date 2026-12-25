@@ -9,7 +9,7 @@ ability backlot_curtain_call backlot_encore cooldown=150 windup=24 radius=14 eff
 
 # The Prop Department was built to be looked at.
 ability backlot_hold_still backlot_pose cooldown=90 windup=12 active=36 range=0-4 damage=15 radius=2.6 breaks=20 stun=40 particle=minecraft:composter sound=minecraft:item.armor.equip_leather
-ability backlot_scale_run backlot_scales cooldown=80 windup=22 active=20 range=0-9 damage=14 radius=4 count=7 particle=minecraft:note sound=minecraft:block.note_block.bass
+ability backlot_scale_run backlot_scales cooldown=80 windup=22 active=20 range=0-9 damage=14 radius=0.75 count=7 particle=minecraft:note sound=minecraft:block.note_block.bass
 ability backlot_piano_roll charge cooldown=110 windup=20 active=16 range=4-13 damage=17 speed=0.7 particle=minecraft:dust_plume sound=minecraft:block.anvil.land
 ability backlot_quick_change backlot_fitting cooldown=140 windup=16 active=60 radius=9 breaks=26 stun=50 particle=minecraft:enchant sound=minecraft:block.wooden_door.open
 ability backlot_hangers volley cooldown=70 windup=18 range=3-16 damage=10 speed=0.8 count=3 look=backlot_hanger particle=minecraft:crit sound=minecraft:entity.arrow.shoot
@@ -20,6 +20,7 @@ ability backlot_wrench_throw shoot cooldown=50 windup=14 range=0-14 damage=9 spe
 ability backlot_flashbulb backlot_flash cooldown=110 windup=36 range=0-12 damage=13 effect=minecraft:blindness:1:40 particle=minecraft:end_rod sound=minecraft:block.beacon.activate
 ability backlot_tracking_shot charge cooldown=80 windup=18 active=16 range=3-13 damage=16 speed=0.8 particle=minecraft:dust_plume sound=minecraft:entity.minecart.riding
 ability backlot_back_to_one backlot_continuity cooldown=110 windup=20 active=70 range=0-14 damage=14 radius=1.4 particle=minecraft:enchanted_hit sound=minecraft:item.book.page_turn
+ability backlot_red_pencil shoot cooldown=60 windup=14 range=3-18 damage=10 speed=0.8 look=backlot_script particle=minecraft:enchanted_hit sound=minecraft:item.book.page_turn
 ability backlot_coffee_run heal cooldown=140 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:entity.generic.drink
 
 faction backlot_stunts floor=8 name="The Stunt Union"
@@ -35,7 +36,7 @@ mob backlot_props shaman entity=crawlmode:backlot_walking_wardrobe name="Walking
 faction backlot_crew floor=8 name="The Second Unit"
 mob backlot_crew grunt entity=crawlmode:backlot_best_boy name="Best Boy" health=62 damage=8 weight=60 ability=backlot_follow_spot ability=backlot_wrench_throw
 mob backlot_crew elite entity=crawlmode:backlot_camera_dolly name="Camera Dolly" health=170 damage=13 weight=28 ability=backlot_flashbulb ability=backlot_tracking_shot
-mob backlot_crew shaman entity=crawlmode:backlot_continuity_keeper name="Continuity Keeper" health=124 damage=7 weight=12 ability=backlot_back_to_one ability=backlot_coffee_run
+mob backlot_crew shaman entity=crawlmode:backlot_continuity_keeper name="Continuity Keeper" health=124 damage=7 weight=12 ability=backlot_back_to_one ability=backlot_coffee_run ability=backlot_red_pencil
 
 # What the Bosses do (bosses.txt says in which phase), and the helpers they call.
 ability backlot_house_front backlot_facade cooldown=170 windup=44 active=1 damage=34 count=1 stun=90 particle=minecraft:campfire_cosy_smoke sound=minecraft:block.chain.break

@@ -326,7 +326,7 @@ final class TemplateFloorAdapter {
         FloorState state = new FloorState(spec, layout.with(entrances, style), areas, seed, style.gate());
         state.layout().cells().forEach(cell -> cell.template().paletteBlocks().forEach(TemplateFloorAdapter::state));
         FLOORS.put(spec.floor(), state);
-        state.setSetChanges(new SetChanges(state.layout(), BossAdapter.bossCells(spec.floor()), TemplateFloorAdapter::state));
+        state.setSetChanges(new SetChanges(state.layout().cells(), BossAdapter.bossCells(spec.floor()), TemplateFloorAdapter::state));
         state.setTrainLines(TrainLines.through(layout.cells(), BossAdapter.bossCells(spec.floor())));
         SafeRoomAdapter.plan(spec.floor(), entrances.stream().map(Entrance::door).toList());
     }
