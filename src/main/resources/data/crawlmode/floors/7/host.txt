@@ -10,6 +10,7 @@ boss.entrance.cold_haul: Out of the drifts, fully loaded and four legs wide, Hea
 boss.entrance.cold_haul: That is a mammoth. That is a mammoth with a driver. That is a mammoth with a driver and an avalanche. Good luck!
 boss.phase.cold_cuts: You have tenderised him, and he liked it! Here come the apprentices, and they brought the good knives!
 boss.phase.cold_returns: Something inside it has come loose, and now everything inside it is COMPLAINING! Mind the small ones, contestant!
+boss.phase.cold_returns: It is coming apart at the tape! Do NOT sign for anything! Keep hitting until it stays returned!
 boss.phase.cold_haul: The driver has thrown away the brake! Who gave a mammoth a brake? It does not matter now!
 boss.reset.cold_cuts: Big Brisket has put himself on ice while you were gone! He came out fresher than you did!
 boss.reset.cold_returns: It has been taped back together! Returns are free, contestant, so back you go!

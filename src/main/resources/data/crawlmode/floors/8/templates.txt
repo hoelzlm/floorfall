@@ -3019,8 +3019,8 @@ palette E minecraft:composter
 palette F minecraft:cauldron
 palette G minecraft:orange_concrete
 palette H minecraft:stripped_oak_wood
-palette I minecraft:blast_furnace[facing=south]
-palette J minecraft:smoker[facing=west]
+palette I minecraft:smooth_stone
+palette J minecraft:chiseled_stone_bricks
 palette K minecraft:red_concrete
 palette L minecraft:polished_blackstone
 palette M minecraft:polished_blackstone_button[face=wall,facing=south]
@@ -3350,7 +3350,7 @@ palette J minecraft:spruce_fence
 palette K minecraft:spruce_slab[type=top]
 palette L minecraft:spruce_planks
 palette M minecraft:stripped_oak_wood
-palette N minecraft:barrel[facing=north]
+palette N minecraft:stripped_spruce_wood
 palette O minecraft:chiseled_bookshelf[facing=north]
 palette P minecraft:white_terracotta
 palette Q minecraft:pearlescent_froglight

@@ -75,4 +75,9 @@ public final class DataFileHostLineSource implements HostLineSource {
         }
         return Optional.of(lines.get(pick.applyAsInt(lines.size())));
     }
+
+    @Override
+    public Optional<HostLine> lineFor(String topic, int number) {
+        return Optional.ofNullable(byTopic.get(topic)).map(lines -> lines.get(number % lines.size()));
+    }
 }

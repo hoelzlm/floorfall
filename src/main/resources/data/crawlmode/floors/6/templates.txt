@@ -250,7 +250,7 @@ palette J minecraft:terracotta
 palette K minecraft:white_concrete
 palette L minecraft:stripped_spruce_log[axis=y]
 palette M minecraft:spruce_fence
-palette N minecraft:decorated_pot
+palette N minecraft:terracotta
 palette O minecraft:potted_cactus
 palette P minecraft:potted_red_tulip
 palette Q minecraft:pumpkin
@@ -492,7 +492,7 @@ palette J minecraft:orange_terracotta
 palette K minecraft:white_concrete
 palette L minecraft:oak_log[axis=y]
 palette M minecraft:honey_block
-palette N minecraft:cake
+palette N minecraft:sea_pickle[pickles=4,waterlogged=false]
 palette O minecraft:oak_leaves[persistent=true,distance=1]
 palette P minecraft:lantern[hanging=true]
 palette Q minecraft:honeycomb_block
@@ -717,7 +717,7 @@ palette E minecraft:pink_petals[flower_amount=4]
 palette F minecraft:azalea_leaves[persistent=true,distance=1]
 palette G minecraft:flowering_azalea_leaves[persistent=true,distance=1]
 palette H minecraft:spruce_slab[type=bottom]
-palette I minecraft:decorated_pot
+palette I minecraft:terracotta
 palette J minecraft:spruce_stairs[facing=west]
 palette K minecraft:spruce_fence
 palette L minecraft:spruce_stairs[facing=east]

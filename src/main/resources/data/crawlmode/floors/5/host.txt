@@ -11,6 +11,7 @@ boss.entrance.arcade_chorus: She drowned on opening night and took no break sinc
 boss.phase.arcade_salvage_crew: Old Ballast has opened a valve! He should not have opened that valve! The crew is coming to look at the valve!
 boss.phase.arcade_shoplifters: The music is speeding up! Who is turning the handle? NOBODY is turning the handle!
 boss.phase.arcade_chorus: She has changed key! Bring in the backing singers, and somebody bring in a towel!
+boss.phase.arcade_chorus: This is the big finish! She is going for the high note, and the windows are WORRIED! Do not stay for the encore!
 boss.reset.arcade_salvage_crew: Old Ballast has patched his suit while you were out! Rubber, glue and spite!
 boss.reset.arcade_shoplifters: The carousel is back at the start, and so are you! Another ride, contestant?
 boss.reset.arcade_chorus: The diva has rested her voice and found all of it again! From the overture, please!

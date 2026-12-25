@@ -9,8 +9,10 @@ boss.entrance.hothouse_damp_order: Smell that? That is His Dampness, and he has 
 boss.entrance.hothouse_glass_keepers: The Grand Collector! He has one of everything, except you! If a circle follows you, take it to HIM!
 boss.entrance.hothouse_glass_keepers: Ooh, the Grand Collector has brought the big jar! Funny thing about jars. They do not care who is under them!
 boss.phase.hothouse_hungry_beds: It is taking cuttings! Of ITSELF! They are adorable! They are biting you!
+boss.phase.hothouse_hungry_beds: It has gone to seed! All of it, at once, in every direction! Weed like your life depends on it, because it does!
 boss.phase.hothouse_damp_order: His Dampness has called the choir! They only know one hymn, and it itches!
 boss.phase.hothouse_glass_keepers: The specimen case is open! I repeat, the specimen case is open, and it was NOT a museum of friends!
+boss.phase.hothouse_glass_keepers: The Collector has run out of spare jars and there is exactly one label left! It has your name on it!
 boss.reset.hothouse_hungry_beds: Watered, fed and good as new! The Prize Specimen thanks you for the break!
 boss.reset.hothouse_damp_order: His Dampness has soaked it all up again! He is a sponge, contestant! Practically!
 boss.reset.hothouse_glass_keepers: The Collector has tidied himself up, and he left an empty space with your name under it!

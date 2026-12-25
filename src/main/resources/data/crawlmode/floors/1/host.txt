@@ -7,6 +7,7 @@ boss.entrance.brass_constructs: The Clockwork Colossus is on its feet! Somebody 
 boss.entrance.sour_llamas: The Llama Overlord, contestants! He never brakes and he hates walls. I wonder what you could do with that!
 boss.entrance.sour_llamas: Out of the hay and into the spotlight, the Llama Overlord! Stand in front of something solid, then do not!
 boss.phase.marble_goblins: You made a Warlord angry! He is calling for backup and lifting with his back!
+boss.phase.marble_goblins: He is down to his last goblin manners! The crown is crooked, the temper is not! FINISH IT!
 boss.phase.brass_constructs: Something fell off the Colossus, and it runs FASTER without it! Engineering is a mystery!
 boss.phase.sour_llamas: The Overlord whistles for his gang! They are late, as always, and in a mood!
 boss.reset.marble_goblins: You left the Warlord on his own, so he had a nap and a snack! Good as new!

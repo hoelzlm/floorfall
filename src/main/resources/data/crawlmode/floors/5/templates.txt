@@ -569,7 +569,7 @@ palette J minecraft:white_carpet
 palette K minecraft:stripped_mangrove_wood
 palette L minecraft:waxed_weathered_copper_lantern
 palette M minecraft:potted_fern
-palette N minecraft:cake
+palette N minecraft:sea_pickle[pickles=4,waterlogged=false]
 palette O minecraft:bookshelf
 palette P minecraft:waxed_weathered_copper_lantern[hanging=true]
 palette Q minecraft:mangrove_leaves[persistent=true]

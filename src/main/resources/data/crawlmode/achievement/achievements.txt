@@ -55,7 +55,7 @@ boss-hat-trick | kill.boss.3 | silver | THREE Bosses! Somewhere a very large vac
 clean-sweep | kill.boss.9 | radiant | NINE Bosses! The board of directors is down to a quorum, contestant! I had to answer the phone myself!
 empty-throne-room | kill.boss.18 | midnight | EIGHTEEN Bosses! We are running out of dressing rooms to clear! Please, contestant, think of the catering!
 career-change | calling.begun.1 | copper | You have a Calling! Your mother can finally tell the neighbours what you do! Perhaps not in detail! Box!
-roll-credits | crawl.won | jackpot | You WON the Crawl! Here is the last box. It opens in a Safe Room only, and yours is gone. Frame it!
+roll-credits | crawl.won | jackpot | You WON the Crawl! Here is the last box. You are home, so you may open it wherever you like.
 
 # --- Levels ---
 

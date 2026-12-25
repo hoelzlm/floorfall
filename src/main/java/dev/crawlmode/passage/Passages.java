@@ -98,8 +98,12 @@ public final class Passages {
         if (turn(level, door, true)) {
             sound(level, door, SoundEvents.WOODEN_DOOR_OPEN, 1);
             sound(level, door, SoundEvents.BELL_BLOCK, 1.7F);
-            openDoors.add(new OpenDoor(level, door));
         }
+        openDoors.add(new OpenDoor(level, door));
+    }
+
+    public void forget(ServerLevel level) {
+        openDoors.removeIf(door -> door.level == level);
     }
 
     public void cancel(UUID crawler) {
@@ -124,7 +128,7 @@ public final class Passages {
             }
         }
         openDoors.removeIf(door -> {
-            if (door.ticksLeft-- > 0) {
+            if (door.ticksLeft-- > 0 || !door.level.isLoaded(door.at)) {
                 return false;
             }
             if (turn(door.level, door.at, false)) {
