@@ -3,6 +3,7 @@ package dev.crawlmode.magic;
 import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.combat.Show;
 import dev.crawlmode.combat.Targets;
+import dev.crawlmode.creature.Territory;
 import dev.crawlmode.engine.magic.SpellDef;
 import dev.crawlmode.engine.magic.SpellEffects;
 import dev.crawlmode.engine.magic.SpellStrength;
@@ -281,7 +282,8 @@ final class HexSpells {
 
     static boolean changeChairs(ServerLevel level, ServerPlayer caster, SpellDef spell, SpellStrength strength) {
         Optional<LivingEntity> seated = aimedAtNoBoss(caster, level, strength.power())
-                .filter(monster -> Spells.fits(level, caster, monster.position()) && Spells.fits(level, monster, caster.position()));
+                .filter(monster -> Territory.mayBeMovedTo(monster, caster.position())
+                        && Spells.fits(level, caster, monster.position()) && Spells.fits(level, monster, caster.position()));
         seated.ifPresent(monster -> {
             Vec3 mine = caster.position();
             Vec3 theirs = monster.position();
