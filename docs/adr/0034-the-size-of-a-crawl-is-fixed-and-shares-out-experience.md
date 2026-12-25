@@ -4,7 +4,7 @@ The number of **Crawlers** present at the **Apocalypse** is saved (`engine/scale
 
 The price: ten loners get six to twelve kills each on a **Floor** (a lone **Crawler** 70 to 100), and whoever clears a **Floor** by themselves in a large Crawl gains many Levels.
 
-A **Boss** divides each blow by 1 + 0.8 (n - 1), n being the **Crawlers** who hurt it (their pets and hired monsters count for them) in the last 15 seconds. Health and the bar never change, so nobody joining or leaving makes it jump; leaving before the last blow leaves the others' blows no heavier for those 15 seconds, and standing in the **Lair** without striking does not slow anybody.
+A **Boss** divides each blow by 1 + 0.3 (n - 1), n being the **Crawlers** who hurt it (their pets and hired monsters count for them) in the last 15 seconds. Health and the bar never change, so nobody joining or leaving makes it jump; leaving before the last blow leaves the others' blows no heavier for those 15 seconds, and standing in the **Lair** without striking does not slow anybody.
 
 The **Ranking** (`engine/ranking`) is 1000 per **Floor**, 100 per Level, 150 per **Boss** and 100 per tenfold of peak Viewers. None of these can be traded between **Crawlers**. News of **rivals** reaches a hearer at most once in 30 seconds.
 
