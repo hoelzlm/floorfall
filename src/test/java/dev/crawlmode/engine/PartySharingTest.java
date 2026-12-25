@@ -365,4 +365,36 @@ class PartySharingTest {
         assertTrue(restored.revealedCells(BEN).contains(new MapCell(0, 0)));
         assertTrue(restored.revealedCells(ANA).contains(new MapCell(100, 100)));
     }
+
+    private int experienceOfAKill() {
+        int before = experience(ANA);
+        engine.handle(new Event.MobKilled(ANA, Rank.GRUNT));
+        return experience(ANA) - before;
+    }
+
+    @Test
+    void latecomersWhoFallTakeNothingFromWhatAKillIsWorth() {
+        List.of(ANA, BEN, CLEO, id(4)).forEach(this::join);
+        engine.handle(new Event.ApocalypseCommanded());
+        int before = experienceOfAKill();
+
+        for (UUID latecomer : List.of(id(5), id(6), id(7))) {
+            join(latecomer);
+            engine.handle(new Event.CrawlerDied(latecomer));
+        }
+
+        assertEquals(before, experienceOfAKill());
+        assertTrue(before > 0);
+    }
+
+    @Test
+    void whoWasThereFromTheStartAndFallsLeavesTheOthersLessToShare() {
+        List.of(ANA, BEN, CLEO, id(4)).forEach(this::join);
+        engine.handle(new Event.ApocalypseCommanded());
+        int before = experienceOfAKill();
+
+        engine.handle(new Event.CrawlerDied(BEN));
+
+        assertTrue(experienceOfAKill() < before);
+    }
 }

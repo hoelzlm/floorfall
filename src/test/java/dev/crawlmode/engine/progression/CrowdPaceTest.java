@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class CrowdPaceTest {
@@ -42,14 +43,14 @@ class CrowdPaceTest {
 
     private static Cleared clear(FloorSpec spec, long world, Crowd crowd) {
         CrawlSize size = new CrawlSize();
-        size.begin(crowd.crawlers());
+        size.begin(IntStream.range(0, crowd.crawlers()).mapToObj(n -> new UUID(0, n)).toList());
         long seed = spec.seedFor(world);
         FloorLayout layout = FloorLayout.generate(seed, TemplateLibrary.shipped(spec), spec);
         FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(spec.floor()), layout.areaCount());
         ArrivalGuard guard = new ArrivalGuard(layout, ArrivalPlanner.plan(layout, Set.of()).subList(0, crowd.acts()));
         List<PlannedSpawn> monsters = layout.cells().stream().flatMap(cell ->
                 SpawnPlanner.forCell(cell, areas, Set.of(), guard, size.monstersPerRoom(), Bodies::of, seed).stream()).toList();
-        double worth = size.killWorth(0, crowd.inEachAct(), SpawnPlanner.abundance(Set.of(), guard, size.monstersPerRoom()));
+        double worth = size.killWorth(Set.of(), crowd.inEachAct(), SpawnPlanner.abundance(Set.of(), guard, size.monstersPerRoom()));
         Progression progression = new Progression(ProgressionRules.load(new StringReader(ProgressionRulesTest.shippedText())));
         UUID crawler = new UUID(0, 1);
         progression.begin(crawler);

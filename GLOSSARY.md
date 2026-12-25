@@ -41,7 +41,7 @@ One of the parts of a **Floor**, three rooms by three, joined to the others by c
 _Avoid_: Area (in player text), zone, sector
 
 **Crawl Size**:
-The number of **Crawlers** present at the **Apocalypse**, saved with the **Crawl**; latecomers do not change it. Rooms hold more monsters the larger it is, at most six, and a kill is worth as much experience as its share of a **Floor** that **Crawlers** of that number have to divide. At one, everything is as alone.
+The number of **Crawlers** present at the **Apocalypse**, saved with the **Crawl**; latecomers do not change it, whether they stay or fall. Rooms hold more monsters the larger it is, at most six, and a kill is worth as much experience as its share of a **Floor** that **Crawlers** of that number have to divide. At one, everything is as alone.
 _Avoid_: Player count, difficulty
 
 **Rivals**:

@@ -534,7 +534,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             case Event.MobKilled killed -> {
                 List<UUID> sharing = sharers(killed.crawler(), killed.near());
                 for (UUID sharer : sharing) {
-                    double worth = size.killWorth(eliminated.size(), sharing.size(),
+                    double worth = size.killWorth(eliminated, sharing.size(),
                             abundance.getOrDefault(currentFloor(sharer), 1.0));
                     progression().ifPresent(p -> p.mobKilled(sharer, killed.rank(), currentFloor(sharer), worth));
                 }
@@ -1412,7 +1412,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         audience().ifPresent(Audience::endAll);
         callings().ifPresent(Callings::endAll);
         tally = new SillyTriggers.Tally();
-        size.begin(1);
+        size.begin(Set.of());
         ranking.clear();
         abundance.clear();
         feats().ifPresent(FeatLog::forget);
@@ -1780,7 +1780,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             return List.of();
         }
         phase = Phase.RUNNING;
-        size.begin(crawlers.size());
+        size.begin(crawlers);
         ranking.clear();
         parties.apocalypseBegins();
         arrivals.begin();
