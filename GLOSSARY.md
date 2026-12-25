@@ -37,7 +37,7 @@ One of the parts of a **Floor**, three rooms by three, joined to the others by c
 _Avoid_: Area (in player text), zone, sector
 
 **Arrival Slot**:
-One of ten places on every **Floor** where **Crawlers** arrive, numbered alike everywhere. A **Party** has one for the whole **Crawl**, and so has a **Crawler** who is alone. The first three lie in three different **Sections**; as soon as one is taken no monster is placed in it or in sight of it.
+One of ten places on every **Floor** where **Crawlers** arrive, numbered alike everywhere. A **Party** has one for the whole **Crawl**, and so has a **Crawler** who is alone. The first three lie in three different **Sections**; as soon as one is taken no monster is placed in it, in sight of it or, outside a village, next to it.
 _Avoid_: Spawn, spawn point (in player text)
 
 **Guest**:

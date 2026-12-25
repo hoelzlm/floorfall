@@ -144,6 +144,35 @@ class ArrivalPlannerTest {
 
     @ParameterizedTest
     @MethodSource("floors")
+    void theRoomsNextToATakenArrivalAreEmptyUnlessItIsAVillage(FloorSpec spec) {
+        for (Planned planned : plans(spec).subList(0, 20)) {
+            ArrivalGuard guard = new ArrivalGuard(planned.layout(), planned.slots());
+            for (SpawnPoint slot : planned.slots()) {
+                Cell room = planned.cellOf(slot);
+                for (Side side : room.template().role() == FloorTemplate.Role.VILLAGE ? Set.<Side>of() : room.open()) {
+                    Cell next = planned.layout().cell(new CellPos(room.pos().x() + side.dx, room.pos().z() + side.dz)).orElseThrow();
+                    assertEquals(List.of(), SpawnPlanner.forCell(next, planned.areas(), planned.lairs(), guard, Bodies::of, planned.seed()));
+                }
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("floors")
+    void threePartiesFindNineInTenOfTheMonsters(FloorSpec spec) {
+        for (Planned planned : plans(spec)) {
+            assertTrue(10 * monsters(planned, 3) >= 9 * monsters(planned, 1), "seed " + planned.seed());
+        }
+    }
+
+    private static int monsters(Planned planned, int parties) {
+        ArrivalGuard guard = new ArrivalGuard(planned.layout(), planned.slots().subList(0, parties));
+        return planned.layout().cells().stream().mapToInt(cell -> SpawnPlanner.forCell(cell, planned.areas(), planned.lairs(), guard,
+                Bodies::of, planned.seed()).size()).sum();
+    }
+
+    @ParameterizedTest
+    @MethodSource("floors")
     void aCrawlerAloneMeetsTheSameMonstersAsEver(FloorSpec spec) {
         for (Planned planned : plans(spec).subList(0, 20)) {
             ArrivalGuard guard = new ArrivalGuard(planned.layout(), planned.slots().subList(0, 1));

@@ -40,7 +40,9 @@ public final class ArrivalPlanner {
         for (int section = 1; section < layout.areaCount(); section++) {
             int area = section;
             candidates.stream().filter(found -> found.cell().area() == area).flatMap(found -> found.clearOf(slots).stream())
-                    .max(Comparator.comparing(ArrivalPlanner::isVillage).thenComparingDouble(found -> gap(found.spot(), slots)))
+                    .max(Comparator.comparing(ArrivalPlanner::isVillage)
+                            .thenComparing(Comparator.comparingInt((Candidate found) -> found.cell().open().size()).reversed())
+                            .thenComparingDouble(found -> gap(found.spot(), slots)))
                     .ifPresent(found -> take(found, candidates, slots));
         }
         while (slots.size() < SLOTS && !candidates.isEmpty()) {
@@ -58,7 +60,7 @@ public final class ArrivalPlanner {
         while (!edge.isEmpty()) {
             CellPos at = edge.pop();
             if (!gates.contains(at) && reached.add(at)) {
-                layout.cell(at).orElseThrow().open().forEach(side -> edge.push(new CellPos(at.x() + side.dx, at.z() + side.dz)));
+                layout.cell(at).orElseThrow().open().forEach(side -> edge.push(at.next(side)));
             }
         }
         return reached;

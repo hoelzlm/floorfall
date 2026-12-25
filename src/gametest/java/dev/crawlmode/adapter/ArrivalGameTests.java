@@ -24,6 +24,7 @@ final class ArrivalGameTests {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int PARTIES = 5;
     private static final double APART = 112;
+    private static final int ARRIVAL_CELLS = 1;
     private static final int LONG = 2400;
 
     private ArrivalGameTests() {}
@@ -32,11 +33,15 @@ final class ArrivalGameTests {
         crawler.level().getServer().getCommands().performPrefixedCommand(crawler.createCommandSourceStack(), command);
     }
 
+    private static String ownName(ServerPlayer founder) {
+        return "Act " + founder.getUUID().toString().substring(0, 8);
+    }
+
     private static List<List<ServerPlayer>> parties(GameTestHelper helper) {
         List<List<ServerPlayer>> pairs = IntStream.range(0, PARTIES)
                 .mapToObj(party -> List.of(MockCrawlers.join(helper), MockCrawlers.join(helper))).toList();
         for (List<ServerPlayer> pair : pairs) {
-            command(pair.getFirst(), "party create Act " + pairs.indexOf(pair));
+            command(pair.getFirst(), "party create " + ownName(pair.getFirst()));
             command(pair.getFirst(), "party invite " + pair.getLast().getGameProfile().name());
             command(pair.getLast(), "party accept");
         }
@@ -56,7 +61,7 @@ final class ArrivalGameTests {
         for (List<ServerPlayer> pair : parties) {
             helper.assertTrue(pair.getFirst().distanceTo(pair.getLast()) < 1, "mates arrive together");
         }
-        helper.assertValueEqual((int) parties.stream().map(pair -> cellOf(pair.getFirst())).distinct().count(), PARTIES, "rooms with a Party");
+        helper.assertValueEqual((int) parties.stream().map(pair -> cellOf(pair.getFirst())).distinct().count(), parties.size(), "rooms with a Party");
         for (int one = 0; one < 3; one++) {
             for (int other = 0; other < one; other++) {
                 helper.assertTrue(places.get(one).distanceTo(places.get(other)) >= APART, "the first three stand in different sections");
@@ -64,12 +69,12 @@ final class ArrivalGameTests {
         }
     }
 
-    private static void assertReady(GameTestHelper helper, List<List<ServerPlayer>> parties) {
+    private static void assertReady(GameTestHelper helper, List<List<ServerPlayer>> parties, int radius) {
         FloorLayout layout = TemplateFloorAdapter.layoutFor(parties.getFirst().getFirst().level()).orElseThrow();
         for (List<ServerPlayer> pair : parties) {
             ServerPlayer crawler = pair.getFirst();
             CellPos middle = cellOf(crawler);
-            layout.cells().stream().filter(cell -> Math.abs(cell.pos().x() - middle.x()) <= 1 && Math.abs(cell.pos().z() - middle.z()) <= 1)
+            layout.cells().stream().filter(cell -> Math.abs(cell.pos().x() - middle.x()) <= radius && Math.abs(cell.pos().z() - middle.z()) <= radius)
                     .forEach(cell -> helper.assertTrue(isBuilt(crawler, cell.pos()), "not built: " + cell.pos()));
             helper.assertTrue(StreamSupport.stream(crawler.level().getAllEntities().spliterator(), false)
                     .filter(entity -> entity.entityTags().stream().anyMatch(tag -> tag.startsWith(Fallen.TAG)))
@@ -85,14 +90,32 @@ final class ArrivalGameTests {
         Crawls.apocalypse(server);
         LOGGER.info("[Arrivals] ten Crawlers in five Parties on Floor 1: {} ms", (System.nanoTime() - before) / 1_000_000);
         assertApart(helper, parties);
-        assertReady(helper, parties);
+        assertReady(helper, parties, ARRIVAL_CELLS);
         Crawls.skipTimer(server, 5);
         long second = System.nanoTime();
         parties.reversed().stream().flatMap(List::stream).forEach(Crawls::useStairwell);
         LOGGER.info("[Arrivals] ten Crawlers in five Parties on Floor 2: {} ms", (System.nanoTime() - second) / 1_000_000);
         assertApart(helper, parties);
-        assertReady(helper, parties);
+        assertReady(helper, parties, ARRIVAL_CELLS);
         helper.succeed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void tenCrawlersWhoAreAllAloneArriveInTenRooms(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        List<List<ServerPlayer>> loners = IntStream.range(0, 2 * PARTIES).mapToObj(number -> MockCrawlers.join(helper))
+                .map(crawler -> List.of(crawler, crawler)).toList();
+        loners.forEach(alone -> alone.getFirst().setPermanentlyInvulnerable(true));
+        long before = System.nanoTime();
+        Crawls.apocalypse(server);
+        LOGGER.info("[Arrivals] ten Crawlers alone on Floor 1: {} ms", (System.nanoTime() - before) / 1_000_000);
+        assertApart(helper, loners);
+        assertReady(helper, loners, ARRIVAL_CELLS);
+        long arrived = helper.getTick();
+        helper.startSequence()
+                .thenWaitUntil(() -> assertReady(helper, loners, TemplateFloorAdapter.RADIUS_CELLS))
+                .thenExecute(() -> LOGGER.info("[Arrivals] everything around ten Crawlers is built after {} ticks", helper.getTick() - arrived))
+                .thenSucceed();
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
@@ -108,7 +131,7 @@ final class ArrivalGameTests {
                     ServerPlayer late = MockCrawlers.join(helper);
                     Crawls.visitFloor(late, 1);
                     helper.assertTrue(late.position().distanceTo(secondPlace) < 1, "the latecomer has the second slot");
-                    assertReady(helper, List.of(List.of(late, late)));
+                    assertReady(helper, List.of(List.of(late, late)), ARRIVAL_CELLS);
                 })
                 .thenSucceed();
     }
@@ -118,7 +141,7 @@ final class ArrivalGameTests {
         MinecraftServer server = helper.getLevel().getServer();
         ServerPlayer first = MockCrawlers.join(helper);
         ServerPlayer second = MockCrawlers.join(helper);
-        command(second, "party create Night Shift");
+        command(second, "party create " + ownName(second));
         Crawls.apocalypse(server);
         List<Vec3> before = Stream.of(first, second).map(Entity::position).toList();
         helper.assertTrue(before.getFirst().distanceTo(before.getLast()) >= APART, "two sections");

@@ -13,7 +13,16 @@ public record ArrivalGuard(FloorLayout layout, List<SpawnPoint> arrivals) {
     }
 
     public boolean keepsFree(CellPos cell) {
-        return arrivals.stream().anyMatch(arrival -> cell.equals(arrival.cell()));
+        return arrivals.stream().map(SpawnPoint::cell).anyMatch(arrival -> cell.equals(arrival)
+                || !isVillage(arrival) && isJoined(layout.cell(arrival).orElseThrow(), cell));
+    }
+
+    private boolean isVillage(CellPos cell) {
+        return layout.cell(cell).orElseThrow().template().role() == FloorTemplate.Role.VILLAGE;
+    }
+
+    private static boolean isJoined(Cell cell, CellPos other) {
+        return cell.open().stream().anyMatch(side -> other.equals(cell.pos().next(side)));
     }
 
     public boolean isSeenFrom(int x, int z) {
