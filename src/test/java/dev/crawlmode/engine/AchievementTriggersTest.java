@@ -98,6 +98,7 @@ class AchievementTriggersTest {
                 Map.entry(Feat.SPELLS_KNOWN, (long) SpellRules.shipped().spells().size()),
                 Map.entry(Feat.SPELL_RANK, (long) SpellRules.shipped().maxRank()),
                 Map.entry(Feat.SIGNATURE_WEAPONS, (long) Arsenal.shipped().weapons().size()),
+                Map.entry(Feat.KILLS, (long) KILLS_OF_A_WHOLE_CRAWL),
                 Map.entry(Feat.EXPLOSION_KILLS, (long) KILLS_OF_A_WHOLE_CRAWL),
                 Map.entry(Feat.OWN_BLASTS, (long) KILLS_OF_A_WHOLE_CRAWL),
                 Map.entry(Feat.VIEWERS, AudienceRules.load(shipped("audience/audience.txt")).milestones().getLast().viewers()),

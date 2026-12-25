@@ -192,6 +192,37 @@ kgkgYggggGkGk
 ...kkkkkkk.."""
 
 
+WINNERS_CUP = """
+................
+...kkkkkkkkkk...
+.kkkggYgggGGkkk.
+kgkkgYggggGGkkGk
+kg.kgYgrggGGk.Gk
+kg.kgYrrrgGGk.Gk
+.kgkgYgrggGGkGk.
+..kkkgYggGGkkk..
+.....kgYGGk.....
+......kgGk......
+......kgGk......
+.....kgYGGk.....
+....kkkkkkkk....
+...krrrwwrrrk...
+...krrrrrrrrk...
+...kkkkkkkkkk..."""
+
+
+def curtain():
+    """one breadth of red velvet with a gold hem, for the closing credits"""
+    folds = [0.42, 0.55, 0.72, 0.9, 1.0, 0.94, 0.8, 0.62, 0.48, 0.4, 0.5, 0.68, 0.86, 0.78, 0.6, 0.46]
+    out = Image.new("RGBA", (16, 64), CLEAR)
+    for x, light in enumerate(folds):
+        for y in range(64):
+            shade = light * (0.82 + 0.18 * y / 63)
+            red, green, blue = (232, 178, 60) if y in (52, 53) or y >= 60 and (x + y) % 2 else (176, 24, 38)
+            out.putpixel((x, y), (int(red * shade), int(green * shade), int(blue * shade), 255))
+    return out
+
+
 def art(text, palette=INK):
     return sprite(text.strip("\n").split("\n"), palette)
 
@@ -299,6 +330,8 @@ def build():
     save(tile("#ffb347", "#d8321e", chevron), "entity/mark/finale_ring")
     save(tile("#fff6c8", "#7a4be0", hop), "entity/mark/finale_hop")
     save(fuse(), "entity/mark/finale_fuse")
+    save(art(WINNERS_CUP), "item/winners_cup")
+    save(curtain(), "gui/curtain")
     save(scorch(), "entity/puddle/finale_scorch")
     for name, text in (("finale_mask", FEATHERED_MASK), ("finale_towel", TOWEL), ("finale_cup", CUP)):
         image = art(text)

@@ -4,6 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.arms.Arsenal;
+import dev.crawlmode.engine.audience.KillStyle;
+import dev.crawlmode.engine.feat.Credits;
+import dev.crawlmode.engine.feat.FeatLog;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.stairwell.StairwellSign;
 import java.util.List;
@@ -14,6 +18,7 @@ import org.junit.jupiter.api.Test;
 class WinningTest {
     private static final UUID CARL = UUID.fromString("00000000-0000-0000-0000-000000000001");
     private static final UUID DONUT = UUID.fromString("00000000-0000-0000-0000-000000000002");
+    private static final UUID MONGO = UUID.fromString("00000000-0000-0000-0000-000000000003");
     private static final HostLineSource TOPIC_ECHO = topic -> Optional.of(new HostLine(topic, topic));
     private static final long MIN = 20 * 60;
     private static final long TIMER = 30 * MIN;
@@ -51,9 +56,69 @@ class WinningTest {
         everyoneToTheLastFloor(CARL);
         assertEquals(
                 List.of(new Effect.HostSays(CARL, new HostLine("win", "win")),
-                        new Effect.ShowWinScreen(CARL),
-                        new Effect.RestoreWorld(CARL)),
+                        new Effect.ShowWinScreen(CARL, Credits.of(1, 0, 1, Optional.empty())),
+                        new Effect.RestoreWorld(CARL),
+                        new Effect.EndTheSeason(List.of(CARL))),
                 engine.handle(new Event.StairwellUsed(CARL)));
+    }
+
+    private static Credits credits(List<Effect> effects) {
+        return effects.stream().filter(Effect.ShowWinScreen.class::isInstance).map(Effect.ShowWinScreen.class::cast).findFirst()
+                .orElseThrow().credits();
+    }
+
+    private static List<String> topics(List<Effect> effects) {
+        return effects.stream().filter(Effect.HostSays.class::isInstance).map(says -> ((Effect.HostSays) says).line().topic()).toList();
+    }
+
+    @Test
+    void aGroupIsCountedOutAndEverybodyHearsOfEachWinner() {
+        start(CARL, DONUT, MONGO);
+        everyoneToTheLastFloor(CARL, DONUT, MONGO);
+
+        List<Effect> first = engine.handle(new Event.StairwellUsed(CARL));
+        List<Effect> second = engine.handle(new Event.StairwellUsed(DONUT));
+        List<Effect> last = engine.handle(new Event.StairwellUsed(MONGO));
+
+        assertEquals(List.of("win", "win.next", "win.last"),
+                List.of(first, second, last).stream().flatMap(won -> topics(won).stream()).toList());
+        assertEquals(List.of(1, 2, 3), List.of(first, second, last).stream().map(won -> credits(won).place()).toList());
+        assertEquals(List.of(2, 1, 0), List.of(first, second, last).stream().map(won -> credits(won).stillInside()).toList());
+        assertTrue(second.contains(new Effect.TellOfAWin(DONUT, List.of(CARL, MONGO), new HostLine("win.others", "win.others"))));
+    }
+
+    @Test
+    void theSeasonEndsForAllWinnersOnceTheLastOneIsOut() {
+        start(CARL, DONUT);
+        everyoneToTheLastFloor(CARL, DONUT);
+
+        assertTrue(engine.handle(new Event.StairwellUsed(CARL)).stream().noneMatch(Effect.EndTheSeason.class::isInstance));
+        assertTrue(engine.handle(new Event.StairwellUsed(DONUT)).contains(new Effect.EndTheSeason(List.of(CARL, DONUT))));
+    }
+
+    @Test
+    void theCreditsNameWhatTheWinnerDid() {
+        start(CARL);
+        engine.withFeats(new FeatLog(Arsenal.shipped()));
+        everyoneToTheLastFloor(CARL);
+        for (KillStyle style : List.of(KillStyle.WEAPON, KillStyle.EXPLOSION)) {
+            engine.handle(new Event.KillSeen(CARL, style, 1));
+        }
+        engine.handle(new Event.KilledWith(CARL, "crawlmode:showstopper"));
+
+        Credits credits = credits(engine.handle(new Event.StairwellUsed(CARL)));
+        assertEquals(2, credits.kills());
+        assertEquals(1, credits.weapons());
+        assertEquals(0, credits.bosses());
+    }
+
+    @Test
+    void everyWinHasItsShippedLines() {
+        DataFileHostLineSource host = DataFileHostLineSource.shipped(size -> 0);
+        for (String topic : List.of("win", "win.next", "win.last")) {
+            assertTrue(host.lineFor(topic).isPresent(), topic);
+        }
+        assertTrue(host.lineFor("win.others").orElseThrow().text().contains(Effect.TellOfAWin.NAME));
     }
 
     @Test

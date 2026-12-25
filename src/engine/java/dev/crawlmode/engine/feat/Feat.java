@@ -5,6 +5,7 @@ public enum Feat {
     SPELLS_KNOWN("spells.known"),
     SPELL_RANK("spells.rank"),
     SIGNATURE_WEAPONS("kill.signature"),
+    KILLS("kills"),
     EXPLOSION_KILLS("kill.explosion"),
     OWN_BLASTS("hurt.own-blast"),
     VIEWERS("viewers"),

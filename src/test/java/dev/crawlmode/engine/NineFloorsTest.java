@@ -74,10 +74,10 @@ class NineFloorsTest {
             List<Effect> effects = descend(engine, ANA);
             assertTrue(effects.contains(new Effect.PullToFloor(ANA, floor)), effects.toString());
             assertTrue(saysTo(effects, ANA, "arrival." + floor), effects.toString());
-            assertFalse(effects.contains(new Effect.ShowWinScreen(ANA)));
+            assertTrue(effects.stream().noneMatch(Effect.ShowWinScreen.class::isInstance));
         }
         List<Effect> won = descend(engine, ANA);
-        assertTrue(won.contains(new Effect.ShowWinScreen(ANA)));
+        assertTrue(won.stream().anyMatch(Effect.ShowWinScreen.class::isInstance));
         assertTrue(won.stream().noneMatch(Effect.PullToFloor.class::isInstance));
     }
 

@@ -400,3 +400,11 @@ _Avoid_: Revive, second phase
 **Quote**:
 A **Signature Attack** of a **Boss** of an earlier **Floor**, performed by a later Boss in one of its later phases.
 _Avoid_: Copy, reused attack
+
+**Closing Credits**:
+The screen a winner sees after the last **Stairwell**: which place they took, how many are still inside, and what they did in this **Crawl**.
+_Avoid_: Win screen, scoreboard, statistics
+
+**Winner's Cup**:
+The cup every winner takes home, engraved with their name, their place and what they beat.
+_Avoid_: Trophy (that is what a Boss leaves), award

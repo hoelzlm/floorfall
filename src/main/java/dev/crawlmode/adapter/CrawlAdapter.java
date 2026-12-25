@@ -107,6 +107,7 @@ public final class CrawlAdapter {
         SettingsFile.register(container);
         DifficultyAdapter.register(() -> Optional.ofNullable(engine).map(CrawlEngine::difficulty));
         HandbookAdapter.register(modBus, CrawlAdapter::pass);
+        WinAdapter.register(modBus);
         CreatureTypes.register(modBus);
         Trains.register(modBus);
         ColdBlocks.register(modBus);
@@ -546,6 +547,8 @@ public final class CrawlAdapter {
                 case Effect.StairwellSealed sealed -> StairwellAdapter.sealed(server, sealed);
                 case Effect.Collapse collapse -> StairwellAdapter.collapse(server, collapse);
                 case Effect.ShowWinScreen win -> WinAdapter.showWinScreen(server, win);
+                case Effect.TellOfAWin told -> WinAdapter.tell(server, told);
+                case Effect.EndTheSeason end -> WinAdapter.endTheSeason(server, end);
                 case Effect.GiveLootBox box -> LootBoxAdapter.give(server, box);
                 case Effect.ConsumeLootBox consume -> LootBoxAdapter.consume(server, consume);
                 case Effect.LootBoxOpening opening -> LootBoxAdapter.open(server, opening);
