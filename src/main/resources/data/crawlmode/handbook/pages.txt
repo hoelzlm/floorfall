@@ -28,12 +28,13 @@ page | Your Keys
 {key key.crawlmode.floor_map}: hold for the big map
 {key key.crawlmode.floor_map_zoom}: zoom the map
 {key key.crawlmode.character_sheet}: Character Sheet
+{key key.crawlmode.party}: Party, {key key.crawlmode.party_accept}: join
 {key key.crawlmode.cast_spell}: cast your Spell
 {key key.crawlmode.next_spell}: next Spell; hold: all
 {key key.crawlmode.previous_spell}: previous Spell
 {key key.crawlmode.calling}: your Calling
 {key key.use}: use, open, throw, talk
-Change them in Options, Controls. This page will notice.
+Change them in Options.
 
 page | The Floor Map
 It fills in where you walk. The arrow is you. Red dots are monsters, white dots NPCs, blue dots other Crawlers. A crowned skull is a Boss.
@@ -61,7 +62,7 @@ Your chests keep things from Floor to Floor. The pot serves food, then needs a m
 {name entity.crawlmode.wick} gives advice, {name entity.crawlmode.madam_pica} takes coins. The door puts you back where you came in.
 
 page | Leaving the Show
-You may leave and come back. So may the server. While nobody plays, the Floor Timer waits.
+You may leave and come back where you were. While nobody plays, the Floor Timer waits.
 After a restart you stand where you entered the Floor. The dead stay dead. What you built or dropped is gone. Use your chests.
 
 page | Loot Boxes
@@ -113,6 +114,42 @@ New Floor, new stock. They buy nothing from you. They have seen where you keep i
 page | A Small Friend
 Gold boxes and better may hold a {name item.crawlmode.pet_egg}. Use it, and a Boxling hatches.
 It follows, bites and grows with your Level. It never dies. Beaten, it shuts its lid and sulks for a minute.
+
+page | Parties | together
+Up to ten. Screen: {key key.crawlmode.party}
+/party create: found it
+/party invite name: ask
+Asked? Press {key key.crawlmode.party_accept}.
+/party leave: walk out
+/party list: your members
+/p words: Party talk
+
+page | Party Rules | together
+After the Apocalypse no Crawler can hurt another. My lawyers insist.
+Before it, everybody can type /party ready to start early.
+Down here, invite in person.
+
+page | House Calls | together
+Mate at home behind a Door? The Door asks whose room you want.
+Visiting: eat, trade, open your boxes. Their chests stay shut.
+When they walk out, so do you.
+
+page | Rivals | together
+The more arrive, the fuller the rooms.
+A Boss struck by many takes less from each.
+Fewer mates near, more experience per kill.
+/crawl ranks: who leads.
+It is also on the Party screen.
+
+page | Shared Spoils | together
+Mates within 48 blocks:
+full experience each,
+own Boss Loot Box,
+coins grow and are split.
+The Trophy: last blow.
+Feats stay your own.
+One Floor Map for all.
+Mates are green on it.
 
 # floor-pages: here stand the pages of each Floor, from its handbook.txt.
 floor-pages

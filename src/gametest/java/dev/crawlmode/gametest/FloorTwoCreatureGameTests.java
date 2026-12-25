@@ -188,6 +188,21 @@ final class FloorTwoCreatureGameTests {
     }
 
     @CrawlGameTest(maxTicks = PATIENCE)
+    static void aGroundedWaspStaysDownWhenItWantsToFlyOn(GameTestHelper helper) {
+        CrawlCreature wasp = spawn(helper, WASPS, Rank.GRUNT, 4, 4);
+        helper.runAfterDelay(60, () -> {
+            Arrow arrow = new Arrow(helper.getLevel(), wasp.getX(), wasp.getY(), wasp.getZ(), new ItemStack(Items.ARROW), null);
+            wasp.hurtServer(helper.getLevel(), helper.getLevel().damageSources().arrow(arrow, null), 1);
+        });
+        helper.startSequence().thenIdle(100)
+                .thenExecuteFor(40, () -> {
+                    helper.assertTrue(wasp.onGround(), "it left the ground");
+                    wasp.getNavigation().moveTo(wasp.getX(), wasp.getY() + 3, wasp.getZ(), 1);
+                })
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(maxTicks = PATIENCE)
     static void aWaspsDiveRustsArmour(GameTestHelper helper) {
         ServerPlayer crawler = crawler(helper);
         crawler.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));

@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.faction;
 
+import dev.crawlmode.engine.floorgen.ArrivalGuard;
 import dev.crawlmode.engine.floorgen.Cell;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorLayout;
@@ -11,9 +12,12 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 public final class SpawnPlanner {
     public static final int MOBS_PER_ROOM = 3;
+    private static final int MOST_MOVED_INTO_A_ROOM = 3;
+    private static final int MOST_IN_A_ROOM = 8;
 
     private SpawnPlanner() {}
 
@@ -21,9 +25,47 @@ public final class SpawnPlanner {
         return lairs.contains(cell.pos()) ? List.of() : forCell(cell, areas, bodies, seed);
     }
 
+    public static List<PlannedSpawn> forCell(Cell cell, FactionAreas areas, Set<CellPos> lairs, ArrivalGuard guard,
+            Function<String, Body> bodies, long seed) {
+        return forCell(cell, areas, lairs, guard, MOBS_PER_ROOM, bodies, seed);
+    }
+
+    public static List<PlannedSpawn> forCell(Cell cell, FactionAreas areas, Set<CellPos> lairs, ArrivalGuard guard, int perRoom,
+            Function<String, Body> bodies, long seed) {
+        return lairs.contains(cell.pos()) || guard.keepsFree(cell.pos()) ? List.of()
+                : forCell(cell, areas, bodies, seed, perRoom + movedInto(cell, lairs, guard, perRoom),
+                        spot -> !guard.isSeenFrom(spot.x(), spot.z()));
+    }
+
+    public static double abundance(Set<CellPos> lairs, ArrivalGuard guard, int perRoom) {
+        List<Cell> homes = guard.layout().cells().stream()
+                .filter(cell -> housesMonsters(cell) && !lairs.contains(cell.pos())).toList();
+        int stocked = homes.stream().filter(cell -> !guard.keepsFree(cell.pos()))
+                .mapToInt(cell -> perRoom + movedInto(cell, lairs, guard, perRoom)).sum();
+        return homes.isEmpty() ? 1 : (double) stocked / (MOBS_PER_ROOM * homes.size());
+    }
+
+    private static int movedInto(Cell cell, Set<CellPos> lairs, ArrivalGuard guard, int perRoom) {
+        List<Cell> homes = guard.layout().cells().stream()
+                .filter(other -> other.area() == cell.area() && housesMonsters(other) && !lairs.contains(other.pos())).toList();
+        List<Cell> left = homes.stream().filter(home -> !guard.keepsFree(home.pos())).toList();
+        int number = left.indexOf(cell);
+        int moved = perRoom * (homes.size() - left.size());
+        int most = Math.min(MOST_MOVED_INTO_A_ROOM, MOST_IN_A_ROOM - perRoom);
+        return number < 0 ? 0 : Math.min(most, moved / left.size() + (number < moved % left.size() ? 1 : 0));
+    }
+
+    private static boolean housesMonsters(Cell cell) {
+        return cell.area() >= 1 && cell.template().stairwellMarker().isEmpty() && cell.template().role() != FloorTemplate.Role.VILLAGE;
+    }
+
     public static List<PlannedSpawn> forCell(Cell cell, FactionAreas areas, Function<String, Body> bodies, long seed) {
-        if (cell.area() < 1 || cell.template().stairwellMarker().isPresent()
-                || cell.template().role() == FloorTemplate.Role.VILLAGE) {
+        return forCell(cell, areas, bodies, seed, MOBS_PER_ROOM, spot -> true);
+    }
+
+    private static List<PlannedSpawn> forCell(Cell cell, FactionAreas areas, Function<String, Body> bodies, long seed, int monsters,
+            Predicate<StandingRoom.Spot> allowed) {
+        if (!housesMonsters(cell)) {
             return List.of();
         }
         var faction = areas.factionOf(cell.area());
@@ -36,7 +78,7 @@ public final class SpawnPlanner {
             total += faction.get().mob(r).weight();
         }
         List<PlannedSpawn> out = new ArrayList<>();
-        for (int i = 0; i < MOBS_PER_ROOM; i++) {
+        for (int i = 0; i < monsters; i++) {
             int at = rnd.nextInt(total);
             MobDef pick = null;
             for (Rank r : Rank.values()) {
@@ -47,7 +89,7 @@ public final class SpawnPlanner {
                 }
                 at -= m.weight();
             }
-            List<StandingRoom.Spot> spots = StandingRoom.in(cell, bodies.apply(pick.entity()));
+            List<StandingRoom.Spot> spots = StandingRoom.in(cell, bodies.apply(pick.entity())).stream().filter(allowed).toList();
             if (!spots.isEmpty()) {
                 StandingRoom.Spot spot = spots.get(rnd.nextInt(spots.size()));
                 out.add(new PlannedSpawn(pick, spot.x(), FloorLayout.FLOOR_Y + 1, spot.z()));

@@ -154,8 +154,33 @@ public final class FloorMap implements Saved<FloorMap.Snapshot> {
         return spans;
     }
 
+    public List<MapSpan> learn(List<MapSpan> found) {
+        List<MapSpan> spans = new ArrayList<>();
+        for (MapSpan span : found) {
+            spans.addAll(revealRect(new MapRect(span.fromX(), span.z(), span.toX(), span.z())));
+        }
+        return spans;
+    }
+
+    public List<MapSpan> learnFrom(FloorMap other) {
+        List<MapCell> learnt = new ArrayList<>();
+        for (MapCell cell : other.revealed) {
+            if (revealed.add(cell)) {
+                learnt.add(cell);
+            }
+        }
+        return spansOf(learnt);
+    }
+
+    public List<Area> unpainted(List<Area> areas) {
+        return areas.stream().filter(area -> !painted.contains(area)).distinct().toList();
+    }
+
     public List<MapSpan> spans() {
-        List<MapCell> cells = new ArrayList<>(revealed);
+        return spansOf(new ArrayList<>(revealed));
+    }
+
+    private static List<MapSpan> spansOf(List<MapCell> cells) {
         cells.sort(Comparator.comparingInt(MapCell::z).thenComparingInt(MapCell::x));
         List<MapSpan> spans = new ArrayList<>();
         int i = 0;

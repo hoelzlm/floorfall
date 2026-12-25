@@ -24,6 +24,42 @@ _Avoid_: Kill list
 A player participating in the **Crawl**, keeping whatever they owned at the **Apocalypse**.
 _Avoid_: Player (when meaning a participant in the **Crawl**), contestant
 
+**No harm**:
+The rule that from the **Apocalypse** on no **Crawler** can hurt, shove or afflict another, whether in the same **Party** or not; healing and helpful effects still reach each other.
+_Avoid_: Friendly fire off, PvP off
+
+**Party**:
+Up to ten **Crawlers** who play together, under a name. Whoever founds it leads it, and the lead passes to the longest member. A **Crawler** is in at most one and may stay alone. It is formed with invitations, after the **Apocalypse** only in person, and its members stay listed when offline or fallen. Its members are **mates**.
+_Avoid_: Team, group, guild
+
+**Sharing**:
+What **mates** get from one another: the living ones on the same **Floor**, outside a **Safe Room**, within 48 blocks of a kill each get its full experience, at a **Boss** an own **Loot Box**, the revealed area and its **Achievements**, and coins multiplied by their number (at most three times) and split. Their **Floor Map** discoveries are one and they are marked on it at any distance. The **Trophy**, kill feats and everything a **Crawler** chose stay personal.
+_Avoid_: Loot split, XP share
+
+**Section**:
+One of the parts of a **Floor**, three rooms by three, joined to the others by corridors. The start and at least two more are open from the beginning; at least one lies behind the gate of a **Boss**.
+_Avoid_: Area (in player text), zone, sector
+
+**Crawl Size**:
+The number of **Crawlers** present at the **Apocalypse**, saved with the **Crawl**; latecomers do not change it, whether they stay or fall. Rooms hold more monsters the larger it is, at most six, and a kill is worth as much experience as its share of a **Floor** that **Crawlers** of that number have to divide. At one, everything is as alone.
+_Avoid_: Player count, difficulty
+
+**Rivals**:
+The **Crawlers** who are not one's **mates**. The **Host** tells of the **Floors** they reach, the **Bosses** they take and those they lose.
+_Avoid_: Enemies, opponents
+
+**Ranking**:
+The places of all **Parties** and **Crawlers** by points for deepest **Floor**, Level, **Bosses** and most Viewers. A **Party** counts its deepest member, their mean Level and its best number of **Bosses** and Viewers. The fallen stay in it.
+_Avoid_: Leaderboard, scoreboard, highscore
+
+**Arrival Slot**:
+One of ten places on every **Floor** where **Crawlers** arrive, numbered alike everywhere. A **Party** has one for the whole **Crawl**, and so has a **Crawler** who is alone. The first three lie in three different **Sections**; as soon as one is taken no monster is placed in it, in sight of it or, outside a village, next to it.
+_Avoid_: Spawn, spawn point (in player text)
+
+**Guest**:
+A **Crawler** in a single-player world opened to the network who does not own that world, and so cannot choose what happens to the **Crawl**.
+_Avoid_: Visitor, client
+
 **Elimination**:
 A **Crawler**'s death ending their part in the **Crawl**, after which they spectate. Who is offline when their **Floor** collapses is eliminated on coming back, however deaths are set to count.
 _Avoid_: Permadeath, game over
@@ -61,7 +97,7 @@ The rarest non-boss rank of a **Faction**, a magic-using fighter that supports o
 _Avoid_: Captain, mage
 
 **Boss**:
-The top rank of a **Faction**, optional and not guarding a **Stairwell**. Defeating it opens a larger area of the **Floor** and may reveal a **Stairwell**.
+The top rank of a **Faction**, optional and not guarding a **Stairwell**. Defeating it opens a larger area of the **Floor** and may reveal a **Stairwell**, which only those who struck it at the end and the **Party** of whoever finished it are told; the opened way is there for all.
 _Avoid_: Guardian, miniboss
 
 **Trophy**:
@@ -247,11 +283,15 @@ What a **Floor** says about the look of its **Stairwells** and **Safe Room Doors
 _Avoid_: Theme, skin
 
 **Safe Room**:
-A **Crawler**'s own private refuge, the same one across every **Floor** of the **Crawl**, furnished as a cosy old farmhouse with no view of the outside, holding their stored items, a food supply (a refilling pot plus a starter pantry stocked once on first entry) and the only place **Loot Boxes** can be opened. Nothing can hurt a **Crawler** inside, but the **Floor Timer** keeps running and a collapse of the **Floor** they entered from still kills them. A light regeneration soothes them while inside.
+A **Crawler**'s own refuge, private but for the **Visits** of **mates**, the same one across every **Floor** of the **Crawl**, furnished as a cosy old farmhouse with no view of the outside, holding their stored items, a food supply (a refilling pot plus a starter pantry stocked once on first entry) and the only place **Loot Boxes** can be opened. Nothing can hurt a **Crawler** inside, but the **Floor Timer** keeps running and a collapse of the **Floor** they entered from still kills them. A light regeneration soothes them while inside.
 _Avoid_: Lobby, hub, bunker
 
+**Visit**:
+A stay in a **mate**'s **Safe Room**, chosen at the **Safe Room Door** they went in by while they are inside. The owner of the room is the host, the **Crawler** visiting is the visitor. The visitor uses the food pot and the traders and opens their own **Loot Boxes**, but the storage stays the host's and only the host can build or break there. It ends when the visitor walks out, when the host is no longer in the room or when the two are no longer one **Party**, and the visitor stands at the **Door** they came through.
+_Avoid_: Guest (that is a **Guest** of a single-player world)
+
 **Safe Room Door**:
-A visible entrance to the **Safe Room** found on a **Floor**, at least four per **Floor**, looking like the front of a small farmhouse built against the wall: a lit window on each side, a red and white awning, a lantern and the sign of the house. It is the same promise on every **Floor**, with some of its material from there. The way back out of the **Safe Room** looks the same. Every door leads to the same **Safe Room** of the **Crawler** using it, and leaving returns them to the door they came through.
+A visible entrance to the **Safe Room** found on a **Floor**, at least four per **Floor**, looking like the front of a small farmhouse built against the wall: a lit window on each side, a red and white awning, a lantern and the sign of the house. It is the same promise on every **Floor**, with some of its material from there. The way back out of the **Safe Room** looks the same. Every door leads to the same **Safe Room** of the **Crawler** using it (or, on a **Visit**, a **mate**'s), and leaving returns them to the door they came through.
 _Avoid_: Portal, entrance
 
 **Basin**:
@@ -390,7 +430,7 @@ How a stunt performer of The Backlot takes what would have killed it: it lies do
 _Avoid_: Revive, second life, respawn
 
 **Falling Front**:
-A house front that falls flat and spares whoever stands where a window is. Breakneck Bruno drops them, and so does the weapon Curb Appeal.
+A house front that falls flat and spares whoever stands where a window is. Breakneck Bruno drops them, only from a side of his **Lair** where one can be seen standing, and so does the weapon Curb Appeal.
 _Avoid_: Falling wall, facade attack
 
 **Stand-in**:

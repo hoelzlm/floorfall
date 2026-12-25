@@ -10,6 +10,8 @@ import dev.crawlmode.magic.Hexes;
 import java.io.Reader;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -167,6 +169,10 @@ public final class CreatureCombat {
 
     public static void showBar(ServerLevel level, Entity entity) {
         entity.getExistingData(BOSS).ifPresent(boss -> boss.showBar(level));
+    }
+
+    public static Set<UUID> strikersOf(Mob boss) {
+        return boss.getExistingData(BOSS).map(BossDriver::strikers).orElse(Set.of());
     }
 
     public static Optional<String> factionLedBy(Mob mob) {

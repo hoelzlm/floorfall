@@ -15,6 +15,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
@@ -110,6 +111,12 @@ final class BossGameTests {
 
         private void stand(Vec3 at) {
             crawler.teleportTo(at.x, origin.y + 1, at.z);
+        }
+
+        private void leap() {
+            crawler.teleportTo(crawler.getX(), origin.y + 2, crawler.getZ());
+            crawler.setDeltaMovement(Vec3.ZERO);
+            crawler.setOnGround(false);
         }
 
         private void standNearBoss(double away) {
@@ -220,6 +227,50 @@ final class BossGameTests {
         fight.signature(AbilityKind.TOPPLE, wound -> fight.until(wound.thenExecute(() ->
                 helper.assertValueEqual(fight.marks(GroundMark.Form.LANE).size(), 1, "lanes")),
                 "the column missed", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void noHouseFrontRisesOnASideWhereTheSetHidesIt(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "backlot_stunts");
+        for (int x = 0; x <= 14; x++) {
+            for (int up = 1; up <= 7; up++) {
+                fight.arena.set(x, up, 2, Blocks.STONE_BRICKS);
+            }
+        }
+        AtomicBoolean seeking = new AtomicBoolean(true);
+        helper.onEachTick(() -> {
+            if (seeking.get()) {
+                fight.stand(fight.origin.add(7, 1, 4.5));
+            }
+        });
+        fight.signature(AbilityKind.BACKLOT_FACADE, wound -> wound.thenExecute(() -> {
+            seeking.set(false);
+            List<? extends GroundMark> fronts = fight.marks(GroundMark.Form.FACADE);
+            helper.assertValueEqual(fronts.size(), 1, "fronts");
+            helper.assertTrue(fronts.getFirst().getZ() - fight.origin.z > 2, "the front rises behind the set");
+        }).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aBossThatLeapsOntoAPropDoesNotStayUpThere(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "backlot_props");
+        AtomicBoolean seeking = new AtomicBoolean(true);
+        helper.onEachTick(() -> {
+            if (seeking.get() && !fight.winds(AbilityKind.LEAP)) {
+                fight.standNearBoss(6);
+            }
+        });
+        fight.until(fight.until(fight.fighting(), "it never leaps", () -> fight.winds(AbilityKind.LEAP)).thenExecute(() -> {
+            seeking.set(false);
+            fight.boss.teleportTo(fight.origin.x + 10, fight.origin.y + 1, fight.origin.z + 7.5);
+            fight.stand(fight.origin.add(4, 1, 7.5));
+            fight.arena.set(4, 1, 7, Blocks.STONE);
+            fight.arena.set(4, 2, 7, Blocks.STONE);
+        }), "it never lands on the prop", () -> fight.boss.onGround() && fight.boss.getY() > fight.origin.y + 2.5)
+                .thenWaitUntil(() -> helper.assertTrue(fight.winds(AbilityKind.BACKLOT_STAND_IN), "no Body Double"))
+                .thenExecute(() -> helper.assertTrue(fight.boss.getY() < fight.origin.y + 1.5,
+                        "it winds up Body Double " + (fight.boss.getY() - fight.origin.y - 1) + " above the floor"))
+                .thenSucceed();
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
@@ -1003,8 +1054,9 @@ final class BossGameTests {
         Fight fight = new Fight(helper, "finale_champions");
         harmlessButForItsSignature(fight);
         helper.onEachTick(() -> {
-            fight.crawler.setOnGround(fight.marks(GroundMark.Form.HOP).isEmpty());
-            if (!fight.marks(GroundMark.Form.CIRCLE).isEmpty()) {
+            if (!fight.marks(GroundMark.Form.HOP).isEmpty()) {
+                fight.leap();
+            } else if (!fight.marks(GroundMark.Form.CIRCLE).isEmpty()) {
                 fight.standNearBoss(6.5);
             } else if (!fight.marks(GroundMark.Form.RING).isEmpty()) {
                 fight.standNearBoss(3);

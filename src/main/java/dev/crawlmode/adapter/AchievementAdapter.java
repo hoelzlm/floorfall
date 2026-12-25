@@ -35,7 +35,7 @@ final class AchievementAdapter {
             if (tag.startsWith(Rank.MOB_TAG)) {
                 for (Rank rank : Rank.values()) {
                     if (rank.key().equals(tag.substring(Rank.MOB_TAG.length()))) {
-                        return Optional.of(new Event.MobKilled(player.getUUID(), rank));
+                        return Optional.of(new Event.MobKilled(player.getUUID(), rank, KillCredit.near(victim)));
                     }
                 }
             }

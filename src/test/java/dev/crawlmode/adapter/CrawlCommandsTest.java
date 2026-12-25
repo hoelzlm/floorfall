@@ -24,6 +24,11 @@ class CrawlCommandsTest {
             }
 
             @Override
+            public void end(Source source) {
+                calls.add("end");
+            }
+
+            @Override
             public void spawn(Source source, String faction, String rank) {
                 calls.add("spawn " + faction + " " + rank);
             }
@@ -41,6 +46,11 @@ class CrawlCommandsTest {
             @Override
             public void skip(Source source, OptionalInt minutes) {
                 calls.add("skip " + minutes);
+            }
+
+            @Override
+            public void ranks(Source source) {
+                calls.add("ranks");
             }
 
             @Override
@@ -67,6 +77,14 @@ class CrawlCommandsTest {
         dispatcher.execute("crawl spawn marble_goblins grunt", new Source(true));
 
         assertEquals(List.of("spawn marble_goblins grunt"), calls);
+    }
+
+    @Test
+    void endIsForOperatorsOnly() throws CommandSyntaxException {
+        assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("crawl end", new Source(false)));
+        dispatcher.execute("crawl end", new Source(true));
+
+        assertEquals(List.of("end"), calls);
     }
 
     @Test
@@ -105,6 +123,13 @@ class CrawlCommandsTest {
     void stairwellIsRefusedForANonOperator() {
         assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("stairwell", new Source(false)));
         assertEquals(List.of(), calls);
+    }
+
+    @Test
+    void everybodyMayAskForTheRanking() throws CommandSyntaxException {
+        dispatcher.execute("crawl ranks", new Source(false));
+
+        assertEquals(List.of("ranks"), calls);
     }
 
     @Test

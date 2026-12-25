@@ -35,6 +35,7 @@ import dev.crawlmode.engine.npc.Belongings;
 import dev.crawlmode.engine.npc.NpcService;
 import dev.crawlmode.engine.npc.Npcs;
 import dev.crawlmode.engine.npc.Tips;
+import dev.crawlmode.engine.party.PartyOrder;
 import dev.crawlmode.engine.pet.PetRules;
 import dev.crawlmode.engine.progression.ProgressionRules;
 import dev.crawlmode.engine.trade.ShopRules;
@@ -101,17 +102,29 @@ final class RichCrawl {
         engine.handle(new Event.CrawlerJoined(EVE));
         clock.advance(CrawlConfig.DEFAULT.apocalypseDelayTicks() - CrawlConfig.DEFAULT.warningLeadTicks());
         engine.tick();
+        engine.handle(new Event.CrawlerNamed(DAN, "Dan"));
+        engine.handle(new Event.CrawlerNamed(EVE, "Eve"));
+        engine.handle(new Event.PartyOrdered(DAN, new PartyOrder.Found("Latchkeys")));
+        engine.handle(new Event.PartyOrdered(DAN, new PartyOrder.Invite("Eve", Set.of())));
+        engine.handle(new Event.PartyOrdered(EVE, new PartyOrder.Accept("")));
+        engine.handle(new Event.PartyOrdered(EVE, new PartyOrder.Leave()));
         engine.handle(new Event.ApocalypseCommanded());
         engine.handle(new Event.FloorChosen(EVE, 9));
         engine.handle(new Event.FloorChosen(DAN, 9));
+        List<UUID> latecomers = List.of(ANA, BEN, CLEO, FAY);
+        latecomers.forEach(crawler -> engine.handle(new Event.CrawlerJoined(crawler)));
         engine.handle(new Event.FloorSkipped(OptionalInt.empty()));
         engine.tick();
         engine.handle(new Event.StairwellUsed(EVE));
-        for (UUID crawler : List.of(ANA, BEN, CLEO, FAY)) {
-            engine.handle(new Event.CrawlerJoined(crawler));
+        for (UUID crawler : latecomers) {
             engine.handle(new Event.FloorChosen(crawler, DOOR.floor()));
             engine.handle(new Event.CrawlerArrived(crawler));
         }
+        engine.handle(new Event.CrawlerNamed(ANA, "Ana"));
+        engine.handle(new Event.PartyOrdered(DAN, new PartyOrder.Invite("Ana", Set.of(ANA))));
+        engine.handle(new Event.CrawlerNamed(CLEO, "Cleo"));
+        engine.handle(new Event.PartyOrdered(DAN, new PartyOrder.Invite("Cleo", Set.of(CLEO))));
+        engine.handle(new Event.PartyOrdered(CLEO, new PartyOrder.Decline("")));
         engine.handle(new Event.CrawlerDied(DAN));
         engine.handle(new Event.CallingGranted(ANA, "scene_stealer"));
         engine.handle(new Event.CallingGranted(CLEO, "unlicensed_boxer"));
@@ -123,6 +136,11 @@ final class RichCrawl {
         engine.punch(CLEO);
         engine.handle(new Event.SafeRoomDoorUsed(CLEO, DOOR));
         engine.handle(new Event.BuffetUsed(CLEO));
+        engine.handle(new Event.CrawlerNamed(BEN, "Ben"));
+        engine.handle(new Event.PartyOrdered(BEN, new PartyOrder.Found("Doormats")));
+        engine.handle(new Event.PartyOrdered(BEN, new PartyOrder.Invite("Cleo", Set.of(CLEO))));
+        engine.handle(new Event.PartyOrdered(CLEO, new PartyOrder.Accept("Doormats")));
+        engine.handle(new Event.SafeRoomChosen(BEN, DOOR, CLEO));
         engine.handle(new Event.NpcTalkedTo(CLEO, GUIDE, Belongings.NONE));
         engine.handle(new Event.NpcTalkedTo(CLEO, TRADER, Belongings.NONE));
         engine.handle(new Event.OfferChosen(CLEO, 0, RICH, Set.of(TRADER)));

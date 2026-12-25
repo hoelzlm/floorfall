@@ -6,6 +6,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
@@ -25,6 +26,29 @@ final class HandbookGameTests {
         helper.assertValueEqual(crawler.getInventory().countItem(item("handbook")), 0, "Handbooks before the Crawl");
         Crawls.apocalypse(helper.getLevel().getServer());
         helper.succeedWhen(() -> helper.assertValueEqual(crawler.getInventory().countItem(item("handbook")), 1, "Handbooks"));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void theNextCrawlAddsNoSecondHandbook(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerPlayer crawler = MockCrawlers.join(helper);
+        ServerPlayer lostIt = MockCrawlers.join(helper);
+        Crawls.apocalypse(server);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertValueEqual(handbooks(crawler) + handbooks(lostIt), 2, "Handbooks in the first Crawl"))
+                .thenExecute(() -> {
+                    Crawls.callOff(server);
+                    lostIt.getInventory().clearContent();
+                    Crawls.apocalypse(server);
+                })
+                .thenWaitUntil(() -> helper.assertValueEqual(handbooks(lostIt), 1, "Handbooks of who had none"))
+                .thenIdle(20)
+                .thenExecute(() -> helper.assertValueEqual(handbooks(crawler), 1, "Handbooks of who had one"))
+                .thenSucceed();
+    }
+
+    private static int handbooks(ServerPlayer crawler) {
+        return crawler.getInventory().countItem(item("handbook"));
     }
 
     @CrawlGameTest

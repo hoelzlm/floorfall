@@ -81,7 +81,11 @@ public final class Progression implements Saved<Progression.Snapshot> {
     }
 
     public void mobKilled(UUID crawler, Rank rank, int floor) {
-        gain(crawler, rules.killAward(rank, floor));
+        mobKilled(crawler, rank, floor, 1);
+    }
+
+    public void mobKilled(UUID crawler, Rank rank, int floor, double worth) {
+        gain(crawler, (int) Math.round(rules.killAward(rank, floor) * worth));
     }
 
     public void bossKilled(UUID crawler, LootTier tier, int floor) {

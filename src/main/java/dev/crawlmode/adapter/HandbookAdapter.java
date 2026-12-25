@@ -66,7 +66,7 @@ final class HandbookAdapter {
 
     static void give(MinecraftServer server, Effect.GiveHandbook give) {
         ServerPlayer player = server.getPlayerList().getPlayer(give.crawler());
-        if (player != null) {
+        if (player != null && !player.getInventory().contains(held -> held.is(BOOK))) {
             Inventories.giveOrDrop(player, BOOK.toStack());
         }
     }

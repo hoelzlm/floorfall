@@ -21,6 +21,7 @@ final class FloorMapRenderer {
     private enum Mark {
         SELF("self", 11),
         CRAWLER("crawler", 7),
+        MATE("mate", 7),
         NPC("npc", 7),
         MONSTER("monster", 7),
         BOSS("boss", 11),
@@ -40,6 +41,7 @@ final class FloorMapRenderer {
             return switch (kind) {
                 case MONSTER -> MONSTER;
                 case CRAWLER -> CRAWLER;
+                case MATE -> MATE;
                 case NPC -> NPC;
                 case BOSS -> BOSS;
             };
@@ -198,8 +200,14 @@ final class FloorMapRenderer {
                     middleY + scaled(door.z() + 0.5 - centreZ, zoom));
         }
         for (MapDot dot : view.dots()) {
-            drawMark(graphics, Mark.of(dot.kind()), middleX + scaled(dot.x() + 0.5 - centreX, zoom),
-                    middleY + scaled(dot.z() + 0.5 - centreZ, zoom));
+            Mark mark = Mark.of(dot.kind());
+            int x = middleX + scaled(dot.x() + 0.5 - centreX, zoom);
+            int y = middleY + scaled(dot.z() + 0.5 - centreZ, zoom);
+            if (dot.kind() == DotKind.MATE) {
+                x = Math.clamp(x, left + mark.size / 2 + 1, left + width - mark.size / 2 - 1);
+                y = Math.clamp(y, top + mark.size / 2 + 1, top + height - mark.size / 2 - 1);
+            }
+            drawMark(graphics, mark, x, y);
         }
         graphics.pose().pushMatrix();
         graphics.pose().translate(middleX, middleY);

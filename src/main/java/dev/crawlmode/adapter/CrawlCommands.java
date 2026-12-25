@@ -12,6 +12,8 @@ final class CrawlCommands {
     interface Hooks<S> {
         void apocalypse(S source);
 
+        void end(S source);
+
         void spawn(S source, String faction, String rank);
 
         void calling(S source, String calling);
@@ -19,6 +21,8 @@ final class CrawlCommands {
         void floor(S source, int floor);
 
         void skip(S source, OptionalInt minutes);
+
+        void ranks(S source);
 
         void stairwell(S source);
 
@@ -31,24 +35,31 @@ final class CrawlCommands {
 
     static <S> void register(CommandDispatcher<S> dispatcher, Predicate<S> operator, Hooks<S> hooks) {
         dispatcher.register(LiteralArgumentBuilder.<S>literal("crawl")
-                .requires(operator)
-                .then(LiteralArgumentBuilder.<S>literal("apocalypse").executes(ctx -> {
+                .then(LiteralArgumentBuilder.<S>literal("ranks").executes(ctx -> {
+                    hooks.ranks(ctx.getSource());
+                    return 1;
+                }))
+                .then(LiteralArgumentBuilder.<S>literal("apocalypse").requires(operator).executes(ctx -> {
                     hooks.apocalypse(ctx.getSource());
                     return 1;
                 }))
-                .then(LiteralArgumentBuilder.<S>literal("calling")
+                .then(LiteralArgumentBuilder.<S>literal("end").requires(operator).executes(ctx -> {
+                    hooks.end(ctx.getSource());
+                    return 1;
+                }))
+                .then(LiteralArgumentBuilder.<S>literal("calling").requires(operator)
                         .then(RequiredArgumentBuilder.<S, String>argument("calling", StringArgumentType.word())
                                 .executes(ctx -> {
                                     hooks.calling(ctx.getSource(), StringArgumentType.getString(ctx, "calling"));
                                     return 1;
                                 })))
-                .then(LiteralArgumentBuilder.<S>literal("floor")
+                .then(LiteralArgumentBuilder.<S>literal("floor").requires(operator)
                         .then(RequiredArgumentBuilder.<S, Integer>argument("floor", IntegerArgumentType.integer(1))
                                 .executes(ctx -> {
                                     hooks.floor(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"));
                                     return 1;
                                 })))
-                .then(LiteralArgumentBuilder.<S>literal("spawn")
+                .then(LiteralArgumentBuilder.<S>literal("spawn").requires(operator)
                         .then(RequiredArgumentBuilder.<S, String>argument("faction", StringArgumentType.word())
                                 .then(RequiredArgumentBuilder.<S, String>argument("rank", StringArgumentType.word())
                                         .executes(ctx -> {

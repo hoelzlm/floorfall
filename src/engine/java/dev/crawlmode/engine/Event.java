@@ -10,6 +10,7 @@ import dev.crawlmode.engine.map.MapRect;
 import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.map.Sighting;
 import dev.crawlmode.engine.npc.Belongings;
+import dev.crawlmode.engine.party.PartyOrder;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
@@ -19,11 +20,23 @@ import java.util.UUID;
 public sealed interface Event {
     record CrawlerJoined(UUID crawler) implements Event {}
 
+    record CrawlerNamed(UUID crawler, String name) implements Event {}
+
+    record CrawlerIsGuest(UUID crawler) implements Event {}
+
+    record PartyOrdered(UUID crawler, PartyOrder order) implements Event {}
+
+    record PlaceKept(UUID crawler, int floor) implements Event {}
+
     record CrawlerFoundOnFloor(UUID crawler) implements Event {}
 
     record CrawlerLeft(UUID crawler) implements Event {}
 
     record ApocalypseCommanded() implements Event {}
+
+    record EndCommanded() implements Event {}
+
+    record CrawlerRespawnedOutside(UUID crawler) implements Event {}
 
     record CrawlerDied(UUID crawler) implements Event {}
 
@@ -31,7 +44,11 @@ public sealed interface Event {
 
     record LeaveChosen(UUID crawler) implements Event {}
 
-    record LootBoxGranted(UUID crawler, LootTier tier, LootSource source) implements Event {}
+    record LootBoxGranted(UUID crawler, LootTier tier, LootSource source, Set<UUID> near) implements Event {
+        public LootBoxGranted(UUID crawler, LootTier tier, LootSource source) {
+            this(crawler, tier, source, Set.of());
+        }
+    }
 
     record LootBoxOpened(UUID crawler, LootTier tier) implements Event {}
 
@@ -43,15 +60,27 @@ public sealed interface Event {
         }
     }
 
-    record MobKilled(UUID crawler, Rank rank) implements Event {}
+    record FloorStocked(int floor, double abundance) implements Event {}
 
-    record Triggered(UUID crawler, String trigger) implements Event {}
+    record MobKilled(UUID crawler, Rank rank, Set<UUID> near) implements Event {
+        public MobKilled(UUID crawler, Rank rank) {
+            this(crawler, rank, Set.of());
+        }
+    }
+
+    record Triggered(UUID crawler, String trigger, Set<UUID> near) implements Event {
+        public Triggered(UUID crawler, String trigger) {
+            this(crawler, trigger, Set.of());
+        }
+    }
 
     record Counted(UUID crawler, String kind) implements Event {}
 
     record SafeRoomDoorUsed(UUID crawler, DoorPos door) implements Event {}
 
     record SafeRoomExited(UUID crawler) implements Event {}
+
+    record SafeRoomChosen(UUID crawler, DoorPos door, UUID owner) implements Event {}
 
     record SafeRoomDoorsPlanned(int floor, List<DoorPos> doors) implements Event {}
 
@@ -66,7 +95,11 @@ public sealed interface Event {
     record StairwellAidUsed(UUID crawler, String aid, int x, int z, List<Stairwell> stairwells, long salt)
             implements Event {}
 
-    record BossKilled(UUID crawler, LootTier tier, int x, int z, List<MapRect> area) implements Event {}
+    record BossKilled(UUID crawler, LootTier tier, int x, int z, List<MapRect> area, Set<UUID> near) implements Event {
+        public BossKilled(UUID crawler, LootTier tier, int x, int z, List<MapRect> area) {
+            this(crawler, tier, x, z, area, Set.of());
+        }
+    }
 
     record TrophyWon(UUID crawler, LootTier tier, List<String> items) implements Event {}
 
@@ -120,9 +153,13 @@ public sealed interface Event {
 
     record CrawlerArrived(UUID crawler) implements Event {}
 
-    record MonsterLooted(UUID crawler, UUID monster, String rank, int times) implements Event {
+    record MonsterLooted(UUID crawler, UUID monster, String rank, int times, Set<UUID> near) implements Event {
         public MonsterLooted(UUID crawler, UUID monster, String rank) {
             this(crawler, monster, rank, 1);
+        }
+
+        public MonsterLooted(UUID crawler, UUID monster, String rank, int times) {
+            this(crawler, monster, rank, times, Set.of());
         }
     }
 

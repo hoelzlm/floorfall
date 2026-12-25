@@ -12,13 +12,14 @@ import dev.crawlmode.engine.boss.Scattered;
 import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.AbilityStep;
 import dev.crawlmode.engine.floorgen.StandingRoom;
+import dev.crawlmode.mercy.Culprits;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -59,6 +60,7 @@ final class BossDriver implements BossScene {
     private int actTicks;
     private int helpers;
     private List<ServerPlayer> crawlers = List.of();
+    private List<ServerPlayer> audience = List.of();
     private boolean seesACrawler;
 
     BossDriver(CrawlCreature mob, BossDef def, Hatchery hatchery, BossStaging staging) {
@@ -98,6 +100,7 @@ final class BossDriver implements BossScene {
                 act(level, act);
             }
         }
+        ordinary.stepDown(floorHeight(), () -> clearFloor(level));
         bar.setProgress(mob.getHealth() / mob.getMaxHealth());
     }
 
@@ -109,15 +112,25 @@ final class BossDriver implements BossScene {
         if (!crawlers.isEmpty() && mob.getTarget() == null) {
             mob.setTarget(crawlers.getFirst());
         }
+        audience = audience(level);
         showBar(level);
     }
 
+    private List<ServerPlayer> audience(ServerLevel level) {
+        Set<UUID> strikers = fight.strikers();
+        return level.players().stream().filter(player -> isInLair(player) || strikers.contains(player.getUUID())).toList();
+    }
+
+    Set<UUID> strikers() {
+        return fight.strikers();
+    }
+
     void showBar(ServerLevel level) {
-        Collection<ServerPlayer> audience = fight.isOnStage(level.getGameTime()) ? staging.audience(level, mob, def.factionId()) : List.of();
+        List<ServerPlayer> watching = fight.isOnStage(level.getGameTime()) ? audience(level) : List.of();
         Set<ServerPlayer> gone = new HashSet<>(bar.getPlayers());
-        audience.forEach(gone::remove);
+        watching.forEach(gone::remove);
         gone.forEach(bar::removePlayer);
-        audience.forEach(bar::addPlayer);
+        watching.forEach(bar::addPlayer);
     }
 
     private void smash(ServerLevel level) {
@@ -141,7 +154,7 @@ final class BossDriver implements BossScene {
         show(BossLook.Mood.ENTERING);
         faceTheCrawler();
         if (first) {
-            tell(level, BossMoment.ENTRANCE);
+            tell(BossMoment.ENTRANCE);
             mob.playSound(SoundEvents.RAVAGER_ROAR, 2, 0.6F);
         }
     }
@@ -153,7 +166,7 @@ final class BossDriver implements BossScene {
         if (first) {
             endAct(level);
             ordinary.letGo(level);
-            tell(level, BossMoment.PHASE);
+            tell(BossMoment.PHASE);
             mob.playSound(SoundEvents.RAVAGER_ROAR, 2, 0.8F);
             Vec3 heart = mob.getBoundingBox().getCenter();
             level.sendParticles(ParticleTypes.POOF, heart.x, heart.y, heart.z, 50, 1, 1, 1, 0.1);
@@ -197,7 +210,7 @@ final class BossDriver implements BossScene {
         mob.setHealth(mob.getMaxHealth());
         pace(1);
         show(BossLook.Mood.CALM);
-        tell(level, BossMoment.RESET);
+        tell(BossMoment.RESET);
         bar.removeAllPlayers();
     }
 
@@ -206,7 +219,8 @@ final class BossDriver implements BossScene {
         ordinary.letGo(level);
         dismiss(level);
         bar.setProgress(0);
-        tell(level, BossMoment.SEND_OFF);
+        audience = audience(level);
+        tell(BossMoment.SEND_OFF);
         bar.removeAllPlayers();
     }
 
@@ -271,8 +285,8 @@ final class BossDriver implements BossScene {
         }
     }
 
-    private void tell(ServerLevel level, BossMoment moment) {
-        staging.staged(def.factionId(), moment, fight.phaseNumber(), staging.audience(level, mob, def.factionId()));
+    private void tell(BossMoment moment) {
+        staging.staged(def.factionId(), moment, fight.phaseNumber(), audience);
     }
 
     private void pace(double share) {
@@ -321,6 +335,7 @@ final class BossDriver implements BossScene {
     }
 
     float admit(DamageSource source, float damage) {
+        Culprits.behind(source.getEntity()).filter(id -> mob.level().getPlayerByUUID(id) != null).ifPresent(fight::struckBy);
         return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) ? damage
                 : (float) fight.admit(ordinary.admit(source, damage), mob.getHealth(), mob.getMaxHealth(), helpers);
     }
@@ -375,6 +390,14 @@ final class BossDriver implements BossScene {
             }
         }
         return Scattered.reachable(open, new StandingRoom.Spot(mob.getBlockX(), mob.getBlockZ()));
+    }
+
+    private Optional<Vec3> clearFloor(ServerLevel level) {
+        return openSpots(level).stream()
+                .map(spot -> new Vec3(spot.x() + 0.5, floorHeight(), spot.z() + 0.5))
+                .filter(at -> lair().holds(at.x, at.z, mob.getBbWidth() / 2)
+                        && level.noCollision(mob, mob.getDimensions(mob.getPose()).makeBoundingBox(at)))
+                .min(Comparator.comparingDouble(mob::distanceToSqr));
     }
 
     void face(double yaw) {

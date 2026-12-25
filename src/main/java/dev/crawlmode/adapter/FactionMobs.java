@@ -11,11 +11,14 @@ import dev.crawlmode.engine.faction.GearSlot;
 import dev.crawlmode.engine.faction.MobDef;
 import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.engine.floorgen.ArrivalGuard;
 import dev.crawlmode.engine.floorgen.CellPos;
+import dev.crawlmode.engine.floorgen.SpawnPoint;
 import dev.crawlmode.engine.space.Body;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -24,6 +27,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 
 final class FactionMobs {
     private static final int MOST_STEPS_UP = 3;
@@ -56,6 +60,15 @@ final class FactionMobs {
                     mob.addTag(Fallen.tag(cell, number));
                 }
             }
+        }
+    }
+
+    static void sendAwayFrom(ServerLevel level, ArrivalGuard guard) {
+        for (SpawnPoint arrival : guard.arrivals()) {
+            AABB around = new AABB(new BlockPos(arrival.x(), arrival.y(), arrival.z())).inflate(ArrivalGuard.SIGHT);
+            level.getEntitiesOfClass(Mob.class, around, mob -> mob.entityTags().stream().anyMatch(tag -> tag.startsWith(Fallen.TAG))
+                    && (guard.keepsFree(CellPos.containing(mob.getBlockX(), mob.getBlockZ())) || guard.isSeenFrom(mob.getBlockX(), mob.getBlockZ())))
+                    .forEach(Mob::discard);
         }
     }
 

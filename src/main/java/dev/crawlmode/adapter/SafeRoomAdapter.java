@@ -11,6 +11,9 @@ import dev.crawlmode.engine.SafeRoomRules;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.engine.floorgen.Side;
 import dev.crawlmode.engine.npc.Npc;
+import dev.crawlmode.network.SafeRoomChoicePayload;
+import dev.crawlmode.network.SafeRoomOfferPayload;
+import dev.crawlmode.npc.CrawlNpc;
 import dev.crawlmode.npc.NpcTypes;
 import dev.crawlmode.passage.Passages;
 import java.io.IOException;
@@ -34,6 +37,7 @@ import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
@@ -43,6 +47,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BarrelBlock;
@@ -55,10 +60,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.slf4j.Logger;
 
 final class SafeRoomAdapter {
@@ -78,17 +88,30 @@ final class SafeRoomAdapter {
     private static final Map<UUID, ServerLevel> ROOMS = new HashMap<>();
     private static final Map<Integer, List<DoorPos>> DOORS = new HashMap<>();
     private static final Passages PASSAGES = new Passages();
+    private static final double REACH_FOR_A_CHOICE = 8;
 
     private SafeRoomAdapter() {}
 
-    static void register(Consumer<Event> events) {
+    static void register(IEventBus modBus, Consumer<Event> events) {
+        modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(CrawlMode.PROTOCOL_VERSION)
+                .playToClient(SafeRoomOfferPayload.TYPE, SafeRoomOfferPayload.CODEC)
+                .playToServer(SafeRoomChoicePayload.TYPE, SafeRoomChoicePayload.CODEC, (payload, context) -> context.enqueueWork(
+                        () -> choose((ServerPlayer) context.player(), payload, events))));
+        keepVisitorsFromTouching();
         NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickBlock event) -> {
-            if (event.getLevel().isClientSide() || event.getHand() != InteractionHand.MAIN_HAND) {
+            if (event.getLevel().isClientSide()) {
                 return;
             }
             Level level = event.getLevel();
             BlockPos p = event.getPos();
             UUID crawler = event.getEntity().getUUID();
+            if (isVisitor(level, crawler)) {
+                onVisitorClick(event, p, crawler, events);
+                return;
+            }
+            if (event.getHand() != InteractionHand.MAIN_HAND) {
+                return;
+            }
             if (isRoomOf(level, crawler)) {
                 onRoomClick(event, p, crawler, events);
                 return;
@@ -106,15 +129,85 @@ final class SafeRoomAdapter {
             Consumer<Event> events) {
         if (event.getLevel().getBlockState(p).getBlock() instanceof BedBlock) {
             event.setCanceled(true);
-        } else if (p.equals(ROOM_BUFFET)) {
-            event.setCanceled(true);
-            events.accept(new Event.BuffetUsed(crawler));
-        } else if (p.equals(ROOM_EXIT) || p.equals(ROOM_EXIT.above())) {
-            event.setCanceled(true);
-            if (event.getEntity() instanceof ServerPlayer player && !PASSAGES.isUnderway(crawler)) {
-                PASSAGES.through(crawler, ROOM_EXIT, () -> PASSAGES.begin(player, ignored -> events.accept(new Event.SafeRoomExited(crawler))));
-            }
+        } else if (isBuffetOrExit(p)) {
+            useBuffetOrExit(event, p, crawler, events);
         }
+    }
+
+    private static void onVisitorClick(PlayerInteractEvent.RightClickBlock event, BlockPos p, UUID crawler,
+            Consumer<Event> events) {
+        event.setCanceled(true);
+        if (event.getHand() != InteractionHand.MAIN_HAND) {
+            return;
+        }
+        if (isBuffetOrExit(p)) {
+            useBuffetOrExit(event, p, crawler, events);
+        } else if (event.getLevel().getBlockEntity(p) instanceof Container && event.getEntity() instanceof ServerPlayer visitor) {
+            visitor.sendOverlayMessage(Component.translatable("message.crawlmode.safe_room.not_yours"));
+        }
+    }
+
+    private static boolean isBuffetOrExit(BlockPos p) {
+        return p.equals(ROOM_BUFFET) || p.equals(ROOM_EXIT) || p.equals(ROOM_EXIT.above());
+    }
+
+    private static void useBuffetOrExit(PlayerInteractEvent.RightClickBlock event, BlockPos p, UUID crawler,
+            Consumer<Event> events) {
+        event.setCanceled(true);
+        if (p.equals(ROOM_BUFFET)) {
+            events.accept(new Event.BuffetUsed(crawler));
+        } else if (event.getEntity() instanceof ServerPlayer player && !PASSAGES.isUnderway(crawler)) {
+            PASSAGES.through(crawler, ROOM_EXIT, () -> PASSAGES.begin(player, ignored -> events.accept(new Event.SafeRoomExited(crawler))));
+        }
+    }
+
+    private static void keepVisitorsFromTouching() {
+        NeoForge.EVENT_BUS.addListener((BreakBlockEvent event) -> {
+            if (event.getLevel() instanceof Level level && isVisitor(level, event.getPlayer().getUUID())) {
+                event.setCanceled(true);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.LeftClickBlock event) -> {
+            if (isVisitor(event.getLevel(), event.getEntity().getUUID())) {
+                event.setCanceled(true);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickItem event) -> {
+            if (event.getItemStack().getItem() instanceof BucketItem && isVisitor(event.getLevel(), event.getEntity().getUUID())) {
+                event.setCanceled(true);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.EntityInteract event) -> {
+            if (!(event.getTarget() instanceof CrawlNpc) && isVisitor(event.getLevel(), event.getEntity().getUUID())) {
+                event.setCanceled(true);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((AttackEntityEvent event) -> {
+            if (isVisitor(event.getEntity().level(), event.getEntity().getUUID())) {
+                event.setCanceled(true);
+            }
+        });
+    }
+
+    private static boolean isVisitor(Level level, UUID crawler) {
+        return ROOMS.entrySet().stream().anyMatch(room -> room.getValue() == level && !room.getKey().equals(crawler));
+    }
+
+    static void offer(MinecraftServer server, Effect.OfferSafeRooms offer) {
+        ServerPlayer player = server.getPlayerList().getPlayer(offer.crawler());
+        if (player != null && player.connection.hasChannel(SafeRoomOfferPayload.TYPE)) {
+            PacketDistributor.sendToPlayer(player, new SafeRoomOfferPayload(lower(offer.door()), offer.hosts().stream()
+                    .map(host -> new SafeRoomOfferPayload.Host(host.crawler(), host.name())).toList()));
+        }
+    }
+
+    private static void choose(ServerPlayer player, SafeRoomChoicePayload choice, Consumer<Event> events) {
+        UUID crawler = player.getUUID();
+        if (PASSAGES.isUnderway(crawler) || !player.blockPosition().closerThan(choice.door(), REACH_FOR_A_CHOICE)) {
+            return;
+        }
+        doorAt(player.level(), choice.door()).ifPresent(door -> PASSAGES.through(crawler, lower(door),
+                () -> events.accept(new Event.SafeRoomChosen(crawler, door, choice.owner()))));
     }
 
     private static Optional<DoorPos> doorAt(Level level, BlockPos p) {
@@ -214,6 +307,10 @@ final class SafeRoomAdapter {
         ROOMS.values().forEach(room -> room.save(null, false, false));
     }
 
+    static List<ServerPlayer> resting() {
+        return ROOMS.values().stream().flatMap(room -> room.players().stream()).toList();
+    }
+
     static void reopen(MinecraftServer server, UUID crawler) {
         open(server, crawler);
     }
@@ -227,7 +324,7 @@ final class SafeRoomAdapter {
         if (enter.firstEntry()) {
             forgetOldRoom(server, enter.crawler());
         }
-        ServerLevel room = open(server, enter.crawler());
+        ServerLevel room = open(server, enter.owner());
         if (room != null) {
             stockPantry(room, enter.pantry());
             settleIn(player, room);
@@ -281,6 +378,7 @@ final class SafeRoomAdapter {
         if (player == null || level == null) {
             return;
         }
+        PASSAGES.cancel(exit.crawler());
         DoorPos door = exit.door();
         BlockPos front = new BlockPos(door.frontX(), door.y(), door.frontZ());
         teleport(player, level, front, door.facing().yawDegrees());

@@ -39,6 +39,13 @@ game-over: Game over, contestant! A dazzling failure. Shall we begin again, or w
 crawl-over: You are late, contestant! The Crawl is over and they are sweeping up the confetti. The world is yours again, until somebody starts the next one!
 crawl-over: Ooh, awkward! The show has already ended. Stay up here in the fresh air, the next season will find you soon enough!
 
+# Said to whoever joins for the first time in the last minutes of the last Floor.
+crawl-closing: Too late, contestant! The last Floor is about to come down and nobody new gets in. Enjoy the daylight, the next Crawl is yours!
+
+# Said to everybody when an operator ends a Crawl before its time.
+crawl-called-off: Cut! CUT! The management has called off this Crawl! Everybody back to the surface, the next season is already counting down!
+crawl-called-off: Stop the cameras! This season is cancelled from the very top! Keep what you carry, contestants, the next one starts before you can miss us!
+
 crawl-lost: Dreadful news, contestant! The recording of your last Crawl is beyond saving, so that season is cancelled. Do look surprised when the new one starts!
 crawl-lost: Technical difficulties! Your old Crawl has gone off the air for good. What you carry is yours, and the next season is already in the schedule!
 
@@ -57,6 +64,10 @@ win.others: {crawler} IS OUT! {crawler} HAS WON THE CRAWL! Make some NOISE!
 win.others: Stop whatever you are hitting! {crawler} just walked through the last Stairwell! A WINNER, live on air!
 
 lootbox.poof: You opened a Loot Box in the open? Nothing happens. The box simply... pops. Safe Rooms exist for a reason, contestant!
+# {name} becomes the name of the Crawler whose Safe Room it is.
+saferoom.visit: A house call! You are in {name}'s Safe Room. Eat, trade and open your boxes, but their things stay their things!
+saferoom.visit-over: Visiting hours are over, contestant! Out the door you came in by.
+saferoom.visit-gone: Nobody home any more, contestant! Try that door again.
 saferoom.buffet-cooldown: The snack bar is still refilling, contestant! Patience is a virtue, and also the only thing on the menu right now!
 
 # {level} becomes the Level reached.
@@ -146,3 +157,47 @@ boss.trophy: One careful previous owner, slightly deceased! That weapon is in yo
 # {direction} becomes where the revealed Stairwell lies from the Crawler: north, north-east and so on.
 boss.stairwell: And look what fell out of that Boss: a hint! There is a Stairwell somewhere to the {direction}. I coloured your map in, roughly!
 boss.stairwell: A hidden Stairwell to the {direction}, contestant! I marked the neighbourhood on your map. The house number is your problem!
+
+# Parties. {party} becomes the name of the Party, {name} the Crawler the line is about, {seconds} the countdown.
+party.founded: A new act! {party} is on my books, and {name} signs for it. Friends are invited with /party invite!
+party.invitation: {name} wants you in {party}. Read the small print, then click!
+party.invited: Your invitation to {name} is out. I licked the envelope myself.
+party.declined: {name} declined {party}. Rejection! The viewers adore it.
+party.joined: {name} joins {party}! More faces for the poster!
+party.left: {name} is no longer with {party}. Somebody repaint the dressing room!
+party.you-left: You walked out on {party}. Bold. Lonely, but bold.
+party.kicked: {name}, you have been dropped from {party}. Creative differences!
+party.disbanded: {party} has broken up. No reunion tour was announced.
+party.lead: {name} now leads {party}. Applause, or at least no booing!
+party.renamed: Rebranding! You are now {party}. The merchandise is already worthless.
+party.ready: Ready, noted. The curtain goes up early once everybody here says so: /party ready!
+party.ready.alone: Ready, noted, but one contestant is no show! I need a second one here who is ready, or an operator with /crawl apocalypse.
+party.unready: Cold feet, noted. Take your time, the collapse will not.
+party.countdown: Everybody is ready! Apocalypse in {seconds} seconds! /party unready stops the clock.
+party.countdown.stopped: Stop the clock! Somebody is not ready. My pyrotechnicians are furious.
+party.latecomer: Latecomer! Acts have formed without you. Down here you join one in person: stand beside them and ask to be invited.
+party.bad-name: Not a name for a poster: 3 to 24 letters and digits, single spaces, hyphens or apostrophes between them.
+party.name-taken: That name is taken, and my lawyers are tired.
+party.already-in: You are in a Party already. One contract at a time: /party leave.
+party.none: You are in no Party. /party create makes one.
+party.full: That Party is full. Ten is all the dressing room holds.
+party.unknown: I know of nobody by that name who is here right now.
+party.self: Inviting yourself. The ratings for that are dreadful.
+party.has-party: That Crawler has a Party already.
+party.too-far: Down here invitations are made in person. Get closer!
+party.already-invited: You asked them a moment ago. Desperation is bad television; wait a little.
+party.no-invitation: Nobody is waiting for your answer. The invitation may have run out.
+party.not-leader: Only the leader may do that.
+party.not-member: No such member in your Party to do that to.
+party.too-late: The Apocalypse has started. There is nothing left to bring forward.
+party.fallen: The fallen sign no new contracts.
+
+rival.floor: Meanwhile, elsewhere! {name} has reached Floor {floor}. Do try to keep up!
+rival.floor: Breaking news! {name} just set foot on Floor {floor}. The odds are being rewritten as we speak!
+rival.floor: {name} is down on Floor {floor} already! I am not saying you are slow. My producers are.
+rival.boss: Did you feel that? {name} just took down a Boss! One fewer for you, contestant!
+rival.boss: A Boss has fallen to {name}! The crowd is on its feet. Over there. Not over here.
+rival.boss: {name} claims a Boss! I do love a little healthy envy in an audience.
+rival.fall: A hush, please. A final appearance over at {name}.
+rival.fall: We have a vacancy over at {name}! Mind the same floorboard, contestant.
+rival.fall: One curtain call fewer over at {name}. The show, regrettably and profitably, goes on!

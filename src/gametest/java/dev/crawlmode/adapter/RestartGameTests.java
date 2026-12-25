@@ -152,7 +152,7 @@ final class RestartGameTests {
         inTheSafeRoom(helper, resting)
                 .thenExecute(() -> {
                     containers(resting, ChestBlockEntity.class).getFirst().setItem(3, new ItemStack(Items.DIAMOND, 5));
-                    containers(resting, BarrelBlockEntity.class).getFirst().removeItemNoUpdate(0);
+                    containers(resting, BarrelBlockEntity.class).getFirst().removeItem(0, Item.DEFAULT_MAX_STACK_SIZE);
                     pantry.set(inThePantry(resting));
                     Crawls.walkIntoFactionArea(fighting, 1);
                 })

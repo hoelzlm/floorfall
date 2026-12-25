@@ -5,9 +5,12 @@ import com.mojang.logging.LogUtils;
 import dev.crawlmode.backlot.SetChanges;
 import dev.crawlmode.cold.BlastFreezer;
 import dev.crawlmode.engine.Event;
+import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Fallen;
 import dev.crawlmode.engine.faction.SpawnPlanner;
+import dev.crawlmode.engine.floorgen.ArrivalGuard;
+import dev.crawlmode.engine.floorgen.ArrivalPlanner;
 import dev.crawlmode.engine.floorgen.Cell;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.Entrance;
@@ -53,6 +56,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -63,10 +67,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
@@ -82,6 +89,7 @@ final class TemplateFloorAdapter {
     static final int RADIUS_CELLS = 3;
     static final int CELLS_PER_TICK = 2;
     private static final int SPAWN_RADIUS_CELLS = 1;
+    private static final int DEEPEST_DROP = 4;
 
 
     private static final class FloorState {
@@ -98,8 +106,12 @@ final class TemplateFloorAdapter {
         private List<Cell> heated = List.of();
         private final Fallen fallen = new Fallen();
         private final Stairwells stairwells;
+        private final List<SpawnPoint> arrivals;
+        private final Set<Integer> quiet = new HashSet<>();
+        private List<Integer> told = List.of();
 
-        FloorState(FloorSpec spec, FloorLayout layout, FactionAreas areas, long seed, GateLook gate) {
+        FloorState(FloorSpec spec, FloorLayout layout, FactionAreas areas, long seed, GateLook gate, List<SpawnPoint> arrivals) {
+            this.arrivals = arrivals;
             this.stairwells = new Stairwells(layout, gate, TemplateFloorAdapter::state);
             this.spec = spec;
             this.layout = layout;
@@ -175,6 +187,27 @@ final class TemplateFloorAdapter {
 
         Stairwells stairwells() {
             return stairwells;
+        }
+
+        SpawnPoint arrival(int slot) {
+            return arrivals.get(slot % arrivals.size());
+        }
+
+        List<SpawnPoint> keepQuiet(Set<Integer> slots) {
+            return slots.stream().filter(quiet::add).map(this::arrival).toList();
+        }
+
+        Optional<Double> stocked(Set<CellPos> lairs, int perRoom) {
+            List<Integer> now = List.of(quiet.size(), perRoom);
+            if (now.equals(told)) {
+                return Optional.empty();
+            }
+            told = now;
+            return Optional.of(SpawnPlanner.abundance(lairs, guard(), perRoom));
+        }
+
+        ArrivalGuard guard() {
+            return new ArrivalGuard(layout, quiet.stream().map(this::arrival).toList());
         }
     }
 
@@ -328,8 +361,7 @@ final class TemplateFloorAdapter {
     }
 
     private static CellPos spawnCell(FloorState state) {
-        SpawnPoint spawn = state.layout().spawn();
-        return CellPos.containing(spawn.x(), spawn.z());
+        return state.layout().spawn().cell();
     }
 
     private static void initFloor(MinecraftServer server, FloorSpec spec) {
@@ -342,8 +374,11 @@ final class TemplateFloorAdapter {
         FactionAreas areas = FactionAreas.assign(FactionMobs.factions().forFloor(spec.floor()), layout.areaCount());
         BossAdapter.init(spec.floor(), layout, areas, seed);
         List<Entrance> entrances = SafeRoomDoorPlanner.plan(spec.floor(), layout, BossAdapter.bossCells(spec.floor()));
+        Set<CellPos> taken = new HashSet<>(BossAdapter.bossCells(spec.floor()));
+        entrances.forEach(entrance -> taken.add(entrance.door().cell()));
         FloorStyle style = FloorStyle.shipped(spec);
-        FloorState state = new FloorState(spec, layout.with(entrances, style), areas, seed, style.gate());
+        FloorState state = new FloorState(spec, layout.with(entrances, style), areas, seed, style.gate(),
+                ArrivalPlanner.plan(layout, taken));
         state.layout().cells().forEach(cell -> cell.template().paletteBlocks().forEach(TemplateFloorAdapter::state));
         FLOORS.put(spec.floor(), state);
         state.setSetChanges(new SetChanges(state.layout().cells(), BossAdapter.bossCells(spec.floor()), TemplateFloorAdapter::state));
@@ -385,17 +420,47 @@ final class TemplateFloorAdapter {
         return state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty() ? Material.OPEN : Material.SOLID;
     }
 
-    static BlockPos prepareSpawn(ServerLevel level) {
-        FloorState floor = stateOf(level).orElseThrow();
-        SpawnPoint spawn = floor.layout().spawn();
-        for (CellPos pos : GenerationPlanner.cellsToBuild(floor.layout(), List.of(new PlayerBlock(spawn.x(), spawn.z())),
-                SPAWN_RADIUS_CELLS, p -> built(level, p), Integer.MAX_VALUE)) {
-            build(level, floor, pos);
-        }
-        return new BlockPos(spawn.x(), spawn.y(), spawn.z());
+    static Optional<Integer> floorWithAKeptPlace(ServerPlayer crawler) {
+        ServerLevel level = crawler.level();
+        BlockPos at = crawler.blockPosition();
+        CellPos cell = CellPos.containing(at.getX(), at.getZ());
+        return stateOf(level).filter(floor -> crawler.isAlive() && floor.layout().cell(cell).isPresent() && built(level, cell)
+                && level.noCollision(crawler) && hasGroundBelow(level, at) && !othersFightIn(level, cell, crawler))
+                .map(floor -> floor.spec().floor());
     }
 
-    static void tick(MinecraftServer server, Consumer<Event> events, IntFunction<Optional<StairwellSign>> signs) {
+    private static boolean hasGroundBelow(ServerLevel level, BlockPos at) {
+        return IntStream.rangeClosed(1, DEEPEST_DROP).mapToObj(at::below)
+                .anyMatch(below -> !level.getBlockState(below).getCollisionShape(level, below).isEmpty());
+    }
+
+    private static boolean othersFightIn(ServerLevel level, CellPos cell, ServerPlayer crawler) {
+        AABB room = new AABB(cell.originX(), level.getMinY(), cell.originZ(),
+                cell.originX() + FloorTemplate.SIZE, level.getMaxY(), cell.originZ() + FloorTemplate.SIZE);
+        return !level.getEntitiesOfClass(Mob.class, room, mob -> mob.isAlive()
+                        && mob.entityTags().stream().anyMatch(tag -> tag.startsWith(Bosses.MOB_TAG))).isEmpty()
+                && !level.getEntitiesOfClass(ServerPlayer.class, room, other -> other != crawler && other.isAlive() && !other.isSpectator()).isEmpty();
+    }
+
+    static Vec3 arrivalOn(ServerLevel level, int slot, int place) {
+        FloorState floor = stateOf(level).orElseThrow();
+        List<SpawnPoint> places = ArrivalPlanner.placesAround(floor.layout(), floor.arrival(slot));
+        SpawnPoint spawn = places.get(place % places.size());
+        return Vec3.atBottomCenterOf(new BlockPos(spawn.x(), spawn.y(), spawn.z()));
+    }
+
+    static Vec3 prepareArrival(ServerLevel level, int slot, int place, Set<Integer> taken, int perRoom) {
+        FloorState floor = stateOf(level).orElseThrow();
+        SpawnPoint spawn = floor.arrival(slot);
+        FactionMobs.sendAwayFrom(level, new ArrivalGuard(floor.layout(), floor.keepQuiet(taken)));
+        for (CellPos pos : GenerationPlanner.cellsToBuild(floor.layout(), List.of(new PlayerBlock(spawn.x(), spawn.z())),
+                SPAWN_RADIUS_CELLS, p -> built(level, p), Integer.MAX_VALUE)) {
+            build(level, floor, pos, perRoom);
+        }
+        return arrivalOn(level, slot, place);
+    }
+
+    static void tick(MinecraftServer server, Consumer<Event> events, IntFunction<Optional<StairwellSign>> signs, int perRoom) {
         Set<UUID> standing = new HashSet<>();
         for (FloorState floor : FLOORS.values()) {
             ServerLevel level = server.getLevel(Floors.key(floor.spec().floor()));
@@ -410,8 +475,10 @@ final class TemplateFloorAdapter {
             List<PlayerBlock> players = level.players().stream()
                     .map((ServerPlayer p) -> new PlayerBlock(p.getBlockX(), p.getBlockZ())).toList();
             for (CellPos pos : GenerationPlanner.cellsToBuild(floor.layout(), players, RADIUS_CELLS, p -> built(level, p), CELLS_PER_TICK)) {
-                build(level, floor, pos);
+                build(level, floor, pos, perRoom);
             }
+            floor.stocked(BossAdapter.bossCells(floor.spec().floor()), perRoom)
+                    .ifPresent(share -> events.accept(new Event.FloorStocked(floor.spec().floor(), share)));
             floor.stairwells().tick(level, cell -> built(level, cell), signs.apply(floor.spec().floor()));
             floor.tides().tick(level);
             floor.footlights().ifPresent(rows -> rows.tick(level));
@@ -450,7 +517,7 @@ final class TemplateFloorAdapter {
         return !level.getBlockState(new BlockPos(pos.x() * 16, FloorLayout.FLOOR_Y, pos.z() * 16)).isAir();
     }
 
-    private static void build(ServerLevel level, FloorState floor, CellPos pos) {
+    private static void build(ServerLevel level, FloorState floor, CellPos pos, int perRoom) {
         Cell cell = floor.layout().cell(pos).orElseThrow();
         FloorTemplate template = cell.template();
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
@@ -470,7 +537,7 @@ final class TemplateFloorAdapter {
         Aquarium.stock(level, cell);
         Spectators.seat(level, cell);
         FactionMobs.spawnAll(level, pos, SpawnPlanner.forCell(cell, floor.areas(), BossAdapter.bossCells(floor.spec().floor()),
-                FactionMobs::bodyOf, floor.seed()), floor.fallen());
+                floor.guard(), perRoom, FactionMobs::bodyOf, floor.seed()), floor.fallen());
         BossAdapter.onCellBuilt(level, floor.spec().floor(), cell);
         floor.stairwells().onCellBuilt(level, pos);
         for (TraderSpot spot : floor.traders()) {

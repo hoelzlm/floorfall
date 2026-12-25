@@ -18,6 +18,7 @@ import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapDot;
 import dev.crawlmode.engine.map.MapSpan;
 import dev.crawlmode.engine.map.MapTile;
+import dev.crawlmode.engine.party.PartyView;
 import dev.crawlmode.engine.pet.PetState;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.trade.Shop;
@@ -34,6 +35,14 @@ public sealed interface Effect {
     record BeginAnew() implements Effect {}
 
     record HostSays(UUID crawler, HostLine line) implements Effect {}
+
+    record ShowParty(UUID crawler, PartyView view) implements Effect {}
+
+    record HintAtParties(UUID crawler) implements Effect {}
+
+    record PartyInvitation(UUID crawler, String party, String from) implements Effect {}
+
+    record PartySays(UUID crawler, String from, String text) implements Effect {}
 
     record Spectate(UUID crawler) implements Effect {}
 
@@ -81,7 +90,15 @@ public sealed interface Effect {
         }
     }
 
-    record EnterSafeRoom(UUID crawler, boolean firstEntry, List<LootItem> pantry) implements Effect {}
+    record EnterSafeRoom(UUID crawler, boolean firstEntry, List<LootItem> pantry, UUID owner) implements Effect {
+        public EnterSafeRoom(UUID crawler, boolean firstEntry, List<LootItem> pantry) {
+            this(crawler, firstEntry, pantry, crawler);
+        }
+    }
+
+    record SafeRoomHost(UUID crawler, String name) {}
+
+    record OfferSafeRooms(UUID crawler, DoorPos door, List<SafeRoomHost> hosts) implements Effect {}
 
     record ExitSafeRoom(UUID crawler, DoorPos door) implements Effect {}
 
@@ -115,11 +132,21 @@ public sealed interface Effect {
 
     record SkipRefused() implements Effect {}
 
+    record ApocalypseRefused() implements Effect {}
+
+    record ConfirmTheEnd(int seconds) implements Effect {}
+
+    record EndRefused() implements Effect {}
+
+    record CrawlEnded() implements Effect {}
+
     record ShowCharacterSheet(UUID crawler, CharacterSheet sheet) implements Effect {}
 
     record ClearCharacterSheet(UUID crawler) implements Effect {}
 
     record DropCoins(UUID crawler, UUID monster, int coins) implements Effect {}
+
+    record GiveCoins(UUID crawler, int coins) implements Effect {}
 
     record NpcSays(UUID crawler, String npc, String text) implements Effect {}
 

@@ -37,7 +37,8 @@ class EliminationTest {
         List<Effect> effects = engine.handle(new Event.CrawlerDied(CARL));
 
         assertEquals(List.of(new Effect.Spectate(CARL),
-                new Effect.HostSays(CARL, new HostLine("elimination", "elimination"))), effects);
+                new Effect.HostSays(CARL, new HostLine("elimination", "elimination")),
+                new Effect.HostSays(DONUT, new HostLine("rival.fall", "rival.fall"))), effects);
         assertEquals(true, engine.isEliminated(CARL));
         assertEquals(false, engine.isEliminated(DONUT));
     }
@@ -147,5 +148,20 @@ class EliminationTest {
         assertEquals(List.of(), engine.handle(new Event.FreshCrawlChosen(CARL)));
         assertEquals(List.of(), engine.handle(new Event.LeaveChosen(CARL)));
         assertEquals(true, engine.apocalypseHappened());
+    }
+
+    @Test
+    void aGuestIsNotOfferedAFreshCrawlAndCannotEndTheCrawl() {
+        CrawlEngine engine = engine(SINGLE_PLAYER, CARL, DONUT);
+        engine.handle(new Event.CrawlerIsGuest(DONUT));
+
+        List<Effect> death = engine.handle(new Event.CrawlerDied(DONUT));
+        List<Effect> chosen = engine.handle(new Event.FreshCrawlChosen(DONUT));
+
+        assertEquals(List.of(new Effect.Spectate(DONUT),
+                new Effect.HostSays(DONUT, new HostLine("elimination", "elimination")),
+                new Effect.HostSays(CARL, new HostLine("rival.fall", "rival.fall"))), death);
+        assertEquals(List.of(), chosen);
+        assertEquals(true, engine.isEliminated(DONUT));
     }
 }

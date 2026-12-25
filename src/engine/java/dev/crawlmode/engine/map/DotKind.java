@@ -4,5 +4,6 @@ public enum DotKind {
     MONSTER,
     CRAWLER,
     NPC,
-    BOSS
+    BOSS,
+    MATE
 }

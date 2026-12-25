@@ -270,6 +270,7 @@ final class BacklotCreatureGameTests {
     static void everybodyInTheLimelightDealsAndTakesMore(GameTestHelper helper) {
         ServerPlayer crawler = crawler(helper);
         CrawlCreature bestBoy = onlyAbilities(spawn(helper, CREW, Rank.GRUNT, 7, 4));
+        healthyUntil(helper, crawler, bestBoy, AbilityKind.BACKLOT_LIMELIGHT);
         untilItStrikes(helper, helper.startSequence(), bestBoy, AbilityKind.BACKLOT_LIMELIGHT).thenExecute(() -> {
             helper.assertValueEqual(marks(helper, GroundMark.Form.LIMELIGHT).size(), 1, "lights");
             helper.assertValueEqual(hit(helper, crawler, bestBoy, BLOW), 1.5F * BLOW, "harm done from the light");
@@ -317,7 +318,18 @@ final class BacklotCreatureGameTests {
         });
     }
 
-    private static GameTestSequence marked(GameTestHelper helper, CrawlCreature keeper) {
+    private static void healthyUntil(GameTestHelper helper, ServerPlayer crawler, CrawlCreature creature, AbilityKind kind) {
+        boolean[] begun = new boolean[1];
+        helper.onEachTick(() -> {
+            begun[0] |= winds(creature, kind);
+            if (!begun[0]) {
+                crawler.setHealth(crawler.getMaxHealth());
+            }
+        });
+    }
+
+    private static GameTestSequence marked(GameTestHelper helper, ServerPlayer crawler, CrawlCreature keeper) {
+        healthyUntil(helper, crawler, keeper, AbilityKind.BACKLOT_CONTINUITY);
         return untilItStrikes(helper, helper.startSequence(), keeper, AbilityKind.BACKLOT_CONTINUITY)
                 .thenExecute(() -> helper.assertValueEqual(marks(helper, GroundMark.Form.REFUGE).size(), 1, "marks to stand on"));
     }
@@ -326,7 +338,7 @@ final class BacklotCreatureGameTests {
     static void whoeverIsBackOnTheirMarkInTimeKeepsTheContinuity(GameTestHelper helper) {
         ServerPlayer crawler = crawler(helper);
         CrawlCreature keeper = onlyAbilities(spawn(helper, CREW, Rank.SHAMAN, 7, 4));
-        untilItRests(helper, marked(helper, keeper).thenExecute(() -> stand(helper, crawler, 1.5, 7.5))
+        untilItRests(helper, marked(helper, crawler, keeper).thenExecute(() -> stand(helper, crawler, 1.5, 7.5))
                 .thenExecuteAfter(40, () -> stand(helper, crawler, 1.5, 4.5)), keeper)
                 .thenExecute(() -> assertUnhurt(helper, crawler, keeper)).thenSucceed();
     }
@@ -335,7 +347,7 @@ final class BacklotCreatureGameTests {
     static void whoeverLeavesTheirMarkIsAContinuityError(GameTestHelper helper) {
         ServerPlayer crawler = crawler(helper);
         CrawlCreature keeper = onlyAbilities(spawn(helper, CREW, Rank.SHAMAN, 7, 4));
-        untilItRests(helper, marked(helper, keeper).thenExecute(() -> stand(helper, crawler, 1.5, 7.5)), keeper)
+        untilItRests(helper, marked(helper, crawler, keeper).thenExecute(() -> stand(helper, crawler, 1.5, 7.5)), keeper)
                 .thenExecute(() -> helper.assertTrue(isHurtBy(crawler, keeper), "nobody noticed")).thenSucceed();
     }
 }

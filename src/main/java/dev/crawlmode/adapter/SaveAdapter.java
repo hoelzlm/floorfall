@@ -15,11 +15,19 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.IOUtilities;
@@ -40,15 +48,20 @@ final class SaveAdapter {
     private long pointAt;
     private boolean due = true;
     private boolean savingEverything;
+    private final Supplier<List<ServerPlayer>> resting;
     private boolean roomsOwed;
+    private final Deque<UUID> unsaved = new ArrayDeque<>();
+    private final Set<UUID> handedOn = new HashSet<>();
+    private boolean startedOver;
 
     SaveAdapter(MinecraftServer server, String groundPlan, Supplier<CrawlEngine.Snapshot> crawl,
-            Supplier<Map<Integer, FloorTraces>> floors, Runnable safeRooms) {
+            Supplier<Map<Integer, FloorTraces>> floors, Runnable safeRooms, Supplier<List<ServerPlayer>> resting) {
         this.server = server;
         this.clock = clockFrom(0);
         this.floors = floors;
         this.crawl = crawl;
         this.safeRooms = safeRooms;
+        this.resting = resting;
         this.file = fileOf(server);
         this.edition = String.join("/", ModList.get().getModContainerById(CrawlMode.MOD_ID).orElseThrow().getModInfo().getVersion().toString(),
                 String.valueOf(server.overworld().getSeed()), SaveFormat.checksum(groundPlan));
@@ -95,18 +108,63 @@ final class SaveAdapter {
         due = due || SavePoints.isDueAfter(effects);
     }
 
+    void handedOn(UUID from, UUID to) {
+        if (unsaved.isEmpty()) {
+            due = due || !from.equals(to);
+        } else {
+            handedOn.add(from);
+            handedOn.add(to);
+        }
+    }
+
     void tick() {
-        if (due || server.getTickCount() - pointAt >= SavePoints.TICKS_BETWEEN) {
-            saveEverything();
+        boolean running = !unsaved.isEmpty();
+        if (running ? due && !startedOver : due || server.getTickCount() - pointAt >= SavePoints.TICKS_BETWEEN) {
+            startedOver = running;
+            begin();
+            server.getPlayerList().getPlayers().forEach(player -> unsaved.add(player.getUUID()));
+            saveNextPlayer();
+        } else if (running) {
+            saveNextPlayer();
+        }
+    }
+
+    private void begin() {
+        due = false;
+        pointAt = server.getTickCount();
+        unsaved.clear();
+        handedOn.clear();
+        savingEverything = true;
+        try {
+            writeCrawl();
+        } finally {
+            savingEverything = false;
+        }
+    }
+
+    private void saveNextPlayer() {
+        PlayerList players = server.getPlayerList();
+        savingEverything = true;
+        try {
+            Optional<ServerPlayer> next = Optional.ofNullable(unsaved.poll()).map(players::getPlayer);
+            next.ifPresent(players::save);
+            if (unsaved.isEmpty()) {
+                Set<ServerPlayer> again = new HashSet<>(resting.get());
+                handedOn.stream().map(players::getPlayer).filter(Objects::nonNull).forEach(again::add);
+                next.ifPresent(again::remove);
+                again.forEach(players::save);
+                safeRooms.run();
+                roomsOwed = false;
+            }
+        } finally {
+            savingEverything = false;
         }
     }
 
     void saveEverything() {
-        due = false;
-        pointAt = server.getTickCount();
+        begin();
         savingEverything = true;
         try {
-            writeCrawl();
             server.getPlayerList().saveAll();
             safeRooms.run();
             roomsOwed = false;

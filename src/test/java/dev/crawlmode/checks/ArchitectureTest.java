@@ -43,7 +43,8 @@ class ArchitectureTest {
             "SafeRoomAdapter", Set.of("NpcAdapter"),
             "NpcAdapter", Set.of("LootBoxAdapter"),
             "BossAdapter", Set.of("FactionMobs"),
-            "StairwellAdapter", Set.of("TimerHud"));
+            "StairwellAdapter", Set.of("TimerHud"),
+            "PartyAdapter", Set.of("PartyCommands", "PartyLink"));
 
     private static final Map<String, Set<String>> ALLOWED_SIBLING_CALLS = Map.ofEntries(
             Map.entry("AidAdapter->TemplateFloorAdapter", Set.of("layoutFor")),
@@ -53,11 +54,13 @@ class ArchitectureTest {
             Map.entry("StairwellAdapter->TimerHud", Set.of("format")),
             Map.entry("TemplateFloorAdapter->BossAdapter", Set.of("bossCells", "clear", "discard", "init", "isClosedGateBlock", "onCellBuilt",
                     "restore", "snapshot")),
-            Map.entry("TemplateFloorAdapter->FactionMobs", Set.of("clear", "factions", "spawnAll")),
+            Map.entry("TemplateFloorAdapter->FactionMobs", Set.of("clear", "factions", "sendAwayFrom", "spawnAll")),
             Map.entry("TemplateFloorAdapter->SafeRoomAdapter", Set.of("plan")),
             Map.entry("TemplateFloorAdapter->NpcAdapter", Set.of("spawn")),
             Map.entry("SafeRoomAdapter->NpcAdapter", Set.of("spawn")),
-            Map.entry("NpcAdapter->LootBoxAdapter", Set.of("stack")));
+            Map.entry("NpcAdapter->LootBoxAdapter", Set.of("stack")),
+            Map.entry("PartyAdapter->PartyCommands", Set.of("register")),
+            Map.entry("PartyAdapter->PartyLink", Set.of("register")));
 
     private static final Set<String> REFLECTION_ALLOWED = Set.of("DynamicLevels");
 

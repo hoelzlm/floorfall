@@ -6,6 +6,7 @@ import dev.crawlmode.engine.magic.SpellStrength;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.entity.Entity;
@@ -48,6 +49,10 @@ public final class Hexes {
 
     public static boolean isTurned(Entity entity) {
         return has(entity, Hex.TURNED);
+    }
+
+    public static Optional<UUID> hiredBy(Entity entity) {
+        return on(entity, Hex.TURNED).map(hold -> hold.by().caster()).map(Entity::getUUID);
     }
 
     public static boolean isHarmless(Entity entity) {

@@ -2,7 +2,9 @@
 
 A Minecraft mod that ends the world and puts what is left of it on television.
 
-For a few days you play normal survival. Then the Apocalypse comes, every player is dropped into a dungeon of nine Floors, and a cheerful Host comments on what happens to them. Find a Stairwell before the Floor collapses, go down, and leave the last Floor alive. It works alone and with friends.
+For a few days you play normal survival. Then the Apocalypse comes, every player is dropped into a dungeon of nine Floors, and a cheerful Host comments on what happens to them. Find a Stairwell before the Floor collapses, go down, and leave the last Floor alive. It works alone and with friends: form Parties of up to ten, and go down as rivals or together.
+
+This mod is made with the help of AI (Anthropic's Claude): code, textures, texts and documentation.
 
 > **Unofficial fan work.** This mod is inspired by the book series *Dungeon Crawler Carl*. It is not affiliated with, endorsed by or connected to its author or publisher. All names, characters and texts in the mod are its own, and nothing is quoted from the books. It is also not an official Minecraft product, and is neither approved by nor associated with Mojang or Microsoft.
 
@@ -17,7 +19,9 @@ For a few days you play normal survival. Then the Apocalypse comes, every player
 
 ## Install
 
-You need Minecraft **26.3**, NeoForge **26.3.0.118** or newer for 26.3, and the mod's jar, `crawlmode-2.0.0.jar`. If you were not given a jar, [build it](#build-from-source). The mod has to be on the server **and** on every player's game.
+You need Minecraft **26.3**, NeoForge **26.3.0.118** or newer for 26.3, and the mod's jar, `crawlmode-3.0.0.jar`. If you were not given a jar, [build it](#build-from-source). The mod has to be on the server **and** on every player's game.
+
+Playing with friends? [docs/multiplayer.md](docs/multiplayer.md) goes through the server, the settings, how friends reach you and Parties, step by step.
 
 ### For a player
 
@@ -34,9 +38,9 @@ You need Minecraft **26.3**, NeoForge **26.3.0.118** or newer for 26.3, and the 
 4. Start the server with `./run.sh` (Windows: `run.bat`). The first start stops and asks you to read the [Minecraft EULA](https://aka.ms/MinecraftEULA). If you accept it, set `eula=true` in `eula.txt` and start again.
 5. Every player installs the mod as above and joins.
 
-### Coming from 1.0.0
+### Coming from an older version
 
-A Crawl that was started with 1.0.0 **does not continue**. The world loads, the old Crawl ends, and you start a new one. A settings file that 1.0.0 wrote is kept as it is, so it still gives every Floor 90 minutes. The default is now 45: change `floorTimerMinutes`, or delete the file.
+A Crawl that was started with 1.0.0 or 2.0.0 **does not continue**. The world loads, the log says why, the old save is kept aside, and a new countdown begins. A settings file that 1.0.0 wrote is kept as it is, so it still gives every Floor 90 minutes. The default is now 45: change `floorTimerMinutes`, or delete the file.
 
 ## How to start a Crawl
 
@@ -51,6 +55,17 @@ Create a world or start a server, and play. After three Minecraft days, one hour
 - **Levels and Stats.** Kills, descents and Achievements give experience. Each Level gives points for the five Stats (Might, Agility, Vigor, Wits, Presence) on the Character Sheet.
 - **Winning.** Take a Stairwell on Floor 9, the last one. You go home with what you carry and what is in your Safe Room chests.
 - **Dying.** By default you are out and watch the others. Alone, you can choose a fresh Crawl in the chat.
+
+### Parties
+
+Before the Apocalypse, up to ten players can form a **Party**, and there may be any number of Parties. Press `J` for the Party screen (create, invite, say you are ready, ranking); `Y` accepts an invitation. When every player on a server (at least two) is ready, the Apocalypse comes after a short countdown.
+
+- Each Party arrives in its own part of the Floor.
+- A Party shares the experience, coins, Boss boxes and Floor Map of its members nearby, and can visit each other's Safe Rooms.
+- After the Apocalypse no player can hurt another, mate or rival.
+- The more players, the fuller the rooms; a Boss takes less from each blow the more of you strike it.
+
+The details are in [docs/multiplayer.md](docs/multiplayer.md#form-parties-and-start-the-crawl).
 
 ### The nine Floors
 
@@ -68,7 +83,7 @@ Create a world or start a server, and play. After three Minecraft days, one hour
 
 ### Safe Rooms
 
-Look for a little house front with a striped awning. It leads to a room that is yours alone. Nothing can hurt you there, but the Floor Timer goes on. Your chests keep things from Floor to Floor, the pot serves food, a guide gives advice and a trader takes your Crawl Coins. More traders wait in the villages.
+Look for a little house front with a striped awning. It leads to a room of your own, which members of your Party may visit. Nothing can hurt you there, but the Floor Timer goes on. Your chests keep things from Floor to Floor, the pot serves food, a guide gives advice and a trader takes your Crawl Coins. More traders wait in the villages.
 
 ### Loot Boxes
 
@@ -98,6 +113,8 @@ You do not have to finish in one sitting. A restart of the server, or leaving a 
 
 | Key | What it does |
 | --- | --- |
+| `J` | Party screen and ranking |
+| `Y` | Accept a Party invitation |
 | `M` (hold) | Big Floor Map |
 | `Z` | Zoom the Floor Map |
 | `K` | Character Sheet |
@@ -111,10 +128,14 @@ Change them under *Options > Controls > Key Binds*. Everything else (opening, th
 
 | Command | What it does | Who may use it |
 | --- | --- | --- |
+| `/party create [name]`, `invite`, `accept`, `decline`, `leave`, `list`, `ready`, `unready` | Your Party; the leader also has `name`, `kick` and `lead` | Everybody |
+| `/p <words>` | Says something to your Party only | Everybody |
+| `/crawl ranks` | Lists Parties and Crawlers by points | Everybody |
 | `/crawl apocalypse` | Starts the Crawl now; after one is over, begins a new one from a clean world | Operators (level 2), or a world with cheats |
 | `/crawl spawn <faction> <rank>` | Spawns one monster, for example `/crawl spawn marble_goblins grunt` (ranks: `grunt`, `elite`, `shaman`) | Operators |
 | `/crawl calling <id>` | Gives you a Calling, for example `/crawl calling party_popper` (ids: `data/crawlmode/calling/callings.txt`) | Operators, for themselves |
 | `/crawl floor <number>` | Takes you straight to a Floor, at the Level usual there and, if nobody stays behind above, with a fresh Floor Timer. Starts no Crawl by itself | Operators, for themselves |
+| `/crawl end` | Ends the running Crawl for everybody and begins a new countdown; type it twice within ten seconds | Operators |
 | `/crawlgame skip [minutes]` | Sets the time left on the Floor Timer. Without a number: 10 minutes, when the Stairwells open | Operators |
 | `/stairwell` | Takes you down as if you stood in a Stairwell. Sealed Stairwells stay sealed | Operators, for themselves |
 | `/crawlgame fresh` | Starts a fresh Crawl | An eliminated player in single-player |
