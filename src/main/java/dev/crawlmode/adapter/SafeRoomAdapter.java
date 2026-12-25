@@ -311,6 +311,7 @@ final class SafeRoomAdapter {
         if (room == null) {
             return;
         }
+        PASSAGES.forget(room);
         DynamicLevels.evacuate(server, room);
         server.schedule(new TickTask(server.getTickCount(), () -> removeLevel(server, delete.crawler(), room)));
     }
