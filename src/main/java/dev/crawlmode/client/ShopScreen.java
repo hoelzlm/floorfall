@@ -101,7 +101,8 @@ final class ShopScreen extends Screen {
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CharacterSheetScreen.PANEL, left(), top(), PANEL_WIDTH, panelHeight());
         int left = left() + PADDING;
         graphics.text(font, title, left, top() + TITLE_TOP, TEXT);
-        Component purse = Component.translatable("screen.crawlmode.shop.coins", coins());
+        int coins = coins();
+        Component purse = Component.translatable("screen.crawlmode.shop." + (coins == 1 ? "coin" : "coins"), coins);
         int purseLeft = right() - font.width(purse);
         graphics.text(font, purse, purseLeft, top() + TITLE_TOP, PRICE_TEXT);
         graphics.item(NpcTypes.COIN.toStack(), purseLeft - ITEM_SIZE - 3, top() + TITLE_TOP - 4);
