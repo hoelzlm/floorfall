@@ -40,6 +40,18 @@ _Avoid_: Loot split, XP share
 One of the parts of a **Floor**, three rooms by three, joined to the others by corridors. The start and at least two more are open from the beginning; at least one lies behind the gate of a **Boss**.
 _Avoid_: Area (in player text), zone, sector
 
+**Crawl Size**:
+The number of **Crawlers** present at the **Apocalypse**, saved with the **Crawl**; latecomers do not change it. Rooms hold more monsters the larger it is, at most six, and a kill is worth as much experience as its share of a **Floor** that **Crawlers** of that number have to divide. At one, everything is as alone.
+_Avoid_: Player count, difficulty
+
+**Rivals**:
+The **Crawlers** who are not one's **mates**. The **Host** tells of the **Floors** they reach, the **Bosses** they take and those they lose.
+_Avoid_: Enemies, opponents
+
+**Ranking**:
+The places of all **Parties** and **Crawlers** by points for deepest **Floor**, Level, **Bosses** and most Viewers. A **Party** counts its deepest member, their mean Level and its best number of **Bosses** and Viewers. The fallen stay in it.
+_Avoid_: Leaderboard, scoreboard, highscore
+
 **Arrival Slot**:
 One of ten places on every **Floor** where **Crawlers** arrive, numbered alike everywhere. A **Party** has one for the whole **Crawl**, and so has a **Crawler** who is alone. The first three lie in three different **Sections**; as soon as one is taken no monster is placed in it, in sight of it or, outside a village, next to it.
 _Avoid_: Spawn, spawn point (in player text)

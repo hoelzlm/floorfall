@@ -19,7 +19,7 @@ public final class BossFight {
     public static final double GUARDED_SHARE = 0.2;
     public static final double STAGGERED_SHARE = 1.5;
 
-    public static final double PER_FURTHER_STRIKER = 1.0;
+    public static final double PER_FURTHER_STRIKER = 0.8;
     public static final int STRIKES_COUNT_TICKS = 300;
 
     private enum Mood { WAITING, ENTERING, FIGHTING, CHANGING, STAGGERED }

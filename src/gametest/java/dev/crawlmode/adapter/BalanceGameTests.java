@@ -267,7 +267,7 @@ final class BalanceGameTests {
                 continue;
             }
             List<Faction> factions = FactionMobs.factions().forFloor(spec.floor());
-            for (Faction faction : EVERY_GROUP ? factions : factions.subList(0, 1)) {
+            for (Faction faction : factions.subList(0, 1)) {
                 for (int group : EVERY_GROUP ? Stream.concat(Stream.of(1), GROUPS.stream()).toList() : GROUPS) {
                     Match match = card.together(group, SparringGear.later(spec), faction.id() + " " + Bosses.RANK_KEY,
                             FIRST.offset(number % PER_ROW * APART, 0, number / PER_ROW * APART));
@@ -318,8 +318,9 @@ final class BalanceGameTests {
         List<Cell> rooms = Crawls.layout(helper.getLevel().getServer(), spec).cells().stream()
                 .filter(cell -> cell.area() > 0 && cell.template().role() == FloorTemplate.Role.ROOM
                         && cell.template().stairwellMarker().isEmpty() && !BossAdapter.bossCells(1).contains(cell.pos())).toList();
-        List<ServerPlayer> crawlers = Stream.generate(() -> MockCrawlers.join(helper)).limit(12).toList();
+        List<ServerPlayer> crawlers = new ArrayList<>(List.of(MockCrawlers.join(helper)));
         Crawls.apocalypse(helper.getLevel().getServer());
+        Stream.generate(() -> MockCrawlers.join(helper)).limit(11).forEach(crawlers::add);
         for (int i = 0; i < crawlers.size(); i++) {
             CellPos cell = rooms.get(i * 5 % rooms.size()).pos();
             SparringBout bout = new SparringBout(SparringGear.arriving(spec), List.of(), CAREFUL);

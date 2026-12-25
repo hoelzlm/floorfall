@@ -165,6 +165,12 @@ Wait until everybody who should play is on. What you carry at that moment goes w
 
 Every living member on the same Floor within 48 blocks of a kill gets its full experience, and after a Boss an own Loot Box, the revealed area and the Boss achievements. The Trophy goes to whoever struck last. Coins are multiplied by the members near (at most three times) and split between them. What one member discovers appears on the others' Floor Map, and members are marked on it in green at any distance. Kill achievements, Audience, Callings, Spells and pets stay your own.
 
+## A larger Crawl, and your rivals
+
+How many are there at the Apocalypse decides the size of the Crawl for good: the rooms hold more monsters (three alone, six for ten). The experience of a kill is shared out so that everybody can reach the usual Level of a Floor: a full Party gets less per kill, somebody alone more. A Boss takes less from each blow the more of you are striking it. Somebody who joins later changes none of this.
+
+`/crawl ranks` lists Parties and Crawlers by points; the Party screen (key J) shows the same under **Ranking**. The Host now and then tells of what the others have done.
+
 ## Stop, and go on another day
 
 Type `stop` in the console and wait until the program ends. **Do not just close the window.** Next time, start the server the same way. The Crawl goes on where it was: Parties, Floor, time left, Levels, Spells and Safe Room chests. Players stand at their Party's arrival on their Floor again; blocks placed on a Floor and items lying there are gone.
