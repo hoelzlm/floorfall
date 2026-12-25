@@ -4,8 +4,10 @@ import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.AbilityKind;
 import dev.crawlmode.engine.faction.Leap;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -19,6 +21,9 @@ final class Maneuvers {
     private static final double DIVE_REACH = 0.35;
     private static final double DIVE_PUSH = 0.5;
     private static final double SKIMS_ABOVE = 0.4;
+    private static final double ON_THE_FLOOR = 0.5;
+    private static final double STEPS_OFF = 0.3;
+    private static final double HOPS = 0.42;
 
     private final Mob mob;
     private final Set<UUID> struck = new HashSet<>();
@@ -26,6 +31,8 @@ final class Maneuvers {
     private Vec3 heading = Vec3.ZERO;
     private double lowest;
     private int step;
+    private boolean leapt;
+    private int landsAt;
 
     Maneuvers(Mob mob) {
         this.mob = mob;
@@ -38,6 +45,8 @@ final class Maneuvers {
         Vec3 aim = target == null ? mob.position().add(mob.getLookAngle().scale(ability.maxRange() / 2)) : target.position();
         switch (ability.kind()) {
             case LEAP -> {
+                leapt = true;
+                landsAt = mob.tickCount + ability.active();
                 Vec3 path = aim.subtract(mob.position());
                 Vec3 flat = path.multiply(1, 0, 1);
                 double distance = Math.max(0, flat.length() - SHORT_OF_THE_TARGET);
@@ -63,6 +72,20 @@ final class Maneuvers {
             dive(level, ability);
         }
         step++;
+    }
+
+    void stepDown(double floor, Supplier<Optional<Vec3>> clear) {
+        if (!leapt || mob.tickCount <= landsAt || !mob.onGround()) {
+            return;
+        }
+        if (mob.getY() < floor + ON_THE_FLOOR) {
+            leapt = false;
+            return;
+        }
+        clear.get().ifPresent(spot -> {
+            Vec3 way = spot.subtract(mob.position()).multiply(1, 0, 1).normalize().scale(STEPS_OFF);
+            mob.setDeltaMovement(way.x, mob.horizontalCollision ? HOPS : mob.getDeltaMovement().y, way.z);
+        });
     }
 
     private void leap(ServerLevel level, Ability ability) {

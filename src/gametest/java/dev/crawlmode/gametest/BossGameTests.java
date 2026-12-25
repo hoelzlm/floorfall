@@ -252,6 +252,28 @@ final class BossGameTests {
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aBossThatLeapsOntoAPropDoesNotStayUpThere(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "backlot_props");
+        AtomicBoolean seeking = new AtomicBoolean(true);
+        helper.onEachTick(() -> {
+            if (seeking.get() && !fight.winds(AbilityKind.LEAP)) {
+                fight.standNearBoss(6);
+            }
+        });
+        fight.until(fight.until(fight.fighting(), "it never leaps", () -> fight.winds(AbilityKind.LEAP)).thenExecute(() -> {
+            seeking.set(false);
+            fight.boss.teleportTo(fight.origin.x + 10, fight.origin.y + 1, fight.origin.z + 7.5);
+            fight.stand(fight.origin.add(4, 1, 7.5));
+            fight.arena.set(4, 1, 7, Blocks.STONE);
+            fight.arena.set(4, 2, 7, Blocks.STONE);
+        }), "it never lands on the prop", () -> fight.boss.onGround() && fight.boss.getY() > fight.origin.y + 2.5)
+                .thenWaitUntil(() -> helper.assertTrue(fight.winds(AbilityKind.BACKLOT_STAND_IN), "no Body Double"))
+                .thenExecute(() -> helper.assertTrue(fight.boss.getY() < fight.origin.y + 1.5,
+                        "it winds up Body Double " + (fight.boss.getY() - fight.origin.y - 1) + " above the floor"))
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
     static void enoughBlowsBreakTheOverload(GameTestHelper helper) {
         Fight fight = new Fight(helper, "brass_constructs");
         fight.signature(AbilityKind.OVERLOAD, wound -> fight.until(wound.thenIdle(5).thenExecute(() -> {
