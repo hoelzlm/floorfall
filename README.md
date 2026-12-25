@@ -2,9 +2,7 @@
 
 A Minecraft mod that ends the world and puts what is left of it on television.
 
-For a few days you play normal survival. Then the Apocalypse comes, every player is dropped into a dungeon of nine Floors, and a cheerful Host comments on what happens to them. Find a Stairwell before the Floor collapses, go down, and leave the last Floor alive.
-
-On the way there are many Factions of monsters and their Bosses, Safe Rooms, Loot Boxes, Levels and Stats, Spells, weapons with a name and a trick, things to throw, an Audience with Sponsors, traders and a pet. It works alone and with friends.
+For a few days you play normal survival. Then the Apocalypse comes, every player is dropped into a dungeon of nine Floors, and a cheerful Host comments on what happens to them. Find a Stairwell before the Floor collapses, go down, and leave the last Floor alive. It works alone and with friends.
 
 > **Unofficial fan work.** This mod is inspired by the book series *Dungeon Crawler Carl*. It is not affiliated with, endorsed by or connected to its author or publisher. All names, characters and texts in the mod are its own, and nothing is quoted from the books. It is also not an official Minecraft product, and is neither approved by nor associated with Mojang or Microsoft.
 
@@ -12,19 +10,20 @@ On the way there are many Factions of monsters and their Bosses, Safe Rooms, Loo
 
 | | |
 | --- | --- |
-| ![Two goblins attack in a marble hall](docs/images/fight.jpg) A fight on Floor 1 | ![A wooden farmhouse with chests, beds and a trader](docs/images/safe-room.jpg) Your Safe Room, with its guide and a trader |
-| ![A huge brass machine in a marble hall](docs/images/clockwork-colossus.jpg) The Clockwork Colossus | ![A hooded king with two ghostly swords](docs/images/hollow-king.jpg) The Hollow King of Thieves |
-| ![A village with market stalls](docs/images/village.jpg) The village of Floor 3 | ![Three cards, each with a Calling](docs/images/calling.jpg) Choosing a Calling |
+| ![A street with market stalls](docs/images/arrival.jpg) Arriving on a Floor, with a trader's stall | ![A crab made of a shop till](docs/images/fight.jpg) A fight among the monsters of one Faction |
+| ![A Boss made of fireworks and kegs](docs/images/boss.jpg) A Boss, with its warning and the Host | ![An axe rising out of an open box](docs/images/loot-box.jpg) Opening a Loot Box |
+| ![A warm room with beds, shelves and lanterns](docs/images/safe-room.jpg) Your Safe Room | ![A wheel of Spell icons](docs/images/spells.jpg) Choosing a Spell |
+| ![A monster in a burning theatre](docs/images/finale.jpg) Deep down, it gets warm | |
 
 ## Install
 
-You need Minecraft **26.3**, NeoForge **26.3.0.118** or newer for 26.3, and the mod's jar, `crawlmode-1.0.0.jar`. If you were not given a jar, [build it](#build-from-source). The mod has to be on the server **and** on every player's game.
+You need Minecraft **26.3**, NeoForge **26.3.0.118** or newer for 26.3, and the mod's jar, `crawlmode-2.0.0.jar`. If you were not given a jar, [build it](#build-from-source). The mod has to be on the server **and** on every player's game.
 
 ### For a player
 
 1. Download the NeoForge installer for 26.3 from [neoforged.net](https://neoforged.net/), run it and choose *Install client*. The installer needs Java. The game itself brings its own Java 25 with the Minecraft launcher.
 2. Start the *NeoForge* profile once in the launcher, then quit.
-3. Put the jar into the `mods` folder of your Minecraft folder: `%APPDATA%\.minecraft\mods` on Windows, `~/Library/Application Support/minecraft/mods` on macOS, `~/.minecraft/mods` on Linux.
+3. Put the jar into the `mods` folder of your Minecraft folder: `%APPDATA%\.minecraft\mods` on Windows, `~/Library/Application Support/minecraft/mods` on macOS, `~/.minecraft/mods` on Linux. Remove an older jar of this mod.
 4. Start the *NeoForge* profile again and create a **new** survival world. The Crawl is final by default, so do not take a world you love.
 
 ### For a server
@@ -35,21 +34,65 @@ You need Minecraft **26.3**, NeoForge **26.3.0.118** or newer for 26.3, and the 
 4. Start the server with `./run.sh` (Windows: `run.bat`). The first start stops and asks you to read the [Minecraft EULA](https://aka.ms/MinecraftEULA). If you accept it, set `eula=true` in `eula.txt` and start again.
 5. Every player installs the mod as above and joins.
 
-You do not have to finish in one sitting. A restart of the server, or leaving a single-player world, stops the Crawl, and the next start goes on where it was: your Floor, the time left, your Level, Spells and Safe Room chests. You stand at the arrival of your Floor again; dead monsters and Bosses stay dead, but blocks you placed on a Floor and items lying there are gone. An update of the mod ends a running Crawl.
+### Coming from 1.0.0
+
+A Crawl that was started with 1.0.0 **does not continue**. The world loads, the old Crawl ends, and you start a new one. A settings file that 1.0.0 wrote is kept as it is, so it still gives every Floor 90 minutes. The default is now 45: change `floorTimerMinutes`, or delete the file.
+
+## How to start a Crawl
+
+Create a world or start a server, and play. After three Minecraft days, one hour of play, the Apocalypse comes by itself. What you carry then goes with you. If you do not want to wait, an operator (or anyone in a world with cheats) types `/crawl apocalypse`.
 
 ## How to play
 
-- **Before.** You have three Minecraft days, one hour of play, to gather gear. You keep what you carry.
 - **The Floor.** You arrive on Floor 1 with a *Contestant's Handbook*. It explains every key, item and rule, with your own keys and the settings of this Crawl. Read it.
-- **The Floor Timer.** The bar at the top shows how long the Floor lasts. Stairwells stay sealed until the last 10 minutes. Whoever is still on the Floor at zero is out.
-- **Finding a way down.** The Floor Map draws itself where you walk, but it does not mark Stairwells. Some items hint at them.
-- **Safe Rooms.** Wooden doors with a lantern lead to a room that is yours alone. Nothing can hurt you there, but the Floor Timer goes on.
-- **Loot Boxes.** Open them in your Safe Room. Anywhere else they burst and the prize is gone.
-- **Getting stronger.** Kills, descents and Achievements give experience. Each Level gives points to spend on the Character Sheet.
-- **Bosses.** Every Faction has one, three to a Floor. A Boss waits in its own room, fights in phases and shows each attack before it lands: get off the marks on the ground. Every Boss has one big trick of its own, and some leave it dazed if you answer them well. Beating a Boss gives a gold or radiant Loot Box and opens a gate, and one Boss per Floor gives away a Stairwell. Alone and with the gear of its Floor, plan one to two minutes and bring potions.
-- **Your Calling.** On Floor 3 you choose one of three Callings, offered for how you have played so far. A Calling changes your Stats, gives you a Passive that works by itself, and a Spell or an item to start with. Nothing can touch you while you choose, but after a minute the Host chooses for you. There are 30 of them, and on Floor 6 yours grows: you choose one of two improvements.
+- **The Floor Timer.** The red bar at the top shows how long the Floor lasts. Stairwells stay sealed until the last 10 minutes. Whoever is still on the Floor at zero is out.
+- **Finding a way down.** A Stairwell is a flight of stairs down to a closed gate with a sign over it. The sign counts down, then says GO DOWN. The Floor Map draws itself where you walk, but it does not mark Stairwells. Some items hint at them, and so does a beaten Boss.
+- **Bosses.** Every Faction has one, three to a Floor, 27 in all. A Boss waits in its own room, fights in phases and shows each attack before it lands: get off the marks on the ground. Every Boss has one big trick of its own, which hurts badly if you stand in it. Beating a Boss gives a fine Loot Box, finer the deeper you are, and opens a gate. Alone and with the gear of its Floor, plan one to two minutes and bring potions.
+- **Levels and Stats.** Kills, descents and Achievements give experience. Each Level gives points for the five Stats (Might, Agility, Vigor, Wits, Presence) on the Character Sheet.
 - **Winning.** Take a Stairwell on Floor 9, the last one. You go home with what you carry and what is in your Safe Room chests.
 - **Dying.** By default you are out and watch the others. Alone, you can choose a fresh Crawl in the chat.
+
+### The nine Floors
+
+| Floor | Name | What waits there |
+| --- | --- | --- |
+| 1 | The Marble Halls | Goblins, brass machines and llamas with a grudge |
+| 2 | The Works | Grubs, riders on dingoes and wasps made of rust |
+| 3 | The Ruined Village | Ghosts, beasts and a cult among the last houses |
+| 4 | The Night Line | A railway where the trains keep their timetable |
+| 5 | The Drowned Arcade | A shopping arcade under water, still open for business |
+| 6 | The Hothouse | A glasshouse where the plants are hungry |
+| 7 | Cold Storage | A warehouse where standing still is a bad idea |
+| 8 | The Backlot | A film studio where little is what it looks like |
+| 9 | The Finale | The last show of the season |
+
+### Safe Rooms
+
+Look for a little house front with a striped awning. It leads to a room that is yours alone. Nothing can hurt you there, but the Floor Timer goes on. Your chests keep things from Floor to Floor, the pot serves food, a guide gives advice and a trader takes your Crawl Coins. More traders wait in the villages.
+
+### Loot Boxes
+
+Achievements (there are 86), Bosses and Sponsors pay in boxes: copper, silver, gold, radiant, and far below midnight and jackpot. Open them in your Safe Room. Anywhere else they burst and the prize is gone.
+
+### Spells
+
+36 Spells, learnt from Spell Tomes. Casting takes Mana, which refills by itself, and then the Spell cools down. A Spell you use often rises in rank. Hold the next Spell key to pick from a wheel.
+
+### Callings
+
+On Floor 3 you choose one of three Callings, offered for how you have played so far. A Calling changes your Stats, gives you a Passive that works by itself, and a Spell or an item to start with. Nothing can touch you while you choose, but after a minute the Host chooses for you. There are 30 of them, and on Floor 6 yours grows: you choose one of two improvements.
+
+### Weapons and other things
+
+- **40 named weapons.** Swing them as usual, or use them for their trick, which then cools down.
+- **15 things that burst.** Throw them. They hurt monsters and you, and spare other Crawlers.
+- **8 potions, 12 Trinkets** (you wear one) and **5 armour sets** that do something when complete.
+- **An Audience.** Daring and silly deeds win Viewers, and enough of them make a Sponsor drop you a crate.
+- **A pet.** Better boxes may hold an egg.
+
+## Saving
+
+You do not have to finish in one sitting. A restart of the server, or leaving a single-player world, stops the Crawl, and the next start goes on where it was: your Floor, the time left, your Level, Spells and Safe Room chests. You stand at the arrival of your Floor again. Dead monsters and Bosses stay dead, but blocks you placed on a Floor and items lying there are gone. While nobody plays, the Floor Timer waits.
 
 ## Keys
 
