@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.crawlmode.engine.CrawlConfig;
 import dev.crawlmode.engine.CrawlEngine;
 import dev.crawlmode.engine.Effect;
+import dev.crawlmode.engine.EliminationConfig;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.FakeClock;
 import dev.crawlmode.engine.HostLine;
@@ -379,8 +380,51 @@ class PartiesTest {
     }
 
     @Test
+    void whoIsReadyAloneOnAServerWaitsForOthers() {
+        join(ANA, "Ana");
+
+        List<Effect> ready = order(ANA, new PartyOrder.Ready(true));
+        List<Effect> alone = engine.tick();
+        join(BEN, "Ben");
+        order(BEN, new PartyOrder.Ready(true));
+
+        assertEquals(List.of("party.ready.alone"), told(ready, ANA));
+        assertEquals(List.of(), told(alone, ANA));
+        assertEquals(List.of("party.countdown"), told(engine.tick(), ANA));
+    }
+
+    @Test
+    void theCountdownStopsWhenOnlyOneIsLeft() {
+        join(ANA, "Ana");
+        join(BEN, "Ben");
+        order(ANA, new PartyOrder.Ready(true));
+        order(BEN, new PartyOrder.Ready(true));
+        engine.tick();
+
+        engine.handle(new Event.CrawlerLeft(BEN));
+        List<Effect> stopped = engine.tick();
+        clock.advance(500);
+
+        assertEquals(List.of("party.countdown.stopped"), told(stopped, ANA));
+        assertEquals(List.of(), told(engine.tick(), ANA));
+    }
+
+    @Test
+    void whoPlaysAloneInSinglePlayerIsEnoughToStart() {
+        CrawlEngine alone = new CrawlEngine(clock, new CrawlConfig(72_000), TOPIC_ECHO,
+                new EliminationConfig(EliminationConfig.Mode.PERMANENT, true));
+        alone.handle(new Event.CrawlerNamed(ANA, "Ana"));
+        alone.handle(new Event.CrawlerJoined(ANA));
+
+        assertEquals(List.of("party.ready"), told(alone.handle(new Event.PartyOrdered(ANA, new PartyOrder.Ready(true))), ANA));
+        assertEquals(List.of("party.countdown"), told(alone.tick(), ANA));
+    }
+
+    @Test
     void theCountdownStopsWhenSomebodyIsNoLongerReady() {
         join(ANA, "Ana");
+        join(BEN, "Ben");
+        order(BEN, new PartyOrder.Ready(true));
         order(ANA, new PartyOrder.Ready(true));
         engine.tick();
 
@@ -395,6 +439,8 @@ class PartiesTest {
     @Test
     void aStoppedCountdownIsNotAnnouncedAgainAtOnce() {
         join(ANA, "Ana");
+        join(BEN, "Ben");
+        order(BEN, new PartyOrder.Ready(true));
         order(ANA, new PartyOrder.Ready(true));
         engine.tick();
         order(ANA, new PartyOrder.Ready(false));

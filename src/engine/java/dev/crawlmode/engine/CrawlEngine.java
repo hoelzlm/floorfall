@@ -302,6 +302,11 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         }
 
         @Override
+        public boolean singlePlayer() {
+            return elimination.singlePlayer();
+        }
+
+        @Override
         public boolean begun() {
             return phase != Phase.WAITING;
         }

@@ -168,6 +168,7 @@ party.disbanded: {party} has broken up. No reunion tour was announced.
 party.lead: {name} now leads {party}. Applause, or at least no booing!
 party.renamed: Rebranding! You are now {party}. The merchandise is already worthless.
 party.ready: Ready, noted. The curtain goes up early once everybody here says so: /party ready!
+party.ready.alone: Ready, noted, but one contestant is no show! I need a second one here who is ready, or an operator with /crawl apocalypse.
 party.unready: Cold feet, noted. Take your time, the collapse will not.
 party.countdown: Everybody is ready! Apocalypse in {seconds} seconds! /party unready stops the clock.
 party.countdown.stopped: Stop the clock! Somebody is not ready. My pyrotechnicians are furious.

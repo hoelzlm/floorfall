@@ -31,9 +31,12 @@ public final class Parties implements Saved<Parties.Snapshot> {
     private static final long INVITATION_TICKS = 2_400;
     private static final long COUNTDOWN_TICKS = 200;
     private static final long QUIET_TICKS = 300;
+    private static final int FEWEST_TO_START = 2;
 
     public interface Crawl {
         Set<UUID> online();
+
+        boolean singlePlayer();
 
         boolean begun();
 
@@ -148,7 +151,7 @@ public final class Parties implements Saved<Parties.Snapshot> {
 
     public List<Effect> tick() {
         invitations.removeIf(invitation -> clock.nowTicks() >= invitation.expiresAt());
-        boolean everybody = !crawl.begun() && !crawl.online().isEmpty() && ready.containsAll(crawl.online());
+        boolean everybody = !crawl.begun() && enoughAreOnline() && ready.containsAll(crawl.online());
         if (countdownEndsAt != 0 && !everybody) {
             countdownEndsAt = 0;
             quietUntil = clock.nowTicks() + QUIET_TICKS;
@@ -160,6 +163,10 @@ public final class Parties implements Saved<Parties.Snapshot> {
                     text -> text.replace("{seconds}", Long.toString(COUNTDOWN_TICKS / 20)));
         }
         return List.of();
+    }
+
+    private boolean enoughAreOnline() {
+        return crawl.online().size() >= (crawl.singlePlayer() ? 1 : FEWEST_TO_START);
     }
 
     public boolean startIsDue() {
@@ -370,7 +377,10 @@ public final class Parties implements Saved<Parties.Snapshot> {
         if (!(wish ? ready.add(crawler) : ready.remove(crawler))) {
             return List.of();
         }
-        return tell(crawler, wish ? "party.ready" : "party.unready");
+        if (!wish) {
+            return tell(crawler, "party.unready");
+        }
+        return tell(crawler, enoughAreOnline() ? "party.ready" : "party.ready.alone");
     }
 
     private List<Effect> say(UUID crawler, String text) {
