@@ -40,7 +40,9 @@ class AudiencePaceTest {
         for (int i = 0; i < seconds; i++) {
             now += SECOND;
             if (!audience.tick(Set.of(CRAWLER)).isEmpty()) {
-                audience.crateDropped(CRAWLER, UUID.randomUUID());
+                UUID crate = UUID.randomUUID();
+                audience.crateDropped(CRAWLER, crate);
+                audience.open(CRAWLER, crate);
                 crates++;
             }
         }

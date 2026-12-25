@@ -227,7 +227,7 @@ An invented brand with a taste for certain **Moments**. The one whose Moments wo
 _Avoid_: Patron, donor, advertiser
 
 **Sponsor Crate**:
-The gift of a **Sponsor**, falling on a parachute near the **Crawler** it is for. Only that **Crawler** can open it, on the spot, and finds a **Loot Box** and an extra from the brand.
+The gift of a **Sponsor**, falling on a parachute near the **Crawler** it is for. Only that **Crawler** can open it, on the spot, and finds a **Loot Box** and an extra from the brand. A **Crawler** who leaves the **Floor** before opening it gets it again where they are.
 _Avoid_: Airdrop, supply drop, **Loot Box** (that is inside)
 
 **Loot Box**:
