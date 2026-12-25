@@ -215,7 +215,7 @@ palette M minecraft:stripped_dark_oak_log
 palette N minecraft:potted_fern
 palette O minecraft:ochre_froglight
 palette P minecraft:light_blue_stained_glass
-palette Q minecraft:cake
+palette Q minecraft:sea_pickle[pickles=4,waterlogged=false]
 palette R minecraft:lantern
 palette S minecraft:azalea_leaves[persistent=true]
 palette T minecraft:decorated_pot
@@ -565,7 +565,7 @@ palette A minecraft:spruce_planks
 palette B minecraft:oak_planks
 palette C minecraft:dark_oak_planks
 palette D minecraft:decorated_pot
-palette E minecraft:barrel
+palette E minecraft:stripped_dark_oak_log
 palette F minecraft:hay_block
 palette G minecraft:barrel[facing=east]
 palette H minecraft:ochre_froglight
@@ -579,7 +579,7 @@ palette O minecraft:carved_pumpkin[facing=south]
 palette P minecraft:bell
 palette Q minecraft:jack_o_lantern[facing=south]
 palette R minecraft:yellow_concrete
-palette S minecraft:brewing_stand
+palette S minecraft:skeleton_skull
 palette T minecraft:lantern
 palette U minecraft:gray_concrete
 palette V minecraft:dark_oak_slab[type=bottom]
