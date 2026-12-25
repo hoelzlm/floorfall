@@ -470,6 +470,7 @@ public final class CrawlAdapter {
         timerHud = null;
         TemplateFloorAdapter.clear();
         SafeRoomAdapter.clear();
+        AidAdapter.clear();
         save = null;
         engine = null;
         server = null;
