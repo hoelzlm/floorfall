@@ -9,4 +9,3 @@ coins | 9
 audience | 40
 least-box | radiant
 house
-borrowed

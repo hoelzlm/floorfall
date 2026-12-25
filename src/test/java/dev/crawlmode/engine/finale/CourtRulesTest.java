@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.space.Vector;
+import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 class CourtRulesTest {
@@ -60,27 +61,41 @@ class CourtRulesTest {
     }
 
     @Test
-    void everyFigureLeavesASafeTileBesideEachBurningOne() {
-        for (int beat = 0; beat < 8; beat++) {
-            Quadrille.Figure figure = Quadrille.figure(beat);
-            for (int x = 0; x < 5; x++) {
-                for (int z = 0; z < 5; z++) {
-                    if (figure.burns(x, z)) {
-                        assertTrue(!figure.burns(x + 1, z) || !figure.burns(x, z + 1), figure + " at " + x + "," + z);
+    void theMusicStopsAndLeavesMoreThanASecondToSitDown() {
+        for (int seed = 0; seed < 50; seed++) {
+            MusicalChairs game = MusicalChairs.play(3, new Random(seed)::nextInt);
+            int stopped = 0;
+            int sat = 0;
+            for (int tick = 0; tick < MusicalChairs.longest(3); tick++) {
+                switch (game.at(tick)) {
+                    case STOP -> stopped = tick;
+                    case SIT -> {
+                        assertEquals(MusicalChairs.GRACE - 1, tick - stopped);
+                        assertEquals(sat++, game.round(tick));
                     }
+                    default -> { }
                 }
             }
+            assertEquals(3, sat);
+            assertEquals(MusicalChairs.Call.OVER, game.at(MusicalChairs.longest(3)));
         }
-        assertTrue(Quadrille.TILE / A_WALK < Quadrille.BEAT, "a tile can be crossed in a beat");
     }
 
     @Test
-    void neighbouringFiguresNeverBurnTheSameFloor() {
-        for (int beat = 0; beat < Quadrille.Figure.values().length; beat++) {
-            assertFalse(Quadrille.figure(beat) == Quadrille.figure(beat + 1));
-        }
-        assertEquals(0, Quadrille.tile(1, 1));
-        assertEquals(1, Quadrille.tile(4, 1));
-        assertEquals(-1, Quadrille.tile(0.5, 1));
+    void everyRoundTakesAChairAwayButNeverTheLastOneOfACrawler() {
+        MusicalChairs game = MusicalChairs.play(3, bound -> 0);
+        assertEquals(5, game.chairs(0, 2));
+        assertEquals(4, game.chairs(1, 2));
+        assertEquals(3, game.chairs(2, 2));
+        assertTrue(game.isLast(2));
+        assertFalse(game.isLast(1));
+        assertTrue(MusicalChairs.reels(true, 90) > MusicalChairs.reels(false, 90));
+    }
+
+    @Test
+    void theChairsTurnSlowerThanAWalk() {
+        double away = MusicalChairs.turn(0, 4, 1) - MusicalChairs.turn(0, 4, 0);
+        assertTrue(away * 4.6 < A_WALK);
+        assertEquals(Math.PI / 2, MusicalChairs.turn(1, 4, 7) - MusicalChairs.turn(0, 4, 7), 1e-9);
     }
 }

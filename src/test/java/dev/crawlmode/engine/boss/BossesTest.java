@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.crawlmode.engine.DataFileHostLineSource;
 import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.Creature;
@@ -19,6 +20,7 @@ import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.StringReader;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
@@ -81,6 +83,22 @@ class BossesTest {
         rejects(VALID.replace("rampage", "overload"), "shares its signature");
         rejects(VALID.replace("ability=keg_toss", "ability=overload"), "signature attack of brass_constructs");
         rejects(VALID.replace("rampage", "sour_spit"), "at least 20 ticks");
+    }
+
+    @Test
+    void onlyALaterPhaseMayQuoteTheSignatureOfAnEarlierFloor() {
+        String lines = Stream.of(FloorSpec.ALL.getFirst(), FloorSpec.last()).map(FloorFile.BOSSES::of).map(DataFile::text)
+                .collect(Collectors.joining("\n"));
+        Factions both = Factions.load(List.of(FloorFile.FACTIONS.of(FloorSpec.ALL.getFirst()), FloorFile.FACTIONS.of(FloorSpec.last())));
+        String quote = " ability=column_drop";
+        String first = "phase finale_champions from=100";
+        String later = "phase finale_champions from=40";
+
+        Bosses.load(new StringReader(lines.replace(later, later + quote)), both);
+
+        DataFormatException e = assertThrows(DataFormatException.class,
+                () -> Bosses.load(new StringReader(lines.replace(first, first + quote)), both));
+        assertTrue(e.getMessage().contains("signature attack of marble_goblins"), e.getMessage());
     }
 
     @Test

@@ -307,6 +307,10 @@ public class CrawlCreature extends Monster {
         return 0;
     }
 
+    public float lying(float partialTicks) {
+        return 0;
+    }
+
     public float closed(float partialTicks) {
         return 0;
     }

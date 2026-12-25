@@ -62,6 +62,7 @@ class CompleteSaveTest {
             Map.entry("rail.Hearing", "belongs to a blind monster, and a rebuilt Floor has fresh ones"),
             Map.entry("faction.AbilityRoutine", "belongs to a monster, and a rebuilt Floor has fresh ones"),
             Map.entry("garden.Cling", "belongs to a monster, and a rebuilt Floor has fresh ones"),
+            Map.entry("finale.Comeback", "belongs to a monster, and a rebuilt Floor has fresh ones"),
             Map.entry("finale.HotLight", "belongs to a monster, and a rebuilt Floor has fresh ones"),
             Map.entry("finale.HotPotato", "belongs to a candle a monster lit, and a rebuilt Floor has fresh ones"),
             Map.entry("finale.PowderTrail", "belongs to a Boss, and a rebuilt Floor has fresh ones"),

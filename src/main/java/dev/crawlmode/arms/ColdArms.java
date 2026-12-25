@@ -67,7 +67,7 @@ final class ColdArms {
         };
     }
 
-    private static boolean start(ServerPlayer crawler, ServerLevel level, IntPredicate goesOn) {
+    static boolean start(ServerPlayer crawler, ServerLevel level, IntPredicate goesOn) {
         crawler.getData(Arms.CHORES).open.add(new Chore(tick -> crawler.level() == level && goesOn.test(tick)));
         return true;
     }

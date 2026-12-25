@@ -5,7 +5,9 @@ import dev.crawlmode.engine.floorgen.StandingRoom;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
@@ -45,7 +47,7 @@ abstract class Signature {
             case RAIL_EXPRESS -> new ExpressService(boss, ability);
             case RAIL_BREACH -> new Emergence(boss, ability);
             case RAIL_TURNTABLE -> new Turning(boss, ability);
-            case FINALE_QUADRILLE -> new CourtDance(boss, ability);
+            case FINALE_CHAIRS -> new ChairsGame(boss, ability);
             case FINALE_POWDER_TRAIL -> new PropsFuse(boss, ability);
             case FINALE_GREATEST_HITS -> new GreatestHits(boss, ability);
             default -> throw new IllegalArgumentException(ability.kind() + " is no signature attack");
@@ -83,6 +85,14 @@ abstract class Signature {
 
     protected final Collection<LivingEntity> foes(ServerLevel level) {
         return AbilityStrikes.foesIn(level, mob, boss.lairBox());
+    }
+
+    protected final void tell(ServerLevel level, Component what) {
+        for (LivingEntity foe : foes(level)) {
+            if (foe instanceof ServerPlayer crawler) {
+                crawler.sendOverlayMessage(what);
+            }
+        }
     }
 
     protected final void burst(ServerLevel level, Vec3 at, int count, double spread) {

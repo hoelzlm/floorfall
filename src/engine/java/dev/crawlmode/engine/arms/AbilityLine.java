@@ -45,6 +45,10 @@ final class AbilityLine {
             case "roll_up" -> new ColdAbility.RollUp(options.number("power"), options.number("reach"), options.number("grows"));
             case "drop_off" -> new ColdAbility.DropOff(options.number("power"), options.number("reach"),
                     options.number("radius"), options.number("stun"));
+            case "medley" -> new FinaleAbility.Medley(options.number("power"), options.number("reach"), options.number("near"), options.number("last"));
+            case "dance" -> new FinaleAbility.Dance(options.number("power"), options.number("reach"),
+                    options.number("seconds"), options.number("rise"));
+            case "trail" -> new FinaleAbility.Trail(options.number("power"), options.number("reach"), options.number("radius"));
             case "mark" -> new LastingAbility.Mark(options.number("power"), options.number("reach"), options.number("seconds"));
             case "settle" -> new LastingAbility.Settle(options.number("power"), options.number("reach"), options.number("marked"));
             case "perform" -> new LastingAbility.Perform(options.number("power"), options.number("reach"), options.number("heal"));

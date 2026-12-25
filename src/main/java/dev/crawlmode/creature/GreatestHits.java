@@ -7,12 +7,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 final class GreatestHits extends Signature {
+    private static final Component RULES = Component.translatable("message.crawlmode.finale.medley");
     private static final int GAP = 4;
     private static final int JUMP_COUNTS_FOR = 5;
     private static final double TO_THE_WALLS = 11.5;
@@ -32,6 +34,9 @@ final class GreatestHits extends Signature {
 
     @Override
     void windUp(ServerLevel level, int tick) {
+        if (tick == 0) {
+            tell(level, RULES);
+        }
         int next = tick / Medley.SHOWN;
         if (tick % Medley.SHOWN == 0 && next < hits.size()) {
             show(level, hits.get(next), Medley.SHOWN - GAP);

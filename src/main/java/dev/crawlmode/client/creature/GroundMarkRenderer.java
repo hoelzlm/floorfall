@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.creature.GroundMark;
-import dev.crawlmode.engine.finale.Quadrille;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -37,10 +36,8 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
     private static final Identifier RING = texture("finale_ring");
     private static final Identifier HOP = texture("finale_hop");
     private static final Identifier FUSE = texture("finale_fuse");
-    private static final Identifier TILE = texture("finale_tile");
-    private static final Identifier TILE_FILL = texture("finale_tile_fill");
+    private static final float FOCUSES = 0.75F;
     private static final int SLICES = 48;
-    private static final float TILE_EDGE = 0.06F;
 
     public static final class State extends EntityRenderState {
         private GroundMark.Form form = GroundMark.Form.CIRCLE;
@@ -100,16 +97,14 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             flat(state, poseStack, collector, FUSE, new Sheet(state.halfWidth, state.length * state.progress, state.length,
                     state.length * (1 - state.progress) / (2 * state.halfWidth), ABOVE_GROUND));
             poseStack.popPose();
-        } else if (state.form == GroundMark.Form.TILES) {
-            tiles(state, poseStack, collector);
         } else if (state.form == GroundMark.Form.RING || state.form == GroundMark.Form.HOP) {
             Identifier texture = state.form == GroundMark.Form.RING ? RING : HOP;
             ring(state, poseStack, collector, texture, state.halfWidth, ABOVE_GROUND);
             ring(state, poseStack, collector, texture, state.turn + (state.halfWidth - state.turn) * state.progress, ABOVE_MARK);
         } else if (state.form == GroundMark.Form.SPOT) {
-            float hot = state.halfWidth * Math.min(1, state.turn);
+            float focus = state.halfWidth * (1 - FOCUSES * Math.min(1, state.turn));
             flat(state, poseStack, collector, SPOT, new Sheet(state.halfWidth, -state.halfWidth, state.halfWidth, 1, ABOVE_GROUND));
-            flat(state, poseStack, collector, CIRCLE_FILL, new Sheet(hot, -hot, hot, 1, ABOVE_MARK));
+            flat(state, poseStack, collector, CIRCLE_FILL, new Sheet(focus, -focus, focus, 1, ABOVE_MARK));
         } else if (state.form == GroundMark.Form.LANE) {
             poseStack.pushPose();
             poseStack.rotateDegrees(Axis.YP, -state.turn);
@@ -146,25 +141,6 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
         double turn = slice * 2 * Math.PI / SLICES;
         buffer.addVertex(pose, (float) Math.cos(turn) * away, height, (float) Math.sin(turn) * away).setColor(-1).setUv(slice / 2F, -v)
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(state.lightCoords).setNormal(0, 1, 0);
-    }
-
-    private static void tiles(State state, PoseStack poseStack, SubmitNodeCollector collector) {
-        Quadrille.Figure figure = Quadrille.Figure.values()[Math.round(state.turn)];
-        int count = (int) Math.ceil(state.halfWidth / Quadrille.TILE);
-        for (int x = 0; x < count; x++) {
-            for (int z = 0; z < count; z++) {
-                if (figure.burns(x, z)) {
-                    float wide = Math.min(Quadrille.TILE, state.halfWidth - x * Quadrille.TILE) / 2 - TILE_EDGE;
-                    float deep = Math.min(Quadrille.TILE, state.halfWidth - z * Quadrille.TILE) / 2 - TILE_EDGE;
-                    poseStack.pushPose();
-                    poseStack.translate(x * Quadrille.TILE + wide + TILE_EDGE, 0, z * Quadrille.TILE + deep + TILE_EDGE);
-                    flat(state, poseStack, collector, TILE, new Sheet(wide, -deep, deep, 1, ABOVE_GROUND));
-                    float filled = state.progress;
-                    flat(state, poseStack, collector, TILE_FILL, new Sheet(wide * filled, -deep * filled, deep * filled, 1, ABOVE_MARK));
-                    poseStack.popPose();
-                }
-            }
-        }
     }
 
     private static void jar(State state, PoseStack poseStack, SubmitNodeCollector collector) {

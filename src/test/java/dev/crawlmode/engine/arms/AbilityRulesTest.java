@@ -48,6 +48,26 @@ class AbilityRulesTest {
     }
 
     @Test
+    void aMedleyPlaysNearThenFarThenForEveryone() {
+        FinaleAbility.Medley medley = new FinaleAbility.Medley(12, 9, 4, 16);
+
+        assertTrue(medley.strikes(0, 4) && medley.strikes(1, 4.1) && medley.strikes(2, 1) && medley.strikes(2, 9));
+        assertFalse(medley.strikes(0, 5) || medley.strikes(1, 3) || medley.strikes(1, 9.1) || medley.strikes(2, 9.1));
+        assertEquals(12, medley.damage(1));
+        assertEquals(16, medley.damage(2));
+    }
+
+    @Test
+    void aDanceRisesWithEveryTurnThatHitsAndAFuseBurnsLongerTheFurtherItRuns() {
+        FinaleAbility.Dance dance = new FinaleAbility.Dance(6, 4, 3, 1);
+        FinaleAbility.Trail trail = new FinaleAbility.Trail(20, 20, 3.5);
+
+        assertEquals(6, dance.damage(0));
+        assertEquals(9, dance.damage(3));
+        assertTrue(trail.burnsFor(12) > trail.burnsFor(3));
+    }
+
+    @Test
     void theBeamHurtsMoreTheLongerItStaysOnOneMonster() {
         HeldAbility.Beam beam = new HeldAbility.Beam(2, 20, 4, 0.5);
 

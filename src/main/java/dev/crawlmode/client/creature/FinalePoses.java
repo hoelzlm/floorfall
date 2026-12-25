@@ -32,7 +32,7 @@ final class FinalePoses {
         dance(state);
         conjure(state);
         blaze(state);
-        cast(state);
+        read(state);
         mend(state);
         rule(state);
         light(state);
@@ -95,18 +95,13 @@ final class FinalePoses {
     }
 
     private void light(CreatureRenderState state) {
-        float shining = Math.max(state.windup(AbilityKind.FINALE_SPOTLIGHT), held(state, AbilityKind.FINALE_SPOTLIGHT));
+        float shining = Math.max(state.windup(AbilityKind.FINALE_BURNING_GLASS), held(state, AbilityKind.FINALE_BURNING_GLASS));
         lamp.xRot += shining * 0.35F + state.xRot * Mth.DEG_TO_RAD;
         lamp.zRot += shining * 0.04F * Mth.sin(state.ageInTicks * 1.7F);
         head.xRot += shining * 0.2F;
     }
 
-    private void cast(CreatureRenderState state) {
-        float winding = state.windup(AbilityKind.FINALE_RETURN);
-        body.yRot += winding * 0.9F;
-        rightArm.xRot += winding * 0.6F;
-        rightArm.zRot += winding * 1.1F;
-        body.y += winding;
+    private void read(CreatureRenderState state) {
         float reading = held(state, AbilityKind.FINALE_STUDIED);
         float beckoning = state.windup(AbilityKind.FINALE_STUDIED);
         leftArm.xRot = Mth.lerp(Math.max(reading * 0.7F, beckoning), leftArm.xRot, -1.5F);
@@ -122,7 +117,7 @@ final class FinalePoses {
     }
 
     private void rule(CreatureRenderState state) {
-        float conducting = Math.max(state.windup(AbilityKind.FINALE_QUADRILLE), held(state, AbilityKind.FINALE_QUADRILLE));
+        float conducting = Math.max(state.windup(AbilityKind.FINALE_CHAIRS), held(state, AbilityKind.FINALE_CHAIRS));
         rightArm.xRot = Mth.lerp(conducting, rightArm.xRot, -2 + 0.5F * Mth.sin(state.ageInTicks * 0.24F));
         rightArm.zRot += conducting * 0.4F * Mth.cos(state.ageInTicks * 0.24F);
         leftArm.zRot -= conducting * 0.6F;

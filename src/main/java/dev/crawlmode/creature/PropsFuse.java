@@ -9,12 +9,14 @@ import dev.crawlmode.engine.space.Vector;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 final class PropsFuse extends Signature {
+    private static final Component RULES = Component.translatable("message.crawlmode.finale.fuses");
     private static final double KEGS_APART = 6;
     private static final double KEG_AWAY = 5.5;
     private static final double KEG_SIZE = 1.5;
@@ -41,6 +43,7 @@ final class PropsFuse extends Signature {
     void windUp(ServerLevel level, int tick) {
         if (tick == 0) {
             layFuses(level);
+            tell(level, RULES);
         }
         double share = (double) tick / ability.windup();
         for (Charge charge : charges) {

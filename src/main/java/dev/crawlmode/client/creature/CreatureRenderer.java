@@ -21,6 +21,7 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureRend
     private static final float SHADOW_SHARE = 0.55F;
     private static final float SWELLING = 0.25F;
     private static final float SINKS = 1.25F;
+    private static final float FLAT_AFTER = 20;
     private static final float ICE_AROUND = 0.15F;
     private static final Identifier CLEAR_ICE = texture("cold_ice_clear");
     private static final Identifier THICK_ICE = texture("cold_ice_thick");
@@ -56,6 +57,7 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureRend
             state.opacity = creature.opacity(partialTicks);
             state.depth = creature.depth(partialTicks);
             state.closed = creature.closed(partialTicks);
+            state.deathTime = Math.max(state.deathTime, creature.lying(partialTicks) * FLAT_AFTER);
             state.inIce = creature.isInIce();
             state.inThickIce = creature.isInThickIce();
             state.boss = creature.isBoss();

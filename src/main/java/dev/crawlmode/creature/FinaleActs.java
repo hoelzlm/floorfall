@@ -30,7 +30,6 @@ import net.minecraft.world.phys.Vec3;
 final class FinaleActs {
     private static final TagKey<DamageType> SPELL =
             TagKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "spell"));
-    private static final double UNARMED = 1.4;
     private static final double BLADE_HALF_WIDTH = 0.7;
     private static final double LUNGE_SPEED = 0.8;
     private static final double THRUST_PUSH = 0.5;
@@ -58,7 +57,6 @@ final class FinaleActs {
     private Studied studied;
     private Studied.Style lastStyle = Studied.Style.BLADE;
     private FinaleProp notes;
-    private ReturningDisc disc;
     private Mob protege;
     private AbilityMissile towel;
 
@@ -86,7 +84,7 @@ final class FinaleActs {
                 heading = towards(target);
                 blaze(level, ability);
             }
-            case FINALE_SPOTLIGHT -> {
+            case FINALE_BURNING_GLASS -> {
                 Vec3 at = target == null ? mob.position() : target.position();
                 Vec3 aside = mob.position().subtract(at).multiply(1, 0, 1).normalize().scale(LIGHT_STARTS_SHORT);
                 light = at.add(aside);
@@ -96,11 +94,6 @@ final class FinaleActs {
             case FINALE_HOT_POTATO -> {
                 if (target != null && mob.hasLineOfSight(target)) {
                     LitCandle.handTo(level, mob, ability, target);
-                }
-            }
-            case FINALE_RETURN -> {
-                if (target != null) {
-                    disc = ReturningDisc.cast(level, mob, ability, target);
                 }
             }
             case FINALE_STUDIED -> {
@@ -126,7 +119,7 @@ final class FinaleActs {
             case FINALE_RIPOSTE -> duel(level, ability);
             case FINALE_WALTZ -> dance(level, ability);
             case FINALE_BLAZE_TRAIL -> blaze(level, ability);
-            case FINALE_SPOTLIGHT -> shine(level, ability);
+            case FINALE_BURNING_GLASS -> shine(level, ability);
             case FINALE_TOWEL -> mend(level, ability);
             default -> {}
         }
@@ -164,9 +157,6 @@ final class FinaleActs {
 
     double share(DamageSource source) {
         double share = riposte == null ? 1 : riposte.admits();
-        if (disc != null && disc.isFlying()) {
-            share *= UNARMED;
-        }
         Optional<Studied.Style> style = styleOf(source);
         if (style.isEmpty()) {
             return share;

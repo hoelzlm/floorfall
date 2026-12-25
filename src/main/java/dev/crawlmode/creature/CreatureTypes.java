@@ -85,6 +85,7 @@ public final class CreatureTypes {
             case BLIND -> BlindCreature::new;
             case PARCEL -> ParcelCreature::new;
             case STALKER -> StalkerCreature::new;
+            case CHAMPION -> ChampionCreature::new;
         };
     }
 

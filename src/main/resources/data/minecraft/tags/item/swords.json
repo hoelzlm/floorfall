@@ -2,6 +2,9 @@
   "values": [
     "crawlmode:bellringer",
     "crawlmode:prime_cut",
+    "crawlmode:last_dance",
+    "crawlmode:slow_burn",
+    "crawlmode:showstopper",
     "crawlmode:snowball_effect",
     "crawlmode:second_opinion",
     "crawlmode:overdue_notice",
