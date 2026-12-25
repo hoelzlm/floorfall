@@ -74,6 +74,7 @@ final class SparringBout {
             crawler.teleportTo(level, corner.getX() + 3.5, corner.getY() + 1, corner.getZ() + 8.5, Set.of(), -90, 0, false);
             level.getChunkSource().move(crawler);
             crawler.removeAllEffects();
+            level.getEntitiesOfClass(CrawlCreature.class, space().inflate(ROOM, TALL, ROOM)).forEach(Entity::discard);
         }
 
         private boolean isAwake() {
@@ -107,6 +108,7 @@ final class SparringBout {
     private final Map<UUID, Integer> seen = new HashMap<>();
     private final Set<UUID> missed = new HashSet<>();
     private final Map<String, Double> sources = new HashMap<>();
+    private final Set<CrawlCreature> bosses = new HashSet<>();
     private Ring ring;
     private ServerPlayer crawler;
     private ServerLevel level;
@@ -171,6 +173,7 @@ final class SparringBout {
         ticks++;
         List<CrawlCreature> enemies = level.getEntitiesOfClass(CrawlCreature.class, ring.space().inflate(ROOM, 0, ROOM),
                 enemy -> enemy.isAlive() && (ring.holds(enemy) || enemy.getTarget() == crawler));
+        bosses.stream().filter(boss -> boss.isAlive() && !enemies.contains(boss)).forEach(enemies::add);
         quiet = enemies.isEmpty() ? quiet + 1 : 0;
         if (quiet > (opponents.isEmpty() ? QUIET : 0) || ticks >= TIME_LIMIT) {
             result = new Result(ticks / 20.0, damage, biggest, biggestFrom, crawler.getMaxHealth(), enemies.isEmpty(),
@@ -190,8 +193,10 @@ final class SparringBout {
         CommandSourceStack source = level.getServer().createCommandSourceStack().withLevel(level).withPosition(at);
         source.getServer().getCommands().performPrefixedCommand(source, "crawl spawn " + opponent);
         BlockPos corner = ring.corner();
-        level.getEntitiesOfClass(CrawlCreature.class, ring.space(), CrawlCreature::isBoss).forEach(boss -> Territory.bindTo(boss,
-                new Lair(corner.getX() + 1, corner.getZ() + 1, corner.getX() + ROOM, corner.getZ() + ROOM)));
+        level.getEntitiesOfClass(CrawlCreature.class, ring.space(), CrawlCreature::isBoss).forEach(boss -> {
+            bosses.add(boss);
+            Territory.bindTo(boss, new Lair(corner.getX() + 1, corner.getZ() + 1, corner.getX() + ROOM, corner.getZ() + ROOM));
+        });
     }
 
     private CrawlCreature prey(List<CrawlCreature> enemies) {

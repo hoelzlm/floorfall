@@ -52,6 +52,7 @@ final class BalanceGameTests {
     private static final int ABOVE_THE_FLOOR = 150;
     private static final List<String> CALLING_AND_IMPROVEMENT = List.of("sore_loser", "long_list");
     private static final String HEALTH_BARS = "health bars lost";
+    private static final double HARDEST_BOSS_HIT_AT_LEAST = 0.4;
 
     private BalanceGameTests() {}
 
@@ -170,6 +171,13 @@ final class BalanceGameTests {
                 String.format(Locale.ROOT, "%s: %s is %.2f, wanted %.2f to %.2f", match.label(), what, value, least, most));
     }
 
+    private static void hitsHard(GameTestHelper helper, FloorSpec spec, List<Match> bosses) {
+        double hardest = bosses.stream().mapToDouble(match -> match.worstHit().biggestShare()).max().orElseThrow();
+        helper.assertTrue(hardest >= HARDEST_BOSS_HIT_AT_LEAST, String.format(Locale.ROOT,
+                "no Boss of Floor %d takes more than %.2f of health with one hit, wanted %.2f",
+                spec.floor(), hardest, HARDEST_BOSS_HIT_AT_LEAST));
+    }
+
     @CrawlGameTest(ownCrawl = true, maxTicks = MAX_TICKS)
     static void theFirstFloorsAreAsHardAsIntended(GameTestHelper helper) {
         fightThrough(helper, 1, 3);
@@ -197,6 +205,7 @@ final class BalanceGameTests {
         for (FloorSpec spec : wanted) {
             SparringGear gear = SparringGear.arriving(spec);
             SparringGear better = SparringGear.later(spec);
+            List<Match> bosses = new ArrayList<>();
             for (Faction faction : FactionMobs.factions().forFloor(spec.floor())) {
                 String grunt = foe(faction, Rank.GRUNT);
                 String elite = foe(faction, Rank.ELITE);
@@ -221,7 +230,10 @@ final class BalanceGameTests {
                 judges.add(() -> between(helper, boss, "seconds", Result::seconds, 35, 150));
                 judges.add(() -> between(helper, boss, HEALTH_BARS, Result::healthBars, 0.3, 8));
                 judges.add(() -> between(helper, tanked, "the worst hit as a share of health", Result::biggestShare, 0.05, 0.9));
+                bosses.add(boss);
+                bosses.add(tanked);
             }
+            judges.add(() -> hitsHard(helper, spec, bosses));
         }
         card.fight(() -> judges.forEach(Runnable::run));
     }

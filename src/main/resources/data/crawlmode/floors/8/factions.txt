@@ -39,21 +39,21 @@ mob backlot_crew elite entity=crawlmode:backlot_camera_dolly name="Camera Dolly"
 mob backlot_crew shaman entity=crawlmode:backlot_continuity_keeper name="Continuity Keeper" health=124 damage=10 weight=12 ability=backlot_back_to_one ability=backlot_coffee_run ability=backlot_red_pencil
 
 # What the Bosses do (bosses.txt says in which phase), and the helpers they call.
-ability backlot_house_front backlot_facade cooldown=170 windup=44 active=1 damage=34 count=1 stun=90 particle=minecraft:campfire_cosy_smoke sound=minecraft:block.chain.break
-ability backlot_whole_street backlot_facade cooldown=200 windup=44 active=114 damage=32 count=3 stun=90 particle=minecraft:campfire_cosy_smoke sound=minecraft:block.chain.break
+ability backlot_house_front backlot_facade cooldown=170 windup=44 active=1 damage=62 count=1 stun=90 particle=minecraft:campfire_cosy_smoke sound=minecraft:block.chain.break
+ability backlot_whole_street backlot_facade cooldown=200 windup=44 active=114 damage=60 count=3 stun=90 particle=minecraft:campfire_cosy_smoke sound=minecraft:block.chain.break
 ability backlot_fire_gag backlot_squibs cooldown=70 windup=26 active=58 range=0-20 damage=19 radius=1.8 count=7 particle=minecraft:flame sound=minecraft:entity.tnt.primed
 ability backlot_big_swing backlot_swing cooldown=100 windup=26 active=40 range=4-16 damage=20 radius=1.8 particle=minecraft:crit sound=minecraft:item.crossbow.loading_start
 ability backlot_crutch_sweep whirl cooldown=90 windup=22 active=24 range=0-4 damage=19 radius=3.6 particle=minecraft:sweep_attack sound=minecraft:entity.player.attack.sweep
 offshoot backlot_trainee entity=crawlmode:backlot_stair_tumbler name="Trainee Tumbler" health=30 damage=12 ability=backlot_tumble
 
 offshoot backlot_dummy entity=crawlmode:backlot_stand_in name="Stand-in" health=20 damage=1
-ability backlot_body_double backlot_stand_in cooldown=180 windup=30 active=100 damage=34 radius=3.6 into=backlot_dummy stun=100 particle=minecraft:white_smoke sound=minecraft:entity.illusioner.prepare_mirror
+ability backlot_body_double backlot_stand_in cooldown=180 windup=30 active=100 damage=61 radius=3.6 into=backlot_dummy stun=100 particle=minecraft:white_smoke sound=minecraft:entity.illusioner.prepare_mirror
 ability backlot_monster_leap leap cooldown=100 windup=24 active=20 range=3-14 damage=20 radius=3 particle=minecraft:dust_plume sound=minecraft:entity.ravager.ambient
 ability backlot_lost_stuffing puddle cooldown=90 windup=20 range=0-16 damage=6 radius=2.6 speed=0.6 lasts=130 effect=minecraft:slowness:2:25 look=backlot_stuffing particle=minecraft:item_snowball sound=minecraft:block.wool.break
 ability backlot_city_stomp slam cooldown=90 windup=24 range=0-4 damage=20 radius=4.4 particle=minecraft:dust_plume sound=minecraft:entity.ravager.step
 offshoot backlot_extra entity=crawlmode:backlot_cardboard_cactus name="Background Cactus" health=36 damage=12 ability=backlot_hold_still
 
-ability backlot_three_shots backlot_shot_list cooldown=170 windup=66 active=60 damage=34 stun=80 particle=minecraft:end_rod sound=minecraft:block.note_block.bell
+ability backlot_three_shots backlot_shot_list cooldown=170 windup=66 active=60 damage=63 stun=80 particle=minecraft:end_rod sound=minecraft:block.note_block.bell
 ability backlot_rewrites volley cooldown=60 windup=20 range=0-20 damage=19 speed=0.85 count=5 look=backlot_script particle=minecraft:enchanted_hit sound=minecraft:item.book.page_turn
 ability backlot_key_light backlot_limelight cooldown=110 windup=20 active=130 range=0-20 radius=2.8 speed=0.14 particle=minecraft:end_rod sound=minecraft:block.lever.click
 ability backlot_close_up backlot_flash cooldown=110 windup=40 range=0-20 damage=20 effect=minecraft:blindness:1:40 particle=minecraft:end_rod sound=minecraft:block.beacon.activate

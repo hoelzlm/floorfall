@@ -40,19 +40,19 @@ mob hothouse_glass_keepers elite entity=crawlmode:hothouse_hedge_barber name="He
 mob hothouse_glass_keepers shaman entity=crawlmode:hothouse_scent_warden name="Scent Warden" health=93 damage=8 weight=12 ability=hothouse_perfume ability=hothouse_smoker
 
 # What the Bosses do (bosses.txt says in which phase), and the helpers they call.
-ability hothouse_prize_roots hothouse_runners cooldown=170 windup=30 active=72 damage=26 radius=0.9 count=3 particle=minecraft:composter sound=minecraft:entity.warden.dig
+ability hothouse_prize_roots hothouse_runners cooldown=170 windup=30 active=72 damage=53 radius=0.9 count=3 particle=minecraft:composter sound=minecraft:entity.warden.dig
 ability hothouse_prize_bite hothouse_clamp cooldown=70 windup=22 active=40 range=0-2.6 damage=19 effect=minecraft:slowness:3:14 particle=minecraft:cherry_leaves sound=minecraft:entity.ravager.ambient
 ability hothouse_prize_seeds volley cooldown=70 windup=20 range=4-20 damage=18 speed=0.85 count=5 look=hothouse_seed particle=minecraft:composter sound=minecraft:entity.llama.spit
 ability hothouse_prize_nectar puddle cooldown=110 windup=20 range=3-16 damage=6 radius=2.6 speed=0.6 lasts=120 effect=minecraft:slowness:2:25 look=hothouse_nectar particle=minecraft:falling_nectar sound=minecraft:entity.slime.attack
 offshoot hothouse_cutting entity=crawlmode:hothouse_snapling name="Fresh Cutting" health=36 damage=8 ability=hothouse_jaws
 
-ability hothouse_deep_breath hothouse_inhale cooldown=220 windup=24 active=56 damage=30 radius=5 particle=minecraft:cloud sound=minecraft:entity.breeze.inhale
+ability hothouse_deep_breath hothouse_inhale cooldown=220 windup=24 active=56 damage=54 radius=5 particle=minecraft:cloud sound=minecraft:entity.breeze.inhale
 ability hothouse_damp_ring erupt cooldown=60 windup=20 active=24 range=0-16 damage=19 radius=2.3 particle=minecraft:white_smoke sound=minecraft:block.fungus.place
 ability hothouse_damp_toll ripple cooldown=110 windup=24 active=34 range=0-10 damage=19 radius=11 particle=minecraft:glow sound=minecraft:block.bell.use
 ability hothouse_damp_blessing jet cooldown=80 windup=20 active=24 range=0-6 damage=10 particle=minecraft:spore_blossom_air sound=minecraft:entity.puffer_fish.blow_out
 offshoot hothouse_altar_boy entity=crawlmode:hothouse_damp_novice name="Altar Mushroom" health=34 damage=10 ability=hothouse_puff
 
-ability hothouse_under_glass hothouse_bell_jar cooldown=170 windup=44 damage=32 radius=2.6 stun=80 particle=minecraft:glow sound=minecraft:block.amethyst_block.resonate
+ability hothouse_under_glass hothouse_bell_jar cooldown=170 windup=44 damage=55 radius=2.6 stun=80 particle=minecraft:glow sound=minecraft:block.amethyst_block.resonate
 ability hothouse_pinning volley cooldown=60 windup=20 range=4-20 damage=19 speed=1.0 count=3 look=hothouse_pin particle=minecraft:crit sound=minecraft:item.crossbow.shoot
 ability hothouse_net_sweep whirl cooldown=100 windup=20 active=24 range=0-4 damage=19 radius=3.6 particle=minecraft:sweep_attack sound=minecraft:entity.player.attack.sweep
 ability hothouse_net_leap leap cooldown=120 windup=20 active=24 range=5-14 damage=19 radius=2.8 speed=0.75 particle=minecraft:tinted_leaves sound=minecraft:entity.goat.long_jump
