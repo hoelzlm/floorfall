@@ -17,7 +17,7 @@ It is the red bar at the top. A Floor lasts {floor-minutes} minutes. Stairwells 
 At zero the Floor collapses with everybody still on it. No Safe Room helps, nor does logging out while others play. People have tried.
 
 page | Finding Stairwells
-Look for old stone stairs going down. Your map never marks them.
+Look for stairs down to a gate. It counts down, then says GO DOWN. Your map never marks them.
 These paint a rough area on it, once each:
 {name item.crawlmode.fragment_map}
 {name item.crawlmode.echo_chime}
@@ -53,7 +53,7 @@ Marks on the ground are where not to stand. Dodge its big trick. Some reel then:
 Leave, and it heals.
 
 page | Safe Rooms
-Look for a small wooden door with a lantern above it. Each Floor has at least {doors}. Every one leads to the same room, and it is yours alone.
+Look for a little house front with a striped awning. Each Floor has at least {doors}. Every one leads to the same room, and it is yours alone.
 Nothing can hurt you in there. The Floor Timer is not nothing.
 
 page | Room Service
