@@ -409,6 +409,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                 effects.addAll(leaveShop(left.crawler()));
                 yield effects;
             }
+            case Event.CrawlerRespawned respawned -> phase == Phase.RUNNING
+                    ? respond(new Event.CrawlerJoined(respawned.crawler())) : List.of();
             case Event.CrawlerJoined joined -> {
                 floorTimer.advance(clock.nowTicks(), !crawlers.isEmpty());
                 crawlers.add(joined.crawler());

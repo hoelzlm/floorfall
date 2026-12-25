@@ -63,6 +63,23 @@ class RivalsInTheCrawlTest {
     }
 
     @Test
+    void aCrawlerWhoRespawnsAfterADeathScreenOverTheApocalypseIsPulledToTheirFloor() {
+        engine.handle(new Event.CrawlerJoined(id(1)));
+        engine.handle(new Event.ApocalypseCommanded());
+
+        List<Effect> effects = engine.handle(new Event.CrawlerRespawned(id(1)));
+
+        assertTrue(effects.contains(new Effect.PullToFloor(id(1), 1)));
+    }
+
+    @Test
+    void aRespawnBeforeTheApocalypseIsOnlyVanilla() {
+        engine.handle(new Event.CrawlerJoined(id(1)));
+
+        assertEquals(List.of(), engine.handle(new Event.CrawlerRespawned(id(1))));
+    }
+
+    @Test
     void aCrawlerAloneGetsTheUsualExperience() {
         start(1);
         engine.handle(new Event.FloorStocked(1, 0.5));

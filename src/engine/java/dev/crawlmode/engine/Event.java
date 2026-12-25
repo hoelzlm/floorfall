@@ -18,6 +18,8 @@ import java.util.Set;
 import java.util.UUID;
 
 public sealed interface Event {
+    record CrawlerRespawned(UUID crawler) implements Event {}
+
     record CrawlerJoined(UUID crawler) implements Event {}
 
     record CrawlerNamed(UUID crawler, String name) implements Event {}
