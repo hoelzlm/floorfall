@@ -193,6 +193,7 @@ public final class CrawlAdapter {
         NoHarm.register(modBus, (by, victim) -> engine == null || engine.mayHarm(by, victim));
         Scenery.register(modBus);
         StairwellGates.register(modBus);
+        EndingAdapter.register(modBus, container);
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> TemplateFloorAdapter.deleteLeftovers(e.getServer()));
         NeoForge.EVENT_BUS.addListener((ServerStartingEvent event) -> start(event.getServer()));
         NeoForge.EVENT_BUS.addListener((ServerStoppingEvent event) -> everyoneLeaves());
@@ -244,10 +245,10 @@ public final class CrawlAdapter {
         CrawlCommands.register(event.getDispatcher(), Commands.hasPermission(Commands.LEVEL_GAMEMASTERS),
                 new CrawlCommands.Hooks<CommandSourceStack>() {
                     @Override
-                    public void apocalypse(CommandSourceStack source) {
+                    public void apocalypse(CommandSourceStack source, boolean atOnce) {
                         if (engine != null) {
                             LOGGER.info("Apocalypse triggered by command");
-                            answer(source, engine.handle(new Event.ApocalypseCommanded()));
+                            answer(source, engine.handle(atOnce ? new Event.ApocalypseCommanded() : new Event.ApocalypseCalled()));
                         }
                     }
 
@@ -434,6 +435,7 @@ public final class CrawlAdapter {
                 .withCallings(CallingAdapter.rules())
                 .withRescue(arsenal.power(SetPower.Rescue.class))
                 .withFeats(new FeatLog(arsenal))
+                .withEndings()
                 .withDifficulty(settings.difficulty())
                 .withHandbook(Handbook.shipped().write(settings, server.isSingleplayer(), progressionRules, SpellAdapter.rules()))
                 .withNpcs(NpcAdapter.loadService())
@@ -634,6 +636,12 @@ public final class CrawlAdapter {
                 case Effect.OpenStairwells open -> TemplateFloorAdapter.openStairwells(server, open.floor());
                 case Effect.SealStairwells seal -> TemplateFloorAdapter.sealStairwells(server, seal.floor());
                 case Effect.StairwellSealed sealed -> StairwellAdapter.sealed(server, sealed);
+                case Effect.ShowEnding ending -> {
+                    ServerPlayer player = server.getPlayerList().getPlayer(ending.crawler());
+                    if (player != null) {
+                        EndingAdapter.show(player, ending.show(), TemplateFloorAdapter.layoutFor(player.level()));
+                    }
+                }
                 case Effect.Collapse collapse -> StairwellAdapter.collapse(server, collapse);
                 case Effect.ShowWinScreen win -> WinAdapter.showWinScreen(server, win);
                 case Effect.TellOfAWin told -> WinAdapter.tell(server, told);

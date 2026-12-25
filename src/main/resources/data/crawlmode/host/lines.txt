@@ -23,8 +23,13 @@ apocalypse-start: Ooh, a fresh face! Pack a snack. Soon you will not be leaving 
 apocalypse-soon: Five minutes, contestants! Say goodbye to the sun. It never really liked you anyway!
 apocalypse-soon: The countdown is nearly over! Final hugs, final loot, final regrets!
 
+apocalypse-now: Do you feel that, contestants? That is the ground handing in its notice!
+apocalypse-now: Mere seconds of planet left! Pick a piece you like and stand on it!
+apocalypse-now: Ladies, gentlemen and livestock, please hold on to nothing in particular. It is all going down!
 timer-10m: Ten minutes left on this floor, contestants! Time flies when you are being hunted!
 timer-1m: One minute! Sixty delicious seconds of suspense!
+timer-30s: Half a minute, and the ceiling has stopped pretending! I would run, and I do not even have legs!
+timer-30s: Thirty seconds! Please mind the falling architecture, it was never insured!
 timer-10s: Ten seconds! Nine! Eight! Honestly, do not bother counting!
 
 descent-window: The stairwells are open, contestants! Ten minutes to go down or go out with a bang!

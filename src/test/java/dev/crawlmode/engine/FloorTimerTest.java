@@ -74,7 +74,7 @@ class FloorTimerTest {
     }
 
     @Test
-    void hostWarnsAtTenMinutesOneMinuteAndTenSecondsExactlyOnce() {
+    void hostWarnsAtTenMinutesAndThreeTimesInTheLastExactlyOnce() {
         CrawlEngine engine = started(90 * MIN);
         List<String> topics = new ArrayList<>();
         for (long t = 20; t <= 90 * MIN; t += 20) {
@@ -87,6 +87,7 @@ class FloorTimerTest {
                     long expected = switch (s.line().topic()) {
                         case "timer-10m" -> 10 * MIN;
                         case "timer-1m" -> MIN;
+                        case "timer-30s" -> 600;
                         case "timer-10s" -> 200;
                         default -> -1;
                     };
@@ -94,6 +95,6 @@ class FloorTimerTest {
                 }
             }
         }
-        assertEquals(List.of("timer-10m", "timer-1m", "timer-10s"), topics);
+        assertEquals(List.of("timer-10m", "timer-1m", "timer-30s", "timer-10s"), topics);
     }
 }

@@ -13,6 +13,10 @@ public final class Crawls {
     private Crawls() {}
 
     public static void apocalypse(MinecraftServer server) {
+        run(server.createCommandSourceStack(), "crawl apocalypse now");
+    }
+
+    public static void callTheApocalypse(MinecraftServer server) {
         run(server.createCommandSourceStack(), "crawl apocalypse");
     }
 

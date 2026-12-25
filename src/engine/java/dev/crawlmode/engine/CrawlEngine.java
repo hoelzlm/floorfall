@@ -16,6 +16,9 @@ import dev.crawlmode.engine.calling.CallingRules;
 import dev.crawlmode.engine.calling.Callings;
 import dev.crawlmode.engine.calling.Passive;
 import dev.crawlmode.engine.calling.Punch;
+import dev.crawlmode.engine.ending.Endings;
+import dev.crawlmode.engine.ending.Scene;
+import dev.crawlmode.engine.ending.Show;
 import dev.crawlmode.engine.feat.Credits;
 import dev.crawlmode.engine.feat.FeatLog;
 import dev.crawlmode.engine.floorgen.CellPos;
@@ -110,6 +113,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     private final LootTables loot;
     private final IntUnaryOperator lootPick;
     private final Unboxings unboxings = new Unboxings();
+    private Endings endings;
     private final Parties parties;
     private final Set<UUID> awayFromTheirPlace = new LinkedHashSet<>();
     private final Set<UUID> placeKept = new LinkedHashSet<>();
@@ -411,6 +415,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                 seeTheTimer.remove(left.crawler());
                 inStep.remove(left.crawler());
                 standing.remove(left.crawler());
+                endings().ifPresent(e -> e.forget(left.crawler()));
                 callings().ifPresent(c -> c.left(left.crawler()));
                 List<Effect> effects = new ArrayList<>(unboxings.finish(left.crawler()));
                 effects.addAll(leaveShop(left.crawler()));
@@ -475,6 +480,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                 case RUNNING -> List.of(new Effect.ApocalypseRefused());
                 case OVER -> beginAnew();
             };
+            case Event.ApocalypseCalled ignored -> call();
             case Event.EndCommanded ignored -> endOnConfirmation();
             case Event.CrawlerDied died -> died(died.crawler());
             case Event.FreshCrawlChosen chosen -> freshCrawl(chosen.crawler());
@@ -686,6 +692,11 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             phase = Phase.OVER;
             floorTimer.reset();
         }
+    }
+
+    public CrawlEngine withEndings() {
+        this.endings = new Endings();
+        return this;
     }
 
     public CrawlEngine withHandbook(List<HandbookPage> pages) {
@@ -1522,6 +1533,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             effects.addAll(apocalypse());
         }
         effects.addAll(floorTick());
+        endings().ifPresent(e -> effects.addAll(showEndings(e)));
         effects.addAll(unboxings.tick(clock.nowTicks(), crawlers));
         audience().ifPresent(a -> effects.addAll(a.tick(crawlers)));
         callings().ifPresent(c -> effects.addAll(c.tick(host)));
@@ -1576,6 +1588,9 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         List<Effect> effects = new ArrayList<>();
         for (UUID crawler : left) {
             effects.add(new Effect.Collapse(crawler, timerFloor));
+            if (!isInSafeRoom(crawler)) {
+                endings().ifPresent(e -> effects.add(new Effect.ShowEnding(crawler, e.fall(crawler, timerFloor))));
+            }
             effects.addAll(eliminate(crawler));
         }
         floorMaps.values().removeIf(map -> map.floor() == timerFloor);
@@ -1765,6 +1780,52 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         return elapsed >= config.apocalypseDelayTicks() ? apocalypse() : List.of();
     }
 
+    private List<Effect> call() {
+        if (phase == Phase.RUNNING) {
+            return List.of(new Effect.ApocalypseRefused());
+        }
+        if (endings == null) {
+            return phase == Phase.OVER ? beginAnew() : apocalypse();
+        }
+        List<Effect> effects = phase == Phase.OVER ? clearTheCrawl() : List.of();
+        long left = Math.min(untilTheApocalypse(), Endings.SHORT_UPHEAVAL_TICKS);
+        startedAt = clock.nowTicks() + left - config.apocalypseDelayTicks();
+        finalWarningGiven = true;
+        endings.upheavalLasts(Endings.SHORT_UPHEAVAL_TICKS);
+        return effects;
+    }
+
+    private long untilTheApocalypse() {
+        return Math.min(startedAt + config.apocalypseDelayTicks() - clock.nowTicks(), parties.ticksToTheStart());
+    }
+
+    private Optional<Endings> endings() {
+        return Optional.ofNullable(endings);
+    }
+
+    private List<Effect> showEndings(Endings shown) {
+        List<Effect> effects = new ArrayList<>();
+        for (UUID crawler : crawlers) {
+            boolean isNew = !shown.sees(crawler);
+            shown.news(crawler, showFor(shown, crawler), clock.nowTicks()).ifPresent(show -> {
+                effects.add(new Effect.ShowEnding(crawler, show));
+                if (isNew && show.scene() == Scene.UPHEAVAL && !parties.isAboutToStart()) {
+                    effects.addAll(said("apocalypse-now", crawler));
+                }
+            });
+        }
+        return effects;
+    }
+
+    private Show showFor(Endings shown, UUID crawler) {
+        return switch (phase) {
+            case WAITING -> shown.upheaval(untilTheApocalypse());
+            case RUNNING -> floorOf.containsKey(crawler)
+                    ? shown.crumbling(floorOf.get(crawler), untilCollapseOf(floorOf.get(crawler)), isInSafeRoom(crawler)) : Show.QUIET;
+            case OVER -> Show.QUIET;
+        };
+    }
+
     private List<Effect> staged(Event.BossStaged staged, UUID crawler) {
         String topic = staged.moment().topic(staged.factionId());
         Optional<HostLine> line = staged.moment() == BossMoment.PHASE ? host.lineFor(topic, staged.phase() - 1) : host.lineFor(topic);
@@ -1780,6 +1841,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             return List.of();
         }
         phase = Phase.RUNNING;
+        endings().ifPresent(e -> e.upheavalLasts(Endings.UPHEAVAL_TICKS));
         size.begin(crawlers);
         ranking.clear();
         parties.apocalypseBegins();

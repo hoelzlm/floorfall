@@ -163,7 +163,7 @@ Once the Apocalypse has started, you can only invite somebody who stands within 
 Start the Crawl in one of three ways:
 
 1. **Everybody types `/party ready`.** When *every* player on the server has done it, also those without a Party, a countdown of 10 seconds runs and the Apocalypse comes. `/party unready` stops it. This needs no operator, but at least two players: whoever is on alone cannot start the Crawl for everybody this way.
-2. An operator types `crawl apocalypse` in the console, or `/crawl apocalypse` in the game. It starts at once.
+2. An operator types `crawl apocalypse` in the console, or `/crawl apocalypse` in the game. The ground opens and it starts six seconds later; `crawl apocalypse now` does not wait.
 3. Wait: after `daysUntilApocalypse` it comes by itself.
 
 Wait until everybody who should play is on. What you carry at that moment goes with you.
