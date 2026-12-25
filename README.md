@@ -1,4 +1,4 @@
-# Dungeon Crawl Mode
+# Floorfall: A Dungeon Crawler
 
 A Minecraft mod that ends the world and puts what is left of it on television.
 
@@ -170,8 +170,8 @@ The Floor Map has settings of its own: `crawlmode-local.toml` for how far it rev
 You need git and any JDK from 17 on. Gradle fetches Java 25 itself.
 
 ```sh
-git clone https://github.com/hoelzlm/mc-dungeon-crawler-mode.git
-cd mc-dungeon-crawler-mode
+git clone https://github.com/hoelzlm/floorfall.git
+cd floorfall
 ./gradlew build
 ```
 
