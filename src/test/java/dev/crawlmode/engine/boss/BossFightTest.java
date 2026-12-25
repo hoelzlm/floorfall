@@ -12,6 +12,7 @@ import dev.crawlmode.engine.faction.OptionLine;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Predicate;
 import org.junit.jupiter.api.Test;
 
@@ -121,6 +122,27 @@ class BossFightTest {
 
     private void hit(BossFight fight, double damage) {
         scene.health -= fight.admit(damage, scene.health, MAX_HEALTH, scene.helpers);
+    }
+
+    @Test
+    void everyFurtherCrawlerWhoStrikesMakesEachBlowCountForLess() {
+        BossFight fight = begun(phase(1, SWEEP), phase(0.5, SWEEP));
+        fight.struckBy(new UUID(0, 1));
+        fight.struckBy(new UUID(0, 2));
+        fight.struckBy(new UUID(0, 3));
+
+        assertEquals(10 / (1 + 2 * BossFight.PER_FURTHER_STRIKER), fight.admit(10, 200, MAX_HEALTH, 0));
+    }
+
+    @Test
+    void whoStoppedStrikingIsForgottenInTime() {
+        BossFight fight = begun(phase(1, SWEEP), phase(0.5, SWEEP));
+        fight.struckBy(new UUID(0, 1));
+        fight.struckBy(new UUID(0, 2));
+
+        run(fight, BossFight.STRIKES_COUNT_TICKS + 1);
+
+        assertEquals(10, fight.admit(10, 200, MAX_HEALTH, 0));
     }
 
     private static List<String> strikes(List<BossStep> steps) {

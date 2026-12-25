@@ -48,7 +48,10 @@ import dev.crawlmode.engine.progression.Bonus;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.Progression;
 import dev.crawlmode.engine.progression.ProgressionRules;
+import dev.crawlmode.engine.ranking.Ranking;
+import dev.crawlmode.engine.ranking.Ranks;
 import dev.crawlmode.engine.save.Saved;
+import dev.crawlmode.engine.scale.CrawlSize;
 import dev.crawlmode.engine.settings.Difficulty;
 import dev.crawlmode.engine.stairwell.StairwellSign;
 import dev.crawlmode.engine.unboxing.Unboxings;
@@ -78,7 +81,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             SillyTriggers.Tally.Snapshot tally, Achievements.Snapshot achievements, Rescues.Snapshot rescues,
             Progression.Snapshot progression, Spellcasting.Snapshot spellcasting, Callings.Snapshot callings,
             Audience.Snapshot audience, FeatLog.Snapshot feats, NpcService.Snapshot npcs, Pets.Snapshot pets,
-            Parties.Snapshot parties, Arrivals.Snapshot arrivals) {
+            Parties.Snapshot parties, Arrivals.Snapshot arrivals, CrawlSize.Snapshot size, Ranking.Snapshot ranking) {
         public Snapshot {
             eliminated = Set.copyOf(eliminated);
             winners = Set.copyOf(winners);
@@ -91,6 +94,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             floorMaps = Map.copyOf(floorMaps);
         }
     }
+
+    private static final int STANDINGS_EVERY_TICKS = 100;
 
     private final Clock clock;
     private final CrawlConfig config;
@@ -107,6 +112,9 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     private final Set<UUID> placeKept = new LinkedHashSet<>();
     private final Arrivals arrivals = new Arrivals(new ArrivingParties());
     private final Set<UUID> guests = new LinkedHashSet<>();
+    private final CrawlSize size = new CrawlSize();
+    private final Ranking ranking = new Ranking(new RankedCrawl());
+    private final Map<Integer, Double> abundance = new HashMap<>();
     private Phase phase = Phase.WAITING;
     private boolean finalWarningGiven;
     private FloorTimer floorTimer;
@@ -196,6 +204,15 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         return parties.all();
     }
 
+    public int monstersPerRoom() {
+        return size.monstersPerRoom();
+    }
+
+    public Ranks ranks(UUID crawler) {
+        noteStandings();
+        return ranking.ranks(crawler);
+    }
+
     public PartyBoard partyBoard(UUID crawler) {
         return parties.board(crawler);
     }
@@ -238,6 +255,23 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         @Override
         public boolean isOut(UUID crawler) {
             return eliminated.contains(crawler) || winners.contains(crawler);
+        }
+    }
+
+    private final class RankedCrawl implements Ranking.Crawl {
+        @Override
+        public List<Party> parties() {
+            return parties.all();
+        }
+
+        @Override
+        public String nameOf(UUID crawler) {
+            return parties.nameOf(crawler);
+        }
+
+        @Override
+        public boolean isOut(UUID crawler) {
+            return eliminated.contains(crawler);
         }
     }
 
@@ -445,7 +479,9 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                     progression().ifPresent(p -> p.bossKilled(sharer, killed.tier(), currentFloor(sharer)));
                     effects.addAll(revealBossArea(sharer, killed));
                     effects.addAll(feat(sharer, log -> log.bossKilled(sharer)));
+                    ranking.tookABoss(sharer);
                 }
+                effects.addAll(tellRivals(killed.crawler(), "rival.boss", 0));
                 yield effects;
             }
             case Event.BossStaged staged -> staged.crawlers().stream().filter(this::plays)
@@ -462,9 +498,16 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             case Event.LandingsScanned scanned -> scanLandings(scanned.standing());
             case Event.FloorSkipped skipped -> skipFloor(skipped);
             case Event.FloorChosen chosen -> moveToFloor(chosen);
+            case Event.FloorStocked stocked -> {
+                abundance.put(stocked.floor(), stocked.abundance());
+                yield List.of();
+            }
             case Event.MobKilled killed -> {
-                for (UUID sharer : sharers(killed.crawler(), killed.near())) {
-                    progression().ifPresent(p -> p.mobKilled(sharer, killed.rank(), currentFloor(sharer)));
+                List<UUID> sharing = sharers(killed.crawler(), killed.near());
+                for (UUID sharer : sharing) {
+                    double worth = size.killWorth(eliminated.size(), sharing.size(),
+                            abundance.getOrDefault(currentFloor(sharer), 1.0));
+                    progression().ifPresent(p -> p.mobKilled(sharer, killed.rank(), currentFloor(sharer), worth));
                 }
                 yield unlock(killed.crawler(), Triggers.killOf(killed.rank()));
             }
@@ -674,6 +717,32 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         List<Integer> shares = Purse.shares(coins, sharers.size(), lootPick.applyAsInt(sharers.size()));
         return IntStream.range(0, sharers.size()).filter(i -> shares.get(i) > 0)
                 .<Effect>mapToObj(i -> new Effect.GiveCoins(sharers.get(i), shares.get(i))).toList();
+    }
+
+    private void note(UUID crawler) {
+        if (plays(crawler) && floorOf.containsKey(crawler)) {
+            ranking.reached(crawler, floorOf.get(crawler),
+                    progression().flatMap(p -> p.sheet(crawler)).map(sheet -> sheet.level()).orElse(1),
+                    audience().flatMap(a -> a.view(crawler)).map(view -> view.viewers()).orElse(0L));
+        }
+    }
+
+    private void noteStandings() {
+        crawlers.forEach(this::note);
+    }
+
+    private List<Effect> tellRivals(UUID subject, String topic, int floor) {
+        List<UUID> hearers = crawlers.stream().filter(other -> !other.equals(subject) && !parties.mates(subject, other))
+                .toList();
+        if (hearers.isEmpty()) {
+            return List.of();
+        }
+        return host.lineFor(topic).map(line -> {
+            HostLine told = new HostLine(line.topic(),
+                    line.text().replace("{name}", ranking.actOf(subject)).replace("{floor}", Integer.toString(floor)));
+            return hearers.stream().filter(hearer -> ranking.mayTell(hearer, clock.nowTicks()))
+                    .<Effect>map(hearer -> new Effect.HostSays(hearer, told)).toList();
+        }).orElse(List.of());
     }
 
     private List<UUID> sharers(UUID crawler, Set<UUID> near) {
@@ -1107,6 +1176,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     }
 
     private List<Effect> eliminate(UUID crawler) {
+        note(crawler);
+        List<Effect> told = tellRivals(crawler, "rival.fall", 0);
         eliminated.add(crawler);
         progression().ifPresent(p -> p.end(crawler));
         spellcasting().ifPresent(s -> s.end(crawler));
@@ -1128,6 +1199,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         } else {
             effects.addAll(said("elimination", crawler));
         }
+        effects.addAll(told);
         return effects;
     }
 
@@ -1226,6 +1298,9 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         audience().ifPresent(Audience::endAll);
         callings().ifPresent(Callings::endAll);
         tally = new SillyTriggers.Tally();
+        size.begin(1);
+        ranking.clear();
+        abundance.clear();
         feats().ifPresent(FeatLog::forget);
         haveHandbook.clear();
         if (achievements != null) {
@@ -1325,6 +1400,9 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         pets().ifPresent(p -> p.tick(clock.nowTicks(), host));
         List<Effect> effects = new ArrayList<>(apocalypseTick());
         effects.addAll(parties.tick());
+        if (clock.nowTicks() % STANDINGS_EVERY_TICKS == 0) {
+            noteStandings();
+        }
         if (parties.startIsDue()) {
             effects.addAll(apocalypse());
         }
@@ -1447,6 +1525,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     }
 
     private List<Effect> win(UUID crawler) {
+        note(crawler);
+        ranking.reached(crawler, FloorSpec.last().floor() + 1, 1, 0);
         List<Effect> earned = unlock(crawler, Triggers.CRAWL_WON).stream()
                 .filter(effect -> !(effect instanceof Effect.HostSays says && says.line().topic().startsWith("lootbox."))).toList();
         winners.add(crawler);
@@ -1512,6 +1592,10 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         effects.addAll(said(DataFileHostLineSource.arrivalOn(floor), crawler));
         callings().ifPresent(c -> effects.addAll(c.arrive(crawler, floor, host)));
         effects.addAll(unlock(crawler, Triggers.arrivalOn(floor)));
+        note(crawler);
+        if (ranking.isFirstOfItsActOn(crawler, floor)) {
+            effects.addAll(tellRivals(crawler, "rival.floor", floor));
+        }
         return effects;
     }
 
@@ -1574,6 +1658,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             return List.of();
         }
         phase = Phase.RUNNING;
+        size.begin(crawlers.size());
+        ranking.clear();
         parties.apocalypseBegins();
         arrivals.begin();
         awayFromTheirPlace.clear();
@@ -1582,6 +1668,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         for (UUID crawler : crawlers) {
             effects.add(new Effect.PullToFloor(crawler, 1));
             begin(crawler, 1);
+            ranking.reached(crawler, 1, 1, 0);
             host.lineFor("apocalypse").ifPresent(line -> effects.add(new Effect.HostSays(crawler, line)));
         }
         return effects;
@@ -1603,7 +1690,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                 audience().map(Audience::snapshot).orElse(Audience.Snapshot.NONE),
                 feats().map(FeatLog::snapshot).orElse(FeatLog.Snapshot.NONE),
                 npcs().map(NpcService::snapshot).orElse(NpcService.Snapshot.NONE),
-                pets().map(Pets::snapshot).orElse(Pets.Snapshot.NONE), parties.snapshot(), arrivals.snapshot());
+                pets().map(Pets::snapshot).orElse(Pets.Snapshot.NONE), parties.snapshot(), arrivals.snapshot(), size.snapshot(),
+                ranking.snapshot());
     }
 
     @Override
@@ -1648,6 +1736,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         pets().ifPresent(p -> p.restore(snapshot.pets()));
         parties.restore(snapshot.parties());
         arrivals.restore(snapshot.arrivals());
+        size.restore(snapshot.size());
+        ranking.restore(snapshot.ranking());
     }
 
     private static <T> void replace(Set<T> state, Set<T> saved) {

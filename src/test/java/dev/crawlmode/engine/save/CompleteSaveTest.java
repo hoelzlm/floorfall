@@ -95,6 +95,8 @@ class CompleteSaveTest {
             Map.entry("CrawlEngine.standing", "where each Crawler stands; told every tick"),
             Map.entry("CrawlEngine.safeRoomDoorCells", REPLANNED),
             Map.entry("CrawlEngine.mapTiles", REPLANNED),
+            Map.entry("CrawlEngine.abundance", REPLANNED),
+            Map.entry("ranking.Ranking.toldAt", "when a hearer was last told of rivals; after a restart the next news may come at once"),
             Map.entry("CrawlEngine.bossPlaces", REPLANNED),
             Map.entry("CrawlEngine.floorMapConfig", SETUP),
             Map.entry("CrawlEngine.handbook", SETUP),

@@ -5,6 +5,7 @@ import dev.crawlmode.CrawlMode;
 import dev.crawlmode.client.FloorMapSettings.Corner;
 import dev.crawlmode.engine.party.PartyBoard;
 import dev.crawlmode.engine.party.PartyView;
+import dev.crawlmode.engine.ranking.Ranks;
 import dev.crawlmode.network.PartyBoardPayload;
 import dev.crawlmode.network.PartyHealthPayload;
 import dev.crawlmode.network.PartyOrderPayload;
@@ -55,12 +56,17 @@ public final class PartyClient {
 
     private static PartyView view = PartyView.NONE;
     private static PartyBoard board;
+    private static Ranks ranks = Ranks.NONE;
     private static final Map<UUID, PartyHealthPayload.Health> HEALTH = new HashMap<>();
 
     private PartyClient() {}
 
     static Optional<PartyBoard> board() {
         return Optional.ofNullable(board);
+    }
+
+    static Ranks ranks() {
+        return ranks;
     }
 
     static void order(PartyOrderPayload.Action action, String text) {
@@ -76,7 +82,10 @@ public final class PartyClient {
     @SubscribeEvent
     static void onRegisterPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
         event.register(PartyViewPayload.TYPE, (payload, context) -> context.enqueueWork(() -> view = payload.view()));
-        event.register(PartyBoardPayload.TYPE, (payload, context) -> context.enqueueWork(() -> board = payload.board()));
+        event.register(PartyBoardPayload.TYPE, (payload, context) -> context.enqueueWork(() -> {
+            board = payload.board();
+            ranks = payload.ranks();
+        }));
         event.register(PartyHealthPayload.TYPE, (payload, context) -> context.enqueueWork(() -> {
             HEALTH.clear();
             payload.mates().forEach(mate -> HEALTH.put(mate.crawler(), mate));
@@ -87,6 +96,7 @@ public final class PartyClient {
     static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         view = PartyView.NONE;
         board = null;
+        ranks = Ranks.NONE;
         HEALTH.clear();
     }
 

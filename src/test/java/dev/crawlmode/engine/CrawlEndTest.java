@@ -92,7 +92,8 @@ class CrawlEndTest {
 
         List<Effect> effects = engine.handle(new Event.CrawlerJoined(ANA));
 
-        assertEquals(List.of(new Effect.Collapse(ANA, 1), new Effect.Spectate(ANA), says(ANA, "elimination")), effects);
+        assertEquals(List.of(new Effect.Collapse(ANA, 1), new Effect.Spectate(ANA), says(ANA, "elimination"), says(BEN, "rival.fall")),
+                effects);
         assertTrue(engine.isEliminated(ANA));
     }
 

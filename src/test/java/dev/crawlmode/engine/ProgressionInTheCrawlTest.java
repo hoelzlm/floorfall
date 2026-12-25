@@ -83,7 +83,7 @@ class ProgressionInTheCrawlTest {
     void aKillCreditsTheKillerAlone() {
         CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA, BEN);
         List<Effect> effects = engine.handle(new Event.MobKilled(ANA, Rank.GRUNT));
-        assertEquals(GRUNT, experience(effects, ANA));
+        assertEquals(2 * GRUNT, experience(effects, ANA));
         assertEquals(Optional.empty(), shown(effects, BEN));
     }
 

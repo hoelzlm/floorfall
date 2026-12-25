@@ -1,7 +1,6 @@
 package dev.crawlmode.adapter;
 
 import dev.crawlmode.CrawlMode;
-import dev.crawlmode.engine.party.PartyBoard;
 import dev.crawlmode.engine.party.PartyView;
 import dev.crawlmode.engine.party.Throttle;
 import dev.crawlmode.network.PartyBoardPayload;
@@ -34,13 +33,13 @@ final class PartyLink {
 
     private final BiConsumer<ServerPlayer, PartyOrderPayload> orders;
     private final Function<UUID, PartyView> views;
-    private final Function<UUID, Optional<PartyBoard>> boards;
+    private final Function<UUID, Optional<PartyBoardPayload>> boards;
     private final Map<UUID, List<PartyHealthPayload.Health>> sent = new HashMap<>();
     private final Throttle ordering = new Throttle(ORDER_GAP_TICKS);
     private final Throttle asking = new Throttle(BOARD_GAP_TICKS);
 
     PartyLink(BiConsumer<ServerPlayer, PartyOrderPayload> orders, Function<UUID, PartyView> views,
-            Function<UUID, Optional<PartyBoard>> boards) {
+            Function<UUID, Optional<PartyBoardPayload>> boards) {
         this.orders = orders;
         this.views = views;
         this.boards = boards;
@@ -80,7 +79,7 @@ final class PartyLink {
     private void sendBoard(ServerPlayer player) {
         if (player.connection.hasChannel(PartyBoardPayload.TYPE)) {
             boards.apply(player.getUUID())
-                    .ifPresent(board -> PacketDistributor.sendToPlayer(player, new PartyBoardPayload(board)));
+                    .ifPresent(board -> PacketDistributor.sendToPlayer(player, board));
         }
     }
 

@@ -37,7 +37,8 @@ class EliminationTest {
         List<Effect> effects = engine.handle(new Event.CrawlerDied(CARL));
 
         assertEquals(List.of(new Effect.Spectate(CARL),
-                new Effect.HostSays(CARL, new HostLine("elimination", "elimination"))), effects);
+                new Effect.HostSays(CARL, new HostLine("elimination", "elimination")),
+                new Effect.HostSays(DONUT, new HostLine("rival.fall", "rival.fall"))), effects);
         assertEquals(true, engine.isEliminated(CARL));
         assertEquals(false, engine.isEliminated(DONUT));
     }
@@ -158,7 +159,8 @@ class EliminationTest {
         List<Effect> chosen = engine.handle(new Event.FreshCrawlChosen(DONUT));
 
         assertEquals(List.of(new Effect.Spectate(DONUT),
-                new Effect.HostSays(DONUT, new HostLine("elimination", "elimination"))), death);
+                new Effect.HostSays(DONUT, new HostLine("elimination", "elimination")),
+                new Effect.HostSays(CARL, new HostLine("rival.fall", "rival.fall"))), death);
         assertEquals(List.of(), chosen);
         assertEquals(true, engine.isEliminated(DONUT));
     }

@@ -383,7 +383,7 @@ public final class Parties implements Saved<Parties.Snapshot> {
                 .<Effect>map(member -> new Effect.PartySays(member, nameOf(crawler), plain)).toList();
     }
 
-    private String nameOf(UUID crawler) {
+    public String nameOf(UUID crawler) {
         return names.getOrDefault(crawler, "somebody");
     }
 
