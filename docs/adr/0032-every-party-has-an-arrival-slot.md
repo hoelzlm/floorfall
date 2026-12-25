@@ -1,0 +1,16 @@
+# Every Party has an Arrival Slot
+
+Every Floor has ten Arrival Slots, as many as there can be Crawlers. `ArrivalPlanner` derives them from the finished layout, the Lairs and the rooms with a Safe Room Door, so they are a pure function of seed and Floor data and are the same after a restart. They are chosen after everything else, not before the Stairwells as the spec had it: chosen first, they would have moved Stairwells, Bosses and Doors and replaced a quarter of the rooms by harmless ones for somebody who plays alone.
+
+- Slot 0 is the middle of the start, as in 2.0.0. No Safe Room Door is planned in that room any more; this moves Doors only on the few Floors that had one there.
+- Then one slot in each further Section without a gate, at least 112 blocks from every slot before it, in a village where the Section has one. A monster never follows a Crawler into a village.
+- Then the room farthest from all slots so far, until there are ten. Corridors count only when the rooms have run out: Cold Storage has nine calm rooms, its tenth slot is in a corridor.
+- A slot is never in a Stairwell room, a Lair, a room with a Safe Room Door, on a track, in a Blast Freeze hall, a tidal room, a changing set or a room with Footlights. A Crawler stands on dry ground with a free block all around, away from traders.
+
+Two Sections without a gate besides the start used to be luck. `Sections` (engine/floorgen) now draws again until at least two links leave the start and, from four Sections on, at least one does not, so there is always something behind a gate. A seed that met this before gives the same Floor as before.
+
+`Arrivals` in the engine hands the slots out: at the Apocalypse to the Parties present in order of founding, then to those who are alone, and later to whoever arrives without one. It stores Party to slot and Crawler to slot and is part of the saved Crawl, because the order of founding alone would shift when a Party disbands. A Party founded in the dungeon takes over the slot of its founder; whoever changes Party arrives with the new one from the next arrival on; a slot is free again when its Party is gone or out. An eleventh holder shares the slot with the fewest.
+
+Only slots that somebody holds are kept quiet: no monster is placed in the room, nor within 32 blocks in sight of it. Clearing all ten would take monsters, which are finite, from a Crawler alone. If a slot is first taken when its surroundings are already built, the monsters that would not have been placed are removed; they do not count as fallen.
+
+`Effect.PullToFloor` names no slot. The adapter asks the engine when it moves the Crawler, since a Floor that is being rebuilt delays that by a tick.

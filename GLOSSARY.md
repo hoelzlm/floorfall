@@ -32,6 +32,14 @@ _Avoid_: Friendly fire off, PvP off
 Up to ten **Crawlers** who play together, under a name. Whoever founds it leads it, and the lead passes to the longest member. A **Crawler** is in at most one and may stay alone. It is formed with invitations, after the **Apocalypse** only in person, and its members stay listed when offline or fallen. Its members are **mates**.
 _Avoid_: Team, group, guild
 
+**Section**:
+One of the parts of a **Floor**, three rooms by three, joined to the others by corridors. The start and at least two more are open from the beginning; at least one lies behind the gate of a **Boss**.
+_Avoid_: Area (in player text), zone, sector
+
+**Arrival Slot**:
+One of ten places on every **Floor** where **Crawlers** arrive, numbered alike everywhere. A **Party** has one for the whole **Crawl**, and so has a **Crawler** who is alone. The first three lie in three different **Sections**; as soon as one is taken no monster is placed in it or in sight of it.
+_Avoid_: Spawn, spawn point (in player text)
+
 **Guest**:
 A **Crawler** in a single-player world opened to the network who does not own that world, and so cannot choose what happens to the **Crawl**.
 _Avoid_: Visitor, client

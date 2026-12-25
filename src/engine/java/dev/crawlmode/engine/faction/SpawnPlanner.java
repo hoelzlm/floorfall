@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.faction;
 
+import dev.crawlmode.engine.floorgen.ArrivalGuard;
 import dev.crawlmode.engine.floorgen.Cell;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorLayout;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 public final class SpawnPlanner {
     public static final int MOBS_PER_ROOM = 3;
@@ -21,7 +23,18 @@ public final class SpawnPlanner {
         return lairs.contains(cell.pos()) ? List.of() : forCell(cell, areas, bodies, seed);
     }
 
+    public static List<PlannedSpawn> forCell(Cell cell, FactionAreas areas, Set<CellPos> lairs, ArrivalGuard guard,
+            Function<String, Body> bodies, long seed) {
+        return lairs.contains(cell.pos()) || guard.keepsFree(cell.pos()) ? List.of()
+                : forCell(cell, areas, bodies, seed, spot -> !guard.isSeenFrom(spot.x(), spot.z()));
+    }
+
     public static List<PlannedSpawn> forCell(Cell cell, FactionAreas areas, Function<String, Body> bodies, long seed) {
+        return forCell(cell, areas, bodies, seed, spot -> true);
+    }
+
+    private static List<PlannedSpawn> forCell(Cell cell, FactionAreas areas, Function<String, Body> bodies, long seed,
+            Predicate<StandingRoom.Spot> allowed) {
         if (cell.area() < 1 || cell.template().stairwellMarker().isPresent()
                 || cell.template().role() == FloorTemplate.Role.VILLAGE) {
             return List.of();
@@ -47,7 +60,7 @@ public final class SpawnPlanner {
                 }
                 at -= m.weight();
             }
-            List<StandingRoom.Spot> spots = StandingRoom.in(cell, bodies.apply(pick.entity()));
+            List<StandingRoom.Spot> spots = StandingRoom.in(cell, bodies.apply(pick.entity())).stream().filter(allowed).toList();
             if (!spots.isEmpty()) {
                 StandingRoom.Spot spot = spots.get(rnd.nextInt(spots.size()));
                 out.add(new PlannedSpawn(pick, spot.x(), FloorLayout.FLOOR_Y + 1, spot.z()));

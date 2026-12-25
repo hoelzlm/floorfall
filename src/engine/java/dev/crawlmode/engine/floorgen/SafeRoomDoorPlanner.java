@@ -28,7 +28,8 @@ public final class SafeRoomDoorPlanner {
     private SafeRoomDoorPlanner() {}
 
     public static List<Entrance> plan(int floor, FloorLayout layout, Set<CellPos> bossCells) {
-        List<CellPos> cells = layout.cells().stream().filter(cell -> cell.template().role() != FloorTemplate.Role.STAIRWELL_ROOM).map(Cell::pos).toList();
+        List<CellPos> cells = layout.cells().stream().filter(cell -> cell.template().role() != FloorTemplate.Role.STAIRWELL_ROOM
+                && !cell.pos().equals(SpawnPoint.ARRIVAL_CELL)).map(Cell::pos).toList();
         return plan(floor, terrainOf(layout), cells, bossCells);
     }
 
