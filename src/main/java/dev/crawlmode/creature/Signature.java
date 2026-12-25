@@ -5,7 +5,9 @@ import dev.crawlmode.engine.floorgen.StandingRoom;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
@@ -45,11 +47,19 @@ abstract class Signature {
             case RAIL_EXPRESS -> new ExpressService(boss, ability);
             case RAIL_BREACH -> new Emergence(boss, ability);
             case RAIL_TURNTABLE -> new Turning(boss, ability);
+            case BACKLOT_FACADE -> new HouseFront(boss, ability);
+            case BACKLOT_STAND_IN -> new BodyDouble(boss, ability);
+            case BACKLOT_SHOT_LIST -> new ShotCall(boss, ability);
             default -> throw new IllegalArgumentException(ability.kind() + " is no signature attack");
         };
     }
 
     void windUp(ServerLevel level, int tick) {}
+
+    protected final void tell(ServerLevel level, Component notice) {
+        foes(level).stream().filter(ServerPlayer.class::isInstance).map(ServerPlayer.class::cast)
+                .forEach(crawler -> crawler.sendOverlayMessage(notice));
+    }
 
     abstract void strike(ServerLevel level);
 

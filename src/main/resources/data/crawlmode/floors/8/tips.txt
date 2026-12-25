@@ -1,3 +1,7 @@
 # See "How to fill a Floor" in docs/adr/0004.
 
+always | A stuntman who drops at once is not dead. He is being paid. Hit him again while he lies there, or he gets up.
+always | If the cactus has boots, leave it alone. If you cannot leave it alone, hit it hard while it holds still.
+always | Chalk on a stage means the scenery is about to change. Nothing falls on you as long as you step off it.
+always | Do not stand in their spotlight. Everybody hits harder in it. That includes you, if you can get them to share.
 always | You have been here so long that I started to set out a second cup. Do not make it awkward.

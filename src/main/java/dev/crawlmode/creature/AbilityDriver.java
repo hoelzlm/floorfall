@@ -33,6 +33,7 @@ final class AbilityDriver implements Surroundings {
     private final RuinActs ruinActs;
     private final ArcadeActs arcadeActs;
     private final RailActs railActs;
+    private final BacklotActs backlotActs;
     private final ColdActs coldActs;
     private final Set<UUID> rammed = new HashSet<>();
     private final Maneuvers maneuvers;
@@ -46,6 +47,7 @@ final class AbilityDriver implements Surroundings {
         this.gardenActs = new GardenActs(mob, this::cutShort);
         this.arcadeActs = new ArcadeActs(mob);
         this.railActs = new RailActs(mob);
+        this.backlotActs = new BacklotActs(mob);
         this.coldActs = new ColdActs(mob);
         this.maneuvers = new Maneuvers(mob);
         this.hatchery = hatchery;
@@ -62,6 +64,7 @@ final class AbilityDriver implements Surroundings {
         if (routine.press(damage) && mob.level() instanceof ServerLevel level) {
             mob.playSound(SoundEvents.SHIELD_BREAK.value(), 1, 0.7F);
             pressed.ifPresent(ability -> gardenActs.breakOpen(level, ability));
+            backlotActs.letGo(level);
         }
     }
 
@@ -72,7 +75,7 @@ final class AbilityDriver implements Surroundings {
     private void cutShort() {
         routine.interrupt();
         if (mob.level() instanceof ServerLevel level) {
-            gardenActs.letGo(level);
+            letGo(level);
         }
     }
 
@@ -85,7 +88,7 @@ final class AbilityDriver implements Surroundings {
     }
 
     double admit(DamageSource source, double damage) {
-        return damage * gardenActs.share(source, doing());
+        return damage * gardenActs.share(source, doing()) * BacklotActs.share(doing());
     }
 
     boolean ridesOn(LivingEntity crawler) {
@@ -97,6 +100,7 @@ final class AbilityDriver implements Surroundings {
     }
 
     void letGo(ServerLevel level) {
+        backlotActs.letGo(level);
         gardenActs.letGo(level);
     }
 
@@ -104,6 +108,7 @@ final class AbilityDriver implements Surroundings {
         switch (step) {
             case AbilityStep.Rest() -> {
                 gardenActs.rest(level);
+                backlotActs.letGo(level);
                 if (mob instanceof CrawlCreature creature) {
                     creature.showRest();
                 }
@@ -128,6 +133,7 @@ final class AbilityDriver implements Surroundings {
         }
         arcadeActs.windUp(level, ability, first);
         railActs.windUp(level, ability, first);
+        backlotActs.windUp(level, ability, first);
         coldActs.windUp(level, ability, first);
         if (mob.tickCount % WINDUP_PARTICLES_EVERY == 0) {
             AbilityStrikes.particles(level, ability, mob.getEyePosition(), 2, mob.getBbWidth() / 3, 0.02);
@@ -140,11 +146,13 @@ final class AbilityDriver implements Surroundings {
                     RAIL_PENALTY, RAIL_HALT, RAIL_REGROUP, RAIL_BURROW, RAIL_SINKHOLE, RAIL_TRAP, RAIL_GUARD, RAIL_WIRE,
                     DRAG, GUARD, CONDUCT, LURE,
                     HOTHOUSE_CLAMP, HOTHOUSE_SWALLOW, HOTHOUSE_SHELTER, HOTHOUSE_LATCH, HOTHOUSE_SHEAR,
+                    BACKLOT_SWING, BACKLOT_SQUIBS, BACKLOT_ENCORE, BACKLOT_POSE, BACKLOT_FITTING, BACKLOT_LIMELIGHT,
                     COLD_CARVE, COLD_PRESERVE, COLD_FRAGILE, COLD_DELIVERY, COLD_MUSH -> true;
             case SHOOT, SLAM, JET, SCATTER, GRASP, TOSS, RIPPLE, VOLLEY, SWARM, LASSO, TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT,
                     RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE,
                     BUBBLE, CLAMP, BOUNCE, CRESCENDO, SWEEP, CAROM, BREAKER,
                     HOTHOUSE_NECTAR, HOTHOUSE_THREAD, HOTHOUSE_SCENT, HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR,
+                    BACKLOT_SCALES, BACKLOT_FLASH, BACKLOT_CONTINUITY, BACKLOT_FACADE, BACKLOT_STAND_IN, BACKLOT_SHOT_LIST,
                     COLD_BOOMERANG, COLD_SNOWBALL, COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE -> false;
         };
     }
@@ -196,9 +204,12 @@ final class AbilityDriver implements Surroundings {
             case BUBBLE, DRAG, GUARD, CLAMP, BOUNCE, CONDUCT, LURE, CRESCENDO -> arcadeActs.strike(level, ability);
             case COLD_BOOMERANG, COLD_CARVE, COLD_PRESERVE, COLD_FRAGILE, COLD_DELIVERY, COLD_SNOWBALL, COLD_MUSH -> coldActs.strike(level, ability);
             case RAIL_PENALTY, RAIL_HALT, RAIL_REGROUP, RAIL_BURROW, RAIL_SINKHOLE, RAIL_TRAP, RAIL_GUARD, RAIL_WIRE -> railActs.strike(level, ability);
+            case BACKLOT_SWING, BACKLOT_SQUIBS, BACKLOT_ENCORE, BACKLOT_POSE, BACKLOT_SCALES, BACKLOT_FITTING, BACKLOT_LIMELIGHT, BACKLOT_FLASH,
+                    BACKLOT_CONTINUITY -> backlotActs.strike(level, ability);
             case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE,
                     SWEEP, CAROM, BREAKER,
                     HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR,
+                    BACKLOT_FACADE, BACKLOT_STAND_IN, BACKLOT_SHOT_LIST,
                     COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE ->
                     throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case HEAL -> allies(ability.radius(), true).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
@@ -216,10 +227,13 @@ final class AbilityDriver implements Surroundings {
             case BUBBLE, DRAG, GUARD, CLAMP, BOUNCE, CONDUCT, LURE, CRESCENDO -> arcadeActs.sustain(level, ability);
             case COLD_BOOMERANG, COLD_CARVE, COLD_PRESERVE, COLD_FRAGILE, COLD_DELIVERY, COLD_SNOWBALL, COLD_MUSH -> coldActs.sustain(level, ability);
             case RAIL_PENALTY, RAIL_HALT, RAIL_REGROUP, RAIL_BURROW, RAIL_GUARD, RAIL_WIRE -> railActs.sustain(level, ability);
+            case BACKLOT_SWING, BACKLOT_SQUIBS, BACKLOT_ENCORE, BACKLOT_POSE, BACKLOT_SCALES, BACKLOT_FITTING, BACKLOT_LIMELIGHT, BACKLOT_FLASH,
+                    BACKLOT_CONTINUITY -> backlotActs.sustain(level, ability);
             case SHOOT, LOB, SLAM, DETONATE, HEAL, RALLY, HATCH, BROOD, VOLLEY, SWARM, PUDDLE, LASSO,
                     TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT,
                     RAIL_SINKHOLE, RAIL_TRAP, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE, SWEEP, CAROM, BREAKER,
                     HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR,
+                    BACKLOT_FACADE, BACKLOT_STAND_IN, BACKLOT_SHOT_LIST,
                     COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE -> {}
         }
     }

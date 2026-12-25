@@ -1,3 +1,7 @@
 # See "How to fill a Floor" in docs/adr/0004.
 
 big-break | reach.floor.8 | gold | Floor 8! Your big break, contestant! We are still taking bets on which bone! Box!
+not-in-the-script | kill.backlot-cactus | copper | You beat up a cardboard cactus! It had one line! It was "ow"! A little box!
+thumbs-down | kill.boss.backlot_stunts | radiant | Bruno broke bone number two hundred and seven! Nobody knew he had one! Box!
+nobody-inside | kill.boss.backlot_props | gold | You beat a costume! Empty! You may keep the zip, and here is a box to put it in!
+director-s-cut | kill.boss.backlot_crew | midnight | You have edited the director! It is SO much shorter now! What a box!

@@ -9,6 +9,7 @@ import dev.crawlmode.creature.GroundMark;
 import dev.crawlmode.creature.Territory;
 import dev.crawlmode.engine.boss.Lair;
 import dev.crawlmode.engine.faction.AbilityKind;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -591,6 +592,130 @@ final class BossGameTests {
         });
         fight.signature(AbilityKind.HOTHOUSE_BELL_JAR, wound -> fight.until(wound, "the Collector is not dazed",
                 () -> fight.is(BossLook.Mood.STAGGERED)).thenSucceed());
+    }
+
+    private static void holdBoss(Fight fight, Vec3 at) {
+        fight.boss.setPos(at.x, fight.origin.y + 1, at.z);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aFallingHouseFrontCrushesWhoeverIsUnderIt(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "backlot_stunts");
+        fight.signature(AbilityKind.BACKLOT_FACADE, wound -> {
+            GroundMark[] front = {null};
+            GameTestSequence raised = wound.thenWaitUntil(() -> helper.assertFalse(fight.marks(GroundMark.Form.FACADE).isEmpty(), "no front"))
+                    .thenExecute(() -> {
+                        front[0] = fight.marks(GroundMark.Form.FACADE).getFirst();
+                        helper.assertValueEqual(fight.marks(GroundMark.Form.REFUGE).size(), 3, "windows");
+                    });
+            fight.until(raised.thenExecute(() -> fight.stand(front[0].position().add(Vec3.directionFromRotation(0, front[0].turn()).scale(1)))),
+                    "it fell on nobody", fight::hurtByBoss).thenSucceed();
+        });
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoeverStandsInAWindowIsSparedAndBrunoUnderHisOwnFrontIsDazed(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "backlot_stunts");
+        GroundMark[] front = {null};
+        fight.boss.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0);
+        helper.onEachTick(() -> {
+            if (front[0] != null && fight.winds(AbilityKind.BACKLOT_FACADE)) {
+                Vec3 ahead = Vec3.directionFromRotation(0, front[0].turn());
+                fight.stand(front[0].position().add(ahead.scale(3.5)));
+                holdBoss(fight, front[0].position().add(ahead.scale(1.5)));
+            }
+        });
+        fight.signature(AbilityKind.BACKLOT_FACADE, wound -> {
+            GameTestSequence raised = wound.thenWaitUntil(() -> helper.assertFalse(fight.marks(GroundMark.Form.FACADE).isEmpty(), "no front"))
+                    .thenExecute(() -> {
+                        front[0] = fight.marks(GroundMark.Form.FACADE).getFirst();
+                        fight.immortal = false;
+                    });
+            fight.until(raised, "Bruno is not dazed", () -> fight.is(BossLook.Mood.STAGGERED))
+                    .thenExecute(() -> helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health in a window")).thenSucceed();
+        });
+    }
+
+    private static Vec3 mirrored(Fight fight, Vec3 at) {
+        return new Vec3(2 * (fight.origin.x + 7.5) - at.x, at.y, 2 * (fight.origin.z + 7.5) - at.z);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aStandInWalkedIntoItsMonsterDazesIt(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "backlot_props");
+        helper.onEachTick(() -> {
+            if (fight.boss.act().filter(AbilityKind.BACKLOT_STAND_IN::equals).isPresent()) {
+                holdBoss(fight, fight.origin.add(3.5, 1, 3.5));
+                fight.stand(mirrored(fight, fight.origin.add(4.5, 1, 4.5)));
+            }
+        });
+        fight.signature(AbilityKind.BACKLOT_STAND_IN, wound -> {
+            GameTestSequence doubled = fight.until(wound, "no stand-in", () -> !fight.others().isEmpty()).thenExecute(() -> {
+                CrawlCreature dummy = fight.others().getFirst();
+                float before = dummy.getHealth();
+                fight.hit(dummy, 100);
+                helper.assertValueEqual(dummy.getHealth(), before, "health of a stand-in");
+            });
+            fight.until(doubled, "Zipperback is not dazed", () -> fight.is(BossLook.Mood.STAGGERED)).thenExecute(() -> {
+                helper.assertFalse(fight.hurtByBoss(), "hurt from afar");
+                helper.assertTrue(fight.others().isEmpty(), "the stand-in stays");
+            }).thenSucceed();
+        });
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aStandInHurtsWhoeverIsBesideItWhenItGoesOff(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "backlot_props");
+        helper.onEachTick(() -> {
+            if (fight.boss.act().filter(AbilityKind.BACKLOT_STAND_IN::equals).isPresent()) {
+                fight.stand(fight.origin.add(7.5, 1, 7.5));
+                holdBoss(fight, fight.origin.add(2, 1, 2));
+            }
+        });
+        fight.signature(AbilityKind.BACKLOT_STAND_IN, wound -> fight.until(wound, "nobody hurt", fight::hurtByBoss).thenSucceed());
+    }
+
+    private static int quarter(Fight fight, Vec3 at) {
+        return (at.x < fight.origin.x + 7.5 ? 0 : 1) + (at.z < fight.origin.z + 7.5 ? 0 : 2);
+    }
+
+    private static Vec3 corner(Fight fight, int quarter) {
+        return fight.origin.add(quarter % 2 == 0 ? 2.5 : 12.5, 1, quarter < 2 ? 2.5 : 12.5);
+    }
+
+    private static void sitForTheAuteur(GameTestHelper helper, boolean inThePicture, Consumer<Fight> end) {
+        Fight fight = new Fight(helper, "backlot_crew");
+        List<Integer> shown = new ArrayList<>();
+        helper.onEachTick(() -> {
+            if (fight.winds(AbilityKind.BACKLOT_SHOT_LIST)) {
+                fight.marks(GroundMark.Form.LANE).stream().map(frame -> quarter(fight, frame.position().add(0, 0, 1)))
+                        .filter(quarter -> !shown.contains(quarter)).forEach(shown::add);
+            }
+        });
+        fight.signature(AbilityKind.BACKLOT_SHOT_LIST, wound -> {
+            GameTestSequence listed = fight.until(wound, "three shots", () -> shown.size() == 3).thenExecute(() -> {
+                int spared = IntStream.range(0, 4).filter(quarter -> !shown.contains(quarter)).findFirst().orElseThrow();
+                fight.stand(corner(fight, inThePicture ? shown.get(2) : spared));
+            });
+            listed.thenWaitUntil(() -> helper.assertTrue(fight.boss.act().filter(AbilityKind.BACKLOT_SHOT_LIST::equals).isEmpty(), "it never ends"))
+                    .thenExecute(() -> end.accept(fight)).thenSucceed();
+        });
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoeverIsInNoShotSpoilsTheListAndTheAuteurIsDazed(GameTestHelper helper) {
+        sitForTheAuteur(helper, false, fight -> {
+            helper.assertFalse(fight.hurtByBoss(), "hurt outside the picture");
+            helper.assertTrue(fight.is(BossLook.Mood.STAGGERED), "the Auteur is not dazed");
+        });
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoeverForgetsTheOrderOfTheShotsIsInOne(GameTestHelper helper) {
+        sitForTheAuteur(helper, true, fight -> {
+            helper.assertTrue(fight.hurtByBoss(), "not in the picture");
+            helper.assertFalse(fight.is(BossLook.Mood.STAGGERED), "dazed after a good shot");
+        });
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)

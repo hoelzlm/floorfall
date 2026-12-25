@@ -7,11 +7,13 @@ import java.util.Optional;
 import java.util.Set;
 
 final class FootWalk {
+    private static final int DROP = 2;
+
     private FootWalk() {}
 
     static Set<List<Integer>> fromSpawn(FloorLayout layout) {
         SpawnPoint spawn = layout.spawn();
-        return from(layout, spawn.x(), spawn.y(), spawn.z(), true);
+        return from(layout, spawn.x(), spawn.y(), spawn.z(), DROP, true);
     }
 
     static Set<List<Integer>> fromStartArea(FloorLayout layout) {
@@ -27,11 +29,15 @@ final class FootWalk {
         for (int z = 1; z < 15; z++) {
             for (int x = 1; x < 15; x++) {
                 if (standable(layout, x, spawn.y(), z, opened)) {
-                    return from(layout, x, spawn.y(), z, opened);
+                    return from(layout, x, spawn.y(), z, DROP, opened);
                 }
             }
         }
         throw new IllegalStateException("no standable block in the start cell");
+    }
+
+    static Set<List<Integer>> from(FloorLayout layout, List<Integer> start, int drop) {
+        return from(layout, start.get(0), start.get(1), start.get(2), drop, true);
     }
 
     static boolean reaches(FloorLayout layout, Set<List<Integer>> reached, int x, int y, int z) {
@@ -39,7 +45,7 @@ final class FootWalk {
                 && List.of(List.of(x + 1, y, z), List.of(x - 1, y, z), List.of(x, y, z + 1), List.of(x, y, z - 1)).stream().anyMatch(reached::contains);
     }
 
-    private static Set<List<Integer>> from(FloorLayout layout, int startX, int startY, int startZ, boolean opened) {
+    private static Set<List<Integer>> from(FloorLayout layout, int startX, int startY, int startZ, int drop, boolean opened) {
         ArrayDeque<int[]> todo = new ArrayDeque<>();
         Set<List<Integer>> seen = new HashSet<>();
         todo.push(new int[] {startX, startY, startZ});
@@ -50,7 +56,7 @@ final class FootWalk {
             }
             int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
             for (int[] d : dirs) {
-                for (int dy = 1; dy >= -2; dy--) {
+                for (int dy = 1; dy >= -drop; dy--) {
                     int x = p[0] + d[0];
                     int y = p[1] + dy;
                     int z = p[2] + d[1];

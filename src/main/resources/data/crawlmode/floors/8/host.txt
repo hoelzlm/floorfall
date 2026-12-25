@@ -2,18 +2,18 @@
 
 arrival: Floor 8! Lights, camera, and a complete lack of insurance! Nothing here is real, except the parts that hurt!
 
-boss.entrance.mash_grubs_8: Say hello to the Brood Mother! Every egg is a tiny surprise party. Smash the party before it starts!
-boss.entrance.mash_grubs_8: The Brood Mother! She is expecting, contestant! Triplets! You may want to visit the eggs first!
-boss.entrance.dune_dingoes_8: All rise for the Dingo King! While his pack is around him you will hardly scratch the man. So, dogs first!
-boss.entrance.dune_dingoes_8: The Dingo King holds court! Loyal pack, thick sand, terrible breath. Send the pack home and he is only a man with a spear!
-boss.entrance.rust_wasps_8: Eyes up! The Hive Queen! Let her aim for you, then do not be there. A stinger in the floor is hard to pull out!
-boss.entrance.rust_wasps_8: The Hive Queen descends! Wait for the dive, step away, and give her stuck behind my regards!
-boss.phase.mash_grubs_8: The Brood Mother is out of patience! And out of diapers!
-boss.phase.dune_dingoes_8: The King throws off his cloak! Under it, more King!
-boss.phase.rust_wasps_8: The Queen calls her drones! It is getting loud in here, contestant!
-boss.reset.mash_grubs_8: The Brood Mother has patched herself up with something sticky! Do not ask with what!
-boss.reset.dune_dingoes_8: The King licked his wounds! All of them! It took a while and we filmed it!
-boss.reset.rust_wasps_8: Walk away from a Queen and she grows right back! Royal jelly, contestant!
-boss.sendoff.mash_grubs_8: Pop! The Brood Mother is all over the place! I do mean all over!
-boss.sendoff.dune_dingoes_8: The King is dead! Long live whoever picks up that crown! The pack is looking at YOU!
-boss.sendoff.rust_wasps_8: The Hive Queen has buzzed off for good! Swat of the season!
+boss.entrance.backlot_stunts: Two hundred and six bones, and he has broken every one of them TWICE! Breakneck Bruno! When a house falls on you, stand where the window is!
+boss.entrance.backlot_stunts: Breakneck Bruno! He does his own stunts, and today you do them too! Walls fall, contestant! Windows do not!
+boss.entrance.backlot_props: Fifty years in show business and one zip! Old Zipperback! You have a stand-in today. It goes where you do not. Then it goes off!
+boss.entrance.backlot_props: Old Zipperback, everybody! Every step you take, your stand-in takes the other way. Walk it right up to him, would you?
+boss.entrance.backlot_crew: Quiet on the set! The Auteur! He shows you three shots, one after the other. Remember the order, contestant! He will!
+boss.entrance.backlot_crew: The Auteur has a vision, and you are in the way of it! Watch the floor, count to three, and do not be in the picture!
+boss.phase.backlot_stunts: Bruno wants the whole street down! One front after the other! Keep looking for windows!
+boss.phase.backlot_props: He is losing his stuffing! Fifty years of dust and a sandwich! Do not step in it!
+boss.phase.backlot_crew: The Auteur is rewriting! Everybody back to one! If you see your mark, get back on it!
+boss.reset.backlot_stunts: Bruno has been put back together! There were parts left over! He says that is normal!
+boss.reset.backlot_props: Fresh stuffing, a drop of oil on the zip! Old Zipperback looks not a day over forty!
+boss.reset.backlot_crew: The Auteur has thrown that take away! He says you lacked commitment!
+boss.sendoff.backlot_stunts: And he is DOWN! Wait. Wait for it. No, he really is down! Somebody call his union!
+boss.sendoff.backlot_props: The zip is open! There was nobody inside, contestant! There was NEVER anybody inside!
+boss.sendoff.backlot_crew: That is a wrap! The Auteur is finished, and the film is not! The critics are weeping with relief!

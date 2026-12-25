@@ -14,8 +14,9 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public final class GroundMark extends Entity {
-    public enum Form { CIRCLE, LANE, REFUGE, CREST, JAR }
+    public enum Form { CIRCLE, LANE, REFUGE, CREST, JAR, LIMELIGHT, FACADE }
 
+    private static final double WIDEST_LIGHT = 5;
     private static final double CREST_HEIGHT = 2.6;
     private static final EntityDataAccessor<Integer> FORM = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TICKS = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.INT);
@@ -58,6 +59,19 @@ public final class GroundMark extends Entity {
         mark.show(Form.LANE, lane.halfWidth(), lane.length(), ticks);
         level.addFreshEntity(mark);
         return mark;
+    }
+
+    public static GroundMark facade(ServerLevel level, Lane falls, double y, int ticks) {
+        GroundMark mark = new GroundMark(CreatureTypes.GROUND_MARK.get(), level);
+        mark.aim(falls, y);
+        mark.show(Form.FACADE, falls.halfWidth(), falls.length(), ticks);
+        level.addFreshEntity(mark);
+        return mark;
+    }
+
+    static boolean isInTheLimelight(ServerLevel level, Entity who) {
+        return !level.getEntitiesOfClass(GroundMark.class, who.getBoundingBox().inflate(WIDEST_LIGHT, 3, WIDEST_LIGHT),
+                mark -> mark.form() == Form.LIMELIGHT && who.position().subtract(mark.position()).horizontalDistance() <= mark.halfWidth()).isEmpty();
     }
 
     static GroundMark crest(ServerLevel level, Lane lane, double y, int ticks) {

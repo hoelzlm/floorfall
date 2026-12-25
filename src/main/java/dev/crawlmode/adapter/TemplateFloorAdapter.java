@@ -2,6 +2,7 @@ package dev.crawlmode.adapter;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
+import dev.crawlmode.backlot.SetChanges;
 import dev.crawlmode.cold.BlastFreezer;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.faction.FactionAreas;
@@ -89,6 +90,7 @@ final class TemplateFloorAdapter {
         private final List<TraderSpot> traders;
         private final Set<BlockPos> placed = new HashSet<>();
         private final Tides tides;
+        private SetChanges setChanges;
         private List<TrainLine> trainLines = List.of();
         private List<Cell> heated = List.of();
         private final Fallen fallen = new Fallen();
@@ -122,6 +124,14 @@ final class TemplateFloorAdapter {
 
         List<TraderSpot> traders() {
             return traders;
+        }
+
+        SetChanges setChanges() {
+            return setChanges;
+        }
+
+        void setSetChanges(SetChanges changes) {
+            setChanges = changes;
         }
 
         Tides tides() {
@@ -198,14 +208,14 @@ final class TemplateFloorAdapter {
         NeoForge.EVENT_BUS.addListener((BreakBlockEvent event) -> {
             BlockPos p = event.getPos();
             Level level = event.getPlayer().level();
-            if (stateOf(level).filter(f -> f.layout().isProtected(p.getX(), p.getY(), p.getZ())
+            if (stateOf(level).filter(f -> isStructure(level, f, p)
                     || BossAdapter.isClosedGateBlock(f.spec().floor(), p.getX(), p.getY(), p.getZ())).isPresent()) {
                 event.setCanceled(true);
                 event.setNotifyClient(true);
             }
         });
         NeoForge.EVENT_BUS.addListener((ExplosionEvent.Detonate event) -> {
-            stateOf(event.getLevel()).ifPresent(f -> event.getAffectedBlocks().removeIf(p -> f.layout().isProtected(p.getX(), p.getY(), p.getZ())
+            stateOf(event.getLevel()).ifPresent(f -> event.getAffectedBlocks().removeIf(p -> isStructure(event.getLevel(), f, p)
                     || BossAdapter.isClosedGateBlock(f.spec().floor(), p.getX(), p.getY(), p.getZ())));
         });
         NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickBlock event) -> {
@@ -218,6 +228,11 @@ final class TemplateFloorAdapter {
                 }
             }
         });
+    }
+
+    private static boolean isStructure(Level level, FloorState floor, BlockPos at) {
+        return floor.layout().isProtected(at.getX(), at.getY(), at.getZ())
+                && !(level instanceof ServerLevel server && !floor.setChanges().isScenery(server, at));
     }
 
     static void deleteLeftovers(MinecraftServer server) {
@@ -320,6 +335,7 @@ final class TemplateFloorAdapter {
         FloorState state = new FloorState(spec, layout.with(entrances, style), areas, seed, style.gate());
         state.layout().cells().forEach(cell -> cell.template().paletteBlocks().forEach(TemplateFloorAdapter::state));
         FLOORS.put(spec.floor(), state);
+        state.setSetChanges(new SetChanges(state.layout().cells(), BossAdapter.bossCells(spec.floor()), TemplateFloorAdapter::state));
         state.setTrainLines(TrainLines.through(layout.cells(), BossAdapter.bossCells(spec.floor())));
         state.setHeated(state.layout().cells().stream().filter(cell -> !cell.template().heaters().isEmpty()
                 && !BossAdapter.bossCells(spec.floor()).contains(cell.pos())).toList());
@@ -386,6 +402,7 @@ final class TemplateFloorAdapter {
             }
             floor.stairwells().tick(level, cell -> built(level, cell), signs.apply(floor.spec().floor()));
             floor.tides().tick(level);
+            floor.setChanges().tick(level);
         }
         events.accept(new Event.LandingsScanned(standing));
     }
@@ -436,6 +453,7 @@ final class TemplateFloorAdapter {
             }
         }
         floor.tides().onCellBuilt(pos);
+        floor.setChanges().onCellBuilt(pos);
         Aquarium.stock(level, cell);
         FactionMobs.spawnAll(level, pos, SpawnPlanner.forCell(cell, floor.areas(), BossAdapter.bossCells(floor.spec().floor()),
                 FactionMobs::bodyOf, floor.seed()), floor.fallen());

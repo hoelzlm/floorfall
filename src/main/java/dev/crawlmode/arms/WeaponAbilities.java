@@ -9,6 +9,7 @@ import dev.crawlmode.engine.arms.GardenAbility;
 import dev.crawlmode.engine.arms.HeldAbility;
 import dev.crawlmode.engine.arms.LastingAbility;
 import dev.crawlmode.engine.arms.Sight;
+import dev.crawlmode.engine.arms.StageAbility;
 import dev.crawlmode.engine.arms.TrickAbility;
 import dev.crawlmode.engine.arms.WeaponAbility;
 import java.util.List;
@@ -49,6 +50,7 @@ final class WeaponAbilities {
             case ColdAbility cold -> Outcome.of(ColdArms.perform(cold, level, crawler));
             case LastingAbility lasting -> LastingAbilities.perform(lasting, level, crawler, stack);
             case GardenAbility garden -> Outcome.of(GardenArms.perform(garden, level, crawler));
+            case StageAbility stage -> Outcome.of(StageArms.perform(stage, level, crawler));
             case WeaponAbility.Slam slam -> Outcome.of(slam(slam, level, crawler));
             case WeaponAbility.Lunge lunge -> Outcome.of(lunge(lunge, level, crawler));
             case WeaponAbility.Reap reap -> Outcome.of(reap(reap, level, crawler));

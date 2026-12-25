@@ -79,7 +79,19 @@ public enum AbilityKind {
     RAIL_WIRE("rail_wire", true, Set.of("range", "damage", "radius", "active")),
     RAIL_EXPRESS("rail_express", true, Set.of("damage", "active", "count", "stun")),
     RAIL_BREACH("rail_breach", true, Set.of("damage", "radius", "active", "count", "stun")),
-    RAIL_TURNTABLE("rail_turntable", true, Set.of("range", "damage", "radius", "speed", "active"));
+    RAIL_TURNTABLE("rail_turntable", true, Set.of("range", "damage", "radius", "speed", "active")),
+    BACKLOT_SWING("backlot_swing", true, Set.of("range", "damage", "radius", "active")),
+    BACKLOT_SQUIBS("backlot_squibs", true, Set.of("range", "damage", "radius", "count", "active")),
+    BACKLOT_ENCORE("backlot_encore", false, Set.of("radius", "effect")),
+    BACKLOT_POSE("backlot_pose", true, Set.of("range", "damage", "radius", "active", "breaks", "stun")),
+    BACKLOT_SCALES("backlot_scales", true, Set.of("range", "damage", "radius", "count", "active")),
+    BACKLOT_FITTING("backlot_fitting", false, Set.of("radius", "active", "breaks", "stun")),
+    BACKLOT_LIMELIGHT("backlot_limelight", true, Set.of("range", "radius", "speed", "active")),
+    BACKLOT_FLASH("backlot_flash", true, Set.of("range", "damage", "effect")),
+    BACKLOT_CONTINUITY("backlot_continuity", true, Set.of("range", "damage", "radius", "active")),
+    BACKLOT_FACADE("backlot_facade", true, Set.of("damage", "count", "active", "stun")),
+    BACKLOT_STAND_IN("backlot_stand_in", true, Set.of("damage", "radius", "active", "into", "stun")),
+    BACKLOT_SHOT_LIST("backlot_shot_list", true, Set.of("damage", "active", "stun"));
 
     private final String key;
     private final boolean attack;
@@ -104,6 +116,7 @@ public enum AbilityKind {
             case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE,
                     SWEEP, CAROM, BREAKER,
                     HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR,
+                    BACKLOT_FACADE, BACKLOT_STAND_IN, BACKLOT_SHOT_LIST,
                     COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE -> true;
             default -> false;
         };

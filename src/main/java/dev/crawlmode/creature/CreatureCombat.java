@@ -1,6 +1,7 @@
 package dev.crawlmode.creature;
 
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.engine.backlot.Limelight;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.boss.Lair;
 import dev.crawlmode.engine.faction.Ability;
@@ -127,6 +128,18 @@ public final class CreatureCombat {
         NeoForge.EVENT_BUS.addListener((LivingDamageEvent.Post event) -> {
             if (event.getEntity() instanceof Mob mob) {
                 mob.getExistingData(DRIVER).ifPresent(driver -> driver.press(event.getInflictedDamage()));
+            }
+        });
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, (LivingDamageEvent.Pre event) -> {
+            Entity attacker = event.getSource().getEntity();
+            if (attacker != null && event.getEntity().level() instanceof ServerLevel level) {
+                event.setNewDamage((float) (event.getNewDamage() * Limelight.share(
+                        GroundMark.isInTheLimelight(level, attacker), GroundMark.isInTheLimelight(level, event.getEntity()))));
+            }
+        });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (LivingDamageEvent.Pre event) -> {
+            if (event.getEntity() instanceof PerformerCreature performer) {
+                event.setNewDamage((float) performer.admit(event.getSource(), event.getNewDamage()));
             }
         });
         NeoForge.EVENT_BUS.addListener((LivingDamageEvent.Pre event) -> {

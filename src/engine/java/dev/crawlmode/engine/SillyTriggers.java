@@ -29,15 +29,16 @@ public final class SillyTriggers {
             Map.entry("minecraft:fly_into_wall", "death.wall"),
             Map.entry("minecraft:in_wall", "death.wall"));
 
-    private static final Map<String, String> KILLS = Map.of(
-            "minecraft:chicken", "kill.chicken",
-            "minecraft:sheep", "kill.sheep",
-            "minecraft:cat", "kill.cat",
-            "minecraft:bat", "kill.bat",
-            "minecraft:pig", "kill.pig",
-            ModId.of("hothouse_novice_stub"), "kill.hothouse-stub",
-            ModId.of("hothouse_prize_specimen"), "kill.hothouse-prize",
-            ModId.of("hothouse_grand_collector"), "kill.hothouse-collector");
+    private static final Map<String, String> KILLS = Map.ofEntries(
+            Map.entry("minecraft:chicken", "kill.chicken"),
+            Map.entry("minecraft:sheep", "kill.sheep"),
+            Map.entry("minecraft:cat", "kill.cat"),
+            Map.entry("minecraft:bat", "kill.bat"),
+            Map.entry("minecraft:pig", "kill.pig"),
+            Map.entry(ModId.of("hothouse_novice_stub"), "kill.hothouse-stub"),
+            Map.entry(ModId.of("hothouse_prize_specimen"), "kill.hothouse-prize"),
+            Map.entry(ModId.of("hothouse_grand_collector"), "kill.hothouse-collector"),
+            Map.entry(ModId.of("backlot_cardboard_cactus"), "kill.backlot-cactus"));
 
     private static final Map<String, String> EATS = Map.of(
             "minecraft:rotten_flesh", "eat.rotten-flesh",
