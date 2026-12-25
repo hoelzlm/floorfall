@@ -12,5 +12,5 @@ public interface BossStaging {
 
     boolean isPlacedByACrawler(ServerLevel level, BlockPos at);
 
-    void staged(String factionId, BossMoment moment, Collection<ServerPlayer> audience);
+    void staged(String factionId, BossMoment moment, int phase, Collection<ServerPlayer> audience);
 }

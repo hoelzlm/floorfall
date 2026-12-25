@@ -9,6 +9,7 @@ import dev.crawlmode.engine.audience.Audience;
 import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.audience.AudienceView;
 import dev.crawlmode.engine.audience.Stage;
+import dev.crawlmode.engine.boss.BossMoment;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.calling.CallingRules;
 import dev.crawlmode.engine.calling.Callings;
@@ -314,7 +315,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                 yield effects;
             }
             case Event.BossStaged staged -> staged.crawlers().stream().filter(this::plays)
-                    .flatMap(crawler -> said(staged.moment().topic(staged.factionId()), crawler).stream()).toList();
+                    .flatMap(crawler -> staged(staged, crawler).stream()).toList();
             case Event.StairwellRevealed revealed -> revealed.crawlers().entrySet().stream().filter(entry -> plays(entry.getKey()))
                     .flatMap(entry -> pointToStairwell(entry.getKey(), entry.getValue(), revealed).stream()).toList();
             case Event.LootBoxGranted granted -> eliminated.contains(granted.crawler()) ? List.of() : giveLootBox(granted);
@@ -1318,6 +1319,12 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             return effects;
         }
         return elapsed >= config.apocalypseDelayTicks() ? apocalypse() : List.of();
+    }
+
+    private List<Effect> staged(Event.BossStaged staged, UUID crawler) {
+        String topic = staged.moment().topic(staged.factionId());
+        Optional<HostLine> line = staged.moment() == BossMoment.PHASE ? host.lineFor(topic, staged.phase() - 1) : host.lineFor(topic);
+        return line.map(said -> List.<Effect>of(new Effect.HostSays(crawler, said))).orElse(List.of());
     }
 
     private List<Effect> said(String topic, UUID crawler) {

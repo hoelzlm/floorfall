@@ -126,8 +126,8 @@ public final class CrawlAdapter {
                     }
 
                     @Override
-                    public void staged(String factionId, BossMoment moment, Collection<ServerPlayer> audience) {
-                        pass(new Event.BossStaged(factionId, moment,
+                    public void staged(String factionId, BossMoment moment, int phase, Collection<ServerPlayer> audience) {
+                        pass(new Event.BossStaged(factionId, moment, phase,
                                     audience.stream().map(ServerPlayer::getUUID).collect(Collectors.toSet())));
                     }
                 });

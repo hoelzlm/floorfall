@@ -272,7 +272,7 @@ final class BossDriver implements BossScene {
     }
 
     private void tell(ServerLevel level, BossMoment moment) {
-        staging.staged(def.factionId(), moment, staging.audience(level, mob, def.factionId()));
+        staging.staged(def.factionId(), moment, fight.phaseNumber(), staging.audience(level, mob, def.factionId()));
     }
 
     private void pace(double share) {

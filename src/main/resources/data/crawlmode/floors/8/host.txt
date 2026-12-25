@@ -9,8 +9,10 @@ boss.entrance.backlot_props: Old Zipperback, everybody! Every step you take, you
 boss.entrance.backlot_crew: Quiet on the set! The Auteur! He shows you three shots, one after the other. Remember the order, contestant! He will!
 boss.entrance.backlot_crew: The Auteur has a vision, and you are in the way of it! Watch the floor, count to three, and do not be in the picture!
 boss.phase.backlot_stunts: Bruno wants the whole street down! One front after the other! Keep looking for windows!
+boss.phase.backlot_stunts: That was his last clean take! Bruno is improvising now, and the insurance people have gone home!
 boss.phase.backlot_props: He is losing his stuffing! Fifty years of dust and a sandwich! Do not step in it!
 boss.phase.backlot_crew: The Auteur is rewriting! Everybody back to one! If you see your mark, get back on it!
+boss.phase.backlot_crew: Last day of filming! No more notes, no more money, and The Auteur wants it in ONE TAKE!
 boss.reset.backlot_stunts: Bruno has been put back together! There were parts left over! He says that is normal!
 boss.reset.backlot_props: Fresh stuffing, a drop of oil on the zip! Old Zipperback looks not a day over forty!
 boss.reset.backlot_crew: The Auteur has thrown that take away! He says you lacked commitment!
