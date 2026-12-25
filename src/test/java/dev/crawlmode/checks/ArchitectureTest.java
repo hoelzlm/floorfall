@@ -44,7 +44,7 @@ class ArchitectureTest {
             "NpcAdapter", Set.of("LootBoxAdapter"),
             "BossAdapter", Set.of("FactionMobs"),
             "StairwellAdapter", Set.of("TimerHud"),
-            "PartyAdapter", Set.of("PartyCommands"));
+            "PartyAdapter", Set.of("PartyCommands", "PartyLink"));
 
     private static final Map<String, Set<String>> ALLOWED_SIBLING_CALLS = Map.ofEntries(
             Map.entry("AidAdapter->TemplateFloorAdapter", Set.of("layoutFor")),
@@ -59,7 +59,8 @@ class ArchitectureTest {
             Map.entry("TemplateFloorAdapter->NpcAdapter", Set.of("spawn")),
             Map.entry("SafeRoomAdapter->NpcAdapter", Set.of("spawn")),
             Map.entry("NpcAdapter->LootBoxAdapter", Set.of("stack")),
-            Map.entry("PartyAdapter->PartyCommands", Set.of("register")));
+            Map.entry("PartyAdapter->PartyCommands", Set.of("register")),
+            Map.entry("PartyAdapter->PartyLink", Set.of("register")));
 
     private static final Set<String> REFLECTION_ALLOWED = Set.of("DynamicLevels");
 

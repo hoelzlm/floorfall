@@ -73,18 +73,24 @@ class SmokeOutput extends OutputStream {
 var smokeLog = layout.buildDirectory.file('smoke/server.log').get().asFile
 var eulaFile = file('run/eula.txt')
 
+ext.eulaAccepted = { File f -> f.exists() && f.readLines().any { it.trim() == 'eula=true' } }
+
+ext.copyUsersEula = { File target ->
+    if (!eulaAccepted(target)) {
+        var gitCommon = providers.exec { commandLine 'git', 'rev-parse', '--path-format=absolute', '--git-common-dir' }
+                .standardOutput.asText.get().trim()
+        var source = [eulaFile, new File(new File(gitCommon).parentFile, 'run/eula.txt')]
+                .find { it.canonicalPath != target.canonicalPath && eulaAccepted(it) }
+        if (source != null) {
+            target.parentFile.mkdirs()
+            java.nio.file.Files.copy(source.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
+}
+
 var smokeEulaSync = tasks.register('smokeEulaSync') {
     doLast {
-        var accepted = { File f -> f.exists() && f.readLines().any { it.trim() == 'eula=true' } }
-        if (!accepted(eulaFile)) {
-            var gitCommon = providers.exec { commandLine 'git', 'rev-parse', '--path-format=absolute', '--git-common-dir' }
-                    .standardOutput.asText.get().trim()
-            var mainEula = new File(new File(gitCommon).parentFile, 'run/eula.txt')
-            if (mainEula.canonicalPath != eulaFile.canonicalPath && accepted(mainEula)) {
-                eulaFile.parentFile.mkdirs()
-                java.nio.file.Files.copy(mainEula.toPath(), eulaFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-            }
-        }
+        copyUsersEula(eulaFile)
     }
 }
 
@@ -101,8 +107,7 @@ var smokeServerPropertiesSeed = tasks.register('smokeServerPropertiesSeed') {
 var smokeEulaCheck = tasks.register('smokeEulaCheck') {
     dependsOn smokeEulaSync, smokeServerPropertiesSeed
     doLast {
-        var accepted = eulaFile.exists() && eulaFile.readLines().any { it.trim() == 'eula=true' }
-        if (!accepted) {
+        if (!eulaAccepted(eulaFile)) {
             throw new GradleException(
                     'smokeTest needs the Minecraft server EULA accepted. Read https://aka.ms/MinecraftEULA and, if you agree, ' +
                     'put the line eula=true into ' + eulaFile + '. Accepting is the user\'s decision; agents must not do it.')

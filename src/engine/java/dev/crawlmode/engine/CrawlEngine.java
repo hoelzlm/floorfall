@@ -38,6 +38,7 @@ import dev.crawlmode.engine.npc.NpcService;
 import dev.crawlmode.engine.npc.Situation;
 import dev.crawlmode.engine.party.Parties;
 import dev.crawlmode.engine.party.Party;
+import dev.crawlmode.engine.party.PartyBoard;
 import dev.crawlmode.engine.party.PartyView;
 import dev.crawlmode.engine.pet.PetRules;
 import dev.crawlmode.engine.pet.PetState;
@@ -187,6 +188,10 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
 
     public List<Party> parties() {
         return parties.all();
+    }
+
+    public PartyBoard partyBoard(UUID crawler) {
+        return parties.board(crawler);
     }
 
     public PartyView partyView(UUID crawler) {
@@ -357,6 +362,9 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                     case WAITING -> {
                         List<Effect> effects = new ArrayList<>(lostACrawl ? tellOfTheLoss(joined.crawler()) : List.of());
                         effects.addAll(said("apocalypse-start", joined.crawler()));
+                        if (parties.of(joined.crawler()).isEmpty()) {
+                            effects.add(new Effect.HintAtParties(joined.crawler()));
+                        }
                         yield effects;
                     }
                     case RUNNING -> {

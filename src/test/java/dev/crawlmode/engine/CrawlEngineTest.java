@@ -65,7 +65,8 @@ class CrawlEngineTest {
 
         List<Effect> effects = engine.handle(new Event.CrawlerJoined(CARL));
 
-        assertEquals(List.of(new Effect.HostSays(CARL, new HostLine("apocalypse-start", "apocalypse-start"))), effects);
+        assertEquals(List.of(new Effect.HostSays(CARL, new HostLine("apocalypse-start", "apocalypse-start")),
+                new Effect.HintAtParties(CARL)), effects);
     }
 
     @Test

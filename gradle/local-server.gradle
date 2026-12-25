@@ -1,0 +1,27 @@
+var serverDir = file('run/local-server')
+
+var localServerSetup = tasks.register('localServerSetup') {
+    doLast {
+        var eula = new File(serverDir, 'eula.txt')
+        copyUsersEula(eula)
+        if (!eulaAccepted(eula)) {
+            throw new GradleException(
+                    'runLocalServer needs the Minecraft server EULA accepted. Read https://aka.ms/MinecraftEULA and, if you agree, ' +
+                    'put the line eula=true into ' + file('run/eula.txt') + '. Accepting is the user\'s decision; agents must not do it.')
+        }
+        var properties = new File(serverDir, 'server.properties')
+        if (!properties.exists()) {
+            serverDir.mkdirs()
+            properties.text = 'server-ip=127.0.0.1\nonline-mode=false\nwhite-list=false\nview-distance=8\nsimulation-distance=6\n'
+        }
+        if (!properties.readLines().any { it.trim() == 'server-ip=127.0.0.1' }) {
+            throw new GradleException('runLocalServer is for tests on this computer only, without accounts. ' +
+                    properties + ' must keep the line server-ip=127.0.0.1. For friends, follow docs/multiplayer.md.')
+        }
+    }
+}
+
+tasks.named('runLocalServer') {
+    dependsOn localServerSetup
+    standardInput = System.in
+}

@@ -3,6 +3,7 @@ package dev.crawlmode.client;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.network.HostLinePayload;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -43,6 +44,10 @@ public final class HostBannerClient {
         event.register(HostLinePayload.TYPE, (payload, context) -> BANNER.say(payload.text(), payload.aside()));
     }
 
+    static Optional<String> line() {
+        return BANNER.shown().map(HostBanner.Shown::text);
+    }
+
     static void hush() {
         BANNER.clear();
     }
@@ -71,12 +76,17 @@ public final class HostBannerClient {
 
     private static void draw(GuiGraphicsExtractor graphics, Font font, HostBanner.Shown shown) {
         FloorMapClient.TopSpace space = FloorMapClient.freeTopSpace(graphics.guiWidth(), graphics.guiHeight());
-        int textWidth = Math.min(MAX_TEXT_WIDTH, space.right() - space.left() - 2 * (MARGIN + PADDING));
+        Optional<PartyHudPlacement> party = PartyClient.taken(graphics.guiWidth(), graphics.guiHeight());
+        int free = party.filter(taken -> taken.left() < graphics.guiWidth() / 2)
+                .map(taken -> Math.max(space.left(), taken.right())).orElse(space.left());
+        int until = party.filter(taken -> taken.left() >= graphics.guiWidth() / 2)
+                .map(taken -> Math.min(space.right(), taken.left())).orElse(space.right());
+        int textWidth = Math.min(MAX_TEXT_WIDTH, until - free - 2 * (MARGIN + PADDING));
         List<FormattedCharSequence> lines = font.split(Component.literal(shown.text()), textWidth);
         int boxWidth = lines.stream().mapToInt(font::width).max().orElse(0) + 2 * PADDING;
         int boxHeight = (lines.size() + 1) * LINE_HEIGHT + 2 * PADDING;
-        int centre = Math.clamp(graphics.guiWidth() / 2, space.left() + MARGIN + boxWidth / 2,
-                space.right() - MARGIN - boxWidth / 2);
+        int centre = Math.clamp(graphics.guiWidth() / 2, free + MARGIN + boxWidth / 2,
+                until - MARGIN - boxWidth / 2);
         int left = centre - boxWidth / 2;
         int top = Math.max(MARGIN, Math.min(BELOW_BOSS_BARS, graphics.guiHeight() / 2 - CROSSHAIR_CLEARANCE - boxHeight));
 
