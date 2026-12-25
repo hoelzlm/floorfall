@@ -114,6 +114,20 @@ page | A Small Friend
 Gold boxes and better may hold a {name item.crawlmode.pet_egg}. Use it, and a Boxling hatches.
 It follows, bites and grows with your Level. It never dies. Beaten, it shuts its lid and sulks for a minute.
 
+page | Parties | together
+Up to ten can sign up as one act.
+/party create: found it
+/party invite name: ask
+The asked one clicks in chat.
+/party leave: walk out
+/party list: your members
+/p words: Party talk
+
+page | Party Rules | together
+After the Apocalypse no Crawler can hurt another. My lawyers insist.
+Before it, everybody can type /party ready to start early.
+Down here, invite in person.
+
 # floor-pages: here stand the pages of each Floor, from its handbook.txt.
 floor-pages
 
