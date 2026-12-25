@@ -56,6 +56,24 @@ neoForge {
             loadedMods = [mods[project.mod_id]]
             programArgument '--nogui'
         }
+        ['client2': 'Bea', 'client3': 'Cy'].each { run, player ->
+            "$run" {
+                client()
+                loadedMods = [mods[project.mod_id]]
+                gameDirectory = layout.projectDirectory.dir("run/$run")
+                jvmArgument '-Xmx2G'
+                programArguments.addAll '--username', player, '--quickPlayMultiplayer', '127.0.0.1:25565'
+                environment 'XDG_SESSION_TYPE', 'x11'
+                environment 'WAYLAND_DISPLAY', ''
+            }
+        }
+        localServer {
+            server()
+            loadedMods = [mods[project.mod_id]]
+            gameDirectory = layout.projectDirectory.dir('run/local-server')
+            programArgument '--nogui'
+            jvmArgument '-Xmx2G'
+        }
         gameTestServer {
             type = 'gameTestServer'
             loadedMods = [mods["${project.mod_id}_with_game_tests"]]
@@ -131,6 +149,7 @@ tasks.withType(Test).configureEach {
 }
 
 apply from: 'gradle/smoke.gradle'
+apply from: 'gradle/local-server.gradle'
 apply from: 'gradle/gametest.gradle'
 
 tasks.withType(ProcessResources).configureEach {
