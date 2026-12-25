@@ -2,7 +2,10 @@ package dev.crawlmode.gametest;
 
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.lang.reflect.Field;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -15,6 +18,7 @@ import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -27,6 +31,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.ConfigSync;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
 public final class MockCrawlers {
@@ -48,6 +53,26 @@ public final class MockCrawlers {
         MinecraftServer server = crawler.level().getServer();
         ServerLevel level = Objects.requireNonNullElseGet(server.getLevel(crawler.level().dimension()), server::overworld);
         return keepTicking(helper, enter(level, crawler.getGameProfile()));
+    }
+
+    public static ServerPlayer respawn(ServerPlayer dead) {
+        PlayerList players = dead.level().getServer().getPlayerList();
+        startConfigSync(dead.connection.getConnection());
+        dead.connection.handleClientCommand(
+                new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+        return players.getPlayer(dead.getUUID());
+    }
+
+    private static void startConfigSync(Connection connection) {
+        try {
+            Field tracked = ConfigSync.class.getDeclaredField("configsToSync");
+            tracked.setAccessible(true);
+            @SuppressWarnings("unchecked")
+            Map<Connection, Map<String, byte[]>> configs = (Map<Connection, Map<String, byte[]>>) tracked.get(null);
+            configs.put(connection, new LinkedHashMap<>());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("NeoForge keeps its configs to sync elsewhere", e);
+        }
     }
 
     private static ServerPlayer keepTicking(GameTestHelper helper, ServerPlayer crawler) {

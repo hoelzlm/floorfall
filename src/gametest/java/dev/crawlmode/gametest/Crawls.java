@@ -57,6 +57,11 @@ public final class Crawls {
         return TemplateLibrary.shipped(spec);
     }
 
+    public static void callOff(MinecraftServer server) {
+        run(server.createCommandSourceStack(), "crawl end");
+        run(server.createCommandSourceStack(), "crawl end");
+    }
+
     static void end(MinecraftServer server) {
         ServerPlayer last = MockCrawlers.join(server.overworld());
         apocalypse(server);

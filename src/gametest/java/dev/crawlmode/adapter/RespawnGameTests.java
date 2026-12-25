@@ -4,12 +4,8 @@ import dev.crawlmode.gametest.CrawlGameTest;
 import dev.crawlmode.gametest.Crawls;
 import dev.crawlmode.gametest.MockCrawlers;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.players.PlayerList;
-import net.minecraft.world.level.Level;
 
 final class RespawnGameTests {
     private static final int LONG = 2000;
@@ -18,15 +14,9 @@ final class RespawnGameTests {
     private RespawnGameTests() {}
 
     private static void assertRespawnsOnTheFirstFloor(GameTestHelper helper, ServerPlayer dead) {
-        PlayerList players = helper.getLevel().getServer().getPlayerList();
-        dead.connection.handleClientCommand(
-                new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
-        ServerPlayer respawned = players.getPlayer(dead.getUUID());
-        boolean alive = respawned.isAlive();
-        ResourceKey<Level> dimension = respawned.level().dimension();
-        players.remove(respawned);
-        helper.assertTrue(respawned != dead && alive, "still dead");
-        helper.assertValueEqual(dimension, Floors.key(1), "dimension after the death screen");
+        ServerPlayer respawned = MockCrawlers.respawn(dead);
+        helper.assertTrue(respawned != dead && respawned.isAlive(), "still dead");
+        helper.assertValueEqual(respawned.level().dimension(), Floors.key(1), "dimension after the death screen");
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
