@@ -1,4 +1,4 @@
-# Dungeon Crawl Mode
+# Floorfall: A Dungeon Crawler
 
 A Minecraft mod that ends the world and puts what is left of it on television.
 
@@ -172,8 +172,8 @@ The end of the world and the last minute of a Floor shake the view. `shake` in `
 You need git and any JDK from 17 on. Gradle fetches Java 25 itself.
 
 ```sh
-git clone https://github.com/hoelzlm/mc-dungeon-crawler-mode.git
-cd mc-dungeon-crawler-mode
+git clone https://github.com/hoelzlm/floorfall.git
+cd floorfall
 ./gradlew build
 ```
 
