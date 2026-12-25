@@ -8,4 +8,8 @@ public interface Stage {
     double growth(UUID crawler);
 
     boolean canReceiveCrate(UUID crawler);
+
+    default boolean playsToAHouse(UUID crawler) {
+        return false;
+    }
 }

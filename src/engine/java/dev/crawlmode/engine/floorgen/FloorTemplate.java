@@ -72,9 +72,9 @@ public final class FloorTemplate {
         }
     }
 
-    private record Shell(int height, int depth, String walls, boolean turns, Track track, Descent descent, List<Marker> heaters) {
+    private record Shell(int height, int depth, String walls, boolean turns, Track track, Map<Character, Prop> props, Descent descent, List<Marker> heaters) {
         private Shell turned() {
-            return new Shell(height, depth, walls, false, track == null ? null : track.turned(), descent.turned(), QuarterTurn.of(heaters));
+            return new Shell(height, depth, walls, false, track == null ? null : track.turned(), props, descent.turned(), QuarterTurn.of(heaters));
         }
     }
 
@@ -151,6 +151,10 @@ public final class FloorTemplate {
     public List<Dweller> dwellers() {
         return dwellers.entrySet().stream().sorted(Map.Entry.comparingByKey())
                 .flatMap(kind -> find(kind.getKey()).stream().map(at -> new Dweller(at, kind.getValue()))).toList();
+    }
+
+    public List<Marker> props(Prop prop) {
+        return shell.props().entrySet().stream().filter(entry -> entry.getValue() == prop).flatMap(entry -> find(entry.getKey()).stream()).toList();
     }
 
     private List<Marker> find(char symbol) {
@@ -315,7 +319,7 @@ public final class FloorTemplate {
 
     public Optional<TemplateBlock> blockAt(int x, int y, int z, Set<Side> open) {
         char c = symbolAt(x, y, z);
-        if (c == 0 || c == '.' || c == TIDE || Furniture.marks(c, role)) {
+        if (c == 0 || c == '.' || c == TIDE || shell.props().containsKey(c) || Furniture.marks(c, role)) {
             return walledOff(x, y, z, open) ? Optional.of(new TemplateBlock(palette.get(shell.walls().charAt(y - 1)), false)) : Optional.empty();
         }
         switch (c) {
@@ -355,6 +359,7 @@ public final class FloorTemplate {
         int depth = 0;
         String walls = VILLAGE_WALLS;
         Map<Character, String> dwellers = new HashMap<>();
+        Map<Character, Prop> props = new HashMap<>();
         Map<Character, String> palette = new HashMap<>();
         String[] lines = text.split("\\R");
         char[][][] grid = null;
@@ -413,6 +418,15 @@ public final class FloorTemplate {
                     }
                     dwellers.put(parts[1].charAt(0), parts[2]);
                     palette.put(parts[1].charAt(0), TemplateBlock.WATER);
+                }
+                case "prop" -> {
+                    need(parts, 3, line);
+                    if (parts[1].length() != 1 || RESERVED.indexOf(parts[1].charAt(0)) >= 0) {
+                        throw new FloorTemplateFormatException("Bad prop character in: " + line);
+                    }
+                    props.put(parts[1].charAt(0), Prop.named(parts[2])
+                            .orElseThrow(() -> new FloorTemplateFormatException("Unknown prop in: " + line)));
+                    palette.put(parts[1].charAt(0), AIR);
                 }
                 case "walls" -> walls = "#".repeat(Integer.parseInt(need(parts, 2, line)[1]));
                 case "turns" -> turns = true;
@@ -549,7 +563,7 @@ public final class FloorTemplate {
             }
         }
         Descent descent = new Descent(Side.SOUTH, atTheHead, board, Map.copyOf(opened), Map.copyOf(mixes));
-        Shell shell = new Shell(height, depth, walls, turns, track, descent, List.copyOf(heaters));
+        Shell shell = new Shell(height, depth, walls, turns, track, Map.copyOf(props), descent, List.copyOf(heaters));
         FloorTemplate last = new FloorTemplate(name, role, shell, Map.copyOf(palette), Map.copyOf(dwellers), grid,
                 List.copyOf(landing), List.copyOf(seals), Map.copyOf(furniture), Optional.empty());
         if (opening == null) {

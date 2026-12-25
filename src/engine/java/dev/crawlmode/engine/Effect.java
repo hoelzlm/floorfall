@@ -7,6 +7,8 @@ import dev.crawlmode.engine.audience.SponsorGift;
 import dev.crawlmode.engine.calling.Calling;
 import dev.crawlmode.engine.calling.CallingView;
 import dev.crawlmode.engine.calling.Passive;
+import dev.crawlmode.engine.feat.Credits;
+import dev.crawlmode.engine.finale.Reaction;
 import dev.crawlmode.engine.handbook.HandbookPage;
 import dev.crawlmode.engine.magic.Refusal;
 import dev.crawlmode.engine.magic.SpellStrength;
@@ -63,7 +65,21 @@ public sealed interface Effect {
 
     record Collapse(UUID crawler, int floor) implements Effect {}
 
-    record ShowWinScreen(UUID crawler) implements Effect {}
+    record ShowWinScreen(UUID crawler, Credits credits) implements Effect {}
+
+    record TellOfAWin(UUID winner, List<UUID> hearers, HostLine line) implements Effect {
+        public static final String NAME = "{crawler}";
+
+        public TellOfAWin {
+            hearers = List.copyOf(hearers);
+        }
+    }
+
+    record EndTheSeason(List<UUID> winners) implements Effect {
+        public EndTheSeason {
+            winners = List.copyOf(winners);
+        }
+    }
 
     record EnterSafeRoom(UUID crawler, boolean firstEntry, List<LootItem> pantry) implements Effect {}
 
@@ -150,6 +166,8 @@ public sealed interface Effect {
     record ShowAudience(UUID crawler, AudienceView view) implements Effect {}
 
     record ClearAudience(UUID crawler) implements Effect {}
+
+    record HouseReacts(UUID crawler, Reaction reaction) implements Effect {}
 
     record DropSponsorCrate(UUID crawler, SponsorGift gift, CrateLanding landing) implements Effect {}
 

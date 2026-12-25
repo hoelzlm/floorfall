@@ -1,19 +1,21 @@
 # See "How to fill a Floor" in docs/adr/0004.
 
-arrival: Floor 9! The Finale! One palace, one fire, one contestant, and the whole planet watching! Make it LOUD!
+arrival: Floor 9! THE FINALE! One palace, one fire, one contestant and the WHOLE PLANET watching! I had my good jacket cleaned for this! Make it LOUD!
 
-boss.entrance.ghost_bandits_9: The Hollow King of Thieves! He is about to play a little shell game. Only the real one has a lit crown!
-boss.entrance.ghost_bandits_9: Hold on to your pockets, here is the Hollow King! Many kings, one glowing crown. Point at it with something sharp!
-boss.entrance.wild_beasts_9: The ground is shaking, so the Mother of Tusks is up! When she stamps, the ceiling joins in. Mind the marked spots!
-boss.entrance.wild_beasts_9: Mother of Tusks, everybody! She raised a hundred beasts and one landslide. Stand in the gaps, contestant!
-boss.entrance.ash_cult_9: Dim the lights for the Pale Prophet! No, really, he will. When it gets dark, run for the lamplight!
-boss.entrance.ash_cult_9: The Pale Prophet has one sermon and it ends in fire! The front row seats are the lit circles. Take one!
-boss.phase.ghost_bandits_9: He took off his face! Why did he take off his face? Keep filming!
-boss.phase.wild_beasts_9: Now she is bleeding, and the little ones saw it. Oh, you should not have let them see it!
-boss.phase.ash_cult_9: The Prophet has started page two! It is much hotter than page one!
-boss.reset.ghost_bandits_9: The Hollow King has stolen his health back! Technically it was his!
-boss.reset.wild_beasts_9: Mother of Tusks has slept it off! She is well rested, and she remembers you!
-boss.reset.ash_cult_9: The Prophet has relit every lamp you put out! He would like to start again from page one!
-boss.sendoff.ghost_bandits_9: You cannot kill a ghost, they said! And yet there is a very empty coat on my floor!
-boss.sendoff.wild_beasts_9: Timber! The Mother of Tusks is down, and the whole Floor just jumped an inch!
-boss.sendoff.ash_cult_9: Lights out, Prophet! He always said it would end like this. He was right once!
+boss.entrance.finale_court: His Grace the Duke of Nobody! There is a mask, there is a crown, and there is nobody in between! When the music stops, SIT DOWN!
+boss.entrance.finale_court: The Duke will now play musical chairs! He cheats! In the last round one chair is his throne, and I would pay GOOD money to see you in it!
+boss.entrance.finale_fire: She lit every candle in this house, and then she lit the house! Madame FLASHPOINT! Stamp on those sparks, contestant!
+boss.entrance.finale_fire: Three kegs, three fuses, one lady with a match! Put out all of them and she has nothing prepared! She HATES having nothing prepared!
+boss.entrance.finale_champions: Everybody on your feet! Eight seasons! Eight titles! Never beaten, never sorry, never on time! THE! UNDISPUTED!
+boss.entrance.finale_champions: This is it! The last fight of the last Floor! Behind that cape is the way out, and in front of it is THE UNDISPUTED! I have goosebumps, and I do not even have skin!
+boss.phase.finale_court: He has bowed! Never trust it when he bows! Here come the footmen, and they have brought their own swords!
+boss.phase.finale_fire: She has gone up a size! More sparks, more kegs, less insurance! Can we keep the front row? We could NOT keep the front row!
+boss.phase.finale_champions: They are playing the OLD HITS! You have seen this one, contestant! You have LIVED through this one!
+boss.phase.finale_champions: The house is standing! The Undisputed is smiling! That is not a good smile! KEEP GOING!
+boss.phase.finale_champions: That belt has never been this close to the floor! I am not supposed to have favourites! I have a favourite!
+boss.reset.finale_court: The Duke has put his face back on! Nobody saw a thing! NOBODY!
+boss.reset.finale_fire: Madame has been topped up! New dress, new fuses, same terrible temper!
+boss.reset.finale_champions: A rest for the champion! A towel, a sip of water, a full recovery! The title stays where it is, contestant!
+boss.sendoff.finale_court: The mask is off! And under the mask there is, there is, oh. Well. Nobody will miss him!
+boss.sendoff.finale_fire: She went out the way she came in, with a BANG and half the curtains! Give her a hand, and somebody bring a bucket!
+boss.sendoff.finale_champions: NEW! CHAMPION! NEW CHAMPION! Eight seasons, and it ends with YOU! The last Stairwell is open to you, winner! Do not trip on the cape!

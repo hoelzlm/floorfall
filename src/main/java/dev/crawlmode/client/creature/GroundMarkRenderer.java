@@ -40,6 +40,13 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
     private static final Identifier REFUGE = texture("refuge");
     private static final Identifier REFUGE_FILL = texture("refuge_fill");
 
+    private static final Identifier SPOT = texture("finale_spot");
+    private static final Identifier RING = texture("finale_ring");
+    private static final Identifier HOP = texture("finale_hop");
+    private static final Identifier FUSE = texture("finale_fuse");
+    private static final float FOCUSES = 0.75F;
+    private static final int SLICES = 48;
+
     public static final class State extends EntityRenderState {
         private GroundMark.Form form = GroundMark.Form.CIRCLE;
         private float halfWidth;
@@ -93,6 +100,20 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
                 crest(state, poseStack, collector, lean);
             }
             poseStack.popPose();
+        } else if (state.form == GroundMark.Form.FUSE) {
+            poseStack.pushPose();
+            poseStack.rotateDegrees(Axis.YP, -state.turn);
+            flat(state, poseStack, collector, FUSE, new Sheet(state.halfWidth, state.length * state.progress, state.length,
+                    state.length * (1 - state.progress) / (2 * state.halfWidth), ABOVE_GROUND));
+            poseStack.popPose();
+        } else if (state.form == GroundMark.Form.RING || state.form == GroundMark.Form.HOP) {
+            Identifier texture = state.form == GroundMark.Form.RING ? RING : HOP;
+            ring(state, poseStack, collector, texture, state.halfWidth, ABOVE_GROUND);
+            ring(state, poseStack, collector, texture, state.turn + (state.halfWidth - state.turn) * state.progress, ABOVE_MARK);
+        } else if (state.form == GroundMark.Form.SPOT) {
+            float focus = state.halfWidth * (1 - FOCUSES * Math.min(1, state.turn));
+            flat(state, poseStack, collector, SPOT, new Sheet(state.halfWidth, -state.halfWidth, state.halfWidth, 1, ABOVE_GROUND));
+            flat(state, poseStack, collector, CIRCLE_FILL, new Sheet(focus, -focus, focus, 1, ABOVE_MARK));
         } else if (state.form == GroundMark.Form.LANE) {
             poseStack.pushPose();
             poseStack.rotateDegrees(Axis.YP, -state.turn);
@@ -122,6 +143,24 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             flat(state, poseStack, collector, refuge ? REFUGE_FILL : CIRCLE_FILL, new Sheet(filled, -filled, filled, 1, ABOVE_MARK));
         }
         super.submit(state, poseStack, collector, camera);
+    }
+
+    private static void ring(State state, PoseStack poseStack, SubmitNodeCollector collector, Identifier texture, float outer, float height) {
+        float inner = state.turn;
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, buffer) -> {
+            for (int slice = 0; slice < SLICES; slice++) {
+                rim(buffer, pose, state, slice, inner, height, 0);
+                rim(buffer, pose, state, slice, outer, height, (outer - inner) / 2);
+                rim(buffer, pose, state, slice + 1, outer, height, (outer - inner) / 2);
+                rim(buffer, pose, state, slice + 1, inner, height, 0);
+            }
+        });
+    }
+
+    private static void rim(VertexConsumer buffer, PoseStack.Pose pose, State state, int slice, float away, float height, float v) {
+        double turn = slice * 2 * Math.PI / SLICES;
+        buffer.addVertex(pose, (float) Math.cos(turn) * away, height, (float) Math.sin(turn) * away).setColor(-1).setUv(slice / 2F, -v)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(state.lightCoords).setNormal(0, 1, 0);
     }
 
     private static void front(State state, PoseStack poseStack, SubmitNodeCollector collector, Identifier texture, float angle, float behind) {

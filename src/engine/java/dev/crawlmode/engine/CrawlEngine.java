@@ -14,6 +14,7 @@ import dev.crawlmode.engine.calling.CallingRules;
 import dev.crawlmode.engine.calling.Callings;
 import dev.crawlmode.engine.calling.Passive;
 import dev.crawlmode.engine.calling.Punch;
+import dev.crawlmode.engine.feat.Credits;
 import dev.crawlmode.engine.feat.FeatLog;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorSpec;
@@ -442,7 +443,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     }
 
     private void endIfNobodyIsLeft() {
-        if (floorOf.values().stream().noneMatch(floor -> floor >= timerFloor)) {
+        if (stillInside() == 0) {
             phase = Phase.OVER;
             floorTimer.reset();
         }
@@ -581,6 +582,11 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
             @Override
             public boolean canReceiveCrate(UUID crawler) {
                 return floorOf.containsKey(crawler) && !isInSafeRoom(crawler);
+            }
+
+            @Override
+            public boolean playsToAHouse(UUID crawler) {
+                return canReceiveCrate(crawler) && FloorSpec.nearest(currentFloor(crawler)).house();
             }
         });
         return this;
@@ -781,8 +787,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         return unlock(crawler, trigger::equals);
     }
 
-    private List<Effect> feat(UUID crawler, Function<FeatLog, Optional<FeatLog.Reached>> deed) {
-        return feats().filter(log -> plays(crawler)).flatMap(deed).map(this::reward).orElse(List.of());
+    private List<Effect> feat(UUID crawler, Function<FeatLog, List<FeatLog.Reached>> deed) {
+        return feats().filter(log -> plays(crawler)).map(deed).orElse(List.of()).stream().flatMap(reached -> reward(reached).stream()).toList();
     }
 
     private List<Effect> reward(FeatLog.Reached reached) {
@@ -1200,6 +1206,45 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         return crawlers.stream().filter(c -> floorOf.getOrDefault(c, 0) == floor).toList();
     }
 
+    private List<Effect> win(UUID crawler) {
+        List<Effect> effects = new ArrayList<>(unlock(crawler, Triggers.CRAWL_WON));
+        winners.add(crawler);
+        floorOf.remove(crawler);
+        Credits credits = credits(crawler);
+        progression().ifPresent(p -> p.end(crawler));
+        spellcasting().ifPresent(s -> s.end(crawler));
+        audience().ifPresent(a -> a.end(crawler));
+        callings().ifPresent(c -> c.end(crawler));
+        effects.addAll(deleteMap(crawler));
+        effects.addAll(endCompany(crawler));
+        effects.addAll(leaveSafeRoom(crawler));
+        effects.add(new Effect.ShowWinScreen(crawler, credits));
+        effects.addAll(said(credits.hostTopic(), crawler));
+        if (safeRoomsCreated.remove(crawler)) {
+            effects.add(new Effect.HandOverSafeRoomContents(crawler));
+            effects.add(new Effect.DeleteSafeRoom(crawler));
+        }
+        effects.add(new Effect.RestoreWorld(crawler));
+        List<UUID> hearers = crawlers.stream().filter(other -> !other.equals(crawler)).toList();
+        if (!hearers.isEmpty()) {
+            host.lineFor("win.others").ifPresent(line -> effects.add(new Effect.TellOfAWin(crawler, hearers, line)));
+        }
+        if (credits.endsTheSeason()) {
+            effects.add(new Effect.EndTheSeason(crawlers.stream().filter(winners::contains).toList()));
+        }
+        endIfNobodyIsLeft();
+        return effects;
+    }
+
+    private Credits credits(UUID crawler) {
+        Credits plain = Credits.of(winners.size(), (int) stillInside(), levelOf(crawler), callings().flatMap(c -> c.name(crawler)));
+        return feats().map(log -> log.complete(crawler, plain)).orElse(plain);
+    }
+
+    private long stillInside() {
+        return floorOf.values().stream().filter(floor -> floor >= timerFloor).count();
+    }
+
     private List<Effect> useStairwell(UUID crawler) {
         Integer floor = floorOf.get(crawler);
         if (floor == null || floor != timerFloor) {
@@ -1211,25 +1256,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         }
         onLanding.remove(crawler);
         if (floor == FloorSpec.last().floor()) {
-            List<Effect> effects = new ArrayList<>(unlock(crawler, Triggers.CRAWL_WON));
-            winners.add(crawler);
-            progression().ifPresent(p -> p.end(crawler));
-            spellcasting().ifPresent(s -> s.end(crawler));
-            audience().ifPresent(a -> a.end(crawler));
-            callings().ifPresent(c -> c.end(crawler));
-            floorOf.remove(crawler);
-            effects.addAll(deleteMap(crawler));
-            effects.addAll(endCompany(crawler));
-            effects.addAll(leaveSafeRoom(crawler));
-            effects.addAll(said("win", crawler));
-            if (safeRoomsCreated.remove(crawler)) {
-                effects.add(new Effect.HandOverSafeRoomContents(crawler));
-                effects.add(new Effect.DeleteSafeRoom(crawler));
-            }
-            effects.add(new Effect.ShowWinScreen(crawler));
-            effects.add(new Effect.RestoreWorld(crawler));
-            endIfNobodyIsLeft();
-            return effects;
+            return win(crawler);
         }
         progression().ifPresent(p -> p.descended(crawler, floor));
         return enterFloor(crawler, floor + 1);

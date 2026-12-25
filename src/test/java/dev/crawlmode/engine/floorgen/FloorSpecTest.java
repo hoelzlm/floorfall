@@ -43,9 +43,10 @@ class FloorSpecTest {
 
     @Test
     void aFloorIsReadFromItsFile() {
-        assertEquals(new FloorSpec(7, "The Attic", 4, 2, 3, 5, 9, 1.5, 2, 3, LootTier.SILVER, false),
+        assertEquals(new FloorSpec(7, "The Attic", 4, 2, 3, 5, 9, 1.5, 2, 3, LootTier.SILVER, false, false),
                 FloorSpec.load(7, new DataFile("floor.txt", FLOOR)));
         assertTrue(FloorSpec.load(7, new DataFile("floor.txt", FLOOR + "borrowed")).borrowed());
+        assertTrue(FloorSpec.load(7, new DataFile("floor.txt", FLOOR + "house")).house());
     }
 
     @Test

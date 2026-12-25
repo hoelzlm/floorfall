@@ -1,7 +1,10 @@
 # See "How to fill a Floor" in docs/adr/0004.
 
-gold gear minecraft:netherite_sword weight=4 enchant=minecraft:sharpness:5
+radiant gear minecraft:netherite_sword weight=3 enchant=minecraft:sharpness:5
 radiant gear minecraft:netherite_boots weight=3 enchant=minecraft:protection:4
-
-gold gear minecraft:diamond_chestplate weight=2 enchant=crawlmode:hot_under_the_collar:1 enchant=minecraft:protection:3
 radiant gear minecraft:netherite_chestplate weight=2 enchant=crawlmode:hot_under_the_collar:2 enchant=minecraft:protection:4
+midnight gear minecraft:netherite_helmet weight=3 enchant=minecraft:protection:4 enchant=minecraft:unbreaking:3
+midnight gear minecraft:netherite_leggings weight=3 enchant=minecraft:protection:4 enchant=minecraft:unbreaking:3
+midnight gear minecraft:netherite_axe weight=2 enchant=minecraft:sharpness:5
+jackpot gear minecraft:netherite_chestplate weight=3 enchant=crawlmode:plot_armour:3 enchant=minecraft:protection:4
+jackpot gear minecraft:netherite_sword weight=3 enchant=minecraft:sharpness:5 enchant=minecraft:fire_aspect:2

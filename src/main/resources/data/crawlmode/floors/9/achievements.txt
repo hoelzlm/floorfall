@@ -1,3 +1,6 @@
 # See "How to fill a Floor" in docs/adr/0004.
 
 final-act | reach.floor.9 | radiant | Floor 9! Hardly anybody gets this far! We printed programmes for it and everything! Box!
+beheaded-nobody | kill.boss.finale_court | midnight | You unmasked Nobody! Technically you defeated nobody, and technically this box is for that! BOX!
+house-lights | kill.boss.finale_fire | midnight | You put out the leading lady! The fire brigade sends its love and an invoice! I kept the invoice, you get the BOX!
+beyond-dispute | kill.boss.finale_champions | jackpot | You beat The Undisputed! That makes it DISPUTED! I have waited eight seasons to say that! The biggest box we have!

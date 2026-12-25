@@ -44,8 +44,18 @@ crawl-lost: Technical difficulties! Your old Crawl has gone off the air for good
 
 encore: Look who is back in the winners' lounge! Another Crawl, champion, or do you quit while you are ahead?
 
-win: Congratulations, survivor! You passed the last stairwell. The audience weeps. So do I, a little. Take your loot and go.
-win: Incredible! Against all odds and several of my best traps, you have won the Crawl. Off you go, with your spoils!
+# The first winner of a Crawl hears win, the next ones win.next, and win.last is for whoever leaves nobody behind.
+win: LADIES! GENTLEMEN! THINGS IN THE FRONT ROW! We have a WINNER! Nine Floors, contestant, and you walked out of every single one! Take a bow! I am NOT crying!
+win: You did it! YOU ACTUALLY DID IT! I had a speech ready for when you lost. It was a very good speech! I have never been happier to throw something away!
+win: The last Stairwell! The last step! AND THE DOOR CLOSES BEHIND A WINNER! Go home, champion! You have a home! Isn't that WONDERFUL?
+win.next: ANOTHER WINNER! They are coming out in pairs now! Keep the applause going, people, we are not finished!
+win.next: And there is one MORE! Move over up there, make room on the podium! What a season! WHAT a season!
+win.last: And here comes the LAST ONE! We kept the lights on for you, contestant! We kept EVERYTHING on for you! THAT is a season! GOOD NIGHT, EVERYBODY!
+win.last: Last one out, contestant! They are all standing up, look at them! Turn off the light when you go, and thank you. No, really. THANK YOU!
+# {crawler} becomes the name of the winner. Everyone else hears it, inside or already out.
+win.others: {crawler} IS OUT! {crawler} HAS WON THE CRAWL! Make some NOISE!
+win.others: Stop whatever you are hitting! {crawler} just walked through the last Stairwell! A WINNER, live on air!
+
 lootbox.poof: You opened a Loot Box in the open? Nothing happens. The box simply... pops. Safe Rooms exist for a reason, contestant!
 saferoom.buffet-cooldown: The snack bar is still refilling, contestant! Patience is a virtue, and also the only thing on the menu right now!
 

@@ -446,6 +446,11 @@ public final class Callings implements Saved<Callings.Snapshot> {
         return Optional.of(new Punch(career.punches, combo.power(), career.punches == combo.every() ? combo.finish() : 1));
     }
 
+    public Optional<String> name(UUID crawler) {
+        return Optional.ofNullable(byCrawler.get(crawler)).map(career -> career.stage)
+                .map(stage -> stage instanceof Stage.Working working ? working.calling().name() : null);
+    }
+
     public Optional<Passive> passive(UUID crawler) {
         Career career = byCrawler.get(crawler);
         return career != null && career.stage instanceof Stage.Working working ? Optional.of(working.passive()) : Optional.empty();
