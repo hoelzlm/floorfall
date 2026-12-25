@@ -212,7 +212,6 @@ public final class CrawlAdapter {
         });
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onPlayerLoggedOut);
-        NeoForge.EVENT_BUS.addListener(CrawlAdapter::onPlayerRespawned);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onServerTick);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onTravel);
@@ -511,12 +510,6 @@ public final class CrawlAdapter {
             TemplateFloorAdapter.floorWithAKeptPlace(player)
                     .ifPresent(floor -> apply(engine.handle(new Event.PlaceKept(player.getUUID(), floor))));
             apply(engine.handle(new Event.CrawlerJoined(player.getUUID())));
-        }
-    }
-
-    private static void onPlayerRespawned(PlayerEvent.PlayerRespawnEvent event) {
-        if (engine != null && !event.isEndConquered() && event.getEntity() instanceof ServerPlayer player) {
-            apply(engine.handle(new Event.CrawlerRespawned(player.getUUID())));
         }
     }
 
