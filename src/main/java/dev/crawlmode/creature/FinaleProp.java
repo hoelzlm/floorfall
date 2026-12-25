@@ -13,6 +13,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public final class FinaleProp extends Entity {
+    public static final String SPARK = "spark";
     interface Part {
         boolean play(ServerLevel level, FinaleProp prop);
     }

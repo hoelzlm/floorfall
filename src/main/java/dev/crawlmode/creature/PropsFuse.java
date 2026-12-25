@@ -82,7 +82,7 @@ final class PropsFuse extends Signature {
                     mark(GroundMark.circle(level, GroundMark.Form.CIRCLE, at, ability.radius(), ticks)),
                     mark(GroundMark.fuse(level, lane, boss.floorHeight(), ticks)),
                     FinaleProp.bring(level, "keg", KEG_SIZE, at.add(0, 0.55, 0), (stage, prop) -> prop.tickCount <= ticks),
-                    FinaleProp.bring(level, "spark", SPARK_SIZE, from, (stage, prop) -> prop.tickCount <= ticks)));
+                    FinaleProp.bring(level, FinaleProp.SPARK, SPARK_SIZE, from, (stage, prop) -> prop.tickCount <= ticks)));
         }
     }
 

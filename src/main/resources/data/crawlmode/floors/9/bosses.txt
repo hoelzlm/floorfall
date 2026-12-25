@@ -1,15 +1,15 @@
 # The Bosses of the Finale. See "How to fill a Floor" in docs/adr/0004.
 
-boss finale_court entity=crawlmode:finale_faceless_duke name="The Duke of Nobody" health=2800 damage=9 tier=midnight bar=red signature=finale_empty_seat
+boss finale_court entity=crawlmode:finale_faceless_duke name="The Duke of Nobody" health=2800 damage=12 tier=midnight bar=red signature=finale_empty_seat
 phase finale_court from=100 ability=finale_empty_seat ability=finale_masquerade ability=finale_low_bow
 phase finale_court from=50 ability=finale_empty_seat ability=finale_dukes_waltz ability=finale_masquerade ability=finale_cane_tap ability=finale_low_bow summon=finale_footman summon=finale_footman pace=120
 
-boss finale_fire entity=crawlmode:finale_madame_flashpoint name="Madame Flashpoint" health=2700 damage=9 tier=midnight bar=yellow signature=finale_grand_fuse
+boss finale_fire entity=crawlmode:finale_madame_flashpoint name="Madame Flashpoint" health=2700 damage=12 tier=midnight bar=yellow signature=finale_grand_fuse
 phase finale_fire from=100 ability=finale_grand_fuse ability=finale_encore_fire ability=finale_flash_pot
 phase finale_fire from=50 ability=finale_all_fuses ability=finale_quick_change ability=finale_flash_pot ability=finale_encore_fire summon=finale_spark summon=finale_spark pace=120
 
 # The finale of the whole Crawl: behind this one is the last Stairwell.
-boss finale_champions entity=crawlmode:finale_undisputed name="The Undisputed" health=3400 damage=10 tier=jackpot reveals=true bar=purple signature=finale_opening_number
+boss finale_champions entity=crawlmode:finale_undisputed name="The Undisputed" health=3400 damage=13 tier=jackpot reveals=true bar=purple signature=finale_opening_number
 phase finale_champions from=100 ability=finale_opening_number ability=finale_one_two ability=finale_cup_toss
 phase finale_champions from=70 ability=finale_hit_of_floor_three ability=finale_title_shot ability=finale_one_two ability=finale_cup_toss summon=finale_contender summon=finale_contender pace=110
 phase finale_champions from=40 ability=finale_full_medley ability=finale_hit_of_floor_seven ability=finale_title_shot ability=finale_cup_toss pace=120
