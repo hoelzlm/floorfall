@@ -17,32 +17,33 @@ Exactly the same versions, or the server turns the player away or things go wron
 
 Nothing else is needed: no other mods, no resource pack.
 
-The host gets the jar by [building it](../README.md#build-from-source) (it lands in `build/libs`) and sends that one file to the friends.
+The host gets the jar from the project's *Releases* page on GitHub if it is offered there, or else by [building it](../README.md#build-from-source) (it lands in `build/libs`), and sends that one file to the friends.
 
 ### Each player (the host too)
 
-1. Download the NeoForge installer for 26.3.0.118 from [neoforged.net](https://neoforged.net/), run it and choose *Install client*.
+1. Download the NeoForge installer for 26.3.0.118 from [neoforged.net](https://neoforged.net/), run it and choose *Install client*. The installer is a `.jar` file and needs Java to open: if nothing happens when you double-click it, install Java 25 (see the host's step 1) and try again.
 2. Start the *NeoForge* profile once in the Minecraft launcher, then quit.
-3. Put `crawlmode-3.0.0.jar` into the `mods` folder of your Minecraft folder. Remove any older jar of this mod.
-   - Windows: `%APPDATA%\.minecraft\mods`
+3. Put `crawlmode-3.0.0.jar` into the `mods` folder of your Minecraft folder. Remove any older jar of this mod. If there is no `mods` folder, create it.
+   - Windows: `%APPDATA%\.minecraft\mods` (press Windows+R, paste it, press Enter)
    - macOS: `~/Library/Application Support/minecraft/mods`
    - Linux: `~/.minecraft/mods`
-4. Start the *NeoForge* profile again. In the title screen choose *Multiplayer*.
+4. Start the *NeoForge* profile again. In the title screen choose *Multiplayer* and add the server ([how](#how-friends-reach-your-server)).
 
 ## Set up the server (host)
 
 1. Install **Java 25** (for example from [adoptium.net](https://adoptium.net/)). `java -version` in a terminal must say 25.
 2. Make a new, empty folder, for example `crawl-server`, and put the NeoForge installer into it.
-3. In a terminal in that folder:
+3. Open a terminal in that folder (Windows: click into the address bar of the folder window, type `cmd`, press Enter; macOS: right-click the folder, *New Terminal at Folder*; Linux: right-click, *Open in Terminal*) and run:
 
    ```sh
    java -jar neoforge-26.3.0.118-installer.jar --installServer
    ```
 
 4. Create a folder `mods` there and put `crawlmode-3.0.0.jar` into it.
-5. Start it once: `./run.sh nogui` (Windows: `run.bat nogui`). It stops again at once and creates `eula.txt`. Read the [Minecraft EULA](https://aka.ms/MinecraftEULA). Only if you accept it, change `eula=false` to `eula=true` in that file. This is your agreement, so nobody and no script should do it for you.
+5. Start it once: `./run.sh nogui` (Windows: `run.bat nogui`). It stops again at once and creates `eula.txt`. Read the [Minecraft EULA](https://aka.ms/MinecraftEULA). Only if you accept it, change `eula=false` to `eula=true` in that file (any text editor, for example Notepad). This is your agreement, so nobody and no script should do it for you.
 6. Start it again. When it prints `Done (...)! For help, type "help"`, it runs. The window is the server's **console**: you type commands there, without a `/`.
-7. Type `stop`, press Enter, and change the settings below before anybody joins.
+7. Type `stop`, press Enter, and change the settings below.
+8. Start it again as in step 6 and [let yourself and your friends in](#who-may-join-and-operators). Nobody can join before that.
 
 On Linux the console may show one long `ERROR ... Appender DebugFile ... kqueue` message at the first start. It concerns a log file and the server runs normally.
 
@@ -102,7 +103,7 @@ An operator can do anything on the server, so give it to nobody you would not gi
 
 ### A start script
 
-This makes a copy of the world before every start. Save it next to `run.sh` as `start.sh`, make it runnable with `chmod +x start.sh`, then start the server with `./start.sh`:
+On Linux and macOS this makes a copy of the world before every start (on Windows, copy the `world` folder by hand now and then). Save it next to `run.sh` as `start.sh`, make it runnable with `chmod +x start.sh`, then start the server with `./start.sh`:
 
 ```sh
 #!/bin/sh

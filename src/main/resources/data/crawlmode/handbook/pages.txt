@@ -116,10 +116,10 @@ Gold boxes and better may hold a {name item.crawlmode.pet_egg}. Use it, and a Bo
 It follows, bites and grows with your Level. It never dies. Beaten, it shuts its lid and sulks for a minute.
 
 page | Parties | together
-Up to ten can sign up as one act.
+Up to ten. Screen: {key key.crawlmode.party}
 /party create: found it
 /party invite name: ask
-The asked one clicks in chat.
+Asked? Press {key key.crawlmode.party_accept}.
 /party leave: walk out
 /party list: your members
 /p words: Party talk
