@@ -163,7 +163,7 @@ Wait until everybody who should play is on. What you carry at that moment goes w
 
 ## Stop, and go on another day
 
-Type `stop` in the console and wait until the program ends. **Do not just close the window.** Next time, start the server the same way. The Crawl goes on where it was: Parties, Floor, time left, Levels, Spells and Safe Room chests. Players stand at their Floor's arrival again; blocks placed on a Floor and items lying there are gone.
+Type `stop` in the console and wait until the program ends. **Do not just close the window.** Next time, start the server the same way. The Crawl goes on where it was: Parties, Floor, time left, Levels, Spells and Safe Room chests. Players stand at their Floor's arrival again (also after only leaving and rejoining); blocks placed on a Floor and items lying there are gone.
 
 Friends may come and go in between. While at least one player is on, the Floor Timer runs for everybody, also for those who are away, and a Floor that collapses takes them too. So stop the evening together, or leave before the timer is low. While nobody is on, it waits.
 
@@ -178,6 +178,7 @@ A Crawl that is over can be followed by a new one: `crawl apocalypse`.
 | A friend cannot connect at all | Is the server still running and showing `Done`? Right address? Same network or VPN? Firewall? |
 | A message about missing or mismatched mods or versions | Compare the table at the top: same Minecraft, same NeoForge, the very same jar |
 | `Failed to verify username` or `Invalid session` | That player restarts launcher and game. Do not turn `online-mode` off |
+| The server stops itself, `A single server tick took 60 seconds` | The computer was overloaded or out of memory. Close other programs and start again; the Crawl goes on from the last save |
 | The server does not start, `UnsupportedClassVersionError` | It runs with an old Java. Install Java 25 |
 | It says the port is in use | Another server still runs. Stop it |
 | Lag | Lower `view-distance` to 6, give more memory, close other programs on the host |
