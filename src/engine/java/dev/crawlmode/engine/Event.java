@@ -10,6 +10,7 @@ import dev.crawlmode.engine.map.MapRect;
 import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.map.Sighting;
 import dev.crawlmode.engine.npc.Belongings;
+import dev.crawlmode.engine.party.PartyOrder;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
@@ -18,6 +19,12 @@ import java.util.UUID;
 
 public sealed interface Event {
     record CrawlerJoined(UUID crawler) implements Event {}
+
+    record CrawlerNamed(UUID crawler, String name) implements Event {}
+
+    record CrawlerIsGuest(UUID crawler) implements Event {}
+
+    record PartyOrdered(UUID crawler, PartyOrder order) implements Event {}
 
     record CrawlerFoundOnFloor(UUID crawler) implements Event {}
 

@@ -24,6 +24,14 @@ _Avoid_: Kill list
 A player participating in the **Crawl**, keeping whatever they owned at the **Apocalypse**.
 _Avoid_: Player (when meaning a participant in the **Crawl**), contestant
 
+**Party**:
+Up to ten **Crawlers** who play together, under a name. Whoever founds it leads it, and the lead passes to the longest member. A **Crawler** is in at most one and may stay alone. It is formed with invitations, after the **Apocalypse** only in person, and its members stay listed when offline or fallen. Its members are **mates**.
+_Avoid_: Team, group, guild
+
+**Guest**:
+A **Crawler** in a single-player world opened to the network who does not own that world, and so cannot choose what happens to the **Crawl**.
+_Avoid_: Visitor, client
+
 **Elimination**:
 A **Crawler**'s death ending their part in the **Crawl**, after which they spectate. Who is offline when their **Floor** collapses is eliminated on coming back, however deaths are set to count.
 _Avoid_: Permadeath, game over

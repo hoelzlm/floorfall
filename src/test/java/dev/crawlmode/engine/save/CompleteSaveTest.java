@@ -81,6 +81,11 @@ class CompleteSaveTest {
 
     private static final Map<String, String> NOT_SAVED = Map.ofEntries(
             Map.entry("CrawlEngine.crawlers", ONLINE),
+            Map.entry("CrawlEngine.guests", ONLINE),
+            Map.entry("party.Parties.ready", ONLINE),
+            Map.entry("party.Parties.countdownEndsAt", ONLINE),
+            Map.entry("party.Parties.quietUntil", ONLINE),
+            Map.entry("party.Parties.shown", VIEW),
             Map.entry("CrawlEngine.onLanding", "who stands on a Stairwell; scanned every tick"),
             Map.entry("CrawlEngine.seeTheTimer", VIEW),
             Map.entry("CrawlEngine.safeRoomDoorCells", REPLANNED),

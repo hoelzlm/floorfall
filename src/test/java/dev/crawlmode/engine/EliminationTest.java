@@ -148,4 +148,18 @@ class EliminationTest {
         assertEquals(List.of(), engine.handle(new Event.LeaveChosen(CARL)));
         assertEquals(true, engine.apocalypseHappened());
     }
+
+    @Test
+    void aGuestIsNotOfferedAFreshCrawlAndCannotEndTheCrawl() {
+        CrawlEngine engine = engine(SINGLE_PLAYER, CARL, DONUT);
+        engine.handle(new Event.CrawlerIsGuest(DONUT));
+
+        List<Effect> death = engine.handle(new Event.CrawlerDied(DONUT));
+        List<Effect> chosen = engine.handle(new Event.FreshCrawlChosen(DONUT));
+
+        assertEquals(List.of(new Effect.Spectate(DONUT),
+                new Effect.HostSays(DONUT, new HostLine("elimination", "elimination"))), death);
+        assertEquals(List.of(), chosen);
+        assertEquals(true, engine.isEliminated(DONUT));
+    }
 }

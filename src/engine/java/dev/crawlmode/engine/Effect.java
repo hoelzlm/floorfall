@@ -18,6 +18,7 @@ import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapDot;
 import dev.crawlmode.engine.map.MapSpan;
 import dev.crawlmode.engine.map.MapTile;
+import dev.crawlmode.engine.party.PartyView;
 import dev.crawlmode.engine.pet.PetState;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.trade.Shop;
@@ -34,6 +35,12 @@ public sealed interface Effect {
     record BeginAnew() implements Effect {}
 
     record HostSays(UUID crawler, HostLine line) implements Effect {}
+
+    record ShowParty(UUID crawler, PartyView view) implements Effect {}
+
+    record PartyInvitation(UUID crawler, String party, String from) implements Effect {}
+
+    record PartySays(UUID crawler, String from, String text) implements Effect {}
 
     record Spectate(UUID crawler) implements Effect {}
 
