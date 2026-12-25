@@ -25,7 +25,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -86,12 +85,7 @@ public final class SetChanges {
     }
 
     private static boolean isWatched(ServerLevel level, CellPos pos) {
-        return level.players().stream().anyMatch(crawler -> distance(crawler, pos) <= WATCHED_WITHIN);
-    }
-
-    private static double distance(Entity from, CellPos pos) {
-        double middle = FloorTemplate.SIZE / 2.0;
-        return Math.max(Math.abs(from.getX() - pos.originX() - middle), Math.abs(from.getZ() - pos.originZ() - middle));
+        return level.players().stream().anyMatch(crawler -> pos.distanceFromMiddle(crawler.getX(), crawler.getZ()) <= WATCHED_WITHIN);
     }
 
     private void play(ServerLevel level, Cell stage, SetChange change) {
@@ -160,7 +154,7 @@ public final class SetChanges {
             level.playSound(null, middle(pos), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 2, left == REMINDS_EVERY ? 1.4F : 0.7F);
             Component warning = Component.translatable("crawlmode.floor_8.notice.set_change", left / REMINDS_EVERY)
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
-            level.players().stream().filter(crawler -> distance(crawler, pos) <= FloorTemplate.SIZE / 2.0 + 1)
+            level.players().stream().filter(crawler -> pos.distanceFromMiddle(crawler.getX(), crawler.getZ()) <= FloorTemplate.SIZE / 2.0 + 1)
                     .forEach((ServerPlayer crawler) -> crawler.sendOverlayMessage(warning));
         }
         if (left % MARKS_EVERY == 0) {

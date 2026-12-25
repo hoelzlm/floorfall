@@ -30,7 +30,6 @@ public final class BlastFreezer {
     private static final int SECOND = 20;
     private static final int NUMBNESS = 2;
     private static final int FROSTED = 240;
-    private static final int LEFT_AT_LEAST = 1;
     private static final double OVERHEAD = 4.5;
 
     private final ServerLevel level;
@@ -42,7 +41,7 @@ public final class BlastFreezer {
         this.level = level;
         this.cell = cell;
         this.heaters = heaters;
-        this.centre = new Vec3(cell.originX() + MIDDLE, FloorLayout.FLOOR_Y + 1, cell.originZ() + MIDDLE);
+        this.centre = new Vec3(cell.middleX(), FloorLayout.FLOOR_Y + 1, cell.middleZ());
     }
 
     public static void tick(ServerLevel level, CellPos cell, List<FloorTemplate.Marker> heaters) {
@@ -92,7 +91,7 @@ public final class BlastFreezer {
     }
 
     private void chill(ServerPlayer crawler) {
-        double harm = Math.min(BlastFreeze.SHARE_OF_HEALTH * crawler.getMaxHealth(), crawler.getHealth() - LEFT_AT_LEAST);
+        double harm = BlastFreeze.harm(crawler.getMaxHealth(), crawler.getHealth());
         if (harm > 0 && !crawler.hurtServer(level, level.damageSources().freeze(), (float) harm)) {
             return;
         }
