@@ -430,7 +430,7 @@ How a stunt performer of The Backlot takes what would have killed it: it lies do
 _Avoid_: Revive, second life, respawn
 
 **Falling Front**:
-A house front that falls flat and spares whoever stands where a window is. Breakneck Bruno drops them, and so does the weapon Curb Appeal.
+A house front that falls flat and spares whoever stands where a window is. Breakneck Bruno drops them, only from a side of his **Lair** where one can be seen standing, and so does the weapon Curb Appeal.
 _Avoid_: Falling wall, facade attack
 
 **Stand-in**:

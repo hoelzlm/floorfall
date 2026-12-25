@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -58,6 +59,10 @@ final class AbilityDriver implements Surroundings {
 
     void tick(ServerLevel level) {
         carryOut(level, routine.tick(this));
+    }
+
+    void stepDown(double floor, Supplier<Optional<Vec3>> clear) {
+        maneuvers.stepDown(floor, clear);
     }
 
     void press(double damage) {

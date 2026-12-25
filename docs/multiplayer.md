@@ -77,7 +77,7 @@ Edit these lines in `server.properties` while the server is stopped. Leave the o
 
 ### The Crawl's own settings
 
-After the first start the folder `config` holds `crawlmode-settings.toml`. Edit it while the server is stopped.
+Once the server has run (step 6 above, with the EULA accepted) the folder `config` holds `crawlmode-settings.toml`. Edit it while the server is stopped.
 
 - `daysUntilApocalypse = 3.0` starts the Crawl by itself after three Minecraft days, one hour with players online. If your friends arrive at different times, set it to `100.0` and start the Crawl yourself (below).
 - `floorTimerMinutes`, `elimination` and `difficulty` are explained in the [README](../README.md#settings). Decide them before the Apocalypse. With `elimination = "PERMANENT"`, the default, a dead friend can only watch.
@@ -139,7 +139,11 @@ Only if a private network is not possible. In your router, forward **TCP port 25
 
 ## Form Parties and start the Crawl
 
-Before the Apocalypse you are in an ordinary survival world. This is the time to form **Parties**, up to ten people each, as many as you like. Commands are typed in the game's chat and need no operator:
+Before the Apocalypse you are in an ordinary survival world. This is the time to form **Parties**, up to ten people each, as many as you like.
+
+The easy way is the **Party screen**: press **J**. There you create a Party, invite the players listed, say that you are ready and see the ranking. Who is invited presses **Y** to join, or clicks *[Join]* in the chat. Both keys can be changed under *Options, Controls*.
+
+Everything also works as commands, typed in the game's chat; they need no operator:
 
 | Command | What it does |
 | --- | --- |
@@ -181,7 +185,7 @@ How many are there at the Apocalypse decides the size of the Crawl for good: the
 
 Type `stop` in the console and wait until the program ends. **Do not just close the window.** Next time, start the server the same way. The Crawl goes on where it was: Parties, Floor, time left, Levels, Spells and Safe Room chests. Players stand at their Party's arrival on their Floor again; blocks placed on a Floor and items lying there are gone.
 
-Friends may come and go in between. Whoever leaves or loses the connection while the server keeps running comes back where they left, as healthy as they were; only when that place is gone, or others are fighting a Boss there, they come back at their Party's arrival. While at least one player is on, the Floor Timer runs for everybody, also for those who are away, and a Floor that collapses takes them too. So stop the evening together, or leave before the timer is low. While nobody is on, it waits.
+Friends may come and go in between. A lost connection is only noticed after about half a minute, and until then that Crawler stands in the dungeon and can be hurt. Whoever leaves or loses the connection while the server keeps running comes back where they left, as healthy as they were; only when that place is gone, or others are fighting a Boss there, they come back at their Party's arrival. While at least one player is on, the Floor Timer runs for everybody, also for those who are away, and a Floor that collapses takes them too. So stop the evening together, or leave before the timer is low. While nobody is on, it waits.
 
 A Crawl that is over can be followed by a new one: `crawl apocalypse`.
 

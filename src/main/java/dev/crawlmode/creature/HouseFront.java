@@ -2,10 +2,12 @@ package dev.crawlmode.creature;
 
 import dev.crawlmode.engine.backlot.Facade;
 import dev.crawlmode.engine.faction.Ability;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -34,7 +36,10 @@ final class HouseFront extends Signature {
 
     private void raise(ServerLevel level, int ticks) {
         Vec3 at = aim();
-        facade = Facade.over(boss.lair(), at.x, at.z);
+        facade = Facade.over(boss.lair(), at.x, at.z, (x, up, z) -> {
+            BlockPos cell = new BlockPos(x, Mth.floor(boss.floorHeight()) + up, z);
+            return !level.getBlockState(cell).getCollisionShape(level, cell).isEmpty();
+        });
         mark(GroundMark.lane(level, facade.falls(), boss.floorHeight(), ticks));
         mark(GroundMark.facade(level, facade.falls(), boss.floorHeight(), ticks));
         for (Facade.Opening opening : facade.openings()) {
