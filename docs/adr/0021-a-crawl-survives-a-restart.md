@@ -24,7 +24,7 @@ What a **Crawler** carries is in Minecraft's player file, the rest in ours. If t
 
 - at the end of a tick in which something was given or decided that cannot be taken back (a **Loot Box**, a purchase, an **Elimination**, entering or leaving a Safe Room; the list is `SavePoints`),
 - every minute, when a **Crawler** leaves, and when the server stops,
-- whenever Minecraft writes a player file by itself (its autosave, the pause menu).
+- whenever Minecraft writes a player file by itself (its autosave, the pause menu). The **Crawl** is then written with the first of those files, and the Safe Rooms once after the last one, when the overworld is saved, so that many players do not serialise and write everything many times over.
 
 The chests of a Safe Room with somebody inside are written at a save point only (`noSave` keeps Minecraft from doing it alone), so an item is never in the chest and in the pocket. A crash therefore throws everybody back to the last save point, a minute at most, with everything that belongs together.
 
