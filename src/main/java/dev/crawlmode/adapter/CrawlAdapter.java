@@ -46,6 +46,7 @@ import dev.crawlmode.engine.settings.CrawlSettings;
 import dev.crawlmode.engine.trade.ShopRules;
 import dev.crawlmode.finale.Spectators;
 import dev.crawlmode.hothouse.SpringLeaves;
+import dev.crawlmode.mercy.NoHarm;
 import dev.crawlmode.npc.NpcTypes;
 import dev.crawlmode.passage.Passages;
 import dev.crawlmode.scenery.Scenery;
@@ -186,6 +187,7 @@ public final class CrawlAdapter {
         }, CrawlAdapter::pass);
         LootBoxAdapter.register(modBus, CrawlAdapter::pass);
         Passages.register(modBus);
+        NoHarm.register(modBus, (by, victim) -> engine == null || engine.mayHarm(by, victim));
         Scenery.register(modBus);
         StairwellGates.register(modBus);
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> TemplateFloorAdapter.deleteLeftovers(e.getServer()));

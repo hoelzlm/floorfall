@@ -1082,6 +1082,10 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         return phase != Phase.WAITING;
     }
 
+    public boolean mayHarm(UUID by, UUID victim) {
+        return by.equals(victim) || !apocalypseHappened();
+    }
+
     public boolean mayTravelOut(UUID traveller) {
         return phase != Phase.RUNNING || winners.contains(traveller);
     }
