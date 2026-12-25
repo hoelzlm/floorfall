@@ -50,11 +50,19 @@ abstract class Signature {
             case FINALE_CHAIRS -> new ChairsGame(boss, ability);
             case FINALE_POWDER_TRAIL -> new PropsFuse(boss, ability);
             case FINALE_GREATEST_HITS -> new GreatestHits(boss, ability);
+            case BACKLOT_FACADE -> new HouseFront(boss, ability);
+            case BACKLOT_STAND_IN -> new BodyDouble(boss, ability);
+            case BACKLOT_SHOT_LIST -> new ShotCall(boss, ability);
             default -> throw new IllegalArgumentException(ability.kind() + " is no signature attack");
         };
     }
 
     void windUp(ServerLevel level, int tick) {}
+
+    protected final void tell(ServerLevel level, Component notice) {
+        foes(level).stream().filter(ServerPlayer.class::isInstance).map(ServerPlayer.class::cast)
+                .forEach(crawler -> crawler.sendOverlayMessage(notice));
+    }
 
     abstract void strike(ServerLevel level);
 
@@ -85,14 +93,6 @@ abstract class Signature {
 
     protected final Collection<LivingEntity> foes(ServerLevel level) {
         return AbilityStrikes.foesIn(level, mob, boss.lairBox());
-    }
-
-    protected final void tell(ServerLevel level, Component what) {
-        for (LivingEntity foe : foes(level)) {
-            if (foe instanceof ServerPlayer crawler) {
-                crawler.sendOverlayMessage(what);
-            }
-        }
     }
 
     protected final void burst(ServerLevel level, Vec3 at, int count, double spread) {

@@ -11,6 +11,7 @@
   "entity.crawlmode.finale_old_rival": "Old Rival",
   "entity.crawlmode.finale_corner_coach": "Corner Coach",
   "entity.crawlmode.finale_undisputed": "The Undisputed",
+  "message.crawlmode.finale.pin": "It is down! Stand on it before the count is over!",
   "message.crawlmode.finale.candle": "You hold a lit candle! Hit a monster to pass it on",
   "message.crawlmode.finale.candle_passed": "The candle is theirs now",
   "message.crawlmode.finale.chairs": "Musical chairs! When the music stops, find a chair",

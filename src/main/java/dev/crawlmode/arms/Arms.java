@@ -73,6 +73,8 @@ public final class Arms {
             ATTACHMENTS.register("cold_chores", () -> AttachmentType.builder(ColdArms.Chores::new).build());
     static final Supplier<AttachmentType<Bond>> BOND = momentary("bond");
     static final Supplier<AttachmentType<GlassJar>> GLASS_JAR = momentary("glass_jar");
+    static final Supplier<AttachmentType<Take>> TAKE = momentary("take");
+    static final Supplier<AttachmentType<FallingFront>> FALLING_FRONT = momentary("falling_front");
     static final Supplier<AttachmentType<Tricks.Beat>> BEAT = momentary("beat");
     static final Supplier<AttachmentType<SetPowers.Wear>> WEAR =
             ATTACHMENTS.register("wear", () -> AttachmentType.builder(SetPowers.Wear::new).build());
@@ -154,6 +156,8 @@ public final class Arms {
         ColdArms.register();
         Loan.register();
         GlassJar.register();
+        Take.register();
+        FallingFront.register();
         NeoForge.EVENT_BUS.addListener(Arms::keepBlindMonstersBlind);
         NeoForge.EVENT_BUS.addListener(Arms::softenRubberBlows);
     }

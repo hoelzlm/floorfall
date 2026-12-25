@@ -283,6 +283,31 @@ def glass_ceiling(s):
     s.rect("gold", 4, 12.6, 20, 15)
 
 
+def cut_to_the_chase(s):
+    haft(s, 15, 23.4, 2.4, "red", 4)
+    s.rect("ink", 4.4, 6.4, 19.6, 15.4)
+    s.rect("white", 5.8, 10.6, 18.2, 11.6)
+    s.rect("white", 5.8, 12.8, 13, 13.8)
+    s.rect("white", 11.4, 10.6, 12.4, 13.8)
+    s.poly("white", (4, 5.6), (19, 1), (19.8, 3.6), (4.8, 8))
+    for x in (5.6, 10, 14.4):
+        s.poly("ink", (x, 7.6 - (x - 4.6) * 0.3), (x + 2.2, 6.9 - (x - 4.6) * 0.3), (x + 1.2, 4.2 - (x - 4.6) * 0.3), (x - 1, 4.9 - (x - 4.6) * 0.3))
+    s.disc("gold", 5, 7, 1)
+
+
+def curb_appeal(s):
+    haft(s, 15, 23.4, 2.2, "wood", 4)
+    s.poly("brick", (3.4, 6.4), (12, 0.6), (20.6, 6.4))
+    s.rect("paper", 5, 6.4, 19, 16)
+    s.rect("wood", 5, 9.8, 19, 10.8)
+    s.rect("cyan", 6.6, 7.2, 9.6, 9.4)
+    s.rect("cyan", 14.4, 7.2, 17.4, 9.4)
+    s.rect("cyan", 14.4, 11.8, 17.4, 14.2)
+    s.rect("green", 14, 14.2, 17.8, 15.4)
+    s.rect("red", 7, 11.6, 10.4, 16)
+    s.disc("gold", 9.6, 13.8, 0.5)
+
+
 def stage_left(s):
     s.poly("steel", (11, 15), (11, 4), (12, 1), (13, 4), (13, 15))
     s.poly("violet", (6, 15), (12, 12.8), (18, 15), (16.4, 17.4), (12, 16.4), (7.6, 17.4))
@@ -476,6 +501,8 @@ ITEMS = {
     "effect": (effect, (0.95, 0.9), ()),
     "grassroots_movement": (grassroots_movement, (0.76, 0.76), ()),
     "glass_ceiling": (glass_ceiling, (0.8, 0.8), ()),
+    "cut_to_the_chase": (cut_to_the_chase, (0.82, 0.8), ()),
+    "curb_appeal": (curb_appeal, (0.82, 0.8), ()),
     "stage_left": (stage_left, (0.95, 0.92), ()),
     "trading_places": (trading_places, (0.95, 0.86), ()),
     "ups_and_downs": (ups_and_downs, False, ()),

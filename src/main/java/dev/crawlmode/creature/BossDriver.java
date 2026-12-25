@@ -17,6 +17,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -151,6 +152,7 @@ final class BossDriver implements BossScene {
         faceTheCrawler();
         if (first) {
             endAct(level);
+            ordinary.letGo(level);
             tell(level, BossMoment.PHASE);
             mob.playSound(SoundEvents.RAVAGER_ROAR, 2, 0.8F);
             Vec3 heart = mob.getBoundingBox().getCenter();
@@ -177,6 +179,7 @@ final class BossDriver implements BossScene {
         show(BossLook.Mood.STAGGERED);
         if (first) {
             endAct(level);
+            ordinary.letGo(level);
             mob.playSound(SoundEvents.RAVAGER_STUNNED, 2, 0.8F);
         }
         if (mob.tickCount % 4 == 0) {
@@ -187,6 +190,7 @@ final class BossDriver implements BossScene {
 
     private void reset(ServerLevel level) {
         endAct(level);
+        ordinary.letGo(level);
         dismiss(level);
         mob.hold(false);
         mob.setTarget(null);
@@ -199,6 +203,7 @@ final class BossDriver implements BossScene {
 
     void die(ServerLevel level) {
         endAct(level);
+        ordinary.letGo(level);
         dismiss(level);
         bar.setProgress(0);
         tell(level, BossMoment.SEND_OFF);
@@ -295,6 +300,12 @@ final class BossDriver implements BossScene {
         return level.getEntitiesOfClass(Mob.class, lairBox(), other -> other.isAlive() && other.entityTags().contains(TAG_HELPER));
     }
 
+    Optional<Mob> callDecoy(ServerLevel level, String offshoot, Vec3 at) {
+        Optional<Mob> called = hatchery.call(level, mob, offshoot, at);
+        called.ifPresent(decoy -> decoy.addTag(TAG_DECOY));
+        return called;
+    }
+
     void callHelper(ServerLevel level, String offshoot, Vec3 at) {
         hatchery.call(level, mob, offshoot, at).ifPresent(helper -> {
             helper.addTag(TAG_HELPER);
@@ -330,7 +341,7 @@ final class BossDriver implements BossScene {
         return def.phases().indexOf(fight.phase());
     }
 
-    private Lair lair() {
+    Lair lair() {
         return Territory.lairOf(mob).orElseThrow();
     }
 

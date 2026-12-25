@@ -27,7 +27,7 @@ final class FinaleManners {
             case RING -> off.length() > mark.turn() - KEEPS_CLEAR ? Optional.of(off.scale(-1)) : Optional.empty();
             case HOP -> crawler.tickCount % HOPS_EVERY == 0 ? Optional.of(new Vec3(0, HOP, 0)) : Optional.empty();
             case FUSE -> mark.tickCount < LAST_CALL ? nearestSpark(crawler) : Optional.empty();
-            case CIRCLE, LANE, REFUGE, CREST, JAR -> Optional.empty();
+            default -> Optional.empty();
         };
     }
 

@@ -6,7 +6,7 @@ always | When the Waltzing Pair dances, stand in their circle and keep step. The
 always | A second mask takes one blow, any blow. Spend a small one on it.
 always | Somebody handed you a burning candle? Hit a monster. It is theirs now. That is the whole trick.
 always | The Burning Glass needs a second to focus. Keep walking and you are merely well lit.
-always | The Comeback Kid gets up at the count of three. Hit it while it lies there. Manners are for the other Floors.
+always | The Comeback Kid gets up at the count of three. Do not hit it, stand on it. On the Backlot they teach you the opposite. I am so sorry.
 always | An Old Rival has read one of your tricks and no more. Look at the page it holds up, and use another one.
 always | The row of lamps at the edge of a stage burns on its cue. Count it once, then cross.
 always | They cheer you, you know. The house. If you do something worth cheering, they throw roses. Stand in those.

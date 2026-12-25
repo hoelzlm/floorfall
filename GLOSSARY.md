@@ -381,6 +381,26 @@ _Avoid_: Frozen status, stun, cage
 A belt in the floor of Cold Storage that carries along whoever stands on it.
 _Avoid_: Moving floor, treadmill
 
+**Changing Set**:
+A room of The Backlot with two scenes. After a five-second notice with chalk on the floor the one is struck and the other set up, and never into a living thing.
+_Avoid_: Stage, morphing room, moving walls
+
+**Playing Dead**:
+How a stunt performer of The Backlot takes what would have killed it: it lies down and gets up with half its health, unless it is struck while it lies.
+_Avoid_: Revive, second life, respawn
+
+**Falling Front**:
+A house front that falls flat and spares whoever stands where a window is. Breakneck Bruno drops them, and so does the weapon Curb Appeal.
+_Avoid_: Falling wall, facade attack
+
+**Stand-in**:
+The double Old Zipperback puts in the Lair. It mirrors the steps of its Crawler and then goes off.
+_Avoid_: Clone, decoy, mirror image
+
+**Shot List**:
+The Signature Attack of The Auteur: three quarters of the Lair, shown and then taken in that order.
+_Avoid_: Camera attack, sequence
+
 **House**:
 The spectators who sit in the rooms of the Finale. They answer what a **Crawler** does near them, and their ovation for a great **Moment** brings roses that heal everyone in the room. They are scenery and cannot be hurt.
 _Avoid_: Crowd, fans, Audience (that is everyone who watches, not only those in the room)
@@ -394,8 +414,8 @@ What a Mask Maker gives to a mate. It takes one blow, however big or small, and 
 _Avoid_: Shield, barrier
 
 **Comeback**:
-What a Comeback Kid does once. Instead of dying it goes down, is counted out from three, and gets up with half its health unless a **Crawler** finishes it first.
-_Avoid_: Revive, second phase
+What a Comeback Kid does once. Instead of dying it goes down and is counted out from three. Blows do nothing to it then: it gets up with half its health unless a **Crawler** stands on it for half of the count.
+_Avoid_: Revive, second phase, Playing Dead (that is ended by a blow)
 
 **Quote**:
 A **Signature Attack** of a **Boss** of an earlier **Floor**, performed by a later Boss in one of its later phases.

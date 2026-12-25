@@ -97,9 +97,11 @@ public final class FloorTemplate {
     private final List<Marker> landing;
     private final List<Marker> seals;
     private final Map<Furniture, List<Marker>> furniture;
+    private final Optional<FloorTemplate> otherScene;
 
     private FloorTemplate(String name, Role role, Shell shell, Map<Character, String> palette, Map<Character, String> dwellers,
-            char[][][] grid, List<Marker> landing, List<Marker> seals, Map<Furniture, List<Marker>> furniture) {
+            char[][][] grid, List<Marker> landing, List<Marker> seals, Map<Furniture, List<Marker>> furniture, Optional<FloorTemplate> otherScene) {
+        this.otherScene = otherScene;
         this.shell = shell;
         this.name = name;
         this.role = role;
@@ -173,6 +175,30 @@ public final class FloorTemplate {
         return Optional.ofNullable(shell.track());
     }
 
+    public Optional<FloorTemplate> otherScene() {
+        return otherScene;
+    }
+
+    public List<Marker> changing() {
+        List<Marker> changing = new ArrayList<>();
+        otherScene.ifPresent(other -> {
+            for (int y = 0; y < height; y++) {
+                for (int z = 0; z < SIZE; z++) {
+                    for (int x = 0; x < SIZE; x++) {
+                        if (changes(x, y, z)) {
+                            changing.add(new Marker(x, y, z));
+                        }
+                    }
+                }
+            }
+        });
+        return List.copyOf(changing);
+    }
+
+    public boolean changes(int x, int y, int z) {
+        return otherScene.filter(other -> !blockAt(x, y, z, Set.of()).equals(other.blockAt(x, y, z, Set.of()))).isPresent();
+    }
+
     public List<Marker> heaters() {
         return shell.heaters();
     }
@@ -188,7 +214,7 @@ public final class FloorTemplate {
         Map<Furniture, List<Marker>> places = new EnumMap<>(Furniture.class);
         furniture.forEach((kind, found) -> places.put(kind, QuarterTurn.of(found)));
         return new FloorTemplate(name, role, shell.turned(), Map.copyOf(blocks), dwellers, QuarterTurn.of(grid), QuarterTurn.of(landing), QuarterTurn.of(seals),
-                Map.copyOf(places));
+                Map.copyOf(places), otherScene.map(FloorTemplate::turned));
     }
 
     FloorTemplate facing(Side side) {
@@ -256,7 +282,8 @@ public final class FloorTemplate {
             blocks.put(symbol, block);
             changed[at.y() + depth()][at.z()][at.x()] = symbol;
         });
-        return new FloorTemplate(name, role, shell, Map.copyOf(blocks), dwellers, changed, landing, seals, furniture);
+        return new FloorTemplate(name, role, shell, Map.copyOf(blocks), dwellers, changed, landing, seals, furniture,
+                otherScene.map(other -> other.with(additions)));
     }
 
     public List<Marker> sealMarkers() {
@@ -347,6 +374,7 @@ public final class FloorTemplate {
         List<Marker> seals = new ArrayList<>();
         List<Marker> cells = new ArrayList<>();
         List<Furniture> kinds = new ArrayList<>();
+        char[][][] opening = null;
         int i = 0;
         while (i < lines.length) {
             String line = lines[i].strip();
@@ -424,6 +452,13 @@ public final class FloorTemplate {
                     if (parts.length > 3) {
                         mixes.put(parts[1].charAt(0), List.of(parts).subList(2, parts.length));
                     }
+                }
+                case "scene" -> {
+                    if (grid == null || opening != null || role != Role.ROOM) {
+                        throw new FloorTemplateFormatException("Only a room has a second scene, and only one, below its first");
+                    }
+                    opening = grid;
+                    grid = Stream.of(opening).map(layer -> Stream.of(layer).map(char[]::clone).toArray(char[][]::new)).toArray(char[][][]::new);
                 }
                 case "layer" -> {
                     if (grid == null || name == null) {
@@ -528,8 +563,20 @@ public final class FloorTemplate {
             }
         }
         Descent descent = new Descent(Side.SOUTH, atTheHead, board, Map.copyOf(opened), Map.copyOf(mixes));
-        return new FloorTemplate(name, role, new Shell(height, depth, walls, turns, track, Map.copyOf(props), descent, List.copyOf(heaters)), Map.copyOf(palette), Map.copyOf(dwellers), grid,
-                List.copyOf(landing), List.copyOf(seals), Map.copyOf(furniture));
+        Shell shell = new Shell(height, depth, walls, turns, track, Map.copyOf(props), descent, List.copyOf(heaters));
+        FloorTemplate last = new FloorTemplate(name, role, shell, Map.copyOf(palette), Map.copyOf(dwellers), grid,
+                List.copyOf(landing), List.copyOf(seals), Map.copyOf(furniture), Optional.empty());
+        if (opening == null) {
+            return last;
+        }
+        FloorTemplate changing = new FloorTemplate(name, role, shell, Map.copyOf(palette), Map.copyOf(dwellers), opening,
+                List.copyOf(landing), List.copyOf(seals), Map.copyOf(furniture), Optional.of(last));
+        for (Marker at : changing.changing()) {
+            if (at.y() < 1 || Math.min(at.x(), at.z()) < 1 || Math.max(at.x(), at.z()) > SIZE - 2) {
+                throw new FloorTemplateFormatException("The ground and the outer walls of " + name + " must stay when its scene changes");
+            }
+        }
+        return changing;
     }
 
     private static String[] need(String[] parts, int count, String line) {

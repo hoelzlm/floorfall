@@ -2,10 +2,9 @@
 
 name | The Backlot
 areas | 4
-stairwells | 3 | 4
+stairwells | 3 | 3
 levels | 48 | 53
 experience | 10.5
 coins | 8
 audience | 32
 least-box | gold
-borrowed

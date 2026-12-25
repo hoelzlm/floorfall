@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
 public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundMarkRenderer.State> {
@@ -29,6 +30,13 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
     private static final float JAR_HEIGHT = GroundMark.JAR_PROPORTION;
     private static final int PANES = 12;
     private static final Identifier CREST = texture("crest");
+    private static final Identifier LIMELIGHT = texture("backlot_limelight");
+    private static final Identifier BEAM = texture("backlot_beam");
+    private static final Identifier FRONT = texture("backlot_front");
+    private static final Identifier FRONT_BACK = texture("backlot_front_back");
+    private static final float BEAM_HEIGHT = 4;
+    private static final float STANDS_FOR = 0.4F;
+    private static final float FRONT_THICKNESS = 0.18F;
     private static final Identifier REFUGE = texture("refuge");
     private static final Identifier REFUGE_FILL = texture("refuge_fill");
 
@@ -74,7 +82,8 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
 
     @Override
     protected AABB getBoundingBoxForCulling(GroundMark mark, float partialTicks) {
-        return mark.getBoundingBox().inflate(mark.length(), 0, mark.length());
+        return mark.getBoundingBox().inflate(Math.max(mark.length(), mark.halfWidth()), 0, Math.max(mark.length(), mark.halfWidth()))
+                .expandTowards(0, mark.length(), 0);
     }
 
     @Override
@@ -115,6 +124,17 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             poseStack.popPose();
         } else if (state.form == GroundMark.Form.JAR) {
             jar(state, poseStack, collector);
+        } else if (state.form == GroundMark.Form.LIMELIGHT) {
+            flat(state, poseStack, collector, LIMELIGHT, new Sheet(state.halfWidth, -state.halfWidth, state.halfWidth, 1, ABOVE_MARK));
+            dome(state, poseStack, collector, BEAM, state.halfWidth, new float[][] {{0.98F, 0}, {0.2F, BEAM_HEIGHT / state.halfWidth}});
+        } else if (state.form == GroundMark.Form.FACADE) {
+            poseStack.pushPose();
+            poseStack.rotateDegrees(Axis.YP, -state.turn);
+            float falling = Math.max(0, (state.progress - STANDS_FOR) / (1 - STANDS_FOR));
+            float angle = Mth.HALF_PI * (1 - falling * falling * falling);
+            front(state, poseStack, collector, FRONT, angle, 0);
+            front(state, poseStack, collector, FRONT_BACK, angle, FRONT_THICKNESS);
+            poseStack.popPose();
         } else {
             boolean refuge = state.form == GroundMark.Form.REFUGE;
             float reach = state.halfWidth;
@@ -141,6 +161,20 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
         double turn = slice * 2 * Math.PI / SLICES;
         buffer.addVertex(pose, (float) Math.cos(turn) * away, height, (float) Math.sin(turn) * away).setColor(-1).setUv(slice / 2F, -v)
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(state.lightCoords).setNormal(0, 1, 0);
+    }
+
+    private static void front(State state, PoseStack poseStack, SubmitNodeCollector collector, Identifier texture, float angle, float behind) {
+        float up = Mth.sin(angle);
+        float ahead = Mth.cos(angle);
+        float wide = state.halfWidth;
+        float footY = ABOVE_MARK + behind * ahead;
+        float footZ = -behind * up;
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, buffer) -> {
+            foam(buffer, pose, state, -wide, footY, footZ, 0, 1);
+            foam(buffer, pose, state, wide, footY, footZ, 1, 1);
+            foam(buffer, pose, state, wide, footY + up * state.length, footZ + ahead * state.length, 1, 0);
+            foam(buffer, pose, state, -wide, footY + up * state.length, footZ + ahead * state.length, 0, 0);
+        });
     }
 
     private static void jar(State state, PoseStack poseStack, SubmitNodeCollector collector) {

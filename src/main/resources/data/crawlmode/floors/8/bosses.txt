@@ -1,13 +1,19 @@
-# See "How to fill a Floor" in docs/adr/0004.
+# The Bosses of Floor 8. See "How to fill a Floor" in docs/adr/0004.
 
-boss mash_grubs_8 entity=crawlmode:brood_mother name="Brood Mother" health=2160 damage=5 tier=gold bar=white signature=clutch_8
-phase mash_grubs_8 from=100 ability=clutch_8 ability=belly_flop_8 ability=brood_vomit_8
-phase mash_grubs_8 from=50 ability=clutch_8 ability=belly_flop_8 ability=brood_vomit_8 pace=135
+boss backlot_stunts entity=crawlmode:backlot_breakneck_bruno name="Breakneck Bruno" health=2500 damage=9 tier=radiant bar=yellow signature=backlot_house_front
+phase backlot_stunts from=100 ability=backlot_house_front ability=backlot_fire_gag ability=backlot_crutch_sweep
+phase backlot_stunts from=60 ability=backlot_whole_street ability=backlot_fire_gag ability=backlot_big_swing ability=backlot_crutch_sweep summon=backlot_trainee summon=backlot_trainee pace=115
+phase backlot_stunts from=25 ability=backlot_whole_street ability=backlot_big_swing ability=backlot_fire_gag pace=130
 
-boss dune_dingoes_8 entity=crawlmode:dingo_king name="Dingo King" health=2400 damage=7 tier=gold reveals=true bar=yellow signature=war_howl_8
-phase dune_dingoes_8 from=100 ability=war_howl_8 ability=royal_charge_8 ability=royal_geyser_8 guarded=true
-phase dune_dingoes_8 from=50 ability=royal_charge_8 ability=war_howl_8 ability=royal_stamp_8 ability=royal_geyser_8 guarded=true pace=125
+boss backlot_props entity=crawlmode:backlot_old_zipperback name="Old Zipperback" health=2700 damage=8 tier=gold reveals=true bar=green signature=backlot_body_double
+phase backlot_props from=100 ability=backlot_body_double ability=backlot_monster_leap ability=backlot_city_stomp
+phase backlot_props from=50 ability=backlot_body_double ability=backlot_lost_stuffing ability=backlot_monster_leap ability=backlot_city_stomp summon=backlot_extra summon=backlot_extra pace=125
 
-boss rust_wasps_8 entity=crawlmode:hive_queen name="Hive Queen" health=3450 damage=12 tier=jackpot bar=red signature=impale_8
-phase rust_wasps_8 from=100 ability=impale_8 ability=queen_fan_8
-phase rust_wasps_8 from=55 ability=impale_8 ability=queen_swarm_8 ability=queen_fan_8 summon=hive_drone_8 summon=hive_drone_8 pace=115
+boss backlot_crew entity=crawlmode:backlot_auteur name="The Auteur" health=3000 damage=10 tier=jackpot bar=purple signature=backlot_three_shots
+phase backlot_crew from=100 ability=backlot_three_shots ability=backlot_rewrites ability=backlot_key_light
+phase backlot_crew from=60 ability=backlot_three_shots ability=backlot_again ability=backlot_rewrites ability=backlot_key_light summon=backlot_runner summon=backlot_runner pace=115
+phase backlot_crew from=30 ability=backlot_three_shots ability=backlot_close_up ability=backlot_again ability=backlot_rewrites pace=130
+
+trophy backlot_stunts crawlmode:curb_appeal
+trophy backlot_props crawlmode:stage_left
+trophy backlot_crew crawlmode:cut_to_the_chase

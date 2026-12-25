@@ -61,6 +61,8 @@ final class AbilityLine {
                     options.number("grows"), options.number("seconds"));
             case "jar" -> new GardenAbility.Jar(options.number("power"), options.number("reach"),
                     options.number("seconds"), options.number("shards"));
+            case "replay" -> new StageAbility.Replay(options.number("reach"), options.number("seconds"), options.number("share"));
+            case "front" -> new StageAbility.Front(options.number("power"), options.number("reach"), options.number("seconds"));
             default -> throw new DataFormatException("unknown ability '" + name + "'");
         };
     }

@@ -1,11 +1,14 @@
 package dev.crawlmode.creature;
 
 import dev.crawlmode.engine.finale.Comeback;
+import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
@@ -18,9 +21,13 @@ public class ChampionCreature extends CrawlCreature {
     private static final EntityDataAccessor<Boolean> DOWN = SynchedEntityData.defineId(ChampionCreature.class, EntityDataSerializers.BOOLEAN);
     private static final String COUNT = "count_";
     private static final double COUNT_SIZE = 1.2;
+    private static final float CERTAIN = 100;
+    private static final double HEARD_WITHIN = 10;
+    private static final Component PIN_IT = Component.translatable("message.crawlmode.finale.pin");
     private static final float FALLS = 0.15F;
 
     private final Comeback comeback = new Comeback();
+    private GroundMark pin;
     private float lying;
     private float lyingBefore;
 
@@ -46,6 +53,8 @@ public class ChampionCreature extends CrawlCreature {
         showRest();
         hold(true);
         setDeltaMovement(Vec3.ZERO);
+        pin = GroundMark.circle((ServerLevel) level(), GroundMark.Form.REFUGE, position(), Comeback.PIN_REACH, Comeback.COUNTS_TO * Comeback.BEAT);
+        level().getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(HEARD_WITHIN)).forEach(crawler -> crawler.sendOverlayMessage(PIN_IT));
         playSound(SoundEvents.ARMOR_STAND_FALL, 1.5F, 0.7F);
     }
 
@@ -66,13 +75,43 @@ public class ChampionCreature extends CrawlCreature {
                     (stage, prop) -> isAlive() && isDown() && prop.tickCount < Comeback.BEAT);
             playSound(SoundEvents.NOTE_BLOCK_BELL.value(), 2, 1.4F - 0.2F * count);
         });
-        if (comeback.rises()) {
-            getEntityData().set(DOWN, false);
-            hold(false);
-            setHealth((float) (getMaxHealth() * Comeback.RISES_WITH));
-            level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, getX(), getY(0.6), getZ(), 24, 0.4, 0.6, 0.4, 0.3);
-            playSound(SoundEvents.PLAYER_LEVELUP, 1.2F, 0.7F);
+        List<ServerPlayer> pinning = isDown() ? pinning(level) : List.of();
+        switch (comeback.count(!pinning.isEmpty())) {
+            case RISES -> getUp(level);
+            case OUT -> stayDown(level, pinning.getFirst());
+            case STANDS, COUNTS -> { }
         }
+    }
+
+    private List<ServerPlayer> pinning(ServerLevel level) {
+        return level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(Comeback.PIN_REACH), crawler -> crawler.isAlive()
+                && !crawler.isSpectator() && crawler.position().subtract(position()).horizontalDistance() <= Comeback.PIN_REACH);
+    }
+
+    private void letGo() {
+        getEntityData().set(DOWN, false);
+        hold(false);
+        pin.discard();
+    }
+
+    private void getUp(ServerLevel level) {
+        letGo();
+        setHealth((float) (getMaxHealth() * Comeback.RISES_WITH));
+        level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, getX(), getY(0.6), getZ(), 24, 0.4, 0.6, 0.4, 0.3);
+        playSound(SoundEvents.PLAYER_LEVELUP, 1.2F, 0.7F);
+    }
+
+    private void stayDown(ServerLevel level, ServerPlayer winner) {
+        letGo();
+        playSound(SoundEvents.BELL_BLOCK, 2, 1.2F);
+        level.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 0.3, getZ(), 14, 0.5, 0.1, 0.5, 0.03);
+        damageCooldownTime = 0;
+        hurtServer(level, level.damageSources().playerAttack(winner), getMaxHealth() * CERTAIN);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        return (!isDown() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) && super.hurtServer(level, source, damage);
     }
 
     @Override

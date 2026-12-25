@@ -8,3 +8,7 @@ radiant gear crawlmode:smoke_break_tome weight=1
 midnight gear crawlmode:smoke_break_tome weight=2
 jackpot gear crawlmode:smoke_break_tome weight=2
 jackpot gear crawlmode:hostile_takeover_tome weight=2
+
+gold gear crawlmode:doorstep_surprise weight=2 count=3
+radiant gear crawlmode:pogo_spring weight=1
+midnight gear crawlmode:couch_potato_chestplate weight=1

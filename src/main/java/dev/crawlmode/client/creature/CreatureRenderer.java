@@ -18,6 +18,7 @@ import net.minecraft.world.entity.Mob;
 import org.jspecify.annotations.Nullable;
 
 public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureRenderState, CreatureModel> {
+    private static final float LIES_FLAT_AT = 20;
     private static final float SHADOW_SHARE = 0.55F;
     private static final float SWELLING = 0.25F;
     private static final float SINKS = 1.25F;
@@ -55,6 +56,8 @@ public class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureRend
             state.airborne = creature.isNoGravity();
             state.actProgress = creature.actProgress(partialTicks);
             state.opacity = creature.opacity(partialTicks);
+            state.lying = creature.lying(partialTicks);
+            state.deathTime = Math.max(state.deathTime, state.lying * LIES_FLAT_AT);
             state.depth = creature.depth(partialTicks);
             state.closed = creature.closed(partialTicks);
             state.deathTime = Math.max(state.deathTime, creature.lying(partialTicks) * FLAT_AFTER);

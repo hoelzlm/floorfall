@@ -339,12 +339,14 @@ final class FinaleCreatureGameTests {
     }
 
     @CrawlGameTest(maxTicks = PATIENCE)
-    static void aComebackKidHitWhileItIsDownStaysDown(GameTestHelper helper) {
+    static void blowsDoNothingToAFallenComebackKidButStandingOnItDoes(GameTestHelper helper) {
         ServerPlayer crawler = sturdy(helper, 1.5, 4.5);
         ChampionCreature kid = downed(helper, crawler);
-        helper.startSequence().thenIdle(20).thenExecute(() -> {
-            hurt(kid, blade(crawler), 15);
-            helper.assertFalse(kid.isAlive(), "it survives on the floor");
-        }).thenSucceed();
+        helper.startSequence().thenIdle(5).thenExecute(() -> {
+            helper.assertValueEqual(hurt(kid, blade(crawler), 500), 0.0F, "harm on the floor");
+            stand(crawler, kid.position().add(1, 0, 0));
+        }).thenIdle(20).thenExecute(() -> helper.assertTrue(kid.isAlive(), "pinned too soon"))
+                .thenWaitUntil(() -> helper.assertFalse(kid.isAlive(), "never pinned"))
+                .thenExecute(() -> helper.assertTrue(marks(helper, GroundMark.Form.REFUGE).isEmpty(), "the mark stays")).thenSucceed();
     }
 }

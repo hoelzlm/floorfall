@@ -90,7 +90,19 @@ public enum AbilityKind {
     FINALE_TOWEL("finale_towel", false, Set.of("radius", "damage", "active", "look", "breaks", "stun")),
     FINALE_CHAIRS("finale_chairs", true, Set.of("damage", "radius", "count", "active", "stun")),
     FINALE_POWDER_TRAIL("finale_powder_trail", true, Set.of("damage", "radius", "count", "stun")),
-    FINALE_GREATEST_HITS("finale_greatest_hits", true, Set.of("damage", "radius", "count", "active", "stun"));
+    FINALE_GREATEST_HITS("finale_greatest_hits", true, Set.of("damage", "radius", "count", "active", "stun")),
+    BACKLOT_SWING("backlot_swing", true, Set.of("range", "damage", "radius", "active")),
+    BACKLOT_SQUIBS("backlot_squibs", true, Set.of("range", "damage", "radius", "count", "active")),
+    BACKLOT_ENCORE("backlot_encore", false, Set.of("radius", "effect")),
+    BACKLOT_POSE("backlot_pose", true, Set.of("range", "damage", "radius", "active", "breaks", "stun")),
+    BACKLOT_SCALES("backlot_scales", true, Set.of("range", "damage", "radius", "count", "active")),
+    BACKLOT_FITTING("backlot_fitting", false, Set.of("radius", "active", "breaks", "stun")),
+    BACKLOT_LIMELIGHT("backlot_limelight", true, Set.of("range", "radius", "speed", "active")),
+    BACKLOT_FLASH("backlot_flash", true, Set.of("range", "damage", "effect")),
+    BACKLOT_CONTINUITY("backlot_continuity", true, Set.of("range", "damage", "radius", "active")),
+    BACKLOT_FACADE("backlot_facade", true, Set.of("damage", "count", "active", "stun")),
+    BACKLOT_STAND_IN("backlot_stand_in", true, Set.of("damage", "radius", "active", "into", "stun")),
+    BACKLOT_SHOT_LIST("backlot_shot_list", true, Set.of("damage", "active", "stun"));
 
     private final String key;
     private final boolean attack;
@@ -116,6 +128,7 @@ public enum AbilityKind {
                     SWEEP, CAROM, BREAKER,
                     HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR,
                     FINALE_CHAIRS, FINALE_POWDER_TRAIL, FINALE_GREATEST_HITS,
+                    BACKLOT_FACADE, BACKLOT_STAND_IN, BACKLOT_SHOT_LIST,
                     COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE -> true;
             default -> false;
         };

@@ -49,7 +49,7 @@ class ChampionRulesTest {
     @Test
     void aChampionIsCountedOutOnceAndRisesWhenTheCountIsOver() {
         Comeback champion = new Comeback();
-        assertFalse(champion.rises());
+        assertEquals(Comeback.Call.STANDS, champion.count(true));
         assertTrue(champion.falls());
         assertFalse(champion.falls());
         List<Integer> heard = new ArrayList<>();
@@ -57,10 +57,22 @@ class ChampionRulesTest {
         do {
             champion.counts().ifPresent(heard::add);
             lay++;
-        } while (!champion.rises());
+        } while (champion.count(lay % 3 == 0) == Comeback.Call.COUNTS);
         assertEquals(List.of(3, 2, 1), heard);
         assertEquals(60, lay);
         assertFalse(champion.isDown());
         assertFalse(champion.falls(), "there is no second comeback");
+    }
+
+    @Test
+    void aFallenChampionIsOutOnceItWasPinnedLongEnough() {
+        Comeback champion = new Comeback();
+        champion.falls();
+        for (int tick = 1; tick < Comeback.PIN; tick++) {
+            assertEquals(Comeback.Call.COUNTS, champion.count(true));
+        }
+        assertEquals(Comeback.Call.COUNTS, champion.count(false));
+        assertEquals(Comeback.Call.OUT, champion.count(true));
+        assertFalse(champion.falls(), "out is out");
     }
 }
