@@ -1208,7 +1208,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     }
 
     private List<Effect> win(UUID crawler) {
-        List<Effect> earned = unlock(crawler, Triggers.CRAWL_WON);
+        List<Effect> earned = unlock(crawler, Triggers.CRAWL_WON).stream()
+                .filter(effect -> !(effect instanceof Effect.HostSays says && says.line().topic().startsWith("lootbox."))).toList();
         winners.add(crawler);
         floorOf.remove(crawler);
         Credits credits = credits(crawler);

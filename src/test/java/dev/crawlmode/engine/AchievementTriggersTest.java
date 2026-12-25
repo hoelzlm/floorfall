@@ -256,7 +256,10 @@ class AchievementTriggersTest {
         engine.handle(new Event.FloorChosen(ANA, FloorSpec.last().floor()));
         engine.handle(new Event.FloorSkipped(OptionalInt.empty()));
         engine.tick();
-        assertTrue(won(engine.handle(new Event.StairwellUsed(ANA)), "roll-credits"));
+        List<Effect> effects = engine.handle(new Event.StairwellUsed(ANA));
+        assertTrue(won(effects, "roll-credits"));
+        assertTrue(effects.stream().noneMatch(effect -> effect instanceof Effect.HostSays says && says.line().topic().startsWith("lootbox.")),
+                "a winner is sent to a Safe Room");
     }
 
     @Test
