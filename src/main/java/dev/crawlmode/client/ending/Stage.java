@@ -12,7 +12,5 @@ interface Stage {
 
     double calmness();
 
-    boolean isGone(double x, double z);
-
     void close();
 }

@@ -3,6 +3,7 @@ package dev.crawlmode.client.ending;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.client.EndingSettings;
 import dev.crawlmode.engine.ending.Breaking;
+import dev.crawlmode.engine.ending.Curtain;
 import dev.crawlmode.engine.ending.Quake;
 import dev.crawlmode.engine.ending.RuinPlan;
 import dev.crawlmode.engine.ending.Scene;
@@ -25,7 +26,6 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
@@ -48,6 +48,8 @@ public final class EndingClient {
     private static final EndingSounds SOUNDS = new EndingSounds();
     private static Show show = Show.QUIET;
     private static ClientLevel level;
+    private static LocalPlayer crawler;
+    private static RuinPlan plan = RuinPlan.NONE;
     private static Stage stage;
     private static Marker falling;
     private static Vec3 fellFrom = Vec3.ZERO;
@@ -72,20 +74,26 @@ public final class EndingClient {
         if (minecraft.level == null || minecraft.player == null || next.scene() == Scene.QUIET && isAlmostOver()) {
             return;
         }
-        boolean goesOn = stage != null && level == minecraft.level && (next.scene() == show.scene() || next.scene() == Scene.FALL && show.scene() == Scene.CRUMBLING);
-        if (!goesOn) {
-            end();
-            level = minecraft.level;
-            stage = switch (next.scene()) {
-                case UPHEAVAL -> new UpheavalStage(level, minecraft.player, SOUNDS);
-                case CRUMBLING, FALL -> new CrumblingStage(level, minecraft.player, new RuinPlan(payload.rooms()), SOUNDS);
-                case QUIET, FAR_RUMBLE -> null;
-            };
+        plan = new RuinPlan(payload.rooms());
+        if (stage == null || !Curtain.goesOn(show, next, level == minecraft.level, crawler == minecraft.player)) {
+            raise(next, minecraft);
         }
         show = next;
         if (next.scene() == Scene.FALL) {
             letFall(minecraft.player);
         }
+    }
+
+    private static void raise(Show next, Minecraft minecraft) {
+        end();
+        level = minecraft.level;
+        crawler = minecraft.player;
+        stage = switch (next.scene()) {
+            case UPHEAVAL -> new UpheavalStage(level, crawler, SOUNDS);
+            case CRUMBLING, FALL -> new CrumblingStage(level, crawler, plan, SOUNDS);
+            case QUIET, FAR_RUMBLE -> null;
+        };
+        show = next;
     }
 
     private static boolean isAlmostOver() {
@@ -105,14 +113,8 @@ public final class EndingClient {
             SOUNDS.rumble(0);
             return;
         }
-        if (show.scene() != Scene.QUIET && minecraft.level != level) {
-            boolean arrives = isAlmostOver();
-            stage = null;
-            end();
-            if (arrives) {
-                shake = 0.8;
-                SOUNDS.landing();
-            }
+        if (level != null) {
+            changeTheScene(minecraft);
         }
         if (minecraft.gui.screen() instanceof LevelLoadingScreen) {
             return;
@@ -124,6 +126,25 @@ public final class EndingClient {
             return;
         }
         play(minecraft.player);
+    }
+
+    private static void changeTheScene(Minecraft minecraft) {
+        boolean sameLevel = level == minecraft.level;
+        switch (Curtain.act(show, sameLevel, crawler == minecraft.player)) {
+            case GOES_ON -> { }
+            case STARTS_OVER -> raise(show, minecraft);
+            case COMES_DOWN -> {
+                boolean arrives = !sameLevel && isAlmostOver();
+                if (!sameLevel) {
+                    stage = null;
+                }
+                end();
+                if (arrives) {
+                    shake = 0.8;
+                    SOUNDS.landing();
+                }
+            }
+        }
     }
 
     private static void play(LocalPlayer player) {
@@ -147,9 +168,7 @@ public final class EndingClient {
         }
         if (show.ticksLeft() == 0) {
             waited++;
-            if (show.scene() == Scene.FALL) {
-                lieInRuins();
-            } else if (waited > WAITS_FOR_THE_DUNGEON) {
+            if (waited > WAITS_FOR_THE_DUNGEON) {
                 end();
             }
         }
@@ -175,12 +194,6 @@ public final class EndingClient {
         falling.setPos(fellFrom.x, fellFrom.y - sinkingEye - ShardMotion.fallen(Math.max(0, fallenFor - 6)), fellFrom.z);
     }
 
-    private static void lieInRuins() {
-        standUp();
-        show = Show.QUIET;
-        waited = 0;
-    }
-
     private static void standUp() {
         Minecraft minecraft = Minecraft.getInstance();
         if (falling != null && minecraft.getCameraEntity() == falling) {
@@ -196,6 +209,7 @@ public final class EndingClient {
         standUp();
         stage = null;
         level = null;
+        crawler = null;
         show = Show.QUIET;
         waited = 0;
     }
@@ -234,13 +248,6 @@ public final class EndingClient {
     static void onPlayerDrawn(RenderPlayerEvent.Pre<?> event) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (falling != null && player != null && event.getRenderState().id == player.getId()) {
-            event.setCanceled(true);
-        }
-    }
-
-    @SubscribeEvent
-    static void onLivingDrawn(RenderLivingEvent.Pre<?, ?, ?> event) {
-        if (stage != null && stage.isGone(event.getRenderState().x, event.getRenderState().z)) {
             event.setCanceled(true);
         }
     }

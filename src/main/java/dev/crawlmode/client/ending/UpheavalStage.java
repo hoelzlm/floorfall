@@ -203,11 +203,6 @@ final class UpheavalStage implements Stage {
     }
 
     @Override
-    public boolean isGone(double x, double z) {
-        return false;
-    }
-
-    @Override
     public double calmness() {
         return 0;
     }

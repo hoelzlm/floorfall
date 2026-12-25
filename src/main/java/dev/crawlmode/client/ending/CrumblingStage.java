@@ -31,6 +31,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -72,6 +75,7 @@ final class CrumblingStage implements Stage {
     private final Set<Shards.Site> broken = new HashSet<>();
     private final Set<Shards.Site> fallen = new HashSet<>();
     private final Set<CellPos> dropped = new HashSet<>();
+    private final Set<CellPos> kept = new HashSet<>();
     private final Deque<Quarter> dropping = new ArrayDeque<>();
     private double due;
     private double roomsDue;
@@ -222,6 +226,10 @@ final class CrumblingStage implements Stage {
         return false;
     }
 
+    private boolean standsInTheWay(BlockPos at) {
+        return plan.keepsTheGround(at.getX(), at.getZ()) && !level.getBlockState(at).isCollisionShapeFullBlock(level, at);
+    }
+
     private boolean tip(BlockPos middle, Direction into) {
         if (plan.isCalm(middle.getX() + 4 * into.getStepX(), middle.getZ() + 4 * into.getStepZ())
                 || plan.hidesAStairwell(crawler.getX(), crawler.getZ(), middle.getX() + 2.0 * into.getStepX(), middle.getZ() + 2.0 * into.getStepZ())) {
@@ -235,7 +243,7 @@ final class CrumblingStage implements Stage {
             for (int beside = -wide; beside <= wide; beside++) {
                 BlockPos at = middle.relative(along, beside).atY(FLOOR + up);
                 boolean ragged = (up == high || Math.abs(beside) == wide) && random.nextInt(3) == 0;
-                if (!ragged && canBreak(at) && !plan.keepsTheGround(at.getX(), at.getZ()) && level.getBlockState(at.relative(into)).isAir()) {
+                if (!ragged && canBreak(at) && !standsInTheWay(at) && level.getBlockState(at.relative(into)).isAir()) {
                     blocks.add(at.asLong());
                 }
             }
@@ -299,10 +307,11 @@ final class CrumblingStage implements Stage {
     }
 
     private void dropARoom() {
+        List<RuinPlan.Being> beings = beings();
         CellPos home = CellPos.containing(crawler.getBlockX(), crawler.getBlockZ());
         plan.rooms().stream().map(RuinPlan.Room::cell)
-                .filter(cell -> !dropped.contains(cell) && distance(cell, home) <= FARTHEST_ROOM && plan.mayDrop(cell, crawler.getX(), crawler.getZ(), DROPS_AT)
-                        && level.hasChunkAt(new BlockPos(cell.originX(), FLOOR, cell.originZ())))
+                .filter(cell -> !dropped.contains(cell) && !kept.contains(cell) && distance(cell, home) <= FARTHEST_ROOM && plan.mayDrop(cell, crawler.getX(), crawler.getZ(), DROPS_AT)
+                        && !RuinPlan.isMetIn(cell, crawler.getX(), crawler.getZ(), beings) && level.hasChunkAt(new BlockPos(cell.originX(), FLOOR, cell.originZ())))
                 .min(Comparator.comparingDouble(cell -> distance(cell, home) + 2 * random.nextDouble() - (isInLineWith(cell, home) ? IN_SIGHT : 0))).ifPresent(cell -> {
                     dropped.add(cell);
                     List<Quarter> quarters = new ArrayList<>();
@@ -340,10 +349,24 @@ final class CrumblingStage implements Stage {
         sounds.breaking(middle, random);
     }
 
+    private List<RuinPlan.Being> beings() {
+        List<RuinPlan.Being> beings = new ArrayList<>();
+        for (Entity entity : level.entitiesForRendering()) {
+            if (entity != crawler && entity.isAlive() && (entity instanceof Mob || entity instanceof Player)) {
+                beings.add(new RuinPlan.Being(entity.getX(), entity.getZ()));
+            }
+        }
+        return beings;
+    }
+
     private void returnWhatIsNeeded() {
+        List<RuinPlan.Being> beings = dropped.isEmpty() ? List.of() : beings();
         for (CellPos cell : List.copyOf(dropped)) {
-            if (!plan.mayDrop(cell, crawler.getX(), crawler.getZ(), COMES_BACK_AT)) {
+            if (!plan.mayDrop(cell, crawler.getX(), crawler.getZ(), COMES_BACK_AT)
+                    || RuinPlan.isMetIn(cell, crawler.getX(), crawler.getZ(), beings)) {
+                kept.add(cell);
                 dropped.remove(cell);
+                dropping.removeIf(quarter -> CellPos.containing(quarter.x(), quarter.z()).equals(cell));
                 excavation.restore(block -> CellPos.containing(BlockPos.getX(block), BlockPos.getZ(block)).equals(cell));
             }
         }
@@ -388,11 +411,6 @@ final class CrumblingStage implements Stage {
 
     private static void corner(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, int colour) {
         buffer.addVertex(pose, x, y, z).setColor(ARGB.opaque(colour));
-    }
-
-    @Override
-    public boolean isGone(double x, double z) {
-        return dropped.contains(CellPos.containing(Mth.floor(x), Mth.floor(z)));
     }
 
     @Override

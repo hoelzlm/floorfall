@@ -15,8 +15,6 @@ final class EndingLight {
     private static final Vector3f DOOM = new Vector3f(0.13F, 0.035F, 0.03F);
     private static final Vector3f EMBER = new Vector3f(1, 0.55F, 0.42F);
     private static final Vector3f FLASH = new Vector3f(1, 0.72F, 0.62F);
-    private static final float SKY_LEFT = 0.38F;
-    private static final float LAMPS_LEFT = 0.5F;
     private static final float SKY_GOES_FIRST = 3.5F;
     private static final int CLOUDS = 0xFF2A1512;
 
@@ -26,18 +24,16 @@ final class EndingLight {
         float dark = (float) Quake.dark(show);
         float gone = skyGone(show, dark);
         state.skyRenderState.skyColor = new Vector3f(state.skyRenderState.skyColor).lerp(DOOM, gone);
-        state.skyRenderState.skyColor = new Vector3f(state.skyRenderState.skyColor).lerp(FLASH, (float) (0.5 * flash(show)));
+        state.skyRenderState.skyColor = new Vector3f(state.skyRenderState.skyColor).lerp(FLASH, (float) (isSteady() ? 0 : 0.5 * Quake.flash(show)));
         state.skyRenderState.rainBrightness *= 1 - dark;
         state.skyRenderState.sunriseAndSunsetColor = new Vector4f(state.skyRenderState.sunriseAndSunsetColor).mul(1, 1, 1, 1 - dark);
         int cloudsLeft = show.scene() == Scene.UPHEAVAL ? ARGB.alpha(state.cloudColor) : (int) (ARGB.alpha(state.cloudColor) * (1 - gone));
         state.cloudColor = ARGB.linearLerp(gone, state.cloudColor, ARGB.color(cloudsLeft, CLOUDS));
         LightmapRenderState lamps = Minecraft.getInstance().gameRenderer.gameRenderState().lightmapRenderState;
         if (lamps.needsUpdate) {
-            lamps.skyFactor = lamps.skyFactor * (1 - dark * (1 - SKY_LEFT)) + (float) flash(show);
+            lamps.skyFactor *= (float) Quake.skyLight(show, isSteady());
             lamps.skyLightColor = new Vector3f(lamps.skyLightColor).lerp(EMBER, dark);
-            if (show.scene() != Scene.UPHEAVAL) {
-                lamps.blockFactor *= (float) (1 - (1 - calm) * dark * (1 - LAMPS_LEFT) * flicker(show));
-            }
+            lamps.blockFactor *= (float) Quake.lampLight(show, calm, isSteady());
         }
     }
 
@@ -53,15 +49,7 @@ final class EndingLight {
         return show.scene() == Scene.UPHEAVAL ? dark : Math.min(1, SKY_GOES_FIRST * dark);
     }
 
-    private static double flash(Show show) {
-        return Minecraft.getInstance().options.hideLightningFlash().get() ? 0 : Quake.flash(show);
-    }
-
-    private static double flicker(Show show) {
-        if (Minecraft.getInstance().options.hideLightningFlash().get()) {
-            return 0.5;
-        }
-        double wave = Math.sin(show.ticksLeft() * 0.9) + Math.sin(show.ticksLeft() * 0.37 + 1) + Math.sin(show.ticksLeft() * 1.7 + 2);
-        return wave > 1.1 ? 1.3 : wave > 0.2 ? 0.5 : 0.1;
+    private static boolean isSteady() {
+        return Minecraft.getInstance().options.hideLightningFlash().get();
     }
 }

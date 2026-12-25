@@ -98,6 +98,17 @@ class RuinPlanTest {
     }
 
     @Test
+    void aRoomWithSomebodyInItWithinSixteenBlocksHasToStand() {
+        CellPos room = new CellPos(1, 0);
+
+        assertTrue(RuinPlan.isMetIn(room, 4, 8, List.of(new RuinPlan.Being(19, 8))));
+        assertTrue(RuinPlan.isMetIn(room, 4, 8, List.of(new RuinPlan.Being(50, 8), new RuinPlan.Being(16.5, 15))));
+        assertFalse(RuinPlan.isMetIn(room, 4, 8, List.of(new RuinPlan.Being(21, 8))));
+        assertFalse(RuinPlan.isMetIn(room, 4, 8, List.of(new RuinPlan.Being(6, 8))));
+        assertFalse(RuinPlan.isMetIn(room, 4, 8, List.of()));
+    }
+
+    @Test
     void nothingFallsBetweenTheCrawlerAndAStairwell() {
         RuinPlan plan = new RuinPlan(List.of(new RuinPlan.Room(new CellPos(2, 0), 0, true), new RuinPlan.Room(new CellPos(0, 0), 0, false)));
 

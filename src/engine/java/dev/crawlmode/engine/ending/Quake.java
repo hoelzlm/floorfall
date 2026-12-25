@@ -17,6 +17,13 @@ public final class Quake {
     private static final double JOLT_FADES = 14;
     private static final double JOLT_SHARE = 0.45;
     private static final double FIRST_FLASH = 0.4;
+    private static final double BRIGHTEST = 0.35;
+    private static final double FLASH_LASTS = 16;
+    private static final long FLASHES_APART = Clock.TICKS_PER_SECOND;
+    private static final double SLOW_WAVE = 32;
+    private static final double SLOWER_WAVE = 51;
+    private static final double SKY_LEFT = 0.38;
+    private static final double LAMPS_LEFT = 0.5;
     private static final double FAR = 0.25;
 
     private Quake() {}
@@ -69,8 +76,33 @@ public final class Quake {
     }
 
     public static double flash(Show show) {
-        double after = afterAJolt(show);
-        return show.scene() != Scene.UPHEAVAL || show.progress() < FIRST_FLASH || after < 0.6 ? 0 : (after - 0.6) * 1.5;
+        if (show.scene() != Scene.UPHEAVAL) {
+            return 0;
+        }
+        long last = Long.MAX_VALUE;
+        for (long jolt : joltTicks(show)) {
+            if (jolt <= (1 - FIRST_FLASH) * show.lasts() && last - jolt >= FLASHES_APART) {
+                last = jolt;
+                long age = jolt - show.ticksLeft();
+                if (age >= 0 && age < FLASH_LASTS) {
+                    return BRIGHTEST * Math.pow(Math.sin(Math.PI * age / FLASH_LASTS), 2);
+                }
+            }
+        }
+        return 0;
+    }
+
+    public static double skyLight(Show show, boolean steady) {
+        return 1 - dark(show) * (1 - SKY_LEFT) + (steady ? 0 : flash(show));
+    }
+
+    public static double lampLight(Show show, double calm, boolean steady) {
+        return show.scene() == Scene.UPHEAVAL ? 1 : 1 - (1 - calm) * dark(show) * (1 - LAMPS_LEFT) * (steady ? 0.5 : flicker(show));
+    }
+
+    private static double flicker(Show show) {
+        long left = show.scene() == Scene.FALL ? show.ticksLeft() - show.lasts() : show.ticksLeft();
+        return 0.5 + 0.35 * Math.sin(2 * Math.PI * left / SLOW_WAVE) + 0.15 * Math.sin(2 * Math.PI * left / SLOWER_WAVE);
     }
 
     private static double afterAJolt(Show show) {

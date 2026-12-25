@@ -1,10 +1,12 @@
 package dev.crawlmode.client.ending;
 
 import dev.crawlmode.CrawlMode;
+import dev.crawlmode.engine.ending.Loop;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -47,6 +49,7 @@ final class EndingSounds {
         }
     }
 
+    private final Loop loop = new Loop();
     private Rumble rumble;
     private int quietFor;
 
@@ -56,14 +59,14 @@ final class EndingSounds {
 
     void rumble(double strength) {
         quietFor = Math.max(0, quietFor - 1);
-        if (rumble == null || rumble.isStopped()) {
-            if (strength <= 0) {
-                return;
-            }
+        SoundManager player = Minecraft.getInstance().getSoundManager();
+        if (loop.startsNow(strength, rumble != null && player.isActive(rumble))) {
             rumble = new Rumble();
-            Minecraft.getInstance().getSoundManager().play(rumble);
+            player.play(rumble);
         }
-        rumble.wanted = (float) strength;
+        if (rumble != null) {
+            rumble.wanted = (float) strength;
+        }
     }
 
     void jolt(double strength) {

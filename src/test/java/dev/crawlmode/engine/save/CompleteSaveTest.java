@@ -59,6 +59,7 @@ class CompleteSaveTest {
             Map.entry("magic.SpellShape", "a kind of Spell with its fixed measures"),
             Map.entry("trade.ShopRules", DATA),
             Map.entry("ending.RuinPlan", "made from the layout of a Floor for one packet"),
+            Map.entry("ending.Loop", "a sound in the game of one player"),
             Map.entry("map.MapSurvey", "lives for one survey"),
             Map.entry("arms.Turns", "belongs to one flying weapon"),
             Map.entry("boss.BossFight", "belongs to a Boss, and a rebuilt Floor has a fresh one"),

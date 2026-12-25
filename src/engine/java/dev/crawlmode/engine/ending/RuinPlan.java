@@ -18,6 +18,8 @@ import java.util.Set;
 public final class RuinPlan {
     public record Room(CellPos cell, int openSides, boolean stairwell) {}
 
+    public record Being(double x, double z) {}
+
     public static final RuinPlan NONE = new RuinPlan(List.of());
     private static final double CENTRE = 7.5;
     private static final double HALF_A_LANE = 3;
@@ -25,6 +27,7 @@ public final class RuinPlan {
     private static final double SIGHT_WIDTH = 2.2;
     private static final int CALM_MARGIN = 3;
     private static final int CLOSE = 1;
+    private static final double MEETS = 16;
 
     private final List<Room> rooms;
     private final List<CellPos> stairwells;
@@ -85,6 +88,11 @@ public final class RuinPlan {
             return false;
         }
         return stairwells.stream().noneMatch(well -> areClose(cell, well)) && stepsToAStairwell(cell) > stepsToAStairwell(crawler);
+    }
+
+    public static boolean isMetIn(CellPos cell, double crawlerX, double crawlerZ, List<Being> beings) {
+        return beings.stream().anyMatch(being -> CellPos.containing((int) Math.floor(being.x()), (int) Math.floor(being.z())).equals(cell)
+                && Math.hypot(being.x() - crawlerX, being.z() - crawlerZ) < MEETS);
     }
 
     private static boolean areClose(CellPos one, CellPos other) {

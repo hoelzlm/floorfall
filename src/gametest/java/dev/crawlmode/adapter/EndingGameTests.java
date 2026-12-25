@@ -1,5 +1,6 @@
 package dev.crawlmode.adapter;
 
+import dev.crawlmode.ending.Hollow;
 import dev.crawlmode.engine.DoorPos;
 import dev.crawlmode.engine.ending.Endings;
 import dev.crawlmode.engine.ending.Scene;
@@ -14,10 +15,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -29,12 +32,17 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 final class EndingGameTests {
     private static final int LONG = 6000;
@@ -256,5 +264,26 @@ final class EndingGameTests {
                     helper.assertTrue(first.ticksLeft() < A_MINUTE - 190, first.ticksLeft() + " ticks left");
                 })
                 .thenSucceed();
+    }
+
+    @CrawlGameTest
+    static void aHollowBearsExactlyWhatTheBlockBeforeItBore(GameTestHelper helper) {
+        ServerPlayer crawler = MockCrawlers.join(helper);
+        CollisionContext standing = CollisionContext.of(crawler);
+        BlockPos at = helper.absolutePos(new BlockPos(4, 2, 4));
+        AtomicReference<BlockState> before = new AtomicReference<>();
+        Hollow.recall(asked -> asked.equals(at) ? before.get() : Blocks.AIR.defaultBlockState());
+        Set<String> wrong = new TreeSet<>();
+        for (Block block : BuiltInRegistries.BLOCK.stream().filter(any -> !(any instanceof Hollow)).toList()) {
+            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                before.set(state);
+                VoxelShape borne = Hollow.inPlaceOf(state, helper.getLevel(), at, 1).getCollisionShape(helper.getLevel(), at, standing);
+                if (Shapes.joinIsNotEmpty(borne, state.getCollisionShape(helper.getLevel(), at, standing), BooleanOp.NOT_SAME)) {
+                    wrong.add(BuiltInRegistries.BLOCK.getKey(block).toString());
+                }
+            }
+        }
+        helper.assertTrue(wrong.isEmpty(), wrong.size() + " blocks bear something else: " + wrong.stream().limit(8).toList());
+        helper.succeed();
     }
 }
