@@ -1,0 +1,55 @@
+{
+  "freeze_alarm": {
+    "subtitle": "crawlmode.floor_7.subtitle.alarm",
+    "sounds": [
+      {
+        "name": "minecraft:note/bit",
+        "pitch": 0.6,
+        "volume": 0.9
+      }
+    ]
+  },
+  "freeze_blast": {
+    "subtitle": "crawlmode.floor_7.subtitle.blast",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.hurt_freeze",
+        "type": "event",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity.breeze.wind_burst",
+        "type": "event",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "compressor_hum": {
+    "sounds": [
+      {
+        "name": "minecraft:block/beacon/ambient",
+        "volume": 0.14,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "far_clank": {
+    "sounds": [
+      {
+        "name": "minecraft:block/chain/step1",
+        "volume": 0.35,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/iron_door/close2",
+        "volume": 0.18,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/ice/break1",
+        "volume": 0.2,
+        "pitch": 0.6
+      }
+    ]
+  }
+}

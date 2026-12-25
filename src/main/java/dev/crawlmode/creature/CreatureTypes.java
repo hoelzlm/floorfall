@@ -37,6 +37,10 @@ public final class CreatureTypes {
             ENTITIES.registerEntityType("ground_mark", GroundMark::new, MobCategory.MISC,
                     builder -> builder.sized(1, 0.1F).clientTrackingRange(6).updateInterval(1).noSave().noLootTable());
 
+    public static final DeferredHolder<EntityType<?>, EntityType<ColdProp>> COLD_PROP =
+            ENTITIES.registerEntityType("cold_prop", ColdProp::new, MobCategory.MISC,
+                    builder -> builder.sized(1, 1).clientTrackingRange(6).updateInterval(1).noSave().noLootTable());
+
     private CreatureTypes() {}
 
     public static void register(IEventBus modBus) {
@@ -78,6 +82,8 @@ public final class CreatureTypes {
             case PERFORMER -> PerformerCreature::new;
             case PROP -> PropCreature::new;
             case BLIND -> BlindCreature::new;
+            case PARCEL -> ParcelCreature::new;
+            case STALKER -> StalkerCreature::new;
         };
     }
 

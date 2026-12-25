@@ -2,6 +2,11 @@
 
 gold gear minecraft:netherite_leggings weight=3 enchant=minecraft:protection:3
 radiant gear minecraft:netherite_chestplate weight=3 enchant=minecraft:protection:4
+midnight gear minecraft:netherite_sword weight=2 enchant=minecraft:sharpness:5
+
+gold gear crawlmode:deep_end_leggings weight=2 enchant=minecraft:protection:3
+gold gear crawlmode:deep_end_boots weight=2 enchant=minecraft:protection:3
+radiant gear crawlmode:deep_end_chestplate weight=2 enchant=minecraft:protection:4
 
 gold gear crawlmode:hostile_takeover_tome weight=1
 radiant gear crawlmode:hostile_takeover_tome weight=1

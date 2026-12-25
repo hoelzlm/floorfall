@@ -6,6 +6,7 @@ import dev.crawlmode.engine.floorgen.Cell;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
+import dev.crawlmode.template.TemplateBlocks;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,7 +27,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -35,7 +35,6 @@ public final class SetChanges {
     private static final int WATCHED_WITHIN = FloorTemplate.SIZE + FloorTemplate.SIZE / 2;
     private static final int REMINDS_EVERY = 20;
     private static final int MARKS_EVERY = 4;
-    private static final int WRITE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SKIP_ON_PLACE;
     private static final DustParticleOptions CHALK = new DustParticleOptions(0xFF5A2A, 1.4F);
 
     private final Map<CellPos, Cell> stages = new HashMap<>();
@@ -143,7 +142,7 @@ public final class SetChanges {
 
     private static void strike(ServerLevel level, BlockPos place, BlockState state) {
         BlockState seen = state.isAir() ? level.getBlockState(place) : state;
-        level.setBlock(place, state, WRITE_FLAGS);
+        TemplateBlocks.write(level, place, state);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, seen), place.getX() + 0.5, place.getY() + 0.5, place.getZ() + 0.5,
                 3, 0.3, 0.3, 0.3, 0.02);
     }

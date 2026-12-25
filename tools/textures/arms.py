@@ -184,6 +184,31 @@ def compound_interest(s):
     s.disc("gold", 12, 14.4, 1.8)
 
 
+def prime_cut(s):
+    haft(s, 13, width=2.4)
+    s.poly("steel", (4.4, 2), (19.6, 2), (20.4, 12.4), (4.4, 13.6))
+    s.poly("white", (4.4, 11.8), (20.3, 10.6), (20.4, 12.4), (4.4, 13.6))
+    s.hole(17.4, 4.6, 1.1)
+    s.rect("crimson", 7, 5, 11.6, 9)
+    s.disc("pink", 9.2, 7, 1.2)
+
+
+def special_delivery(s):
+    s.rect("leather", 3.6, 7, 20.4, 20.4)
+    s.poly("cork", (3.6, 7), (7.2, 3.4), (22, 3.4), (20.4, 7))
+    s.rect("rope", 10.6, 3.4, 13.6, 20.4)
+    s.rect("paper", 5, 12.4, 10, 18)
+    s.disc("ice", 17, 14.8, 2.4)
+
+
+def snowball_effect(s):
+    haft(s, 12, width=2.2)
+    s.disc("frost", 12, 7.6, 6.6)
+    s.disc("white", 10.4, 6, 3.4)
+    s.disc("ice", 15.4, 10, 2)
+    s.rect("red", 9.6, 14, 14.6, 16)
+
+
 def small_change(s):
     s.disc("leather", 11.4, 14.4, 4.8)
     s.poly("leather", (8.4, 7.4), (14.4, 7.4), (13.4, 11), (9.4, 11))
@@ -438,6 +463,9 @@ ITEMS = {
         (4, 5, "ink"), (5, 6, "ink"), (6, 7, "ink"), (11, 5, "ink"), (10, 6, "ink"), (9, 7, "ink"),
         (7, 8, "red"), (8, 8, "red"), (7, 9, "red"), (8, 9, "red"))),
     "compound_interest": (compound_interest, (0.95, 0.92), ()),
+    "prime_cut": (prime_cut, (0.9, 0.86), ()),
+    "special_delivery": (special_delivery, False, ()),
+    "snowball_effect": (snowball_effect, (0.9, 0.86), ()),
     "small_change": (small_change, False, ((6, 10, "gold"), (7, 9, "gold"), (8, 10, "gold"), (7, 11, "gold"))),
     "cause": (cause, (0.95, 0.9), ()),
     "effect": (effect, (0.95, 0.9), ()),
