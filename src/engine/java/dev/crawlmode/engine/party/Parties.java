@@ -148,8 +148,13 @@ public final class Parties implements Saved<Parties.Snapshot> {
     }
 
     public List<Effect> updates() {
+        Set<UUID> concerned = new LinkedHashSet<>();
+        parties.values().forEach(party -> concerned.addAll(party.members()));
+        invitations.forEach(invitation -> concerned.add(invitation.to()));
+        concerned.addAll(shown.keySet());
+        concerned.retainAll(crawl.online());
         List<Effect> effects = new ArrayList<>();
-        for (UUID crawler : crawl.online()) {
+        for (UUID crawler : concerned) {
             PartyView now = view(crawler);
             if (!now.equals(shown.getOrDefault(crawler, PartyView.NONE))) {
                 shown.put(crawler, now);

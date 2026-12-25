@@ -489,7 +489,7 @@ public final class CrawlAdapter {
                 apply(engine.handle(new Event.CrawlerFoundOnFloor(player.getUUID())));
             }
             apply(engine.handle(new Event.CrawlerNamed(player.getUUID(), player.getGameProfile().name())));
-            if (server.isSingleplayer() && !server.isSingleplayerOwner(player.nameAndId())) {
+            if (server.isSingleplayer() && server.isPublished() && !server.isSingleplayerOwner(player.nameAndId())) {
                 apply(engine.handle(new Event.CrawlerIsGuest(player.getUUID())));
             }
             apply(engine.handle(new Event.CrawlerJoined(player.getUUID())));
