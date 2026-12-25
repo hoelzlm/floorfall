@@ -38,6 +38,7 @@ import dev.crawlmode.engine.floorgen.TemplateLibrary;
 import dev.crawlmode.engine.handbook.Handbook;
 import dev.crawlmode.engine.npc.Npc;
 import dev.crawlmode.engine.npc.Npcs;
+import dev.crawlmode.engine.party.PartyView;
 import dev.crawlmode.engine.pet.PetRules;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.ProgressionRules;
@@ -133,6 +134,8 @@ public final class CrawlAdapter {
                     }
                 });
         HostChat.register(modBus);
+        PartyAdapter.register(CrawlAdapter::pass,
+                crawler -> engine == null ? PartyView.NONE : engine.partyView(crawler));
         CreativeTab.register(modBus);
         AidAdapter.register(modBus, CrawlAdapter::pass);
         NpcTypes.register(modBus);
@@ -487,6 +490,10 @@ public final class CrawlAdapter {
             if (roomIsGone || Floors.numberOf(player.level()).isPresent()) {
                 apply(engine.handle(new Event.CrawlerFoundOnFloor(player.getUUID())));
             }
+            apply(engine.handle(new Event.CrawlerNamed(player.getUUID(), player.getGameProfile().name())));
+            if (server.isSingleplayer() && server.isPublished() && !server.isSingleplayerOwner(player.nameAndId())) {
+                apply(engine.handle(new Event.CrawlerIsGuest(player.getUUID())));
+            }
             apply(engine.handle(new Event.CrawlerJoined(player.getUUID())));
         }
     }
@@ -542,6 +549,18 @@ public final class CrawlAdapter {
                     ServerPlayer player = server.getPlayerList().getPlayer(says.crawler());
                     if (player != null) {
                         HostChat.announce(player, says.line());
+                    }
+                }
+                case Effect.PartyInvitation invitation -> {
+                    ServerPlayer player = server.getPlayerList().getPlayer(invitation.crawler());
+                    if (player != null) {
+                        PartyAdapter.invite(player, invitation);
+                    }
+                }
+                case Effect.PartySays said -> {
+                    ServerPlayer player = server.getPlayerList().getPlayer(said.crawler());
+                    if (player != null) {
+                        PartyAdapter.chat(player, said);
                     }
                 }
                 case Effect.ShowTimer timer -> {

@@ -146,3 +146,36 @@ boss.trophy: One careful previous owner, slightly deceased! That weapon is in yo
 # {direction} becomes where the revealed Stairwell lies from the Crawler: north, north-east and so on.
 boss.stairwell: And look what fell out of that Boss: a hint! There is a Stairwell somewhere to the {direction}. I coloured your map in, roughly!
 boss.stairwell: A hidden Stairwell to the {direction}, contestant! I marked the neighbourhood on your map. The house number is your problem!
+
+# Parties. {party} becomes the name of the Party, {name} the Crawler the line is about, {seconds} the countdown.
+party.founded: A new act! {party} is on my books, and {name} signs for it. Friends are invited with /party invite!
+party.invitation: {name} wants you in {party}. Read the small print, then click!
+party.invited: Your invitation to {name} is out. I licked the envelope myself.
+party.declined: {name} declined {party}. Rejection! The viewers adore it.
+party.joined: {name} joins {party}! More faces for the poster!
+party.left: {name} is no longer with {party}. Somebody repaint the dressing room!
+party.you-left: You walked out on {party}. Bold. Lonely, but bold.
+party.kicked: {name}, you have been dropped from {party}. Creative differences!
+party.disbanded: {party} has broken up. No reunion tour was announced.
+party.lead: {name} now leads {party}. Applause, or at least no booing!
+party.renamed: Rebranding! You are now {party}. The merchandise is already worthless.
+party.ready: Ready, noted. The curtain goes up early once everybody here says so: /party ready!
+party.unready: Cold feet, noted. Take your time, the collapse will not.
+party.countdown: Everybody is ready! Apocalypse in {seconds} seconds! /party unready stops the clock.
+party.countdown.stopped: Stop the clock! Somebody is not ready. My pyrotechnicians are furious.
+party.latecomer: Latecomer! Acts have formed without you. Down here you join one in person: stand beside them and ask to be invited.
+party.bad-name: Not a name for a poster: 3 to 24 letters and digits, single spaces, hyphens or apostrophes between them.
+party.name-taken: That name is taken, and my lawyers are tired.
+party.already-in: You are in a Party already. One contract at a time: /party leave.
+party.none: You are in no Party. /party create makes one.
+party.full: That Party is full. Ten is all the dressing room holds.
+party.unknown: I know of nobody by that name who is here right now.
+party.self: Inviting yourself. The ratings for that are dreadful.
+party.has-party: That Crawler has a Party already.
+party.too-far: Down here invitations are made in person. Get closer!
+party.already-invited: You asked them a moment ago. Desperation is bad television; wait a little.
+party.no-invitation: Nobody is waiting for your answer. The invitation may have run out.
+party.not-leader: Only the leader may do that.
+party.not-member: No such member in your Party to do that to.
+party.too-late: The Apocalypse has started. There is nothing left to bring forward.
+party.fallen: The fallen sign no new contracts.
