@@ -23,6 +23,7 @@ public final class CreditsClient {
     @SubscribeEvent
     static void onRegisterPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
         event.register(CreditsPayload.TYPE, (payload, context) -> context.enqueueWork(() -> {
+            HostBannerClient.hush();
             waiting = payload.credits();
             ticksLeft = FIREWORKS_FIRST;
         }));

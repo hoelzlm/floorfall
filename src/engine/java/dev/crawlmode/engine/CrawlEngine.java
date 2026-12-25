@@ -1218,12 +1218,12 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         effects.addAll(deleteMap(crawler));
         effects.addAll(endCompany(crawler));
         effects.addAll(leaveSafeRoom(crawler));
+        effects.add(new Effect.ShowWinScreen(crawler, credits));
         effects.addAll(said(credits.hostTopic(), crawler));
         if (safeRoomsCreated.remove(crawler)) {
             effects.add(new Effect.HandOverSafeRoomContents(crawler));
             effects.add(new Effect.DeleteSafeRoom(crawler));
         }
-        effects.add(new Effect.ShowWinScreen(crawler, credits));
         effects.add(new Effect.RestoreWorld(crawler));
         List<UUID> hearers = crawlers.stream().filter(other -> !other.equals(crawler)).toList();
         if (!hearers.isEmpty()) {

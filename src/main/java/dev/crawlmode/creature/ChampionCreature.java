@@ -21,6 +21,7 @@ public class ChampionCreature extends CrawlCreature {
     private static final EntityDataAccessor<Boolean> DOWN = SynchedEntityData.defineId(ChampionCreature.class, EntityDataSerializers.BOOLEAN);
     private static final String COUNT = "count_";
     private static final double COUNT_SIZE = 1.2;
+    private static final double COUNT_HEIGHT = 2.7;
     private static final float CERTAIN = 100;
     private static final double HEARD_WITHIN = 10;
     private static final Component PIN_IT = Component.translatable("message.crawlmode.finale.pin");
@@ -70,8 +71,12 @@ public class ChampionCreature extends CrawlCreature {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (isDown() && !position().equals(pin.position())) {
+            teleportTo(pin.getX(), pin.getY(), pin.getZ());
+            setDeltaMovement(Vec3.ZERO);
+        }
         comeback.counts().ifPresent(count -> {
-            FinaleProp.bring(level, COUNT + count, COUNT_SIZE, position().add(0, getBbHeight() * 0.7, 0),
+            FinaleProp.bring(level, COUNT + count, COUNT_SIZE, position().add(0, COUNT_HEIGHT, 0),
                     (stage, prop) -> isAlive() && isDown() && prop.tickCount < Comeback.BEAT);
             playSound(SoundEvents.NOTE_BLOCK_BELL.value(), 2, 1.4F - 0.2F * count);
         });

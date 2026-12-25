@@ -55,8 +55,8 @@ class WinningTest {
         start(CARL);
         everyoneToTheLastFloor(CARL);
         assertEquals(
-                List.of(new Effect.HostSays(CARL, new HostLine("win", "win")),
-                        new Effect.ShowWinScreen(CARL, Credits.of(1, 0, 1, Optional.empty())),
+                List.of(new Effect.ShowWinScreen(CARL, Credits.of(1, 0, 1, Optional.empty())),
+                        new Effect.HostSays(CARL, new HostLine("win", "win")),
                         new Effect.RestoreWorld(CARL),
                         new Effect.EndTheSeason(List.of(CARL))),
                 engine.handle(new Event.StairwellUsed(CARL)));

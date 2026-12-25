@@ -349,4 +349,13 @@ final class FinaleCreatureGameTests {
                 .thenWaitUntil(() -> helper.assertFalse(kid.isAlive(), "never pinned"))
                 .thenExecute(() -> helper.assertTrue(marks(helper, GroundMark.Form.REFUGE).isEmpty(), "the mark stays")).thenSucceed();
     }
+
+    @CrawlGameTest(maxTicks = PATIENCE)
+    static void aFallenComebackKidCannotBeDraggedOffItsMark(GameTestHelper helper) {
+        ServerPlayer crawler = sturdy(helper, 1.5, 4.5);
+        ChampionCreature kid = downed(helper, crawler);
+        helper.startSequence().thenIdle(5).thenExecute(() -> kid.teleportTo(kid.getX() - 2, kid.getY(), kid.getZ())).thenIdle(2)
+                .thenExecute(() -> helper.assertValueEqual(kid.position(), marks(helper, GroundMark.Form.REFUGE).getFirst().position(),
+                        "where it lies")).thenSucceed();
+    }
 }
