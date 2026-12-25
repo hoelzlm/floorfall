@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.IntUnaryOperator;
 
@@ -141,9 +142,13 @@ public final class BossFight {
         }
     }
 
-    private double crowd() {
+    public Set<UUID> strikers() {
         strikers.values().removeIf(struck -> lastTick - struck > STRIKES_COUNT_TICKS);
-        return 1 + PER_FURTHER_STRIKER * Math.max(0, strikers.size() - 1);
+        return Set.copyOf(strikers.keySet());
+    }
+
+    private double crowd() {
+        return 1 + PER_FURTHER_STRIKER * Math.max(0, strikers().size() - 1);
     }
 
     public double admit(double damage, double health, double maxHealth, int helpers) {

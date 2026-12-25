@@ -2,6 +2,7 @@ package dev.crawlmode.adapter;
 
 import dev.crawlmode.creature.BossLook;
 import dev.crawlmode.creature.CrawlCreature;
+import dev.crawlmode.creature.CreatureCombat;
 import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.boss.GateGeometry;
@@ -24,13 +25,18 @@ import dev.crawlmode.network.HostLinePayload;
 import dev.crawlmode.network.RevealMapPayload;
 import dev.crawlmode.npc.NpcTypes;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.ToLongFunction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
@@ -49,13 +55,21 @@ final class BossRewardGameTests {
 
     private BossRewardGameTests() {}
 
-    private record Hall(GameTestHelper helper, ServerPlayer crawler, AtomicReference<CrawlCreature> found) {
+    private record Hall(GameTestHelper helper, ServerPlayer crawler, AtomicReference<CrawlCreature> found, Predicate<CrawlCreature> wanted) {
+        Hall(GameTestHelper helper, ServerPlayer crawler, AtomicReference<CrawlCreature> found) {
+            this(helper, crawler, found, mob -> mob.entityTags().contains(Bosses.MOB_TAG + revealer()));
+        }
+
         static Hall enter(GameTestHelper helper) {
             return enter(helper, MockCrawlers.join(helper));
         }
 
         static Hall enter(GameTestHelper helper, ServerPlayer crawler) {
-            Hall hall = new Hall(helper, crawler, new AtomicReference<>());
+            return enter(new Hall(helper, crawler, new AtomicReference<>()));
+        }
+
+        private static Hall enter(Hall hall) {
+            GameTestHelper helper = hall.helper;
             Crawls.apocalypse(helper.getLevel().getServer());
             helper.onEachTick(() -> hall.crawler.setHealth(hall.crawler.getMaxHealth()));
             return hall;
@@ -77,7 +91,7 @@ final class BossRewardGameTests {
 
         void look() {
             crawler.level().getEntitiesOfClass(CrawlCreature.class, crawler.getBoundingBox().inflate(FloorTemplate.SIZE),
-                    mob -> mob.entityTags().contains(Bosses.MOB_TAG + revealer())).forEach(found::set);
+                    wanted).forEach(found::set);
         }
 
         void beatWhenItFights() {
@@ -301,6 +315,78 @@ final class BossRewardGameTests {
             command(third, "party leave");
             command(first, "party leave");
         }).thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void onlyWhoBeatABossIsShownTheStairwellItHid(GameTestHelper helper) {
+        onlyTheVictorsHear(helper, first -> new Hall(helper, first, new AtomicReference<>()), BossRewardGameTests::hints);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void onlyWhoBeatABossHearsOfItsGate(GameTestHelper helper) {
+        onlyTheVictorsHear(helper, first -> new Hall(helper, first, new AtomicReference<>(), BossRewardGameTests::guardsAGate),
+                BossRewardGameTests::openGates);
+    }
+
+    private static boolean guardsAGate(CrawlCreature mob) {
+        FloorLayout layout = TemplateFloorAdapter.layoutFor(mob.level()).orElseThrow();
+        return CreatureCombat.factionLedBy(mob).isPresent() && layout.cellAt(mob.getX(), mob.getZ())
+                .filter(cell -> layout.gates().stream().anyMatch(gate -> gate.parentArea() == cell.area())).isPresent();
+    }
+
+    private static void onlyTheVictorsHear(GameTestHelper helper, Function<ServerPlayer, Hall> hallOf, ToLongFunction<ServerPlayer> news) {
+        ServerPlayer mate = MockCrawlers.join(helper);
+        ServerPlayer helping = MockCrawlers.join(helper);
+        ServerPlayer rival = MockCrawlers.join(helper);
+        ServerPlayer first = MockCrawlers.join(helper);
+        String party = "Payday " + first.getGameProfile().name().substring(5);
+        command(first, "party create " + party);
+        command(first, "party invite " + mate.getGameProfile().name());
+        command(mate, "party accept");
+        Hall hall = Hall.enter(hallOf.apply(first));
+        List.of(mate, helping, rival).forEach(other -> helper.onEachTick(() -> other.setHealth(other.getMaxHealth())));
+        hall.fighting().thenExecute(() -> {
+            Vec3 nextDoor = anotherRoomOfTheArea(hall.boss());
+            rival.teleportTo(nextDoor.x, nextDoor.y, nextDoor.z);
+        }).thenIdle(20).thenWaitUntil(() -> {
+            hall.stay();
+            helper.assertTrue(hall.boss().bossLook().mood() == BossLook.Mood.FIGHTING, "the Boss is " + hall.boss().bossLook());
+            helper.assertValueEqual(bars(hall), 1, "Boss bars of the fighter");
+            helper.assertValueEqual(MockCrawlers.bars(rival, hall.boss().getUUID()::equals), 0, "Boss bars of the rival next door");
+            helping.teleportTo(first.getX(), first.getY(), first.getZ());
+            hall.boss().damageCooldownTime = 0;
+            hall.boss().hurtServer(first.level(), first.damageSources().playerAttack(helping), 1);
+            helping.teleportTo(rival.getX(), rival.getY(), rival.getZ());
+        }).thenWaitUntil(hall::beatWhenItFights).thenIdle(5).thenExecute(() -> {
+            for (ServerPlayer beatIt : List.of(first, mate, helping)) {
+                helper.assertValueEqual(news.applyAsLong(beatIt), 1L, "news for who beat the Boss");
+            }
+            helper.assertValueEqual(news.applyAsLong(rival), 0L, "news for a rival");
+            helper.assertTrue(MockCrawlers.received(rival, HostLinePayload.class).stream().anyMatch(line -> line.text().contains(party)),
+                    "the rival does not know who took the Boss");
+            helper.assertTrue(hall.opensItsGates(), "the gate is closed");
+            command(mate, "party leave");
+            command(first, "party leave");
+        }).thenSucceed();
+    }
+
+    private static Vec3 anotherRoomOfTheArea(CrawlCreature boss) {
+        FloorLayout layout = TemplateFloorAdapter.layoutFor(boss.level()).orElseThrow();
+        Cell lair = layout.cellAt(boss.getX(), boss.getZ()).orElseThrow();
+        CellPos next = layout.cells().stream().filter(cell -> cell.area() == lair.area() && !cell.pos().equals(lair.pos()))
+                .map(Cell::pos).min(Comparator.comparingInt(at -> Math.abs(at.x() - lair.pos().x()) + Math.abs(at.z() - lair.pos().z())))
+                .orElseThrow();
+        return new Vec3(next.originX() + MIDDLE, FloorLayout.FLOOR_Y + 1, next.originZ() + MIDDLE);
+    }
+
+    private static long hints(ServerPlayer crawler) {
+        return MockCrawlers.received(crawler, HostLinePayload.class).stream().map(HostLinePayload::text)
+                .filter(text -> text.contains("Stairwell") && text.contains("map")).count();
+    }
+
+    private static long openGates(ServerPlayer crawler) {
+        return MockCrawlers.packets(crawler, ClientboundSystemChatPacket.class).stream()
+                .filter(packet -> packet.content().getString().contains("A gate has opened")).count();
     }
 
     private static void command(ServerPlayer crawler, String command) {

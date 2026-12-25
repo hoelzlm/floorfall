@@ -169,7 +169,7 @@ Wait until everybody who should play is on. What you carry at that moment goes w
 
 ## What a Party shares
 
-Every living member on the same Floor within 48 blocks of a kill gets its full experience, and after a Boss an own Loot Box, the revealed area and the Boss achievements. The Trophy goes to whoever struck last. Coins are multiplied by the members near (at most three times) and split between them. What one member discovers appears on the others' Floor Map, and members are marked on it in green at any distance. Kill achievements, Audience, Callings, Spells and pets stay your own.
+Every living member on the same Floor within 48 blocks of a kill gets its full experience, and after a Boss an own Loot Box, the revealed area and the Boss achievements. The Trophy goes to whoever struck last. The hint at a Stairwell and the news of an opened gate go to the whole Party wherever it is on the Floor, and to whoever else struck the Boss in its last 15 seconds; other Parties only hear who took it, but may use the gate. Coins are multiplied by the members near (at most three times) and split between them. What one member discovers appears on the others' Floor Map, and members are marked on it in green at any distance. Kill achievements, Audience, Callings, Spells and pets stay your own.
 
 ## Visiting a Safe Room
 

@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
@@ -64,7 +65,7 @@ final class BossAdapter {
 
     private BossAdapter() {}
 
-    static void register(Consumer<Event> lootGranted) {
+    static void register(Consumer<Event> lootGranted, BiPredicate<UUID, UUID> mates) {
         NeoForge.EVENT_BUS.addListener((EntityLeaveLevelEvent event) -> {
             Entity.RemovalReason reason = event.getEntity().getRemovalReason();
             if (event.getEntity() instanceof Mob boss && boss.level() instanceof ServerLevel level && reason != null && !reason.shouldSave()) {
@@ -92,7 +93,8 @@ final class BossAdapter {
                         .or(() -> nearestCrawler(level, mob));
                 Set<UUID> near = KillCredit.near(mob);
                 floor.encounter().onBossKilled(factionId, killer.map(ServerPlayer::getUUID)).ifPresent(kill -> {
-                    applyKill(level, floor, killer, kill, near, lootGranted);
+                    applyKill(level, floor, killer, kill, near,
+                            victors(level, mob, killer.map(ServerPlayer::getUUID), mates), lootGranted);
                     killer.ifPresent(crawler -> lootGranted.accept(
                             new Event.Triggered(crawler.getUUID(), Triggers.bossKillOf(factionId), near)));
                     killer.ifPresent(crawler -> revealArea(floor, factionId, mob, crawler, near, lootGranted));
@@ -110,16 +112,10 @@ final class BossAdapter {
                 .min(Comparator.comparingDouble(player -> player.distanceToSqr(mob)));
     }
 
-    static List<ServerPlayer> audience(ServerLevel level, Mob boss, String factionId) {
-        Optional<FloorBosses> floor = Floors.lookup(level, FLOORS);
-        Optional<Integer> area = floor.flatMap(bosses -> bosses.plan().of(factionId)).map(BossPlacement::area)
-                .filter(own -> areaAt(floor.get(), boss).equals(Optional.of(own)));
-        return level.players().stream().filter(player -> area.isPresent() ? areaAt(floor.get(), player).equals(area)
-                : player.distanceTo(boss) <= FloorTemplate.SIZE).toList();
-    }
-
-    private static Optional<Integer> areaAt(FloorBosses floor, Entity entity) {
-        return floor.layout().cellAt(entity.getX(), entity.getZ()).map(Cell::area);
+    private static List<ServerPlayer> victors(ServerLevel level, Mob boss, Optional<UUID> killer, BiPredicate<UUID, UUID> mates) {
+        Set<UUID> strikers = CreatureCombat.strikersOf(boss);
+        return level.players().stream().filter(player -> strikers.contains(player.getUUID())
+                || killer.filter(id -> id.equals(player.getUUID()) || mates.test(id, player.getUUID())).isPresent()).toList();
     }
 
     static void tick(MinecraftServer server, Consumer<Event> handle) {
@@ -232,7 +228,7 @@ final class BossAdapter {
     }
 
     private static void applyKill(ServerLevel level, FloorBosses floor, Optional<ServerPlayer> killer, BossKill kill,
-            Set<UUID> near, Consumer<Event> lootGranted) {
+            Set<UUID> near, List<ServerPlayer> victors, Consumer<Event> lootGranted) {
         for (Gate gate : kill.openedGates()) {
             for (GateGeometry.Pos p : GateGeometry.blocks(floor.layout(), gate)) {
                 BlockPos pos = new BlockPos(p.x(), p.y(), p.z());
@@ -242,10 +238,10 @@ final class BossAdapter {
             }
         }
         if (!kill.openedGates().isEmpty()) {
-            level.players().forEach(p -> p.sendSystemMessage(HostChat.say("A gate has opened.")));
+            victors.forEach(p -> p.sendSystemMessage(HostChat.say("A gate has opened.")));
         }
         kill.revealedStairwell().ifPresent(stairwell -> lootGranted.accept(new Event.StairwellRevealed(stairwell,
-                level.players().stream().collect(Collectors.toMap(ServerPlayer::getUUID,
+                victors.stream().collect(Collectors.toMap(ServerPlayer::getUUID,
                         player -> new MapCell(player.getBlockX(), player.getBlockZ()))), level.getRandom().nextLong())));
         kill.loot().ifPresent(loot -> lootGranted.accept(
                 new Event.LootBoxGranted(loot.crawler(), loot.tier(), loot.source(), near)));

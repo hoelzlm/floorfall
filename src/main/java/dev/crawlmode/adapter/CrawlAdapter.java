@@ -72,7 +72,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
@@ -121,11 +120,6 @@ public final class CrawlAdapter {
         CreatureCombat.register(modBus, FactionMobs::factions, BossAdapter::loadBosses,
                 (level, x, z) -> TemplateFloorAdapter.layoutFor(level).filter(layout -> layout.isVillage(x, z)).isPresent(),
                 new BossStaging() {
-                    @Override
-                    public Collection<ServerPlayer> audience(ServerLevel level, Mob boss, String factionId) {
-                        return BossAdapter.audience(level, boss, factionId);
-                    }
-
                     @Override
                     public boolean isPlacedByACrawler(ServerLevel level, BlockPos at) {
                         return TemplateFloorAdapter.isPlacedByACrawler(level, at);
@@ -225,7 +219,7 @@ public final class CrawlAdapter {
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onTravel);
         AchievementAdapter.registerSilly(CrawlAdapter::pass);
-        BossAdapter.register(CrawlAdapter::pass);
+        BossAdapter.register(CrawlAdapter::pass, (one, other) -> engine != null && engine.areMates(one, other));
         TemplateFloorAdapter.register(CrawlAdapter::pass);
         SafeRoomAdapter.register(modBus, CrawlAdapter::pass);
         SpringLeaves.register(level -> Floors.numberOf(level).isPresent());

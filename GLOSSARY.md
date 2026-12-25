@@ -97,7 +97,7 @@ The rarest non-boss rank of a **Faction**, a magic-using fighter that supports o
 _Avoid_: Captain, mage
 
 **Boss**:
-The top rank of a **Faction**, optional and not guarding a **Stairwell**. Defeating it opens a larger area of the **Floor** and may reveal a **Stairwell**.
+The top rank of a **Faction**, optional and not guarding a **Stairwell**. Defeating it opens a larger area of the **Floor** and may reveal a **Stairwell**, which only those who struck it at the end and the **Party** of whoever finished it are told; the opened way is there for all.
 _Avoid_: Guardian, miniboss
 
 **Trophy**:
