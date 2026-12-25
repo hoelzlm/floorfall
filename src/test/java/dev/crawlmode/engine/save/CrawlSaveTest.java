@@ -177,6 +177,16 @@ class CrawlSaveTest {
     }
 
     @Test
+    void aSaveThatARecordRefusesIsUnusableInsteadOfStoppingTheServer() {
+        CrawlEngine engine = freshCrawl(EliminationConfig.DEFAULT, ANA);
+        String[] parts = SaveFormat.write(RichCrawl.save(engine, clock), "edition").split("\n", 4);
+        String body = parts[3].replaceFirst("\"running\":\\{", "\"running\":{\"" + ANA + "\":null");
+        String text = String.join("\n", parts[0], parts[1], SaveFormat.checksum(body), body);
+
+        assertTrue(SaveFormat.read(text, "edition") instanceof SaveFormat.Reading.Unusable);
+    }
+
+    @Test
     void aCrateThatWaitedOnTheFloorFallsAgainAndOnlyOnce() {
         CrawlEngine engine = freshCrawl(EliminationConfig.DEFAULT, ANA);
         engine.handle(new Event.BossKilled(ANA, LootTier.GOLD, 0, 0, List.of()));
