@@ -8,7 +8,8 @@ public final class BlastFreeze {
     public static final int NOTICE = 100;
     public static final int MONSTERS_STAND_FOR = 100;
     public static final int CRAWLERS_ARE_NUMB_FOR = 60;
-    public static final double SHARE_OF_HEALTH = 0.2;
+    private static final double SHARE_OF_HEALTH = 0.2;
+    private static final double LEFT_AT_LEAST = 1;
     public static final double WARMS_WITHIN = 2.6;
     public static final double WARMS_UP_TO = 4;
     private static final int SHORTEST = 1300;
@@ -17,6 +18,10 @@ public final class BlastFreeze {
     private static final long STRIDE_Z = 132_897_987_541L;
 
     private BlastFreeze() {}
+
+    public static double harm(double maxHealth, double health) {
+        return Math.max(0, Math.min(SHARE_OF_HEALTH * maxHealth, health - LEFT_AT_LEAST));
+    }
 
     public static int ticksUntilNext(CellPos cell, long time) {
         long mixed = cell.x() * STRIDE_X + cell.z() * STRIDE_Z;

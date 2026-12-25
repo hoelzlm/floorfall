@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public final class Unboxings implements Saved<Unboxings.Snapshot> {
@@ -37,11 +38,11 @@ public final class Unboxings implements Saved<Unboxings.Snapshot> {
         return new Effect.LootBoxOpening(crawler, tier, TICKS_TO_FIRST_PRIZE);
     }
 
-    public List<Effect> tick(long now) {
+    public List<Effect> tick(long now, Set<UUID> present) {
         List<Effect> effects = new ArrayList<>();
         for (Map.Entry<UUID, Unboxing> entry : List.copyOf(running.entrySet())) {
             Unboxing unboxing = entry.getValue();
-            if (now >= unboxing.nextPrizeAt()) {
+            if (present.contains(entry.getKey()) && now >= unboxing.nextPrizeAt()) {
                 List<LootItem> left = unboxing.prizesLeft().subList(1, unboxing.prizesLeft().size());
                 if (left.isEmpty()) {
                     running.remove(entry.getKey());

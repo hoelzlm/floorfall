@@ -1,18 +1,23 @@
 package dev.crawlmode.creature;
 
+import dev.crawlmode.engine.ModId;
 import dev.crawlmode.engine.finale.Comeback;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -26,6 +31,8 @@ public class ChampionCreature extends CrawlCreature {
     private static final double HEARD_WITHIN = 10;
     private static final Component PIN_IT = Component.translatable("message.crawlmode.finale.pin");
     private static final float FALLS = 0.15F;
+    private static final ResourceKey<DamageType> PIN =
+            ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.parse(ModId.of("pin")));
 
     private final Comeback comeback = new Comeback();
     private GroundMark pin;
@@ -111,7 +118,7 @@ public class ChampionCreature extends CrawlCreature {
         playSound(SoundEvents.BELL_BLOCK, 2, 1.2F);
         level.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 0.3, getZ(), 14, 0.5, 0.1, 0.5, 0.03);
         damageCooldownTime = 0;
-        hurtServer(level, level.damageSources().playerAttack(winner), getMaxHealth() * CERTAIN);
+        hurtServer(level, level.damageSources().source(PIN, null, winner), getMaxHealth() * CERTAIN);
     }
 
     @Override

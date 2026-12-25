@@ -7,6 +7,8 @@ import static dev.crawlmode.gametest.SpellGameTests.assertUnhurt;
 import static dev.crawlmode.gametest.SpellGameTests.cast;
 import static dev.crawlmode.gametest.SpellGameTests.selected;
 
+import dev.crawlmode.creature.Territory;
+import dev.crawlmode.engine.boss.Lair;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.magic.CardboardColleague;
 import dev.crawlmode.magic.Hexes;
@@ -27,6 +29,7 @@ import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -456,6 +459,39 @@ final class SpellShapeGameTests {
         cast(helper, arena)
                 .thenWaitUntil(() -> helper.assertTrue(crawler.position().distanceTo(theirs) < 0.1, "the caster did not move"))
                 .thenExecute(() -> helper.assertTrue(monster.position().distanceTo(mine) < 0.1, "the monster did not move"))
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void aGuardIsNotSwappedOutOfItsLair(GameTestHelper helper) {
+        FloorArena arena = arena(helper, "musical_chairs");
+        Mob guard = arena.dummy(8.5, 6.5);
+        int x = guard.getBlockX();
+        int z = guard.getBlockZ();
+        Territory.bindTo(guard, new Lair(x - 2, z - 6, x + 6, z + 8));
+        refusesToTrade(helper, arena, guard);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void aRidingMonsterKeepsItsSeat(GameTestHelper helper) {
+        FloorArena arena = arena(helper, "musical_chairs");
+        Mob rider = arena.dummy(8.5, 6.5);
+        Entity seat = EntityTypes.MINECART.create(arena.level(), EntitySpawnReason.COMMAND);
+        seat.setPos(rider.position());
+        arena.level().addFreshEntity(seat);
+        rider.startRiding(seat, true, false);
+        refusesToTrade(helper, arena, rider);
+    }
+
+    private static void refusesToTrade(GameTestHelper helper, FloorArena arena, Mob monster) {
+        ServerPlayer crawler = arena.crawler();
+        Vec3 mine = crawler.position();
+        cast(helper, arena)
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    assertRefused(helper, crawler);
+                    helper.assertTrue(crawler.position().distanceTo(mine) < 0.1, "the caster moved");
+                })
                 .thenSucceed();
     }
 

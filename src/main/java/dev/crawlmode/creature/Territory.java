@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.crawlmode.engine.boss.Lair;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
@@ -44,6 +45,10 @@ public final class Territory {
 
     public static boolean mayBePutAt(Mob mob, Vec3 at) {
         return mob instanceof CrawlCreature creature ? creature.mayChase(at) : lairOf(mob).isEmpty();
+    }
+
+    public static boolean mayBeMovedTo(LivingEntity monster, Vec3 at) {
+        return !monster.isPassenger() && (!(monster instanceof Mob mob) || mayBePutAt(mob, at));
     }
 
     static Vec3 hold(Mob mob, Grounds grounds, Vec3 step) {

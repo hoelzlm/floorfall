@@ -45,4 +45,19 @@ class BlastFreezeTest {
         assertFalse(BlastFreeze.isWarm(cell, heaters, -16 + 7.5, 1, 32 + 4.5));
         assertFalse(BlastFreeze.isWarm(cell, heaters, -16 + 4.5, 5, 32 + 4.5));
     }
+
+    @Test
+    void theColdTakesAShareOfFullHealth() {
+        assertEquals(4, BlastFreeze.harm(20, 20), 1e-9);
+    }
+
+    @Test
+    void theColdLeavesTheLastPointOfHealth() {
+        assertEquals(1.5, BlastFreeze.harm(20, 2.5), 1e-9);
+    }
+
+    @Test
+    void theColdNeverHeals() {
+        assertEquals(0, BlastFreeze.harm(20, 0.5), 1e-9);
+    }
 }

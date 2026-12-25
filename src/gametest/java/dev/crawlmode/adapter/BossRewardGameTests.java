@@ -13,6 +13,7 @@ import dev.crawlmode.engine.floorgen.Cell;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
+import dev.crawlmode.gametest.Awake;
 import dev.crawlmode.gametest.CrawlGameTest;
 import dev.crawlmode.gametest.Crawls;
 import dev.crawlmode.gametest.Enchanted;
@@ -244,7 +245,7 @@ final class BossRewardGameTests {
         helper.startSequence()
                 .thenWaitUntil(() -> {
                     helper.assertTrue(layout.isVillage(refuge.x, refuge.z) && !layout.isVillage(bait.x, bait.z), "wrong border");
-                    helper.assertTrue(level.isPositionEntityTicking(crawler.blockPosition()), "the Floor does not tick yet");
+                    helper.assertTrue(Awake.at(helper, level, crawler.blockPosition()), "the Floor does not tick yet");
                     Vec3 start = border.outside(9);
                     chaser.set(FactionMobs.spawn(level, new PlannedSpawn(
                             FactionMobs.factions().faction("wild_beasts").mob(Rank.GRUNT), (int) Math.floor(start.x), (int) start.y,

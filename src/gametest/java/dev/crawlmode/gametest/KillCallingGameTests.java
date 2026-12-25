@@ -8,11 +8,14 @@ import static dev.crawlmode.gametest.CallingGameTests.lost;
 import static dev.crawlmode.gametest.CallingGameTests.strike;
 import static dev.crawlmode.gametest.CallingGameTests.sturdy;
 
+import dev.crawlmode.CrawlMode;
 import dev.crawlmode.arms.Arms;
 import dev.crawlmode.magic.Hexes;
 import dev.crawlmode.npc.NpcTypes;
 import java.util.List;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
@@ -155,7 +158,52 @@ final class KillCallingGameTests {
     }
 
     private static List<? extends ItemEntity> parcels(FloorArena arena) {
-        return arena.all(EntityTypes.ITEM).stream().filter(item -> item.getItem().is(ArmsBench.stack("copper_loot_box").getItem())).toList();
+        return arena.all(EntityTypes.ITEM).stream().filter(item -> Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "copper_loot_box")
+                .equals(item.getItem().get(DataComponents.ITEM_MODEL))).toList();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void aParcelHandledWithCareIsOneHeavyParcelNobodyIsCuriousAbout(GameTestHelper helper) {
+        FloorArena arena = grown(helper, "unboxing_influencer", "handle_with_care");
+        ServerPlayer crawler = arena.crawler();
+        crawler.setPermanentlyInvulnerable(true);
+        Mob passer = sturdy(arena.monster(10.5, 6.5));
+        passer.removeFreeWill();
+        Mob customer = sturdy(arena.dummy(13.5, 0.5));
+        Mob neighbour = sturdy(arena.dummy(13.5, 2.5));
+        awake(helper, arena)
+                .thenExecute(() -> {
+                    strike(crawler, arena.dummy(5.5, 1.5), DEADLY);
+                    strike(crawler, arena.dummy(5.5, 1.5), DEADLY);
+                    helper.assertValueEqual(parcels(arena).size(), 1, "parcels");
+                })
+                .thenExecuteFor(100, () -> {
+                    var heading = passer.getNavigation().getTargetPos();
+                    var parcel = parcels(arena).getFirst().blockPosition();
+                    helper.assertFalse(heading != null && heading.closerThan(parcel, 1.5), "the monster walks to the parcel");
+                })
+                .thenExecute(() -> {
+                    Vec3 parcel = parcels(arena).getFirst().position();
+                    neighbour.setPos(parcel.add(3.8, 0, 0));
+                    customer.setPos(parcel);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(parcels(arena).isEmpty(), "nobody opened it"))
+                .thenExecute(() -> {
+                    helper.assertTrue(lost(customer) > 18, "the customer lost " + lost(customer));
+                    helper.assertTrue(lost(neighbour) > 18, "the neighbour lost " + lost(neighbour));
+                })
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void aParcelIsNoLootBoxThatAHopperCouldKeep(GameTestHelper helper) {
+        FloorArena arena = called(helper, "unboxing_influencer");
+        awake(helper, arena)
+                .thenExecute(() -> strike(arena.crawler(), arena.dummy(5.5, 6.5), DEADLY))
+                .thenExecute(() -> helper.assertFalse(arena.all(EntityTypes.ITEM).stream()
+                        .anyMatch(item -> item.getItem().is(ArmsBench.stack("copper_loot_box").getItem())), "a real Loot Box lies there"))
+                .thenExecute(() -> helper.assertValueEqual(parcels(arena).size(), 1, "parcels"))
+                .thenSucceed();
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = 6000)

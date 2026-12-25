@@ -40,6 +40,7 @@ final class SaveAdapter {
     private long pointAt;
     private boolean due = true;
     private boolean savingEverything;
+    private boolean roomsOwed;
 
     SaveAdapter(MinecraftServer server, String groundPlan, Supplier<CrawlEngine.Snapshot> crawl,
             Supplier<Map<Integer, FloorTraces>> floors, Runnable safeRooms) {
@@ -108,14 +109,22 @@ final class SaveAdapter {
             writeCrawl();
             server.getPlayerList().saveAll();
             safeRooms.run();
+            roomsOwed = false;
         } finally {
             savingEverything = false;
         }
     }
 
     void playerSaved() {
-        if (!savingEverything) {
+        if (!savingEverything && !roomsOwed) {
             writeCrawl();
+            roomsOwed = true;
+        }
+    }
+
+    void allPlayersSaved() {
+        if (roomsOwed) {
+            roomsOwed = false;
             safeRooms.run();
         }
     }

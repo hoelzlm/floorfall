@@ -12,14 +12,18 @@ import dev.crawlmode.gametest.MockCrawlers;
 import dev.crawlmode.network.HostLinePayload;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -28,11 +32,14 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.LevelEvent;
 
 final class RestartGameTests {
     private static final int LONG = 6000;
@@ -99,6 +106,31 @@ final class RestartGameTests {
 
     private static AABB around(Vec3 at) {
         return AABB.ofSize(at, 3, 3, 3);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void anAutosaveWritesEachSafeRoomAndTheCrawlOnce(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerPlayer first = MockCrawlers.join(helper);
+        ServerPlayer second = MockCrawlers.join(helper);
+        Crawls.apocalypse(server);
+        inTheSafeRoom(helper, first)
+                .thenExecute(() -> openSafeRoomDoor(second))
+                .thenWaitUntil(() -> helper.assertTrue(inSafeRoom(second), NOT_IN_THE_SAFE_ROOM))
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    Map<ResourceKey<Level>, Integer> writes = new HashMap<>();
+                    Consumer<LevelEvent.Save> count = event -> writes.merge(((Level) event.getLevel()).dimension(), 1, Integer::sum);
+                    NeoForge.EVENT_BUS.addListener(LevelEvent.Save.class, count);
+                    try {
+                        server.saveEverything(true, false, false);
+                    } finally {
+                        NeoForge.EVENT_BUS.unregister(count);
+                    }
+                    helper.assertValueEqual(writes.getOrDefault(first.level().dimension(), 0), 1, "writes of the first Safe Room");
+                    helper.assertValueEqual(writes.getOrDefault(second.level().dimension(), 0), 1, "writes of the second Safe Room");
+                })
+                .thenSucceed();
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)

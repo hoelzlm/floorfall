@@ -52,7 +52,7 @@ public final class SwapProjectile extends ArmProjectile {
 
     private static boolean mayTradePlaces(ServerPlayer crawler, Mob monster) {
         return crawler.isAlive() && crawler.level() == monster.level() && !Monsters.isBoss(monster) && !crawler.isPassenger()
-                && !monster.isPassenger() && Territory.mayBePutAt(monster, crawler.position())
+                && Territory.mayBeMovedTo(monster, crawler.position())
                 && fits(monster, crawler.position()) && fits(crawler, monster.position());
     }
 

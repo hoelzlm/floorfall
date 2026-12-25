@@ -1,7 +1,6 @@
 package dev.crawlmode.engine.save;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonParseException;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.RecordComponent;
 import java.lang.reflect.Type;
@@ -42,7 +41,7 @@ public final class SaveFormat {
         }
         try {
             return new Reading.Whole(GSON.fromJson(parts[3], CrawlSave.class));
-        } catch (JsonParseException e) {
+        } catch (RuntimeException e) {
             return new Reading.Unusable("it cannot be read: " + e.getMessage());
         }
     }

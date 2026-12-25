@@ -89,7 +89,7 @@ final class Variety {
     private static void show(ServerPlayer crawler, LivingEntity monster, int changes) {
         Show.puff(crawler.level(), ParticleTypes.ENCHANTED_HIT, Targets.middle(monster), Math.min(40, 8 * changes), 0.3, 0.3);
         Show.sound(crawler, SoundEvents.ARMOR_EQUIP_CHAIN, 1.2F, Math.min(2, 0.9F + 0.15F * changes));
-        crawler.sendOverlayMessage(Component.translatable("message.crawlmode.calling.changes", changes).withStyle(ChatFormatting.AQUA));
+        crawler.sendOverlayMessage(Component.translatable("message.crawlmode.calling." + (changes == 1 ? "change" : "changes"), changes).withStyle(ChatFormatting.AQUA));
     }
 
     private void finish(ServerPlayer crawler, LivingEntity hit, double damage) {

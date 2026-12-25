@@ -44,6 +44,8 @@ public final class Audience implements Saved<Audience.Snapshot> {
         }
     }
 
+    private record Fallen(SponsorGift gift, int floor) {}
+
     private static final class Following {
         private double viewers;
         private double idleSeconds;
@@ -62,7 +64,7 @@ public final class Audience implements Saved<Audience.Snapshot> {
         private final Map<Sponsor, Integer> gifts = new LinkedHashMap<>();
         private final Deque<SponsorGift> announced = new ArrayDeque<>();
         private final Deque<SponsorGift> onTheWay = new ArrayDeque<>();
-        private final Map<UUID, SponsorGift> crates = new HashMap<>();
+        private final Map<UUID, Fallen> crates = new HashMap<>();
     }
 
     private final AudienceRules rules;
@@ -163,12 +165,27 @@ public final class Audience implements Saved<Audience.Snapshot> {
     public void crateDropped(UUID crawler, UUID crate) {
         Following following = byCrawler.get(crawler);
         if (following != null && !following.onTheWay.isEmpty()) {
-            following.crates.put(crate, following.onTheWay.remove());
+            following.crates.put(crate, new Fallen(following.onTheWay.remove(), stage.floor(crawler)));
         }
     }
 
     public Optional<SponsorGift> open(UUID crawler, UUID crate) {
-        return Optional.ofNullable(byCrawler.get(crawler)).map(following -> following.crates.remove(crate));
+        return Optional.ofNullable(byCrawler.get(crawler)).map(following -> {
+            recallLeftBehind(crawler, following);
+            Fallen found = following.crates.remove(crate);
+            return found == null ? null : found.gift();
+        });
+    }
+
+    private void recallLeftBehind(UUID crawler, Following following) {
+        int floor = stage.floor(crawler);
+        following.crates.values().removeIf(fallen -> {
+            if (fallen.floor() == floor) {
+                return false;
+            }
+            following.onTheWay.add(fallen.gift());
+            return true;
+        });
     }
 
     public Optional<AudienceView> view(UUID crawler) {
@@ -188,6 +205,7 @@ public final class Audience implements Saved<Audience.Snapshot> {
         byCrawler.forEach((crawler, following) -> {
             if (present.contains(crawler)) {
                 loseTheBored(following, seconds);
+                recallLeftBehind(crawler, following);
                 if (!following.onTheWay.isEmpty() && stage.canReceiveCrate(crawler)) {
                     effects.add(new Effect.DropSponsorCrate(crawler, following.onTheWay.element(), rules.crateLanding()));
                 }
@@ -350,7 +368,7 @@ public final class Audience implements Saved<Audience.Snapshot> {
         return new SavedFollowing(following.viewers, following.idleSeconds, following.lastGain, following.lastAudienceLine,
                 following.lastOtherLine, following.milestonesReached, Map.copyOf(following.repeats),
                 List.copyOf(following.recentKills), Set.copyOf(following.weapons), won, gifts,
-                Stream.concat(following.crates.values().stream(), following.onTheWay.stream())
+                Stream.concat(following.crates.values().stream().map(Fallen::gift), following.onTheWay.stream())
                         .map(gift -> new SavedGift(gift.sponsor().id(), gift.tier())).toList());
     }
 

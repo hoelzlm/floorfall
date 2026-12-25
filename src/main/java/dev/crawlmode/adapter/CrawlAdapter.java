@@ -78,6 +78,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -194,6 +195,11 @@ public final class CrawlAdapter {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.SaveToFile event) -> {
             if (save != null) {
                 save.playerSaved();
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((LevelEvent.Save event) -> {
+            if (save != null && event.getLevel() == server.overworld()) {
+                save.allPlayersSaved();
             }
         });
         NeoForge.EVENT_BUS.addListener(CrawlAdapter::onPlayerLoggedIn);
@@ -467,6 +473,7 @@ public final class CrawlAdapter {
         timerHud = null;
         TemplateFloorAdapter.clear();
         SafeRoomAdapter.clear();
+        AidAdapter.clear();
         save = null;
         engine = null;
         server = null;
@@ -493,6 +500,7 @@ public final class CrawlAdapter {
 
     private static void onServerTick(ServerTickEvent.Post event) {
         if (engine != null) {
+            save.allPlayersSaved();
             apply(engine.tick());
             TemplateFloorAdapter.tick(server, e -> apply(engine.handle(e)), engine::stairwellSign);
             SafeRoomAdapter.tick(server);
