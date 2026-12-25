@@ -1,6 +1,7 @@
 package dev.crawlmode.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.content.DataFile;
@@ -60,6 +61,16 @@ class RivalsInTheCrawlTest {
         return effects.stream().filter(Effect.HostSays.class::isInstance).map(Effect.HostSays.class::cast)
                 .filter(said -> said.crawler().equals(hearer) && said.line().topic().startsWith("rival."))
                 .map(said -> said.line().text()).toList();
+    }
+
+    @Test
+    void theLinesAboutAFallReadForALonerAsForAParty() {
+        for (int i = 0; i < 3; i++) {
+            int pick = i;
+            String said = DataFileHostLineSource.shipped(bound -> pick % bound).lineFor("rival.fall").orElseThrow().text();
+
+            assertFalse(said.contains("in {name}") || said.startsWith("{name}") || said.contains("! {name}"), said);
+        }
     }
 
     @Test
