@@ -10,6 +10,7 @@ import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.engine.floorgen.Prop;
 import dev.crawlmode.finale.Spectator;
 import dev.crawlmode.finale.Spectators;
+import dev.crawlmode.gametest.Awake;
 import dev.crawlmode.gametest.CrawlGameTest;
 import dev.crawlmode.gametest.Crawls;
 import dev.crawlmode.gametest.MockCrawlers;
@@ -58,7 +59,7 @@ final class FinaleHouseGameTests {
                     ChunkPos.rangeClosed(ChunkPos.containing(spot), LOADED_AROUND).forEach(chunk -> crawler.level().getChunk(chunk.x(), chunk.z()));
                     helper.assertFalse(crawler.level().getBlockState(new BlockPos(cell.pos().originX(), FloorLayout.FLOOR_Y, cell.pos().originZ()))
                             .isAir(), "the room is not built");
-                    helper.assertTrue(crawler.level().isPositionEntityTicking(spot), "the room sleeps");
+                    helper.assertTrue(Awake.at(helper, crawler.level(), spot), "the room sleeps");
                 });
     }
 
