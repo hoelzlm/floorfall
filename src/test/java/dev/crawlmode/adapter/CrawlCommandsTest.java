@@ -44,6 +44,11 @@ class CrawlCommandsTest {
             }
 
             @Override
+            public void ranks(Source source) {
+                calls.add("ranks");
+            }
+
+            @Override
             public void stairwell(Source source) {
                 calls.add("stairwell");
             }
@@ -105,6 +110,13 @@ class CrawlCommandsTest {
     void stairwellIsRefusedForANonOperator() {
         assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("stairwell", new Source(false)));
         assertEquals(List.of(), calls);
+    }
+
+    @Test
+    void everybodyMayAskForTheRanking() throws CommandSyntaxException {
+        dispatcher.execute("crawl ranks", new Source(false));
+
+        assertEquals(List.of("ranks"), calls);
     }
 
     @Test

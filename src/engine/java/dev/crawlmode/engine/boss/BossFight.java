@@ -2,8 +2,11 @@ package dev.crawlmode.engine.boss;
 
 import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.AbilityRoutine;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.IntUnaryOperator;
 
 public final class BossFight {
@@ -15,6 +18,9 @@ public final class BossFight {
     public static final int GIVES_UP_TICKS = 200;
     public static final double GUARDED_SHARE = 0.2;
     public static final double STAGGERED_SHARE = 1.5;
+
+    public static final double PER_FURTHER_STRIKER = 0.3;
+    public static final int STRIKES_COUNT_TICKS = 300;
 
     private enum Mood { WAITING, ENTERING, FIGHTING, CHANGING, STAGGERED }
 
@@ -32,6 +38,7 @@ public final class BossFight {
     private long lastTick = NEVER;
     private double pressure;
     private boolean staggerShown;
+    private final Map<UUID, Long> strikers = new HashMap<>();
 
     public BossFight(BossDef def, IntUnaryOperator random) {
         this.phases = def.phases();
@@ -104,6 +111,7 @@ public final class BossFight {
     }
 
     private BossStep reset() {
+        strikers.clear();
         phase = 0;
         lonely = 0;
         blind = 0;
@@ -127,13 +135,24 @@ public final class BossFight {
         routine.interrupt();
     }
 
+    public void struckBy(UUID crawler) {
+        if (isOpenToHarm()) {
+            strikers.put(crawler, lastTick);
+        }
+    }
+
+    private double crowd() {
+        strikers.values().removeIf(struck -> lastTick - struck > STRIKES_COUNT_TICKS);
+        return 1 + PER_FURTHER_STRIKER * Math.max(0, strikers.size() - 1);
+    }
+
     public double admit(double damage, double health, double maxHealth, int helpers) {
         if (!isOpenToHarm()) {
             return 0;
         }
         double share = mood == Mood.STAGGERED ? STAGGERED_SHARE : isGuarded(helpers) ? GUARDED_SHARE : 1;
         double floor = phase + 1 < phases.size() ? phases.get(phase + 1).from() * maxHealth : Double.NEGATIVE_INFINITY;
-        double admitted = Math.min(damage * share, Math.max(0, health - floor));
+        double admitted = Math.min(damage * share / crowd(), Math.max(0, health - floor));
         press(admitted);
         return admitted;
     }

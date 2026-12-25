@@ -53,6 +53,9 @@ final class BalanceGameTests {
     private static final List<String> CALLING_AND_IMPROVEMENT = List.of("sore_loser", "long_list");
     private static final String HEALTH_BARS = "health bars lost";
     private static final double HARDEST_BOSS_HIT_AT_LEAST = 0.4;
+    private static final boolean EVERY_GROUP = Boolean.getBoolean("crawlmode.balance.groups");
+    private static final List<Integer> GROUPS = List.of(3, 5, 10);
+    private static final List<Integer> SAMPLED_FLOORS = List.of(1, 5, 9);
 
     private BalanceGameTests() {}
 
@@ -111,6 +114,22 @@ final class BalanceGameTests {
             Match match = new Match(gear + (attention == CARELESS ? " careless" : "") + " vs " + String.join(" + ", opponents), rounds);
             matches.add(match);
             rounds.forEach(Stream.of(opponents).anyMatch(name -> name.endsWith(Bosses.RANK_KEY)) ? waiting::addFirst : waiting::addLast);
+            return match;
+        }
+
+        private Match together(int crawlers, SparringGear gear, String boss, BlockPos corner) {
+            SparringBout.Ring first = SparringBout.Ring.build(helper, corner);
+            SparringBout lead = new SparringBout(gear, List.of(boss), CAREFUL);
+            rings.put(first, lead);
+            lead.enter(first);
+            for (int i = 1; i < crawlers; i++) {
+                SparringBout.Ring ring = new SparringBout.Ring(helper, first.level(), MockCrawlers.join(helper), corner);
+                SparringBout bout = new SparringBout(gear, List.of(), CAREFUL);
+                rings.put(ring, bout);
+                bout.enter(ring);
+            }
+            Match match = new Match(crawlers + " x " + gear + " vs " + boss, List.of(lead));
+            matches.add(match);
             return match;
         }
 
@@ -239,6 +258,30 @@ final class BalanceGameTests {
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = MAX_TICKS)
+    static void aBossLastsForAGroupAsWell(GameTestHelper helper) {
+        Card card = new Card(helper);
+        List<Runnable> judges = new ArrayList<>();
+        int number = 0;
+        for (FloorSpec spec : FloorSpec.ALL) {
+            if (ONLY_FLOOR == 0 ? !EVERY_GROUP && !SAMPLED_FLOORS.contains(spec.floor()) : ONLY_FLOOR != spec.floor()) {
+                continue;
+            }
+            List<Faction> factions = FactionMobs.factions().forFloor(spec.floor());
+            for (Faction faction : factions.subList(0, 1)) {
+                for (int group : EVERY_GROUP ? Stream.concat(Stream.of(1), GROUPS.stream()).toList() : GROUPS) {
+                    Match match = card.together(group, SparringGear.later(spec), faction.id() + " " + Bosses.RANK_KEY,
+                            FIRST.offset(number % PER_ROW * APART, 0, number / PER_ROW * APART));
+                    number++;
+                    if (group > 1) {
+                        judges.add(() -> between(helper, match, "seconds", Result::seconds, 50, 150));
+                    }
+                }
+            }
+        }
+        card.fight(() -> judges.forEach(Runnable::run));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = MAX_TICKS)
     static void theLastFloorIsStillAFightForAFullBuild(GameTestHelper helper) {
         FloorSpec last = FloorSpec.last();
         SparringGear full = SparringGear.full(last);
@@ -275,8 +318,9 @@ final class BalanceGameTests {
         List<Cell> rooms = Crawls.layout(helper.getLevel().getServer(), spec).cells().stream()
                 .filter(cell -> cell.area() > 0 && cell.template().role() == FloorTemplate.Role.ROOM
                         && cell.template().stairwellMarker().isEmpty() && !BossAdapter.bossCells(1).contains(cell.pos())).toList();
-        List<ServerPlayer> crawlers = Stream.generate(() -> MockCrawlers.join(helper)).limit(12).toList();
+        List<ServerPlayer> crawlers = new ArrayList<>(List.of(MockCrawlers.join(helper)));
         Crawls.apocalypse(helper.getLevel().getServer());
+        Stream.generate(() -> MockCrawlers.join(helper)).limit(11).forEach(crawlers::add);
         for (int i = 0; i < crawlers.size(); i++) {
             CellPos cell = rooms.get(i * 5 % rooms.size()).pos();
             SparringBout bout = new SparringBout(SparringGear.arriving(spec), List.of(), CAREFUL);

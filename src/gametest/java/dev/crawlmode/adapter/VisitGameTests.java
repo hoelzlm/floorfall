@@ -9,6 +9,7 @@ import dev.crawlmode.gametest.MockCrawlers;
 import dev.crawlmode.network.SafeRoomChoicePayload;
 import dev.crawlmode.network.SafeRoomOfferPayload;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.StreamSupport;
 import net.minecraft.core.BlockPos;
@@ -17,6 +18,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
@@ -27,6 +29,8 @@ import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 final class VisitGameTests {
     private static final int LONG = 6000;
@@ -262,5 +266,46 @@ final class VisitGameTests {
                 .thenIdle(5)
                 .thenExecute(() -> helper.assertTrue(inRoomOf(back[0], pair.host), "the visitor was thrown out"))
                 .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whatMovesWhileASavePointRunsIsNeitherLostNorDoubledByACrash(GameTestHelper helper) {
+        Pair pair = mates(helper);
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerPlayer[] back = new ServerPlayer[2];
+        boolean[] moved = new boolean[1];
+        Consumer<PlayerEvent.SaveToFile> betweenTicks = event -> {
+            if (!moved[0] && event.getEntity() == pair.host) {
+                moved[0] = true;
+                server.schedule(new TickTask(server.getTickCount(), () -> pair.host.getInventory()
+                        .add(chest(pair.host).removeItemNoUpdate(0))));
+            }
+        };
+        visiting(helper, pair)
+                .thenExecute(() -> chest(pair.host).setItem(0, new ItemStack(Items.DIAMOND)))
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    NeoForge.EVENT_BUS.addListener(PlayerEvent.SaveToFile.class, betweenTicks);
+                    click(pair.visitor, find(pair.visitor, at -> pair.visitor.level().getBlockState(at).is(Blocks.CAULDRON)));
+                })
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    NeoForge.EVENT_BUS.unregister(betweenTicks);
+                    helper.assertValueEqual(pair.host.getInventory().countItem(Items.DIAMOND), 1, "diamonds taken out");
+                    Restart.afterACrash(server, Restart.Disk.of(server), () -> {
+                        back[0] = MockCrawlers.comeBackWhereTheyLeft(helper, pair.host);
+                        back[1] = MockCrawlers.comeBackWhereTheyLeft(helper, pair.visitor);
+                    });
+                })
+                .thenWaitUntil(() -> helper.assertTrue(back[1] != null && inRoomOf(back[0], pair.host), "not back yet"))
+                .thenIdle(5)
+                .thenExecute(() -> helper.assertValueEqual(
+                        back[0].getInventory().countItem(Items.DIAMOND) + chest(back[0]).countItem(Items.DIAMOND), 1, "diamonds"))
+                .thenSucceed();
+    }
+
+    private static ChestBlockEntity chest(ServerPlayer owner) {
+        return (ChestBlockEntity) owner.level().getBlockEntity(
+                find(owner, at -> owner.level().getBlockEntity(at) instanceof ChestBlockEntity));
     }
 }

@@ -183,3 +183,13 @@ party.not-leader: Only the leader may do that.
 party.not-member: No such member in your Party to do that to.
 party.too-late: The Apocalypse has started. There is nothing left to bring forward.
 party.fallen: The fallen sign no new contracts.
+
+rival.floor: Meanwhile, elsewhere! {name} has reached Floor {floor}. Do try to keep up!
+rival.floor: Breaking news! {name} just set foot on Floor {floor}. The odds are being rewritten as we speak!
+rival.floor: {name} is down on Floor {floor} already! I am not saying you are slow. My producers are.
+rival.boss: Did you feel that? {name} just took down a Boss! One fewer for you, contestant!
+rival.boss: A Boss has fallen to {name}! The crowd is on its feet. Over there. Not over here.
+rival.boss: {name} claims a Boss! I do love a little healthy envy in an audience.
+rival.fall: A hush, please. Somebody in {name} has made a final appearance.
+rival.fall: We have a vacancy! {name} just lost a performer. Mind the same floorboard, contestant.
+rival.fall: {name} is one curtain call shorter. The show, regrettably and profitably, goes on!

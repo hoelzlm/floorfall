@@ -131,8 +131,15 @@ Down here, invite in person.
 
 page | House Calls | together
 Mate at home behind a Door? The Door asks whose room you want.
-As a guest: eat, trade, open your boxes. Their chests stay shut.
+Visiting: eat, trade, open your boxes. Their chests stay shut.
 When they walk out, so do you.
+
+page | Rivals | together
+The more arrive, the fuller the rooms.
+A Boss struck by many takes less from each.
+Fewer mates near, more experience per kill.
+/crawl ranks: who leads.
+It is also on the Party screen.
 
 page | Shared Spoils | together
 Mates within 48 blocks:

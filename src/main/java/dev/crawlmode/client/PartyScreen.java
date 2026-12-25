@@ -1,7 +1,10 @@
 package dev.crawlmode.client;
 
+import dev.crawlmode.engine.audience.AudienceView;
 import dev.crawlmode.engine.party.PartyBoard;
 import dev.crawlmode.engine.party.PartyView;
+import dev.crawlmode.engine.ranking.Rank;
+import dev.crawlmode.engine.ranking.Ranks;
 import dev.crawlmode.network.PartyBoardWantedPayload;
 import dev.crawlmode.network.PartyOrderPayload;
 import dev.crawlmode.network.PartyOrderPayload.Action;
@@ -47,6 +50,8 @@ final class PartyScreen extends Screen {
     private int scrolled;
     private int age;
     private boolean typing;
+    private boolean ranking;
+    private Ranks ranked = Ranks.NONE;
 
     PartyScreen() {
         super(Component.translatable("screen.crawlmode.party"));
@@ -70,7 +75,8 @@ final class PartyScreen extends Screen {
     protected void init() {
         String typed = input == null ? "" : input.getValue();
         built = PartyClient.board().orElse(null);
-        lines = built == null ? List.of() : lines(built);
+        ranked = PartyClient.ranks();
+        lines = built == null ? List.of() : ranking ? lines(ranked) : lines(built);
         scrolled = Math.clamp(scrolled, 0, Math.max(0, lines.size() - ROWS));
         if (built == null) {
             ClientPacketDistributor.sendToServer(new PartyBoardWantedPayload());
@@ -97,6 +103,29 @@ final class PartyScreen extends Screen {
             }
         }
         addControls(built);
+        control(ranking ? "parties" : "ranking", left() + PADDING + 64, TITLE_TOP - 4, 64, () -> {
+            ranking = !ranking;
+            scrolled = 0;
+            rebuildWidgets();
+        });
+    }
+
+    private static List<Line> lines(Ranks ranks) {
+        List<Line> lines = new ArrayList<>();
+        addRanks(lines, "rank_parties", ranks.parties());
+        addRanks(lines, "rank_crawlers", ranks.crawlers());
+        return lines;
+    }
+
+    private static void addRanks(List<Line> lines, String heading, List<Rank> ranks) {
+        lines.add(new Line(Component.translatable("screen.crawlmode.party." + heading), Component.empty(), QUIET, 0, true,
+                List.of()));
+        for (Rank rank : ranks) {
+            lines.add(new Line(Component.literal(rank.place() + ". " + rank.name()),
+                    Component.translatable("screen.crawlmode.party.rank", rank.floor(), rank.level(), rank.bosses(),
+                            AudienceView.count(rank.viewers())),
+                    rank.out() ? FALLEN : rank.own() ? GOLD : TEXT, 8, false, List.of()));
+        }
     }
 
     private void addControls(PartyBoard board) {
@@ -191,7 +220,7 @@ final class PartyScreen extends Screen {
             ClientPacketDistributor.sendToServer(new PartyBoardWantedPayload());
         }
         PartyBoard latest = PartyClient.board().orElse(null);
-        if (latest != null && !latest.equals(built)) {
+        if (latest != null && (!latest.equals(built) || ranking && !PartyClient.ranks().equals(ranked))) {
             rebuildWidgets();
         }
     }

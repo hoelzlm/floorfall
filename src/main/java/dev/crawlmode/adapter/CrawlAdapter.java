@@ -48,6 +48,7 @@ import dev.crawlmode.engine.trade.ShopRules;
 import dev.crawlmode.finale.Spectators;
 import dev.crawlmode.hothouse.SpringLeaves;
 import dev.crawlmode.mercy.NoHarm;
+import dev.crawlmode.network.PartyBoardPayload;
 import dev.crawlmode.npc.NpcTypes;
 import dev.crawlmode.passage.Passages;
 import dev.crawlmode.scenery.Scenery;
@@ -136,7 +137,8 @@ public final class CrawlAdapter {
         HostChat.register(modBus);
         PartyAdapter.register(modBus, container, CrawlAdapter::pass,
                 crawler -> engine == null ? PartyView.NONE : engine.partyView(crawler),
-                crawler -> Optional.ofNullable(engine).map(running -> running.partyBoard(crawler)));
+                crawler -> Optional.ofNullable(engine)
+                        .map(running -> new PartyBoardPayload(running.partyBoard(crawler), running.ranks(crawler))));
         CreativeTab.register(modBus);
         AidAdapter.register(modBus, CrawlAdapter::pass);
         NpcTypes.register(modBus);
@@ -268,6 +270,15 @@ public final class CrawlAdapter {
                     }
 
                     @Override
+                    public void ranks(CommandSourceStack source) {
+                        if (engine != null) {
+                            UUID viewer = source.getEntity() == null ? new UUID(0, 0) : source.getEntity().getUUID();
+                            PartyAdapter.rankLines(engine.ranks(viewer))
+                                    .forEach(line -> source.sendSystemMessage(Component.literal(line)));
+                        }
+                    }
+
+                    @Override
                     public void skip(CommandSourceStack source, OptionalInt minutes) {
                         CrawlAdapter.skip(source, minutes);
                     }
@@ -367,7 +378,7 @@ public final class CrawlAdapter {
             return;
         }
         Vec3 arrival = TemplateFloorAdapter.prepareArrival(level, engine.arrivalSlotOf(player.getUUID()),
-                engine.arrivalPlaceOf(player.getUUID()), engine.arrivalSlotsTaken());
+                engine.arrivalPlaceOf(player.getUUID()), engine.arrivalSlotsTaken(), engine.monstersPerRoom());
         TemplateFloorAdapter.gateLightOf(player.level()).ifPresent(light -> Passages.arriveOutOf(player, light));
         player.teleport(new TeleportTransition(level, arrival, Vec3.ZERO, 0f, 0f, TeleportTransition.DO_NOTHING));
     }
@@ -385,7 +396,7 @@ public final class CrawlAdapter {
         ProgressionRules progressionRules = ProgressionAdapter.loadRules();
         Arsenal arsenal = Arsenal.shipped();
         save = new SaveAdapter(server, new TreeMap<>(SafeRoomAdapter.plannedDoors()).toString(), () -> engine.snapshot(),
-                TemplateFloorAdapter::traces, SafeRoomAdapter::saveRooms);
+                TemplateFloorAdapter::traces, SafeRoomAdapter::saveRooms, SafeRoomAdapter::resting);
         continueOrBegin(() -> planned(new CrawlEngine(save.clock(), config, DataFileHostLineSource.shipped(new Random()::nextInt),
                 lootTables, new Random()::nextInt, settings.eliminationConfig(server.isSingleplayer()),
                 safeRoomRules)
@@ -515,7 +526,7 @@ public final class CrawlAdapter {
         if (engine != null) {
             save.allPlayersSaved();
             apply(engine.tick());
-            TemplateFloorAdapter.tick(server, e -> apply(engine.handle(e)), engine::stairwellSign);
+            TemplateFloorAdapter.tick(server, e -> apply(engine.handle(e)), engine::stairwellSign, engine.monstersPerRoom());
             SafeRoomAdapter.tick(server);
             PetAdapter.tick(server, engine::pet);
             BossAdapter.tick(server, e -> apply(engine.handle(e)));

@@ -17,6 +17,7 @@ import java.util.function.Predicate;
 public final class SpawnPlanner {
     public static final int MOBS_PER_ROOM = 3;
     private static final int MOST_MOVED_INTO_A_ROOM = 3;
+    private static final int MOST_IN_A_ROOM = 8;
 
     private SpawnPlanner() {}
 
@@ -26,17 +27,32 @@ public final class SpawnPlanner {
 
     public static List<PlannedSpawn> forCell(Cell cell, FactionAreas areas, Set<CellPos> lairs, ArrivalGuard guard,
             Function<String, Body> bodies, long seed) {
-        return lairs.contains(cell.pos()) || guard.keepsFree(cell.pos()) ? List.of()
-                : forCell(cell, areas, bodies, seed, MOBS_PER_ROOM + movedInto(cell, lairs, guard), spot -> !guard.isSeenFrom(spot.x(), spot.z()));
+        return forCell(cell, areas, lairs, guard, MOBS_PER_ROOM, bodies, seed);
     }
 
-    private static int movedInto(Cell cell, Set<CellPos> lairs, ArrivalGuard guard) {
+    public static List<PlannedSpawn> forCell(Cell cell, FactionAreas areas, Set<CellPos> lairs, ArrivalGuard guard, int perRoom,
+            Function<String, Body> bodies, long seed) {
+        return lairs.contains(cell.pos()) || guard.keepsFree(cell.pos()) ? List.of()
+                : forCell(cell, areas, bodies, seed, perRoom + movedInto(cell, lairs, guard, perRoom),
+                        spot -> !guard.isSeenFrom(spot.x(), spot.z()));
+    }
+
+    public static double abundance(Set<CellPos> lairs, ArrivalGuard guard, int perRoom) {
+        List<Cell> homes = guard.layout().cells().stream()
+                .filter(cell -> housesMonsters(cell) && !lairs.contains(cell.pos())).toList();
+        int stocked = homes.stream().filter(cell -> !guard.keepsFree(cell.pos()))
+                .mapToInt(cell -> perRoom + movedInto(cell, lairs, guard, perRoom)).sum();
+        return homes.isEmpty() ? 1 : (double) stocked / (MOBS_PER_ROOM * homes.size());
+    }
+
+    private static int movedInto(Cell cell, Set<CellPos> lairs, ArrivalGuard guard, int perRoom) {
         List<Cell> homes = guard.layout().cells().stream()
                 .filter(other -> other.area() == cell.area() && housesMonsters(other) && !lairs.contains(other.pos())).toList();
         List<Cell> left = homes.stream().filter(home -> !guard.keepsFree(home.pos())).toList();
         int number = left.indexOf(cell);
-        int moved = MOBS_PER_ROOM * (homes.size() - left.size());
-        return number < 0 ? 0 : Math.min(MOST_MOVED_INTO_A_ROOM, moved / left.size() + (number < moved % left.size() ? 1 : 0));
+        int moved = perRoom * (homes.size() - left.size());
+        int most = Math.min(MOST_MOVED_INTO_A_ROOM, MOST_IN_A_ROOM - perRoom);
+        return number < 0 ? 0 : Math.min(most, moved / left.size() + (number < moved % left.size() ? 1 : 0));
     }
 
     private static boolean housesMonsters(Cell cell) {

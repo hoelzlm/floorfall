@@ -167,7 +167,13 @@ Every living member on the same Floor within 48 blocks of a kill gets its full e
 
 ## Visiting a Safe Room
 
-Open a Safe Room Door while a member of your Party is in their room through that same Door, and you are asked whose room you want. As a guest you can use the buffet and the traders and open your own Loot Boxes; chests and pantry stay the owner's, and you cannot build or break. The visit ends when you walk out, when the owner is no longer in the room or when you are no longer one Party, and you stand at the Door you came in by.
+Open a Safe Room Door while a member of your Party is in their room through that same Door, and you are asked whose room you want. As a visitor you can use the buffet and the traders and open your own Loot Boxes; chests and pantry stay the owner's, and you cannot build or break. The visit ends when you walk out, when the owner is no longer in the room or when you are no longer one Party, and you stand at the Door you came in by.
+
+## A larger Crawl, and your rivals
+
+How many are there at the Apocalypse decides the size of the Crawl for good: the rooms hold more monsters (three alone, six for ten). The experience of a kill is shared out so that everybody can reach the usual Level of a Floor: a full Party gets less per kill, somebody alone more. A Boss takes less from each blow the more of you are striking it. Somebody who joins later changes none of this.
+
+`/crawl ranks` lists Parties and Crawlers by points; the Party screen (key J) shows the same under **Ranking**. The Host now and then tells of what the others have done.
 
 ## Stop, and go on another day
 

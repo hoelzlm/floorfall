@@ -4,11 +4,14 @@ import dev.crawlmode.client.PartySettings;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.party.Parties;
-import dev.crawlmode.engine.party.PartyBoard;
 import dev.crawlmode.engine.party.PartyOrder;
 import dev.crawlmode.engine.party.PartyView;
+import dev.crawlmode.engine.ranking.Rank;
+import dev.crawlmode.engine.ranking.Ranks;
+import dev.crawlmode.network.PartyBoardPayload;
 import dev.crawlmode.network.PartyOrderPayload;
 import dev.crawlmode.network.PartyViewPayload;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -34,7 +37,7 @@ final class PartyAdapter {
     private PartyAdapter() {}
 
     static void register(IEventBus modBus, ModContainer container, Consumer<Event> engine,
-            Function<UUID, PartyView> views, Function<UUID, Optional<PartyBoard>> boards) {
+            Function<UUID, PartyView> views, Function<UUID, Optional<PartyBoardPayload>> boards) {
         container.registerConfig(ModConfig.Type.CLIENT, PartySettings.SPEC, PartySettings.FILE);
         Commands commands = new Commands(engine, views);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) ->
@@ -192,5 +195,19 @@ final class PartyAdapter {
                     + (member.floor() > 0 ? ", Floor " + member.floor() : "")
                     + (member.fallen() ? ", fallen" : member.online() ? "" : ", offline");
         }
+    }
+
+    static List<String> rankLines(Ranks ranks) {
+        List<String> lines = new ArrayList<>();
+        lines.add("Ranking of Parties");
+        ranks.parties().forEach(rank -> lines.add(rankLine(rank)));
+        lines.add("Ranking of Crawlers");
+        ranks.crawlers().forEach(rank -> lines.add(rankLine(rank)));
+        return lines;
+    }
+
+    private static String rankLine(Rank rank) {
+        return rank.place() + ". " + rank.name() + (rank.out() ? " (fallen)" : "") + ": Floor " + rank.floor() + ", Level "
+                + rank.level() + ", Bosses " + rank.bosses() + ", Viewers " + rank.viewers() + ", " + rank.points() + " points";
     }
 }

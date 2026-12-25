@@ -697,6 +697,11 @@
   "screen.crawlmode.party.remove": "Remove",
   "screen.crawlmode.party.invite": "Invite",
   "screen.crawlmode.party.alone": "Without a Party",
+  "screen.crawlmode.party.ranking": "Ranking",
+  "screen.crawlmode.party.parties": "Parties",
+  "screen.crawlmode.party.rank_parties": "Ranking of Parties",
+  "screen.crawlmode.party.rank_crawlers": "Ranking of Crawlers",
+  "screen.crawlmode.party.rank": "F%s  Lv %s  Bosses %s  %s",
   "screen.crawlmode.party.is_ready": "ready",
   "screen.crawlmode.party.ready_count": "%s of %s ready",
   "screen.crawlmode.party.in_person": "Invite in person"

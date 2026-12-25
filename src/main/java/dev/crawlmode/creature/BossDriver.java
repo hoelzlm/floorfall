@@ -12,6 +12,7 @@ import dev.crawlmode.engine.boss.Scattered;
 import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.AbilityStep;
 import dev.crawlmode.engine.floorgen.StandingRoom;
+import dev.crawlmode.mercy.Culprits;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -321,6 +322,7 @@ final class BossDriver implements BossScene {
     }
 
     float admit(DamageSource source, float damage) {
+        Culprits.behind(source.getEntity()).filter(id -> mob.level().getPlayerByUUID(id) != null).ifPresent(fight::struckBy);
         return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) ? damage
                 : (float) fight.admit(ordinary.admit(source, damage), mob.getHealth(), mob.getMaxHealth(), helpers);
     }

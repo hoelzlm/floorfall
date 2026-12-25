@@ -15,11 +15,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.IOUtilities;
@@ -40,15 +43,18 @@ final class SaveAdapter {
     private long pointAt;
     private boolean due = true;
     private boolean savingEverything;
+    private final Supplier<List<ServerPlayer>> resting;
     private boolean roomsOwed;
+    private final Deque<ServerPlayer> unsaved = new ArrayDeque<>();
 
     SaveAdapter(MinecraftServer server, String groundPlan, Supplier<CrawlEngine.Snapshot> crawl,
-            Supplier<Map<Integer, FloorTraces>> floors, Runnable safeRooms) {
+            Supplier<Map<Integer, FloorTraces>> floors, Runnable safeRooms, Supplier<List<ServerPlayer>> resting) {
         this.server = server;
         this.clock = clockFrom(0);
         this.floors = floors;
         this.crawl = crawl;
         this.safeRooms = safeRooms;
+        this.resting = resting;
         this.file = fileOf(server);
         this.edition = String.join("/", ModList.get().getModContainerById(CrawlMode.MOD_ID).orElseThrow().getModInfo().getVersion().toString(),
                 String.valueOf(server.overworld().getSeed()), SaveFormat.checksum(groundPlan));
@@ -96,17 +102,48 @@ final class SaveAdapter {
     }
 
     void tick() {
-        if (due || server.getTickCount() - pointAt >= SavePoints.TICKS_BETWEEN) {
-            saveEverything();
+        if (!unsaved.isEmpty()) {
+            saveNextPlayer();
+        } else if (due || server.getTickCount() - pointAt >= SavePoints.TICKS_BETWEEN) {
+            begin();
+            unsaved.addAll(server.getPlayerList().getPlayers());
+            saveNextPlayer();
+        }
+    }
+
+    private void begin() {
+        due = false;
+        pointAt = server.getTickCount();
+        unsaved.clear();
+        savingEverything = true;
+        try {
+            writeCrawl();
+        } finally {
+            savingEverything = false;
+        }
+    }
+
+    private void saveNextPlayer() {
+        ServerPlayer next = unsaved.poll();
+        savingEverything = true;
+        try {
+            if (next != null && !next.hasDisconnected()) {
+                server.getPlayerList().save(next);
+            }
+            if (unsaved.isEmpty()) {
+                resting.get().forEach(server.getPlayerList()::save);
+                safeRooms.run();
+                roomsOwed = false;
+            }
+        } finally {
+            savingEverything = false;
         }
     }
 
     void saveEverything() {
-        due = false;
-        pointAt = server.getTickCount();
+        begin();
         savingEverything = true;
         try {
-            writeCrawl();
             server.getPlayerList().saveAll();
             safeRooms.run();
             roomsOwed = false;

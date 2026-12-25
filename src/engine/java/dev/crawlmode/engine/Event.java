@@ -56,6 +56,8 @@ public sealed interface Event {
         }
     }
 
+    record FloorStocked(int floor, double abundance) implements Event {}
+
     record MobKilled(UUID crawler, Rank rank, Set<UUID> near) implements Event {
         public MobKilled(UUID crawler, Rank rank) {
             this(crawler, rank, Set.of());

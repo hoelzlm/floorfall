@@ -2,12 +2,14 @@ package dev.crawlmode.network;
 
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.engine.party.PartyBoard;
+import dev.crawlmode.engine.ranking.Rank;
+import dev.crawlmode.engine.ranking.Ranks;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-public record PartyBoardPayload(PartyBoard board) implements CustomPacketPayload {
+public record PartyBoardPayload(PartyBoard board, Ranks ranks) implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<PartyBoardPayload> TYPE =
             new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "party_board"));
     public static final StreamCodec<FriendlyByteBuf, PartyBoardPayload> CODEC =
@@ -36,6 +38,25 @@ public record PartyBoardPayload(PartyBoard board) implements CustomPacketPayload
         buf.writeVarInt(board.readyCount());
         buf.writeVarInt(board.present());
         buf.writeBoolean(board.begun());
+        PartyWire.writeList(buf, ranks.parties(), PartyBoardPayload::writeRank);
+        PartyWire.writeList(buf, ranks.crawlers(), PartyBoardPayload::writeRank);
+    }
+
+    private static void writeRank(FriendlyByteBuf buf, Rank rank) {
+        buf.writeVarInt(rank.place());
+        buf.writeUtf(rank.name());
+        buf.writeBoolean(rank.own());
+        buf.writeBoolean(rank.out());
+        buf.writeVarInt(rank.floor());
+        buf.writeVarInt(rank.level());
+        buf.writeVarInt(rank.bosses());
+        buf.writeVarLong(rank.viewers());
+        buf.writeVarLong(rank.points());
+    }
+
+    private static Rank readRank(FriendlyByteBuf buf) {
+        return new Rank(buf.readVarInt(), buf.readUtf(), buf.readBoolean(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(),
+                buf.readVarInt(), buf.readVarLong(), buf.readVarLong());
     }
 
     private static PartyBoardPayload read(FriendlyByteBuf buf) {
@@ -45,7 +66,8 @@ public record PartyBoardPayload(PartyBoard board) implements CustomPacketPayload
                                 inner.readBoolean(), inner.readBoolean())))),
                 PartyWire.readList(buf, in -> new PartyBoard.Unattached(in.readUtf(), in.readBoolean())),
                 PartyWire.readList(buf, PartyWire::read), buf.readBoolean(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(),
-                buf.readBoolean()));
+                buf.readBoolean()),
+                new Ranks(PartyWire.readList(buf, PartyBoardPayload::readRank), PartyWire.readList(buf, PartyBoardPayload::readRank)));
     }
 
     @Override

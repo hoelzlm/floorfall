@@ -301,6 +301,10 @@ final class SafeRoomAdapter {
         ROOMS.values().forEach(room -> room.save(null, false, false));
     }
 
+    static List<ServerPlayer> resting() {
+        return ROOMS.values().stream().flatMap(room -> room.players().stream()).toList();
+    }
+
     static void reopen(MinecraftServer server, UUID crawler) {
         open(server, crawler);
     }
