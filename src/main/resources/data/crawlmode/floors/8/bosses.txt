@@ -1,15 +1,15 @@
 # The Bosses of Floor 8. See "How to fill a Floor" in docs/adr/0004.
 
-boss backlot_stunts entity=crawlmode:backlot_breakneck_bruno name="Breakneck Bruno" health=2500 damage=9 tier=radiant bar=yellow signature=backlot_house_front
+boss backlot_stunts entity=crawlmode:backlot_breakneck_bruno name="Breakneck Bruno" health=2500 damage=12 tier=radiant bar=yellow signature=backlot_house_front
 phase backlot_stunts from=100 ability=backlot_house_front ability=backlot_fire_gag ability=backlot_crutch_sweep
 phase backlot_stunts from=60 ability=backlot_whole_street ability=backlot_fire_gag ability=backlot_big_swing ability=backlot_crutch_sweep summon=backlot_trainee summon=backlot_trainee pace=115
 phase backlot_stunts from=25 ability=backlot_whole_street ability=backlot_big_swing ability=backlot_fire_gag pace=130
 
-boss backlot_props entity=crawlmode:backlot_old_zipperback name="Old Zipperback" health=2700 damage=8 tier=gold reveals=true bar=green signature=backlot_body_double
+boss backlot_props entity=crawlmode:backlot_old_zipperback name="Old Zipperback" health=2700 damage=10 tier=gold reveals=true bar=green signature=backlot_body_double
 phase backlot_props from=100 ability=backlot_body_double ability=backlot_monster_leap ability=backlot_city_stomp
 phase backlot_props from=50 ability=backlot_body_double ability=backlot_lost_stuffing ability=backlot_monster_leap ability=backlot_city_stomp summon=backlot_extra summon=backlot_extra pace=125
 
-boss backlot_crew entity=crawlmode:backlot_auteur name="The Auteur" health=3000 damage=10 tier=jackpot bar=purple signature=backlot_three_shots
+boss backlot_crew entity=crawlmode:backlot_auteur name="The Auteur" health=3000 damage=13 tier=jackpot bar=purple signature=backlot_three_shots
 phase backlot_crew from=100 ability=backlot_three_shots ability=backlot_rewrites ability=backlot_key_light
 phase backlot_crew from=60 ability=backlot_three_shots ability=backlot_again ability=backlot_rewrites ability=backlot_key_light summon=backlot_runner summon=backlot_runner pace=115
 phase backlot_crew from=30 ability=backlot_three_shots ability=backlot_close_up ability=backlot_again ability=backlot_rewrites pace=130

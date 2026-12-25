@@ -51,7 +51,7 @@ luck | the wheel stopped there and nobody checked
 # tether       a blow ties a monster to you for seconds; beyond length it is dragged back for power, at most most; [yank] crouching pulls it
 # bond         your pet within reach takes share of your harm; its pain makes your blows fury times as hard for seconds; [echo] it bites along
 # lecture      crouching for after seconds puts monsters ahead within reach to sleep for seconds; [rude] waking blow; [around] on all sides
-# donor        missing Mana is paid with per health a point, down to least; [stronger] such Spells; [over] in instalments, a kill ends them
+# donor        missing Mana is paid with per health a point, down to least; [stronger] such Spells; [over] in instalments, a kill forgives forgives health of them
 # scenery      every so many seconds something falls on whoever hurts you, for power in radius; [pieces] more around; [pin] holds
 # frost        your Spells freeze for seconds; a blow shatters the ice for shatter in radius; [spreads] and freezes others; [lasts] it holds
 # toss         a dropped item (not when crouching) flies at speed and hurts times its own damage, every so many seconds; [through] so many; [pin] it stays and holds
@@ -131,7 +131,7 @@ improvement | insurance_evangelist | group_seminar | Group Seminar | around=1 af
 improvement | insurance_evangelist | fine_print_on_page_nine | Fine Print on Page Nine | rude=2.5 reach=4 | You have to stand closer. The blow that wakes a sleeper hurts two and a half times as much.
 calling | reckless_blood_donor | Reckless Blood Donor | c02848 | out-of-mana=8 | you waved your hands {count} times without any Mana | wits+5 vigor+4 | spell=office_cold | donor per=0.5 least=4 | Out of Mana, your Spells take health instead. They leave you two hearts. Healing Spells refuse.
 improvement | reckless_blood_donor | rare_blood_type | Rare Blood Type | per=0.8 stronger=0.6 | Your blood costs you more, and a Spell paid with it is much stronger.
-improvement | reckless_blood_donor | payment_plan | Payment Plan | over=8 | The health goes over eight seconds, a bit at a time. Kill something meanwhile, and the rest is forgiven.
+improvement | reckless_blood_donor | payment_plan | Payment Plan | over=8 forgives=4 | The health goes over eight seconds, a bit at a time. Every kill meanwhile forgives two hearts of the rest.
 calling | walking_safety_violation | Walking Safety Violation | d8c84a | fall=6 | you fell off {count} things that had a railing | vigor+6 agility+3 | crawlmode:chimney_bomb*4 | scenery every=4 power=9 radius=1.5 | Hurt you, and a second later a piece of the ceiling falls on the spot where the culprit stood.
 improvement | walking_safety_violation | structural_damage | Structural Damage | pieces=6 power=5 | Not one piece, seven. They fall all around the culprit and hurt less each.
 improvement | walking_safety_violation | load_bearing_beam | Load-Bearing Beam | every=9 pin=3 | A very long beam, not very often. Whoever is under it stays under it for three seconds.

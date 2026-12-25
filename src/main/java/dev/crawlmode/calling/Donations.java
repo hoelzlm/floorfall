@@ -31,9 +31,18 @@ public final class Donations {
         NeoForge.EVENT_BUS.addListener(donations::onTick);
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent event) -> Crew.killer(event)
                 .filter(crawler -> debt(crawler) > 0).ifPresent(crawler -> {
-                    forgive(crawler);
+                    donations.forgiveSome(crawler);
                     Show.puff(crawler.level(), ParticleTypes.HEART, crawler.getEyePosition(), 3, 0.4, 0.05);
                 }));
+    }
+
+    private void forgiveSome(ServerPlayer crawler) {
+        double left = debt(crawler) - crew.passive(crawler, Passive.Donor.class).map(Passive.Donor::forgives).orElse(0.0);
+        if (left > 0) {
+            crawler.getPersistentData().putDouble(DEBT, left);
+        } else {
+            forgive(crawler);
+        }
     }
 
     public static double spendable(Player crawler) {

@@ -139,7 +139,7 @@ public sealed interface Passive {
 
     record Lecture(double after, double reach, double seconds, double rude, boolean around) implements WorksInTheWorld {}
 
-    record Donor(double per, double least, double stronger, double over) implements WorksInTheWorld {}
+    record Donor(double per, double least, double stronger, double over, double forgives) implements WorksInTheWorld {}
 
     record Scenery(double every, double power, double radius, int pieces, double pin) implements WorksInTheWorld {}
 

@@ -10,6 +10,7 @@ import static dev.crawlmode.gametest.CallingGameTests.sturdy;
 import static dev.crawlmode.gametest.CallingGameTests.view;
 
 import dev.crawlmode.arms.Arms;
+import dev.crawlmode.calling.Donations;
 import dev.crawlmode.engine.calling.CallingOffer;
 import dev.crawlmode.engine.calling.CallingView;
 import dev.crawlmode.network.ChooseSpellPayload;
@@ -274,6 +275,20 @@ final class WorldCallingGameTests {
                     health[0] = crawler.getHealth();
                 })
                 .thenExecuteFor(60, () -> helper.assertTrue(crawler.getHealth() >= health[0], "the debt was not forgiven"))
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void aKillForgivesOnlyPartOfABigPaymentPlan(GameTestHelper helper) {
+        FloorArena arena = grown(helper, "reckless_blood_donor", "payment_plan");
+        ServerPlayer crawler = arena.crawler();
+        awake(helper, arena)
+                .thenExecute(() -> {
+                    Donations.pay(crawler, 8, 2);
+                    strike(crawler, arena.dummy(4.5, 6.5), DEADLY);
+                    double debt = crawler.getHealth() - Donations.spendable(crawler);
+                    helper.assertTrue(Math.abs(debt - 4) < 0.01, "a kill left a debt of " + debt + " out of 8");
+                })
                 .thenSucceed();
     }
 

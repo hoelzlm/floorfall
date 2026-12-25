@@ -82,7 +82,7 @@ final class PassiveLine {
             case "tether" -> new Passive.Tether(number("length"), number("seconds"), number("power"), whole("most"), flag("yank"));
             case "bond" -> new Passive.Bond(extraShare("share"), number("fury"), number("seconds"), number("reach"), extraShare("echo"));
             case "lecture" -> new Passive.Lecture(number("after"), number("reach"), number("seconds"), extra("rude"), flag("around"));
-            case "donor" -> new Passive.Donor(number("per"), number("least"), extra("stronger"), extra("over"));
+            case "donor" -> new Passive.Donor(number("per"), number("least"), extra("stronger"), extra("over"), extra("forgives"));
             case "scenery" -> new Passive.Scenery(number("every"), number("power"), number("radius"), count("pieces"), extra("pin"));
             case "frost" -> new Passive.Frost(number("seconds"), extra("shatter"), number("radius"), flag("spreads"), flag("lasts"));
             case "toss" -> new Passive.Toss(number("times"), number("speed"), number("every"), count("through"), extra("pin"));
