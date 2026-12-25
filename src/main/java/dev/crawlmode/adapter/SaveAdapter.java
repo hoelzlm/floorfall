@@ -17,9 +17,12 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.server.MinecraftServer;
@@ -48,6 +51,8 @@ final class SaveAdapter {
     private final Supplier<List<ServerPlayer>> resting;
     private boolean roomsOwed;
     private final Deque<UUID> unsaved = new ArrayDeque<>();
+    private final Set<UUID> handedOn = new HashSet<>();
+    private boolean startedOver;
 
     SaveAdapter(MinecraftServer server, String groundPlan, Supplier<CrawlEngine.Snapshot> crawl,
             Supplier<Map<Integer, FloorTraces>> floors, Runnable safeRooms, Supplier<List<ServerPlayer>> resting) {
@@ -103,12 +108,23 @@ final class SaveAdapter {
         due = due || SavePoints.isDueAfter(effects);
     }
 
+    void handedOn(UUID from, UUID to) {
+        if (unsaved.isEmpty()) {
+            due = due || !from.equals(to);
+        } else {
+            handedOn.add(from);
+            handedOn.add(to);
+        }
+    }
+
     void tick() {
-        if (!unsaved.isEmpty()) {
-            saveNextPlayer();
-        } else if (due || server.getTickCount() - pointAt >= SavePoints.TICKS_BETWEEN) {
+        boolean running = !unsaved.isEmpty();
+        if (running ? due && !startedOver : due || server.getTickCount() - pointAt >= SavePoints.TICKS_BETWEEN) {
+            startedOver = running;
             begin();
             server.getPlayerList().getPlayers().forEach(player -> unsaved.add(player.getUUID()));
+            saveNextPlayer();
+        } else if (running) {
             saveNextPlayer();
         }
     }
@@ -117,6 +133,7 @@ final class SaveAdapter {
         due = false;
         pointAt = server.getTickCount();
         unsaved.clear();
+        handedOn.clear();
         savingEverything = true;
         try {
             writeCrawl();
@@ -129,9 +146,13 @@ final class SaveAdapter {
         PlayerList players = server.getPlayerList();
         savingEverything = true;
         try {
-            Optional.ofNullable(unsaved.poll()).map(players::getPlayer).ifPresent(players::save);
+            Optional<ServerPlayer> next = Optional.ofNullable(unsaved.poll()).map(players::getPlayer);
+            next.ifPresent(players::save);
             if (unsaved.isEmpty()) {
-                resting.get().forEach(players::save);
+                Set<ServerPlayer> again = new HashSet<>(resting.get());
+                handedOn.stream().map(players::getPlayer).filter(Objects::nonNull).forEach(again::add);
+                next.ifPresent(again::remove);
+                again.forEach(players::save);
                 safeRooms.run();
                 roomsOwed = false;
             }

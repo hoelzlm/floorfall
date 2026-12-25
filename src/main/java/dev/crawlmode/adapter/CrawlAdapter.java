@@ -82,6 +82,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
@@ -205,6 +206,11 @@ public final class CrawlAdapter {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.SaveToFile event) -> {
             if (save != null) {
                 save.playerSaved();
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((ItemEntityPickupEvent.Post event) -> {
+            if (save != null && event.getItemEntity().getOwner() instanceof ServerPlayer giver) {
+                save.handedOn(giver.getUUID(), event.getPlayer().getUUID());
             }
         });
         NeoForge.EVENT_BUS.addListener((LevelEvent.Save event) -> {
