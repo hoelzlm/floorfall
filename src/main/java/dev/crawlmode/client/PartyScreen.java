@@ -46,6 +46,7 @@ final class PartyScreen extends Screen {
     private EditBox input;
     private int scrolled;
     private int age;
+    private boolean typing;
 
     PartyScreen() {
         super(Component.translatable("screen.crawlmode.party"));
@@ -60,9 +61,14 @@ final class PartyScreen extends Screen {
     }
 
     @Override
+    protected void rebuildWidgets() {
+        typing = input != null && getFocused() == input;
+        super.rebuildWidgets();
+    }
+
+    @Override
     protected void init() {
         String typed = input == null ? "" : input.getValue();
-        boolean typing = input != null && input.isFocused();
         built = PartyClient.board().orElse(null);
         lines = built == null ? List.of() : lines(built);
         scrolled = Math.clamp(scrolled, 0, Math.max(0, lines.size() - ROWS));
