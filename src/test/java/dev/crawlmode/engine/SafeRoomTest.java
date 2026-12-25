@@ -243,7 +243,7 @@ class SafeRoomTest {
     }
 
     @Test
-    void winningHandsOverTheContentsThenDeletesTheRoomBeforeRestoringTheWorld() {
+    void winningRestoresTheWorldThenHandsOverTheContentsThenDeletesTheRoom() {
         CrawlEngine engine = timedCrawl(CARL);
         engine.handle(new Event.SafeRoomDoorUsed(CARL, FLOOR_ONE_DOOR));
         engine.handle(new Event.SafeRoomExited(CARL));
@@ -258,7 +258,7 @@ class SafeRoomTest {
         int handOver = effects.indexOf(new Effect.HandOverSafeRoomContents(CARL));
         int delete = effects.indexOf(new Effect.DeleteSafeRoom(CARL));
         int restore = effects.indexOf(new Effect.RestoreWorld(CARL));
-        assertTrue(handOver >= 0 && handOver < delete && delete < restore);
+        assertTrue(restore >= 0 && restore < handOver && handOver < delete);
     }
 
     @Test

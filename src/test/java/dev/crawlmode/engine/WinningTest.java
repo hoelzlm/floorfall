@@ -10,6 +10,7 @@ import dev.crawlmode.engine.feat.Credits;
 import dev.crawlmode.engine.feat.FeatLog;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.stairwell.StairwellSign;
+import java.io.StringReader;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -55,11 +56,27 @@ class WinningTest {
         start(CARL);
         everyoneToTheLastFloor(CARL);
         assertEquals(
-                List.of(new Effect.ShowWinScreen(CARL, Credits.of(1, 0, 1, Optional.empty())),
+                List.of(new Effect.RestoreWorld(CARL),
+                        new Effect.ShowWinScreen(CARL, Credits.of(1, 0, 1, Optional.empty())),
                         new Effect.HostSays(CARL, new HostLine("win", "win")),
-                        new Effect.RestoreWorld(CARL),
                         new Effect.EndTheSeason(List.of(CARL))),
                 engine.handle(new Event.StairwellUsed(CARL)));
+    }
+
+    @Test
+    void aBoxStillHeldAtTheWinOpensAtHomeWithTheLastFloorsPrizes() {
+        engine = new CrawlEngine(clock, new CrawlConfig(72_000, 0, TIMER), TOPIC_ECHO,
+                LootTables.load(new StringReader("copper rolls 1\ncopper food minecraft:bread weight=1\nsilver rolls 1\nsilver food minecraft:bread weight=1\ngold rolls 1\ngold food minecraft:bread weight=1\nradiant rolls 1\nradiant food minecraft:bread weight=1\nmidnight rolls 1\nmidnight food minecraft:bread weight=1\njackpot rolls 1\njackpot food minecraft:bread weight=1\n")), bound -> 0);
+        engine.handle(new Event.CrawlerJoined(CARL));
+        engine.handle(new Event.CrawlerJoined(DONUT));
+        engine.handle(new Event.ApocalypseCommanded());
+        everyoneToTheLastFloor(CARL, DONUT);
+        engine.handle(new Event.StairwellUsed(CARL));
+
+        List<Effect> effects = engine.handle(new Event.LootBoxOpened(CARL, LootTier.COPPER));
+
+        assertTrue(effects.stream().anyMatch(Effect.LootBoxOpening.class::isInstance), effects.toString());
+        assertFalse(effects.stream().anyMatch(Effect.LootBoxBursts.class::isInstance), effects.toString());
     }
 
     private static Credits credits(List<Effect> effects) {

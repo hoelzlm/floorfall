@@ -1061,7 +1061,8 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         if (unboxings.isRunning(opened.crawler())) {
             return unboxings.hurry(opened.crawler(), clock.nowTicks());
         }
-        if (!safeRoomOrigin.containsKey(opened.crawler())) {
+        boolean home = winners.contains(opened.crawler());
+        if (!home && !safeRoomOrigin.containsKey(opened.crawler())) {
             return poofLootBox(opened.crawler(), opened.tier());
         }
         if (loot == null) {
@@ -1069,7 +1070,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         }
         List<Effect> effects = new ArrayList<>();
         effects.add(new Effect.ConsumeLootBox(opened.crawler(), opened.tier()));
-        effects.add(unboxings.begin(opened.crawler(), opened.tier(), loot.open(opened.tier(), currentFloor(opened.crawler()), lootPick),
+        effects.add(unboxings.begin(opened.crawler(), opened.tier(), loot.open(opened.tier(), home ? FloorSpec.last().floor() : currentFloor(opened.crawler()), lootPick),
                 clock.nowTicks()));
         host.lineFor("lootbox." + opened.tier().key())
                 .ifPresent(line -> effects.add(new Effect.HostSays(opened.crawler(), line)));
@@ -1207,7 +1208,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     }
 
     private List<Effect> win(UUID crawler) {
-        List<Effect> effects = new ArrayList<>(unlock(crawler, Triggers.CRAWL_WON));
+        List<Effect> earned = unlock(crawler, Triggers.CRAWL_WON);
         winners.add(crawler);
         floorOf.remove(crawler);
         Credits credits = credits(crawler);
@@ -1215,16 +1216,17 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         spellcasting().ifPresent(s -> s.end(crawler));
         audience().ifPresent(a -> a.end(crawler));
         callings().ifPresent(c -> c.end(crawler));
-        effects.addAll(deleteMap(crawler));
+        List<Effect> effects = new ArrayList<>(deleteMap(crawler));
         effects.addAll(endCompany(crawler));
         effects.addAll(leaveSafeRoom(crawler));
+        effects.add(new Effect.RestoreWorld(crawler));
+        effects.addAll(earned);
         effects.add(new Effect.ShowWinScreen(crawler, credits));
         effects.addAll(said(credits.hostTopic(), crawler));
         if (safeRoomsCreated.remove(crawler)) {
             effects.add(new Effect.HandOverSafeRoomContents(crawler));
             effects.add(new Effect.DeleteSafeRoom(crawler));
         }
-        effects.add(new Effect.RestoreWorld(crawler));
         List<UUID> hearers = crawlers.stream().filter(other -> !other.equals(crawler)).toList();
         if (!hearers.isEmpty()) {
             host.lineFor("win.others").ifPresent(line -> effects.add(new Effect.TellOfAWin(crawler, hearers, line)));

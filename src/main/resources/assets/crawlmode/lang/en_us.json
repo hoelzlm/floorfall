@@ -39,7 +39,7 @@
   "item.crawlmode.radiant_loot_box": "Radiant Loot Box",
   "item.crawlmode.midnight_loot_box": "Midnight Loot Box",
   "item.crawlmode.jackpot_loot_box": "Jackpot Loot Box",
-  "item.crawlmode.loot_box.desc": "Opens in a Safe Room. Anywhere else it bursts.",
+  "item.crawlmode.loot_box.desc": "Opens in a Safe Room, or at home once you have won. Anywhere else it bursts.",
   "message.crawlmode.loot_box.rest": "Also in the box: %s",
   "entity.crawlmode.loot_box_show": "Loot Box",
   "entity.crawlmode.ability_missile": "Missile",
