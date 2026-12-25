@@ -14,7 +14,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public final class GroundMark extends Entity {
-    public enum Form { CIRCLE, LANE, REFUGE, CREST, JAR }
+    public enum Form { CIRCLE, LANE, REFUGE, CREST, JAR, SPOT, RING, HOP, FUSE, TILES }
 
     private static final double CREST_HEIGHT = 2.6;
     private static final EntityDataAccessor<Integer> FORM = SynchedEntityData.defineId(GroundMark.class, EntityDataSerializers.INT);
@@ -66,6 +66,28 @@ public final class GroundMark extends Entity {
         mark.show(Form.CREST, lane.halfWidth(), CREST_HEIGHT, ticks);
         level.addFreshEntity(mark);
         return mark;
+    }
+
+    static GroundMark ring(ServerLevel level, Form form, Vec3 centre, double inner, double outer, int ticks) {
+        GroundMark mark = circle(level, form, centre, outer, ticks);
+        mark.getEntityData().set(TURN, (float) inner);
+        return mark;
+    }
+
+    static GroundMark fuse(ServerLevel level, Lane lane, double y, int ticks) {
+        GroundMark mark = lane(level, lane, y, ticks);
+        mark.getEntityData().set(FORM, Form.FUSE.ordinal());
+        return mark;
+    }
+
+    static GroundMark tiles(ServerLevel level, Vec3 corner, double side, int figure, int ticks) {
+        GroundMark mark = circle(level, Form.TILES, corner, side, ticks);
+        mark.getEntityData().set(TURN, (float) figure);
+        return mark;
+    }
+
+    void heat(double share) {
+        getEntityData().set(TURN, (float) share);
     }
 
     private void show(Form form, double halfWidth, double length, int ticks) {

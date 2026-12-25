@@ -2,6 +2,8 @@ package dev.crawlmode.client;
 
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.client.creature.CreatureShape;
+import dev.crawlmode.client.creature.FinalePropRenderer;
+import dev.crawlmode.creature.CreatureTypes;
 import dev.crawlmode.finale.Spectators;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -20,5 +22,6 @@ final class FinaleClient {
     @SubscribeEvent
     static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(Spectators.TYPE.get(), SpectatorRenderer::new);
+        event.registerEntityRenderer(CreatureTypes.FINALE_PROP.get(), FinalePropRenderer::new);
     }
 }

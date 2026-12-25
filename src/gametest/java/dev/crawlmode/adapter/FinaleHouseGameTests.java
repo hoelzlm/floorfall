@@ -1,5 +1,6 @@
 package dev.crawlmode.adapter;
 
+import dev.crawlmode.creature.CrawlCreature;
 import dev.crawlmode.engine.finale.Footlights;
 import dev.crawlmode.engine.finale.Reaction;
 import dev.crawlmode.engine.floorgen.Cell;
@@ -26,10 +27,12 @@ final class FinaleHouseGameTests {
     private static final int LONG = 6000;
     private static final int FLOOR = 9;
     private static final int LOADED_AROUND = 4;
+    private static final int ALONE_WITHIN = 48;
 
     private FinaleHouseGameTests() {}
 
     private static Cell first(GameTestHelper helper, Prop prop) {
+        Crawls.apocalypse(helper.getLevel().getServer());
         return Crawls.layout(helper.getLevel().getServer(), FloorSpec.forFloor(FLOOR).orElseThrow()).cells().stream()
                 .filter(cell -> !cell.template().props(prop).isEmpty() && !BossAdapter.bossCells(FLOOR).contains(cell.pos())).findFirst().orElseThrow();
     }
@@ -39,13 +42,13 @@ final class FinaleHouseGameTests {
     }
 
     private static GameTestSequence arrive(GameTestHelper helper, ServerPlayer crawler, Cell cell, FloorTemplate.Marker mark) {
-        Crawls.apocalypse(helper.getLevel().getServer());
         BlockPos spot = at(cell, mark);
         helper.onEachTick(() -> {
             if (crawler.level().dimension().identifier().getPath().equals("floor_" + FLOOR)) {
                 crawler.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
                 MockCrawlers.arrive(crawler);
                 crawler.level().getChunkSource().move(crawler);
+                crawler.level().getEntitiesOfClass(CrawlCreature.class, crawler.getBoundingBox().inflate(ALONE_WITHIN)).forEach(CrawlCreature::discard);
             }
         });
         return helper.startSequence()

@@ -69,7 +69,19 @@ public enum AbilityKind {
     RAIL_WIRE("rail_wire", true, Set.of("range", "damage", "radius", "active")),
     RAIL_EXPRESS("rail_express", true, Set.of("damage", "active", "count", "stun")),
     RAIL_BREACH("rail_breach", true, Set.of("damage", "radius", "active", "count", "stun")),
-    RAIL_TURNTABLE("rail_turntable", true, Set.of("range", "damage", "radius", "speed", "active"));
+    RAIL_TURNTABLE("rail_turntable", true, Set.of("range", "damage", "radius", "speed", "active")),
+    FINALE_RIPOSTE("finale_riposte", true, Set.of("range", "damage", "active")),
+    FINALE_WALTZ("finale_waltz", true, Set.of("range", "damage", "radius", "active")),
+    FINALE_SECOND_MASK("finale_second_mask", false, Set.of("radius", "lasts")),
+    FINALE_BLAZE_TRAIL("finale_blaze_trail", true, Set.of("range", "damage", "radius", "speed", "active", "look", "lasts")),
+    FINALE_SPOTLIGHT("finale_spotlight", true, Set.of("range", "damage", "radius", "speed", "active")),
+    FINALE_HOT_POTATO("finale_hot_potato", true, Set.of("range", "damage", "radius", "lasts")),
+    FINALE_RETURN("finale_return", true, Set.of("range", "damage", "speed")),
+    FINALE_STUDIED("finale_studied", true, Set.of("range", "active")),
+    FINALE_TOWEL("finale_towel", false, Set.of("radius", "damage", "active", "look", "breaks", "stun")),
+    FINALE_QUADRILLE("finale_quadrille", true, Set.of("damage", "count", "active", "stun")),
+    FINALE_POWDER_TRAIL("finale_powder_trail", true, Set.of("damage", "radius", "count", "stun")),
+    FINALE_GREATEST_HITS("finale_greatest_hits", true, Set.of("damage", "radius", "count", "active", "stun"));
 
     private final String key;
     private final boolean attack;
@@ -93,7 +105,8 @@ public enum AbilityKind {
         return switch (this) {
             case TOPPLE, OVERLOAD, RAMPAGE, CLUTCH, HOWL, IMPALE, DECOYS, ROCKFALL, LAST_LIGHT, RAIL_EXPRESS, RAIL_BREACH, RAIL_TURNTABLE,
                     SWEEP, CAROM, BREAKER,
-                    HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR -> true;
+                    HOTHOUSE_RUNNERS, HOTHOUSE_INHALE, HOTHOUSE_BELL_JAR,
+                    FINALE_QUADRILLE, FINALE_POWDER_TRAIL, FINALE_GREATEST_HITS -> true;
             default -> false;
         };
     }

@@ -62,6 +62,11 @@ class CompleteSaveTest {
             Map.entry("rail.Hearing", "belongs to a blind monster, and a rebuilt Floor has fresh ones"),
             Map.entry("faction.AbilityRoutine", "belongs to a monster, and a rebuilt Floor has fresh ones"),
             Map.entry("garden.Cling", "belongs to a monster, and a rebuilt Floor has fresh ones"),
+            Map.entry("finale.HotLight", "belongs to a monster, and a rebuilt Floor has fresh ones"),
+            Map.entry("finale.HotPotato", "belongs to a candle a monster lit, and a rebuilt Floor has fresh ones"),
+            Map.entry("finale.PowderTrail", "belongs to a Boss, and a rebuilt Floor has fresh ones"),
+            Map.entry("finale.Riposte", "belongs to a monster, and a rebuilt Floor has fresh ones"),
+            Map.entry("finale.Studied", "belongs to a monster, and a rebuilt Floor has fresh ones"),
             Map.entry("faction.Veil", "belongs to a monster, and a rebuilt Floor has fresh ones"));
 
     private static final String VIEW = "only remembers what the client was shown; a join shows it again";
