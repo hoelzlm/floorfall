@@ -441,11 +441,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                         }
                         yield effects;
                     }
-                    case RUNNING -> {
-                        List<Effect> effects = new ArrayList<>(isKnown(joined.crawler()) ? List.of() : parties.latecomer(joined.crawler()));
-                        effects.addAll(arrive(joined.crawler()));
-                        yield effects;
-                    }
+                    case RUNNING -> isKnown(joined.crawler()) ? arrive(joined.crawler()) : takeIn(joined.crawler());
                     case OVER -> hasFallen(joined.crawler()) ? fall(joined.crawler()) : said("crawl-over", joined.crawler());
                 };
             }
@@ -620,6 +616,17 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         };
     }
 
+    private List<Effect> takeIn(UUID latecomer) {
+        int floor = floorTimer.windowOpen() ? timerFloor + 1 : timerFloor;
+        if (floor > FloorSpec.last().floor()) {
+            return said("crawl-closing", latecomer);
+        }
+        floorOf.put(latecomer, floor);
+        List<Effect> effects = new ArrayList<>(parties.latecomer(latecomer));
+        effects.addAll(arrive(latecomer));
+        return effects;
+    }
+
     private List<Effect> arrive(UUID crawler) {
         awayFromTheirPlace.remove(crawler);
         boolean stays = placeKept.remove(crawler);
@@ -720,7 +727,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     }
 
     private boolean plays(UUID crawler) {
-        return phase == Phase.RUNNING && crawlers.contains(crawler) && !eliminated.contains(crawler) && !winners.contains(crawler);
+        return phase == Phase.RUNNING && crawlers.contains(crawler) && floorOf.containsKey(crawler) && !winners.contains(crawler);
     }
 
     private int levelOf(UUID crawler) {
@@ -762,7 +769,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     }
 
     private void note(UUID crawler) {
-        if (plays(crawler) && floorOf.containsKey(crawler)) {
+        if (plays(crawler)) {
             ranking.reached(crawler, floorOf.get(crawler),
                     progression().flatMap(p -> p.sheet(crawler)).map(sheet -> sheet.level()).orElse(1),
                     audience().flatMap(a -> a.view(crawler)).map(view -> view.viewers()).orElse(0L));
@@ -1500,7 +1507,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     }
 
     public boolean mayTravelOut(UUID traveller) {
-        return phase != Phase.RUNNING || winners.contains(traveller);
+        return phase != Phase.RUNNING || winners.contains(traveller) || crawlers.contains(traveller) && !isKnown(traveller);
     }
 
     public List<Effect> tick() {

@@ -151,6 +151,8 @@ Before the Apocalypse you are in an ordinary survival world. This is the time to
 | `/p hello` | Says something to your Party only |
 | `/party ready`, `/party unready` | See below |
 
+Whoever joins the server for the first time during a Crawl still gets in: on the current Floor, or on the next one when the current Floor closes within ten minutes. When that is the last Floor, they stay in the overworld and wait for the next Crawl.
+
 Once the Apocalypse has started, you can only invite somebody who stands within 16 blocks. A friend who was in a Party already stays in it, also if they are offline.
 
 Start the Crawl in one of three ways:

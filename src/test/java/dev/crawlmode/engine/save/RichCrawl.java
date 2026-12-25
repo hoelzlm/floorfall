@@ -111,11 +111,12 @@ final class RichCrawl {
         engine.handle(new Event.ApocalypseCommanded());
         engine.handle(new Event.FloorChosen(EVE, 9));
         engine.handle(new Event.FloorChosen(DAN, 9));
+        List<UUID> latecomers = List.of(ANA, BEN, CLEO, FAY);
+        latecomers.forEach(crawler -> engine.handle(new Event.CrawlerJoined(crawler)));
         engine.handle(new Event.FloorSkipped(OptionalInt.empty()));
         engine.tick();
         engine.handle(new Event.StairwellUsed(EVE));
-        for (UUID crawler : List.of(ANA, BEN, CLEO, FAY)) {
-            engine.handle(new Event.CrawlerJoined(crawler));
+        for (UUID crawler : latecomers) {
             engine.handle(new Event.FloorChosen(crawler, DOOR.floor()));
             engine.handle(new Event.CrawlerArrived(crawler));
         }

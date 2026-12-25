@@ -376,4 +376,47 @@ class CrawlEndTest {
         assertEquals(List.of(new Effect.PullToFloor(ANA, 1)), engine.handle(new Event.CrawlerRespawnedOutside(ANA)));
         assertEquals(List.of(), engine.handle(new Event.CrawlerRespawnedOutside(BEN)));
     }
+
+    @Test
+    void whoJoinsForTheFirstTimeWhileTheFloorIsClosingStartsOnTheNext() {
+        CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA);
+        engine.handle(new Event.FloorSkipped(OptionalInt.of(1)));
+        engine.tick();
+
+        List<Effect> joined = engine.handle(new Event.CrawlerJoined(BEN));
+        clock.advance(CrawlConfig.TICKS_PER_MINUTE);
+        engine.tick();
+
+        assertTrue(joined.contains(new Effect.PullToFloor(BEN, 2)));
+        assertTrue(engine.isEliminated(ANA));
+        assertFalse(engine.isEliminated(BEN));
+    }
+
+    @Test
+    void whoComesBackWhileTheFloorIsClosingIsStillOnIt() {
+        CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA, BEN);
+        engine.handle(new Event.CrawlerLeft(BEN));
+        engine.handle(new Event.FloorSkipped(OptionalInt.of(1)));
+        engine.tick();
+
+        assertTrue(engine.handle(new Event.CrawlerJoined(BEN)).contains(new Effect.PullToFloor(BEN, 1)));
+    }
+
+    @Test
+    void whoJoinsForTheFirstTimeWhileTheLastFloorIsClosingWaitsForTheNextCrawl() {
+        CrawlEngine engine = crawl(EliminationConfig.DEFAULT, ANA);
+        descendToTheLastFloor(engine, ANA);
+        engine.handle(new Event.FloorSkipped(OptionalInt.of(1)));
+        engine.tick();
+
+        List<Effect> joined = engine.handle(new Event.CrawlerJoined(BEN));
+        List<Effect> died = engine.handle(new Event.CrawlerDied(BEN));
+        engine.handle(new Event.StairwellUsed(ANA));
+
+        assertEquals(List.of(says(BEN, "crawl-closing")), joined);
+        assertEquals(List.of(), died);
+        assertTrue(engine.mayTravelOut(BEN));
+        engine.handle(new Event.ApocalypseCommanded());
+        assertTrue(engine.handle(new Event.ApocalypseCommanded()).contains(new Effect.PullToFloor(BEN, 1)));
+    }
 }
