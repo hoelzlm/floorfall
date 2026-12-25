@@ -22,6 +22,7 @@ import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.faction.Fallen;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.magic.Refusal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -157,6 +158,22 @@ class CrawlSaveTest {
         assertEquals(1, left.size());
         again.handle(new Event.CrawlerLeft(ANA));
         assertTrue(join(again, ANA).stream().noneMatch(Effect.HandOutPrizes.class::isInstance));
+    }
+
+    @Test
+    void anUnboxingWaitsForItsCrawlerToComeBack() {
+        CrawlEngine engine = freshCrawl(EliminationConfig.DEFAULT, ANA);
+        engine.handle(new Event.SafeRoomDoorUsed(ANA, FIRST_FLOOR_DOOR));
+        engine.handle(new Event.LootBoxOpened(ANA, LootTier.GOLD));
+        CrawlEngine again = restarted(engine);
+        List<Effect> meanwhile = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            afterRestart.advance(SECOND);
+            meanwhile.addAll(again.tick());
+        }
+
+        assertTrue(meanwhile.stream().noneMatch(Effect.RevealPrize.class::isInstance));
+        assertTrue(join(again, ANA).stream().anyMatch(Effect.HandOutPrizes.class::isInstance));
     }
 
     @Test
