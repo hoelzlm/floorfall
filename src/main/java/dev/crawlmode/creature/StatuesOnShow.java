@@ -23,7 +23,7 @@ final class StatuesOnShow extends Signature {
     private static final double KEEPS_OFF_THE_BOSS = 1;
     private static final double SIZE = 1.1;
     private static final int RISES_FOR = 8;
-    private static final double SUNK = 2.2;
+    private static final double SPROUT = 0.2;
 
     private final List<ColdProp> statues = new ArrayList<>();
     private final List<GroundMark> shown = new ArrayList<>();
@@ -44,14 +44,14 @@ final class StatuesOnShow extends Signature {
         }
         for (int statue = 0; statue < garden.statues().size(); statue++) {
             if (tick == garden.risesAt(statue)) {
-                statues.add(ColdProp.show(level, ColdProp.Form.STATUE, spot(statue).add(0, -SUNK, 0), SIZE, 0));
+                statues.add(ColdProp.show(level, ColdProp.Form.STATUE, spot(statue), SIZE * SPROUT, 0));
                 lanes(level, statue, garden.stands()).forEach(this::mark);
                 level.playSound(null, garden.x(statue), boss.floorHeight(), garden.z(statue), SoundEvents.AMETHYST_BLOCK_PLACE,
                         mob.getSoundSource(), 2, 0.6F + statue * 0.2F);
             }
             if (tick >= garden.risesAt(statue) && statue < statues.size()) {
                 double risen = Math.min(1, (tick - garden.risesAt(statue)) / (double) RISES_FOR);
-                statues.get(statue).moveTo(spot(statue).add(0, -SUNK * (1 - risen), 0), SIZE, 0);
+                statues.get(statue).moveTo(spot(statue), SIZE * Math.max(SPROUT, risen), 0);
             }
         }
     }

@@ -78,13 +78,13 @@ ability cold_offcuts volley cooldown=70 windup=20 range=0-20 damage=18 speed=0.9
 ability cold_rough_block lob cooldown=80 windup=22 range=4-18 damage=19 radius=2.8 speed=0.62 look=cold_block particle=minecraft:snowflake sound=minecraft:entity.snowball.throw
 offshoot cold_pupil entity=crawlmode:cold_chip_imp name="Unpaid Intern" health=44 damage=11 ability=cold_chip_hop
 
-ability cold_clearance tilt cooldown=170 windup=40 active=110 damage=24 radius=3 speed=0.12 stun=70 particle=minecraft:snowflake sound=minecraft:entity.ravager.roar
+ability cold_clearance tilt cooldown=170 windup=40 active=110 damage=30 radius=3 speed=0.12 stun=70 particle=minecraft:snowflake sound=minecraft:entity.ravager.roar
 ability cold_flop ripple cooldown=100 windup=24 active=30 range=0-9 damage=19 radius=10 particle=minecraft:snowflake sound=minecraft:entity.iron_golem.damage
 ability cold_bulk_order lob cooldown=70 windup=22 range=0-20 damage=19 radius=3 speed=0.65 look=cold_cargo particle=minecraft:snowflake sound=minecraft:entity.hoglin.angry
 ability cold_memo volley cooldown=70 windup=20 range=4-18 damage=18 speed=0.85 count=5 look=cold_tally particle=minecraft:crit sound=minecraft:item.book.page_turn
 offshoot cold_night_temp entity=crawlmode:cold_shelf_penguin name="Night Temp" health=44 damage=11 ability=cold_belly_slide
 
-ability thermo_tilt tilt cooldown=170 windup=40 active=120 damage=26 radius=3 speed=0.125 stun=70 particle=minecraft:snowflake sound=minecraft:block.piston.extend
+ability thermo_tilt tilt cooldown=170 windup=40 active=120 damage=32 radius=3 speed=0.125 stun=70 particle=minecraft:snowflake sound=minecraft:block.piston.extend
 ability thermo_chopping cold_chopping_board cooldown=170 windup=32 active=132 damage=60 count=6 stun=70 particle=minecraft:crit sound=minecraft:block.piston.contract
 ability thermo_steam jet cooldown=90 windup=22 active=30 range=0-7 damage=6 particle=minecraft:cloud sound=minecraft:block.fire.extinguish
 ability thermo_dials volley cooldown=70 windup=20 range=0-20 damage=19 speed=0.9 count=5 look=cold_dial particle=minecraft:wax_on sound=minecraft:block.note_block.bit
