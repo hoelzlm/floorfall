@@ -5,3 +5,6 @@ always | The eels put current into the water, not into you. If you see sparks, c
 always | Crabs only close up in front. They paid for half a shell, walk around to the other half.
 always | If a tall eel sings and your feet start walking, look at something else. The wallpaper here is very nice.
 always | Bubbles pop when you hit them. So do the people who blow them, only slower.
+
+always | The Grand Claw's two lines follow you, then stop. Stand still until they do, then step off both. The green spots are honest.
+always | Auntie Eight's arms come in two fours. Green floor now is red floor next. Change once, not twice.

@@ -13,7 +13,19 @@ creature arcade_live_wire width=0.8 height=1.8 eye=1.5 speed=0.31 wades=true voi
 creature arcade_siren_tenor width=1.0 height=2.5 eye=2.1 speed=0.27 steady=40 wades=true voice=minecraft:entity.guardian pitch=70
 creature arcade_high_note width=0.9 height=2.4 eye=2.0 speed=0.26 keep=9 wades=true voice=minecraft:entity.guardian pitch=150
 
+creature arcade_prize_plush width=0.8 height=1.5 eye=1.1 speed=0.3 wades=true voice=minecraft:entity.cat pitch=150
+creature arcade_claw_walker width=1.4 height=2.5 eye=2.0 speed=0.23 steady=80 wades=true voice=minecraft:entity.iron_golem pitch=130
+creature arcade_token_witch width=0.9 height=2.2 eye=1.5 speed=0.24 keep=9 wades=true voice=minecraft:entity.witch pitch=110
+
+creature arcade_inklet width=0.7 height=1.1 eye=0.7 speed=0.33 wades=true voice=minecraft:entity.squid pitch=150
+creature arcade_squid_bouncer width=1.6 height=2.6 eye=2.1 speed=0.24 steady=80 wades=true voice=minecraft:entity.glow_squid pitch=50
+creature arcade_ink_reader width=0.9 height=2.3 eye=1.8 speed=0.23 keep=9 wades=true voice=minecraft:entity.glow_squid pitch=110
+
 # The Bosses.
+creature arcade_grand_claw width=2.9 height=4.4 eye=2.8 speed=0.22 steady=100 lair=true wades=true voice=minecraft:entity.iron_golem pitch=110
+creature arcade_auntie_eight width=2.9 height=4.0 eye=2.9 speed=0.22 steady=100 lair=true wades=true voice=minecraft:entity.glow_squid pitch=60
+creature arcade_captain_highscore width=2.9 height=4.6 eye=3.6 speed=0.24 steady=100 lair=true wades=true voice=minecraft:entity.iron_golem pitch=80
+creature arcade_escalator width=2.9 height=4.4 eye=3.3 speed=0.25 steady=100 lair=true wades=true voice=minecraft:entity.elder_guardian pitch=50
 creature arcade_old_ballast width=2.4 height=4.4 eye=3.5 speed=0.22 steady=100 lair=true wades=true voice=minecraft:entity.iron_golem pitch=50
 creature arcade_carousel_crab width=2.9 height=3.4 eye=1.4 speed=0.24 steady=100 lair=true wades=true voice=minecraft:entity.turtle pitch=50
 creature arcade_prima_donna width=1.6 height=4.4 eye=3.7 speed=0.25 keep=6 steady=100 lair=true wades=true voice=minecraft:entity.elder_guardian pitch=80

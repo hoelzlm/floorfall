@@ -757,5 +757,7 @@
   "screen.crawlmode.party.rank": "F%s  Lv %s  Bosses %s  %s",
   "screen.crawlmode.party.is_ready": "ready",
   "screen.crawlmode.party.ready_count": "%s of %s ready",
-  "screen.crawlmode.party.in_person": "Invite in person"
+  "screen.crawlmode.party.in_person": "Invite in person",
+  "crawlmode.boss.turnover": "Turning the heap! Follow behind the fork, on the green",
+  "crawlmode.boss.dead_end": "Dead end! Leave through the gap in the thorns"
 }

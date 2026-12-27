@@ -17,5 +17,15 @@
   "message.crawlmode.hothouse.swallowed": "Swallowed! Hit it hard from inside.",
   "message.crawlmode.hothouse.latched": "Something is on your back! Jump twice, or get into water.",
   "message.crawlmode.hothouse.scented": "You smell of supper. Water washes it off.",
-  "message.crawlmode.hothouse.washed": "Clean again."
+  "message.crawlmode.hothouse.washed": "Clean again.",
+  "entity.crawlmode.hothouse_peel_rat": "Peel Rat",
+  "entity.crawlmode.hothouse_heap_hulk": "Heap Hulk",
+  "entity.crawlmode.hothouse_rot_vicar": "Rot Vicar",
+  "entity.crawlmode.hothouse_box_hound": "Box Hound",
+  "entity.crawlmode.hothouse_hedge_knight": "Hedge Knight",
+  "entity.crawlmode.hothouse_dame_secateur": "Dame Secateur",
+  "entity.crawlmode.hothouse_grand_mulch": "The Grand Mulch",
+  "entity.crawlmode.hothouse_maze_lord": "The Maze Lord",
+  "entity.crawlmode.hothouse_head_gardener": "The Head Gardener",
+  "entity.crawlmode.hothouse_quarter_queen": "The Queen of the Quarter Acre"
 }

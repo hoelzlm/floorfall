@@ -24,6 +24,8 @@ public final class GroundMark extends Entity {
             STAMP, RED_HALF, BLUE_HALF, RED_CHARGE, BLUE_CHARGE,
             STUBBLE, FLOOD, SHALLOWS,
             LUGGAGE, LUGGAGE_MINE,
+            TILTH, THORNS, GATEWAY,
+            SAFE_LANE,
             BRINK, SLOPE, SLIDE }
 
     private static final double WIDEST_LIGHT = 5;
@@ -91,6 +93,12 @@ public final class GroundMark extends Entity {
         return mark;
     }
 
+    static GroundMark safeLane(ServerLevel level, Lane lane, double y, int ticks) {
+        GroundMark mark = lane(level, lane, y, ticks);
+        mark.getEntityData().set(FORM, Form.SAFE_LANE.ordinal());
+        return mark;
+    }
+
     static GroundMark portrait(ServerLevel level, Lane beam, double y, int number, int ticks) {
         GroundMark mark = new GroundMark(CreatureTypes.GROUND_MARK.get(), level);
         mark.aim(beam, y);
@@ -140,6 +148,28 @@ public final class GroundMark extends Entity {
         GroundMark mark = circle(level, form, lairCentre, radius, ticks);
         mark.getEntityData().set(LENGTH, (float) (centre.x - lairCentre.x));
         mark.getEntityData().set(TURN, (float) (centre.z - lairCentre.z));
+        return mark;
+    }
+
+    static GroundMark tilth(ServerLevel level, Lane square, double y, int ticks) {
+        return laid(level, Form.TILTH, square, y, ticks);
+    }
+
+    static GroundMark gateway(ServerLevel level, Lane path, double y, int ticks) {
+        return laid(level, Form.GATEWAY, path, y, ticks);
+    }
+
+    private static GroundMark laid(ServerLevel level, Form form, Lane lane, double y, int ticks) {
+        GroundMark mark = new GroundMark(CreatureTypes.GROUND_MARK.get(), level);
+        mark.aim(lane, y);
+        mark.show(form, lane.halfWidth(), lane.length(), ticks);
+        level.addFreshEntity(mark);
+        return mark;
+    }
+
+    static GroundMark thorns(ServerLevel level, Vec3 centre, double radius, double gapYaw, int ticks) {
+        GroundMark mark = circle(level, Form.THORNS, centre, radius, ticks);
+        mark.getEntityData().set(TURN, (float) gapYaw);
         return mark;
     }
 

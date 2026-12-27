@@ -98,6 +98,20 @@ class FloorSixTest {
     }
 
     @Test
+    void everyBossAndEverySeatGateCanBeWalkedTo() {
+        for (long seed = 0; seed < SEEDS; seed++) {
+            FloorLayout layout = FloorLayout.generate(seed, LIBRARY, SPEC);
+            FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(FLOOR), layout.areaCount());
+            BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(FLOOR), BOSSES, Bodies::of, seed);
+            Set<List<Integer>> reached = FootWalk.fromSpawn(layout);
+            assertEquals(2, areas.domains().size());
+            for (BossPlacement boss : plan.placements()) {
+                assertTrue(FootWalk.reaches(layout, reached, boss.x(), boss.y(), boss.z()), "seed " + seed + " " + boss.def().id());
+            }
+        }
+    }
+
+    @Test
     void waterNeverStandsDeeperThanAWadingCrawler() {
         for (FloorTemplate template : templates()) {
             for (int y = 0; y + 1 < template.height(); y++) {
