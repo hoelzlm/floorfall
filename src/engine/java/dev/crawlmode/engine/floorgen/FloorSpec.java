@@ -9,17 +9,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 public record FloorSpec(int floor, String name, int areas, int minStairwells, int maxStairwells, int fromLevel, int toLevel,
-        double experienceFactor, int coinsFactor, double audienceFactor, LootTier leastBox, boolean borrowed, boolean house) {
+        double experienceFactor, int coinsFactor, double audienceFactor, LootTier leastBox, boolean borrowed, boolean house,
+        double bossExperienceFactor) {
     public static final long SEED_STRIDE = 0x9E3779B97F4A7C15L;
     static final String FOLDER = "/data/crawlmode/floors/";
     private static final String BORROWED = "borrowed";
     private static final String HOUSE = "house";
+    private static final String BOSS_EXPERIENCE = "boss-experience";
     private static final Map<String, Integer> FIELDS = Map.of("name", 1, "areas", 1, "stairwells", 2, "levels", 2,
             "experience", 1, "coins", 1, "audience", 1, "least-box", 1);
+    private static final Map<String, Integer> OPTIONAL = Map.of(BOSS_EXPERIENCE, 1);
+    private static final Map<String, Integer> KNOWN = Stream.concat(FIELDS.entrySet().stream(), OPTIONAL.entrySet().stream())
+            .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
 
     public static final List<FloorSpec> ALL = loadAll(DataFile.read(FOLDER + "floors.txt"));
 
@@ -40,7 +46,7 @@ public record FloorSpec(int floor, String name, int areas, int minStairwells, in
                 marks.add(line);
                 return;
             }
-            Fields fields = fieldsOf(line, FIELDS);
+            Fields fields = fieldsOf(line, KNOWN);
             if (given.putIfAbsent(fields.key(), fields) != null) {
                 throw new DataFormatException("'" + fields.key() + "' is already set");
             }
@@ -52,7 +58,8 @@ public record FloorSpec(int floor, String name, int areas, int minStairwells, in
         Fields levels = given.get("levels");
         return new FloorSpec(floor, given.get("name").text(0), given.get("areas").whole(0), stairwells.whole(0), stairwells.whole(1),
                 levels.whole(0), levels.whole(1), given.get("experience").number(0), given.get("coins").whole(0),
-                given.get("audience").number(0), given.get("least-box").tier(0), marks.contains(BORROWED), marks.contains(HOUSE));
+                given.get("audience").number(0), given.get("least-box").tier(0), marks.contains(BORROWED), marks.contains(HOUSE),
+                given.containsKey(BOSS_EXPERIENCE) ? given.get(BOSS_EXPERIENCE).number(0) : 1);
     }
 
     private record Fields(String key, List<String> values) {
@@ -90,7 +97,7 @@ public record FloorSpec(int floor, String name, int areas, int minStairwells, in
         switch (key) {
             case "name" -> require(!values.getFirst().isEmpty(), "a Floor needs a name");
             case "least-box" -> require(tierOf(values.getFirst()).isPresent(), "unknown tier '" + values.getFirst() + "'");
-            case "experience", "audience" -> require(values.getFirst().matches("\\d{1,6}(\\.\\d{1,4})?") && Double.parseDouble(values.getFirst()) > 0,
+            case "experience", BOSS_EXPERIENCE, "audience" -> require(values.getFirst().matches("\\d{1,6}(\\.\\d{1,4})?") && Double.parseDouble(values.getFirst()) > 0,
                     "not a number above 0: '" + values.getFirst() + "'");
             default -> {
                 for (String value : values) {
@@ -107,6 +114,12 @@ public record FloorSpec(int floor, String name, int areas, int minStairwells, in
         if (!holds) {
             throw new DataFormatException(otherwise);
         }
+    }
+
+    public FloorSpec(int floor, String name, int areas, int minStairwells, int maxStairwells, int fromLevel, int toLevel,
+            double experienceFactor, int coinsFactor, double audienceFactor, LootTier leastBox, boolean borrowed, boolean house) {
+        this(floor, name, areas, minStairwells, maxStairwells, fromLevel, toLevel, experienceFactor, coinsFactor, audienceFactor,
+                leastBox, borrowed, house, 1);
     }
 
     public static Optional<FloorSpec> forFloor(int floor) {

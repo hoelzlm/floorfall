@@ -23,7 +23,7 @@ class ProgressionInTheCrawlTest {
     private static final EliminationConfig RESPAWN = new EliminationConfig(EliminationConfig.Mode.RESPAWN, false);
     private static final EliminationConfig SINGLE_PLAYER = new EliminationConfig(EliminationConfig.Mode.PERMANENT, true);
     private static final int GRUNT = 11;
-    private static final int GOLD_BOSS = 170;
+    private static final int GOLD_BOSS = (int) Math.round(170 * FloorSpec.ALL.getFirst().bossExperienceFactor());
     private static final int DESCENT = 150;
     private static final int COPPER_ACHIEVEMENT = 15;
 
