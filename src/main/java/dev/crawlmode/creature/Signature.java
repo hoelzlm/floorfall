@@ -65,6 +65,8 @@ abstract class Signature {
             case DEAD_END -> new HedgeMaze(boss, ability);
             case CROSSHAIR -> new ClawDrop(boss, ability);
             case EIGHT_ARMS -> new ArmSlam(boss, ability);
+            case FINALE_PANNED -> new QuillStorm(boss, ability);
+            case FINALE_COUNTERWEIGHTS -> new SandbagSwing(boss, ability);
             default -> throw new IllegalArgumentException(ability.kind() + " is no signature attack");
         };
     }

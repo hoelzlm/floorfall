@@ -1,5 +1,8 @@
 # The Bosses of the Finale. See "How to fill a Floor" in docs/adr/0004.
 
+domain royal_box name="The Royal Box" factions=finale_court,finale_critics
+domain trapdoor_rooms name="The Trapdoor Rooms" factions=finale_fire,finale_champions,finale_understage
+
 boss finale_court entity=crawlmode:finale_faceless_duke name="The Duke of Nobody" health=2800 damage=12 tier=midnight bar=red signature=finale_empty_seat
 phase finale_court from=100 ability=finale_empty_seat ability=finale_masquerade ability=finale_low_bow
 phase finale_court from=50 ability=finale_empty_seat ability=finale_dukes_waltz ability=finale_masquerade ability=finale_cane_tap ability=finale_low_bow summon=finale_footman summon=finale_footman pace=120
@@ -8,12 +11,33 @@ boss finale_fire entity=crawlmode:finale_madame_flashpoint name="Madame Flashpoi
 phase finale_fire from=100 ability=finale_grand_fuse ability=finale_encore_fire ability=finale_flash_pot
 phase finale_fire from=50 ability=finale_all_fuses ability=finale_quick_change ability=finale_flash_pot ability=finale_encore_fire summon=finale_spark summon=finale_spark pace=120
 
-# The finale of the whole Crawl: behind this one is the last Stairwell.
+# The Undisputed holds one of the Stairwells, the critic with the last word another.
 boss finale_champions entity=crawlmode:finale_undisputed name="The Undisputed" health=3400 damage=13 tier=jackpot reveals=true bar=purple signature=finale_opening_number
 phase finale_champions from=100 ability=finale_opening_number ability=finale_one_two ability=finale_cup_toss
 phase finale_champions from=70 ability=finale_hit_of_floor_three ability=finale_title_shot ability=finale_one_two ability=finale_cup_toss summon=finale_contender summon=finale_contender pace=110
 phase finale_champions from=40 ability=finale_full_medley ability=finale_hit_of_floor_seven ability=finale_title_shot ability=finale_cup_toss pace=120
 phase finale_champions from=15 ability=finale_encore ability=finale_title_shot ability=finale_one_two ability=finale_cup_toss pace=135
+
+boss finale_critics entity=crawlmode:finale_last_word name="The Last Word" health=2400 damage=12 tier=midnight reveals=true bar=white signature=finale_panned
+phase finale_critics from=100 ability=finale_panned ability=finale_red_ink ability=finale_footnote
+phase finale_critics from=50 ability=finale_scathing ability=finale_red_ink ability=finale_footnote ability=finale_closing_the_book summon=finale_stray_quill summon=finale_stray_quill pace=120
+
+boss finale_understage entity=crawlmode:finale_grand_machinist name="The Grand Machinist" health=2400 damage=12 tier=midnight bar=green signature=finale_counterweights
+phase finale_understage from=100 ability=finale_counterweights ability=finale_trap_doors ability=finale_lever_blow
+phase finale_understage from=50 ability=finale_counterweights_fast ability=finale_trap_doors ability=finale_lever_blow ability=finale_hoist summon=finale_stagehand summon=finale_stagehand pace=120
+
+# The two Area Bosses, the grandest of the game.
+boss royal_box entity=crawlmode:finale_grand_patron name="The Grand Patron" health=3700 damage=13 tier=jackpot reveals=true bar=yellow signature=finale_patron_displeasure
+phase royal_box from=100 ability=finale_patron_displeasure ability=finale_golden_handshake ability=finale_patron_weight
+phase royal_box from=66 ability=finale_patron_chairs ability=finale_patron_displeasure ability=finale_golden_handshake ability=finale_cane_rap ability=finale_patron_weight
+phase royal_box from=33 ability=finale_patron_chairs ability=finale_patron_displeasure ability=finale_golden_handshake ability=finale_standing_ovation ability=finale_patron_weight summon=finale_footman summon=finale_stray_quill pace=125
+trophy royal_box crawlmode:insurance_policy
+
+boss trapdoor_rooms entity=crawlmode:finale_final_curtain name="The Final Curtain" health=3600 damage=13 tier=jackpot reveals=true bar=red signature=finale_curtain_weights
+phase trapdoor_rooms from=100 ability=finale_curtain_weights ability=finale_tassel_toss ability=finale_curtain_drop
+phase trapdoor_rooms from=66 ability=finale_curtain_fuse ability=finale_curtain_weights ability=finale_tassel_toss ability=finale_velvet_sweep ability=finale_curtain_drop
+phase trapdoor_rooms from=33 ability=finale_curtain_medley ability=finale_curtain_fuse ability=finale_curtain_weights ability=finale_tassel_toss ability=finale_curtain_call summon=finale_spark summon=finale_stagehand pace=125
+trophy trapdoor_rooms crawlmode:catchers_mitt
 
 # The weapon each Boss leaves to its killer. They are in no Loot Box.
 trophy finale_court crawlmode:last_dance

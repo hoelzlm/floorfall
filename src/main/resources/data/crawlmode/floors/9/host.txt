@@ -19,3 +19,25 @@ boss.reset.finale_champions: A rest for the champion! A towel, a sip of water, a
 boss.sendoff.finale_court: The mask is off! And under the mask there is, there is, oh. Well. Nobody will miss him!
 boss.sendoff.finale_fire: She went out the way she came in, with a BANG and half the curtains! Give her a hand, and somebody bring a bucket!
 boss.sendoff.finale_champions: NEW! CHAMPION! NEW CHAMPION! Eight seasons, and it ends with YOU! The last Stairwell is open to you, winner! Do not trip on the cape!
+boss.entrance.finale_critics: He has seen eight seasons and liked NONE of them! The Last Word! Do not stand where the quills are pointing, contestant!
+boss.entrance.finale_critics: Eight seasons of one-star reviews, sat on his own collected works! The Last Word is here, and he has SHARPENED something!
+boss.entrance.finale_understage: From under the floorboards, where the real show is run! The Grand Machinist! Mind your head, mind your feet, mind the SANDBAGS!
+boss.entrance.finale_understage: He flies the scenery, he drops the weights, he has never once asked who is standing underneath! THE! GRAND! MACHINIST!
+boss.entrance.royal_box: Rise for the man who pays for ALL of this! The Grand Patron, and he has brought his own box! Do not clap between movements!
+boss.entrance.royal_box: He owns the palace, the fire and my good jacket! The Grand Patron! I am contractually obliged to say he looks SPLENDID!
+boss.entrance.trapdoor_rooms: It comes down on everybody in the end, contestant! THE! FINAL! CURTAIN! Do NOT let it have the last scene!
+boss.entrance.trapdoor_rooms: That is not scenery! That is eight seasons of velvet and it is HUNGRY! The Final Curtain! Play it like you mean it!
+boss.phase.finale_critics: He is taking notes! He is taking notes FASTER! Those are his readers, and they are sharper than he is!
+boss.phase.finale_understage: He has pulled the other lever! Faster bags, more hands! Who built all these trapdoors? HE did!
+boss.phase.royal_box: He is not amused! He is moving the furniture! Sit down when he says, contestant, and NOT in his chair!
+boss.phase.royal_box: The box is shaking! The chandelier is shaking! I am shaking, and I am bolted to the wall!
+boss.phase.trapdoor_rooms: Second act! Lady Flashpoint's kegs are on the bill, stamp those sparks before the curtain goes up in smoke with you!
+boss.phase.trapdoor_rooms: Third act, the grand reprise! You know this tune! Out, in, JUMP, contestant!
+boss.reset.finale_critics: The Last Word has had second thoughts. All of them unkind. From the top!
+boss.reset.finale_understage: He has rewound the ropes! The flies are full again! Take your time, he is paid by the hour!
+boss.reset.royal_box: The Patron has had an interval. Champagne, a new wig and a full recovery! Ready when you are!
+boss.reset.trapdoor_rooms: The curtain has been drawn again! Places, everybody! We go from the top of the show!
+boss.sendoff.finale_critics: No more reviews! For the first time in eight seasons he is at a loss for words! I will treasure it!
+boss.sendoff.finale_understage: The weights are down and staying down! Somebody else will have to work the sunset! Give him a hand, a rope, anything!
+boss.sendoff.royal_box: He has left the box! He has LEFT the BOX! Who pays us now? Never mind! You were MARVELLOUS!
+boss.sendoff.trapdoor_rooms: And the curtain FALLS! Ha! You have no idea how long I have waited to say that properly! Take your bow, contestant!

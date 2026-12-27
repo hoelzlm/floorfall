@@ -21,5 +21,17 @@
   "message.crawlmode.finale.chairs_sit": "The music stopped. SIT DOWN!",
   "message.crawlmode.finale.chairs_taken": "You are in his chair, and he has none!",
   "message.crawlmode.finale.fuses": "Stamp out the sparks before they reach the kegs!",
-  "message.crawlmode.finale.medley": "Watch the medley, then dance it: out, in, jump!"
+  "message.crawlmode.finale.medley": "Watch the medley, then dance it: out, in, jump!",
+  "entity.crawlmode.finale_poison_pen": "Poison Pen",
+  "entity.crawlmode.finale_heavy_reviewer": "Heavy Reviewer",
+  "entity.crawlmode.finale_gossip_columnist": "Gossip Columnist",
+  "entity.crawlmode.finale_hatch_imp": "Hatch Imp",
+  "entity.crawlmode.finale_counterweight": "Counterweight",
+  "entity.crawlmode.finale_rope_master": "Rope Master",
+  "entity.crawlmode.finale_last_word": "The Last Word",
+  "entity.crawlmode.finale_grand_machinist": "The Grand Machinist",
+  "entity.crawlmode.finale_grand_patron": "The Grand Patron",
+  "entity.crawlmode.finale_final_curtain": "The Final Curtain",
+  "message.crawlmode.finale.panned": "Panned! Get away from the point and stand in the green, between the quills",
+  "message.crawlmode.finale.counterweights": "Counterweights! Keep to the green behind the swinging sandbags"
 }

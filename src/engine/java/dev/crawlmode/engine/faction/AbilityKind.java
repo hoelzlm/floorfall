@@ -115,6 +115,8 @@ public enum AbilityKind {
     DEAD_END("dead_end", true, Set.of("damage", "radius", "active")),
     CROSSHAIR("crosshair", true, Set.of("damage", "radius", "speed", "active", "stun")),
     EIGHT_ARMS("eight_arms", true, Set.of("damage", "radius", "active", "stun")),
+    FINALE_PANNED("finale_panned", true, Set.of("damage", "radius", "count", "stun")),
+    FINALE_COUNTERWEIGHTS("finale_counterweights", true, Set.of("damage", "radius", "count", "speed", "active")),
     ;
 
     private final String key;
@@ -149,6 +151,7 @@ public enum AbilityKind {
             case BAGGAGE_CLAIM, FOUR_BEATS -> true;
             case TURNOVER, DEAD_END -> true;
             case CROSSHAIR, EIGHT_ARMS -> true;
+            case FINALE_PANNED, FINALE_COUNTERWEIGHTS -> true;
             default -> false;
         };
     }
