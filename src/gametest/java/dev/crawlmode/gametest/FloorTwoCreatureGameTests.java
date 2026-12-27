@@ -19,6 +19,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -120,9 +121,9 @@ final class FloorTwoCreatureGameTests {
 
     @CrawlGameTest(maxTicks = 1500)
     static void aBrewerLaysAFewGrublingsWithoutReward(GameTestHelper helper) {
-        RuinCreatureGameTests.walls(helper);
         sturdy(crawler(helper));
-        onlyAbilities(spawn(helper, GRUBS, Rank.SHAMAN, 7, 4));
+        CrawlCreature brewer = onlyAbilities(spawn(helper, GRUBS, Rank.SHAMAN, 7, 4));
+        brewer.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
         helper.runAfterDelay(1300, () -> {
             List<CrawlCreature> young = named(helper, GRUBLING);
             helper.assertValueEqual(young.size(), 4, "grublings of one brewer");

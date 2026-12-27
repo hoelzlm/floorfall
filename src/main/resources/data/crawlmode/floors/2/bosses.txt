@@ -32,7 +32,7 @@ boss distillery entity=crawlmode:big_still name="Big Still" health=1430 damage=5
 phase distillery from=100 ability=still_clutch ability=still_gush ability=still_mug
 phase distillery from=66 ability=still_press ability=still_clutch ability=still_gush ability=still_steam
 phase distillery from=33 ability=still_press ability=still_clutch ability=still_gush ability=still_mug pace=125
-trophy distillery crawlmode:grudgekeeper
+trophy distillery crawlmode:party_line
 
 boss scrapyard entity=crawlmode:king_crusher name="King Crusher" health=1700 damage=5 tier=radiant reveals=true bar=white signature=crusher_howl
 phase scrapyard from=100 ability=crusher_howl ability=crusher_hubcaps ability=crusher_chomp
