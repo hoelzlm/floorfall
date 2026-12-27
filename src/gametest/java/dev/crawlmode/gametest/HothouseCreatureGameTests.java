@@ -205,6 +205,11 @@ final class HothouseCreatureGameTests {
         ServerPlayer crawler = crawler(helper);
         keepAlive(helper, crawler);
         CrawlCreature friar = onlyAbilities(spawn(helper, ORDER, Rank.ELITE, 5, 4));
+        helper.onEachTick(() -> {
+            if (winds(friar, AbilityKind.HOTHOUSE_SHELTER)) {
+                friar.setYHeadRot(-90);
+            }
+        });
         until(helper.startSequence(), helper, friar, AbilityKind.HOTHOUSE_SHELTER)
                 .thenExecute(() -> {
                     helper.assertValueEqual(hit(helper, crawler, friar), 0F, "harm from the front");
