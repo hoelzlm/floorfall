@@ -8,3 +8,4 @@ always | Bubbles pop when you hit them. So do the people who blow them, only slo
 
 always | The Grand Claw's two lines follow you, then stop. Stand still until they do, then step off both. The green spots are honest.
 always | Auntie Eight's arms come in two fours. Green floor now is red floor next. Change once, not twice.
+always | Two ends of this Floor are locked Seats, the Pier and the Flooded Mall. Beat every Boss of a Domain and its gate opens. Swimming past is allowed.

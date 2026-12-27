@@ -93,7 +93,7 @@ An unguarded exit of a **Floor** that leads down to the next **Floor**, built as
 _Avoid_: Portal, stairs, exit
 
 **Faction**:
-A group of related monsters on a **Floor**, ranked **Grunt**, **Elite**, **Shaman** and finally one **Faction Boss**, with each rank rarer than the last. Every **Floor** has at least three; where a **Floor** has **Domains**, each **Faction** belongs to exactly one.
+A group of related monsters on a **Floor**, ranked **Grunt**, **Elite**, **Shaman** and finally one **Faction Boss**, with each rank rarer than the last. Every **Floor** has five, each in one of its two **Domains**.
 _Avoid_: Mob group, clan, tribe
 
 **Grunt**:

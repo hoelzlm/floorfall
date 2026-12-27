@@ -12,3 +12,4 @@ always | The Comeback Kid gets up at the count of three. Do not hit it, stand on
 always | An Old Rival has read one of your tricks and no more. Look at the page it holds up, and use another one.
 always | The row of lamps at the edge of a stage burns on its cue. Count it once, then cross.
 always | They cheer you, you know. The house. If you do something worth cheering, they throw roses. Stand in those.
+always | The Royal Box and the Trapdoor Rooms are locked Seats. Beat every Boss of a Domain and its gate opens. The show can end without them.

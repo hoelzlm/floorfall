@@ -51,7 +51,8 @@ Create a world or start a server, and play. After three Minecraft days, one hour
 - **The Floor.** You arrive on Floor 1 with a *Contestant's Handbook*. It explains every key, item and rule, with your own keys and the settings of this Crawl. Read it.
 - **The Floor Timer.** The red bar at the top shows how long the Floor lasts. Stairwells stay sealed until the last 10 minutes. Whoever is still on the Floor at zero is out.
 - **Finding a way down.** A Stairwell is a flight of stairs down to a closed gate with a sign over it. The sign counts down, then says GO DOWN. The Floor Map draws itself where you walk, but it does not mark Stairwells. Some items hint at them, and so does a beaten Boss.
-- **Bosses.** Every Faction has one, three to a Floor, 27 in all. A Boss waits in its own room, fights in phases and shows each attack before it lands: get off the marks on the ground. Every Boss has one big trick of its own, which hurts badly if you stand in it. Beating a Boss gives a fine Loot Box, finer the deeper you are, and opens a gate. Alone and with the gear of its Floor, plan one to two minutes and bring potions.
+- **Bosses.** Every Faction has one, five to a Floor, 45 in all. A Boss waits in its own room, fights in phases and shows each attack before it lands: get off the marks on the ground. Each of them has one big trick of its own, which hurts badly if you stand in it. Beating a Boss gives a fine Loot Box, finer the deeper you are, and opens a gate. Alone and with the gear of its Floor, plan one to two minutes and bring potions.
+- **Area Bosses.** On every Floor the Factions belong to two Domains, each ruled by an Area Boss: 18 in all. Its gate stays shut until the Bosses of its Factions are dead. It fights with their tricks, pays double and reveals a Stairwell. Nobody has to fight one to get down.
 - **Levels and Stats.** Kills, descents and Achievements give experience. Each Level gives points for the five Stats (Might, Agility, Vigor, Wits, Presence) on the Character Sheet.
 - **Winning.** Take a Stairwell on Floor 9, the last one. You go home with what you carry and what is in your Safe Room chests.
 - **Dying.** By default you are out and watch the others. Alone, you can choose a fresh Crawl in the chat.
@@ -87,7 +88,7 @@ Look for a little house front with a striped awning. It leads to a room of your 
 
 ### Loot Boxes
 
-Achievements (there are 86), Bosses and Sponsors pay in boxes: copper, silver, gold, radiant, and far below midnight and jackpot. Open them in your Safe Room. Anywhere else they burst and the prize is gone.
+Achievements (there are 107), Bosses and Sponsors pay in boxes: copper, silver, gold, radiant, and far below midnight and jackpot. Open them in your Safe Room. Anywhere else they burst and the prize is gone.
 
 ### Spells
 
