@@ -94,7 +94,7 @@ ability finale_lever_blow slam cooldown=80 windup=22 range=0-4.5 damage=30 radiu
 offshoot finale_stagehand entity=crawlmode:finale_hatch_imp name="Stagehand" health=46 damage=9 ability=finale_trap_spring
 
 ability finale_patron_chairs finale_chairs cooldown=220 windup=40 active=236 damage=60 radius=1.5 count=3 stun=80 particle=minecraft:wax_on sound=minecraft:entity.evoker.prepare_summon
-ability finale_patron_displeasure finale_panned cooldown=160 windup=40 damage=55 radius=0.5 count=9 stun=60 particle=minecraft:wax_on sound=minecraft:item.book.page_turn
+ability finale_patron_displeasure finale_panned cooldown=160 windup=40 damage=50 radius=0.5 count=9 stun=60 particle=minecraft:wax_on sound=minecraft:item.book.page_turn
 ability finale_golden_handshake volley cooldown=70 windup=20 range=0-24 damage=20 speed=1.0 count=7 look=finale_coin particle=minecraft:wax_on sound=minecraft:entity.snowball.throw
 ability finale_cane_rap ripple cooldown=110 windup=24 active=30 range=0-16 damage=26 radius=12 particle=minecraft:wax_on sound=minecraft:block.bell.use
 ability finale_standing_ovation erupt cooldown=90 windup=20 active=24 range=0-24 damage=28 radius=2.6 particle=minecraft:wax_on sound=minecraft:entity.generic.explode

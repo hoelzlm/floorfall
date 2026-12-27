@@ -329,13 +329,13 @@ final class BalanceGameTests {
         for (Faction faction : FactionMobs.factions().forFloor(last.floor())) {
             Match room = card.match(1, full, CAREFUL, foe(faction, Rank.GRUNT), foe(faction, Rank.ELITE), foe(faction, Rank.SHAMAN),
                     foe(faction, Rank.GRUNT));
-            Match boss = card.match(1, full, CAREFUL, faction.id() + " " + Bosses.RANK_KEY);
+            Match boss = card.match(ROUNDS_PER_BOSS, full, CAREFUL, faction.id() + " " + Bosses.RANK_KEY);
             judges.add(() -> between(helper, room, HEALTH_BARS, Result::healthBars, 0.05, 2));
             judges.add(() -> between(helper, boss, "seconds", Result::seconds, 30, 150));
             judges.add(() -> between(helper, boss, HEALTH_BARS, Result::healthBars, 0.3, MOST_BARS_AGAINST_A_BOSS));
         }
         for (Domain domain : Domains.shippedOn(last.floor()).all()) {
-            Match boss = card.match(1, full, CAREFUL, domain.id() + " " + Bosses.RANK_KEY);
+            Match boss = card.match(ROUNDS_PER_BOSS, full, CAREFUL, domain.id() + " " + Bosses.RANK_KEY);
             judges.add(() -> between(helper, boss, "seconds", Result::seconds, AREA_BOSS.least() / 2, AREA_BOSS.most()));
             judges.add(() -> between(helper, boss, HEALTH_BARS, Result::healthBars, 0.3, MOST_BARS_AGAINST_AN_AREA_BOSS));
         }

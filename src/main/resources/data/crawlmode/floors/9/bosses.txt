@@ -22,7 +22,7 @@ boss finale_critics entity=crawlmode:finale_last_word name="The Last Word" healt
 phase finale_critics from=100 ability=finale_panned ability=finale_red_ink ability=finale_footnote
 phase finale_critics from=50 ability=finale_scathing ability=finale_red_ink ability=finale_footnote ability=finale_closing_the_book summon=finale_stray_quill summon=finale_stray_quill pace=120
 
-boss finale_understage entity=crawlmode:finale_grand_machinist name="The Grand Machinist" health=2400 damage=12 tier=midnight bar=green signature=finale_counterweights
+boss finale_understage entity=crawlmode:finale_grand_machinist name="The Grand Machinist" health=1800 damage=12 tier=midnight bar=green signature=finale_counterweights
 phase finale_understage from=100 ability=finale_counterweights ability=finale_trap_doors ability=finale_lever_blow
 phase finale_understage from=50 ability=finale_counterweights_fast ability=finale_trap_doors ability=finale_lever_blow ability=finale_hoist summon=finale_stagehand summon=finale_stagehand pace=120
 
@@ -33,7 +33,7 @@ phase royal_box from=66 ability=finale_patron_chairs ability=finale_patron_displ
 phase royal_box from=33 ability=finale_patron_chairs ability=finale_patron_displeasure ability=finale_golden_handshake ability=finale_standing_ovation ability=finale_patron_weight summon=finale_footman summon=finale_stray_quill pace=125
 trophy royal_box crawlmode:insurance_policy
 
-boss trapdoor_rooms entity=crawlmode:finale_final_curtain name="The Final Curtain" health=3600 damage=13 tier=jackpot reveals=true bar=red signature=finale_curtain_weights
+boss trapdoor_rooms entity=crawlmode:finale_final_curtain name="The Final Curtain" health=3450 damage=13 tier=jackpot reveals=true bar=red signature=finale_curtain_weights
 phase trapdoor_rooms from=100 ability=finale_curtain_weights ability=finale_tassel_toss ability=finale_curtain_drop
 phase trapdoor_rooms from=66 ability=finale_curtain_fuse ability=finale_curtain_weights ability=finale_tassel_toss ability=finale_velvet_sweep ability=finale_curtain_drop
 phase trapdoor_rooms from=33 ability=finale_curtain_medley ability=finale_curtain_fuse ability=finale_curtain_weights ability=finale_tassel_toss ability=finale_curtain_call summon=finale_spark summon=finale_stagehand pace=125
