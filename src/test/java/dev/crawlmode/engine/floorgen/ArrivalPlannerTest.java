@@ -12,7 +12,6 @@ import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.faction.SpawnPlanner;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -54,9 +53,7 @@ class ArrivalPlannerTest {
                 .placements().stream().map(boss -> CellPos.containing(boss.x(), boss.z())).collect(Collectors.toSet());
         Set<CellPos> doors = SafeRoomDoorPlanner.plan(spec.floor(), layout, lairs).stream().map(entrance -> entrance.door().cell())
                 .collect(Collectors.toSet());
-        Set<CellPos> taken = new HashSet<>(lairs);
-        taken.addAll(doors);
-        return new Planned(seed, layout, areas, lairs, doors, ArrivalPlanner.plan(layout, taken));
+        return new Planned(seed, layout, areas, lairs, doors, ArrivalPlanner.plan(layout, lairs, doors));
     }
 
     @ParameterizedTest
@@ -208,6 +205,20 @@ class ArrivalPlannerTest {
         TemplateLibrary library = TemplateLibrary.shipped(spec);
         for (long seed = 0; seed < SEEDS; seed++) {
             assertFalse(FloorLayout.generate(seed, library, spec).gates().isEmpty(), "seed " + seed);
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("floors")
+    void everyArrivalKeepsHalfARoomFromEveryLair(FloorSpec spec) {
+        for (Planned planned : plans(spec)) {
+            for (SpawnPoint slot : planned.slots()) {
+                for (CellPos lair : planned.lairs()) {
+                    double across = Math.max(0, Math.max(lair.originX() - slot.x(), slot.x() + 1 - lair.originX() - FloorTemplate.SIZE));
+                    double along = Math.max(0, Math.max(lair.originZ() - slot.z(), slot.z() + 1 - lair.originZ() - FloorTemplate.SIZE));
+                    assertTrue(Math.hypot(across, along) >= 8, "seed " + planned.seed() + " " + slot + " near the Lair in " + lair);
+                }
+            }
         }
     }
 

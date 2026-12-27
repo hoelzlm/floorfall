@@ -2,12 +2,16 @@ package dev.crawlmode.gametest;
 
 import dev.crawlmode.creature.Allegiance;
 import dev.crawlmode.creature.CrawlCreature;
+import dev.crawlmode.creature.CreatureTypes;
+import dev.crawlmode.creature.Territory;
+import dev.crawlmode.engine.boss.Lair;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.MobDef;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -218,6 +222,27 @@ final class CreatureGameTests {
         CrawlCreature llama = onlyAbilities(spawn(helper, LLAMAS, Rank.GRUNT, 6, 4));
         llama.snapTo(helper.absoluteVec(new Vec3(6.060814703814685, 1, 4.939185296185315)), 90, 0);
         succeedWhenHurt(helper, crawler, llama);
+    }
+
+    @CrawlGameTest(maxTicks = PATIENCE)
+    static void aShotFromALairEndsAtItsEdge(GameTestHelper helper) {
+        ServerPlayer crawler = crawler(helper);
+        crawler.snapTo(helper.absoluteVec(new Vec3(3.5, 1, 4.5)), -90, 0);
+        CrawlCreature llama = onlyAbilities(spawn(helper, LLAMAS, Rank.GRUNT, 7, 4));
+        BlockPos from = helper.absolutePos(new BlockPos(2, 1, 0));
+        BlockPos to = helper.absolutePos(new BlockPos(9, 1, 9));
+        Territory.bindTo(llama, new Lair(from.getX(), from.getZ(), to.getX(), to.getZ()));
+        AtomicBoolean shot = new AtomicBoolean();
+        helper.onEachTick(() -> {
+            var flying = helper.getLevel().getEntities(CreatureTypes.MISSILE.get(), missile -> missile.getOwner() == llama);
+            helper.assertTrue(flying.stream().allMatch(missile -> missile.getX() >= from.getX()), "a shot left the Lair");
+            if (!flying.isEmpty() && !shot.getAndSet(true)) {
+                Vec3 above = helper.absoluteVec(new Vec3(3.5, 4, 4.5));
+                crawler.snapTo(above.x, above.y, above.z);
+            } else if (shot.get() && flying.isEmpty()) {
+                helper.succeed();
+            }
+        });
     }
 
     @CrawlGameTest(maxTicks = PATIENCE)
