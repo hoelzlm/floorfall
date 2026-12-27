@@ -5,3 +5,5 @@ always | If the cactus has boots, leave it alone. If you cannot leave it alone, 
 always | Chalk on a stage means the scenery is about to change. Nothing falls on you as long as you step off it.
 always | Do not stand in their spotlight. Everybody hits harder in it. That includes you, if you can get them to share.
 always | You have been here so long that I started to set out a second cup. Do not make it awkward.
+always | When the floor shows you where the big one stood, and you are standing there now, that is not a coincidence. Leave.
+always | Lightning takes the straight way from pole to pole. The floor in between is perfectly good floor.

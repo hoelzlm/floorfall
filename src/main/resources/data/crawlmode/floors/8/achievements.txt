@@ -5,3 +5,7 @@ not-in-the-script | kill.backlot-cactus | copper | You beat up a cardboard cactu
 thumbs-down | kill.boss.backlot_stunts | radiant | Bruno broke bone number two hundred and seven! Nobody knew he had one! Box!
 nobody-inside | kill.boss.backlot_props | gold | You beat a costume! Empty! You may keep the zip, and here is a box to put it in!
 director-s-cut | kill.boss.backlot_crew | midnight | You have edited the director! It is SO much shorter now! What a box!
+wrap-party | kill.boss.backlot_extras | gold | You beat every face in the background! Each of them has asked me to pass on that they were nearly the lead! A box!
+weather-permitting | kill.boss.backlot_weather | radiant | You switched off the weather! Outdoor scenes are cancelled! Box!
+final-cut-of-the-budget | kill.boss.backlot_stage_one | midnight | You fired The Producer! Nobody has ever done that and still had a career! You never had one! BOX!
+no-third-instalment | kill.boss.backlot_stage_two | jackpot | You stopped a franchise! With your bare hands! The critics want to kiss you, and here is a box instead!

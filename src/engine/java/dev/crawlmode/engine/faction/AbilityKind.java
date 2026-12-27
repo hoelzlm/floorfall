@@ -117,6 +117,8 @@ public enum AbilityKind {
     EIGHT_ARMS("eight_arms", true, Set.of("damage", "radius", "active", "stun")),
     STATUE_GARDEN("statue_garden", true, Set.of("damage", "radius", "count", "active", "stun")),
     TILT("tilt", true, Set.of("damage", "radius", "speed", "active", "stun")),
+    BACKLOT_RECAST("backlot_recast", true, Set.of("damage", "radius", "active", "stun")),
+    BACKLOT_ARC_WEB("backlot_arc_web", true, Set.of("damage", "radius", "count", "active", "stun")),
     FINALE_PANNED("finale_panned", true, Set.of("damage", "radius", "count", "stun")),
     FINALE_COUNTERWEIGHTS("finale_counterweights", true, Set.of("damage", "radius", "count", "speed", "active")),
     ;
@@ -154,6 +156,7 @@ public enum AbilityKind {
             case TURNOVER, DEAD_END -> true;
             case CROSSHAIR, EIGHT_ARMS -> true;
             case STATUE_GARDEN, TILT -> true;
+            case BACKLOT_RECAST, BACKLOT_ARC_WEB -> true;
             case FINALE_PANNED, FINALE_COUNTERWEIGHTS -> true;
             default -> false;
         };

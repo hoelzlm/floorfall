@@ -1528,6 +1528,98 @@ final class BossGameTests {
         });
     }
 
+    private static boolean hasSwapped(Fight fight) {
+        return fight.boss.act().filter(AbilityKind.BACKLOT_RECAST::equals).isPresent() && !fight.boss.isWindingUp();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aRecastPutsItsVictimInItsOldPlaceAndThatBlowsUp(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "backlot_extras");
+        Vec3[] old = {null};
+        fight.signature(AbilityKind.BACKLOT_RECAST, wound -> {
+            GameTestSequence marked = wound.thenWaitUntil(() -> helper.assertFalse(fight.ownMarks(GroundMark.Form.CIRCLE).isEmpty(), "no mark"))
+                    .thenExecute(() -> {
+                        stillFacing(fight);
+                        old[0] = fight.ownMarks(GroundMark.Form.CIRCLE).getFirst().position();
+                        fight.stand(fight.origin.add(2.5, 1, 2.5));
+                    });
+            fight.until(marked, "no swap", () -> hasSwapped(fight)).thenExecute(() -> {
+                helper.assertTrue(fight.crawler.position().subtract(old[0]).horizontalDistance() < 0.5, "the Crawler is not in its old place");
+                helper.assertTrue(fight.boss.position().subtract(fight.origin.add(2.5, 1, 2.5)).horizontalDistance() < 3, "the Boss is elsewhere");
+                helper.assertFalse(fight.hurtByBoss(), "it went off at once");
+            }).thenWaitUntil(() -> helper.assertTrue(fight.hurtByBoss() && fight.crawler.getHealth() <= fight.crawler.getMaxHealth() - 25,
+                    "the old place did no harm")).thenSucceed();
+        });
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoeverRunsOutOfTheOldPlaceIsSparedAndTheCastIsDazed(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "backlot_extras");
+        AtomicReference<Vec3> spot = new AtomicReference<>();
+        fight.signature(AbilityKind.BACKLOT_RECAST, wound -> {
+            GameTestSequence marked = wound.thenWaitUntil(() -> helper.assertFalse(fight.ownMarks(GroundMark.Form.REFUGE).isEmpty(), "no way out"))
+                    .thenExecute(() -> {
+                        stillFacing(fight);
+                        spot.set(fight.ownMarks(GroundMark.Form.REFUGE).getFirst().position());
+                        helper.onEachTick(() -> {
+                            if (hasSwapped(fight)) {
+                                fight.stand(spot.get());
+                            }
+                        });
+                    });
+            fight.until(marked, "the Cast is not dazed", () -> fight.is(BossLook.Mood.STAGGERED)).thenExecute(() ->
+                    helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health outside the blast"))
+                    .thenSucceed();
+        });
+    }
+
+    private static void standUnderTheArcs(GameTestHelper helper, boolean onALine) {
+        Fight fight = new Fight(helper, "backlot_weather");
+        AtomicReference<Vec3> spot = new AtomicReference<>();
+        GroundMark.Form form = onALine ? GroundMark.Form.LANE : GroundMark.Form.REFUGE;
+        fight.signature(AbilityKind.BACKLOT_ARC_WEB, wound -> {
+            GameTestSequence marked = wound.thenWaitUntil(() -> helper.assertFalse(fight.ownMarks(form).isEmpty(), "no web"))
+                    .thenExecute(() -> {
+                        stillFacing(fight);
+                        GroundMark mark = fight.ownMarks(form).getFirst();
+                        spot.set(onALine ? along(mark, mark.length() / 2) : mark.position());
+                        helper.onEachTick(() -> fight.stand(spot.get()));
+                    });
+            fight.until(marked, onALine ? "the arcs did no harm" : "Thunderhead is not dazed",
+                    () -> onALine ? fight.hurtByBoss() && fight.crawler.getHealth() <= fight.crawler.getMaxHealth() - 25
+                            : fight.is(BossLook.Mood.STAGGERED))
+                    .thenExecute(() -> helper.assertTrue(onALine || fight.crawler.getHealth() == fight.crawler.getMaxHealth(), "hurt between the arcs"))
+                    .thenSucceed();
+        });
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void thunderheadsArcsCatchWhoeverStandsOnALine(GameTestHelper helper) {
+        standUnderTheArcs(helper, true);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void thunderheadsArcsSpareWhoeverStandsInAMesh(GameTestHelper helper) {
+        standUnderTheArcs(helper, false);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theProducerDoesWhatHisVassalsDid(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "backlot_stage_one");
+        fight.signature(AbilityKind.BACKLOT_FACADE, wound -> fight.until(wound.thenExecute(() ->
+                fight.boss.setHealth(fight.boss.getMaxHealth() / 2)), "no arcs", () -> fight.winds(AbilityKind.BACKLOT_ARC_WEB))
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theSequelDoesWhatItsVassalsDid(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "backlot_stage_two");
+        fight.signature(AbilityKind.BACKLOT_STAND_IN, wound -> fight.until(fight.until(wound.thenExecute(() ->
+                fight.boss.setHealth(fight.boss.getMaxHealth() / 2)), "no shots", () -> fight.winds(AbilityKind.BACKLOT_SHOT_LIST))
+                .thenExecute(() -> fight.boss.setHealth(fight.boss.getMaxHealth() / 5)), "no recast",
+                () -> fight.winds(AbilityKind.BACKLOT_RECAST)).thenSucceed());
+    }
+
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
     static void aShotFromTheDoorwayDoesNotHurtABoss(GameTestHelper helper) {
         Fight fight = new Fight(helper, "marble_goblins");

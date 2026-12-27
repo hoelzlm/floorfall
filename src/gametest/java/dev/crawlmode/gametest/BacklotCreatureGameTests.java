@@ -27,6 +27,8 @@ final class BacklotCreatureGameTests {
     private static final String STUNTS = "backlot_stunts";
     private static final String PROPS = "backlot_props";
     private static final String CREW = "backlot_crew";
+    private static final String EXTRAS = "backlot_extras";
+    private static final String WEATHER = "backlot_weather";
     private static final float BLOW = 10;
     private static final float DEADLY = 1000;
 
@@ -75,6 +77,36 @@ final class BacklotCreatureGameTests {
     @CrawlGameTest(maxTicks = PATIENCE)
     static void continuityKeeperFindsAndHurtsACrawler(GameTestHelper helper) {
         fights(helper, CREW, Rank.SHAMAN);
+    }
+
+    @CrawlGameTest(maxTicks = PATIENCE)
+    static void backgroundWalkerFindsAndHurtsACrawler(GameTestHelper helper) {
+        fights(helper, EXTRAS, Rank.GRUNT);
+    }
+
+    @CrawlGameTest(maxTicks = PATIENCE)
+    static void crowdOfThreeFindsAndHurtsACrawler(GameTestHelper helper) {
+        fights(helper, EXTRAS, Rank.ELITE);
+    }
+
+    @CrawlGameTest(maxTicks = PATIENCE)
+    static void castingAgentFindsAndHurtsACrawler(GameTestHelper helper) {
+        fights(helper, EXTRAS, Rank.SHAMAN);
+    }
+
+    @CrawlGameTest(maxTicks = PATIENCE)
+    static void cloudlingFindsAndHurtsACrawler(GameTestHelper helper) {
+        fights(helper, WEATHER, Rank.GRUNT);
+    }
+
+    @CrawlGameTest(maxTicks = PATIENCE)
+    static void windMachineFindsAndHurtsACrawler(GameTestHelper helper) {
+        fights(helper, WEATHER, Rank.ELITE);
+    }
+
+    @CrawlGameTest(maxTicks = PATIENCE)
+    static void rainmakerFindsAndHurtsACrawler(GameTestHelper helper) {
+        fights(helper, WEATHER, Rank.SHAMAN);
     }
 
     private static boolean strikes(CrawlCreature creature, AbilityKind kind) {
