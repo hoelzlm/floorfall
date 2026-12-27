@@ -1,4 +1,6 @@
 {
+  "crawlmode.boss.crosshair": "Crosshair! Wait for the lines to stop, then step off them",
+  "crawlmode.boss.eight_arms": "Eight Arms! Stand on the green, then change over",
   "tide.crawlmode.rising": "A bell rings. The water is coming in.",
   "tide.crawlmode.falling": "A bell rings. The water is going out.",
   "entity.crawlmode.arcade_prize_duck": "Prize Duck",
@@ -15,5 +17,15 @@
   "entity.crawlmode.arcade_high_note": "High Note",
   "entity.crawlmode.arcade_old_ballast": "Old Ballast",
   "entity.crawlmode.arcade_carousel_crab": "The Merry-Go-Drown",
-  "entity.crawlmode.arcade_prima_donna": "Prima Donna Undertow"
+  "entity.crawlmode.arcade_prima_donna": "Prima Donna Undertow",
+  "entity.crawlmode.arcade_prize_plush": "Prize Plush",
+  "entity.crawlmode.arcade_claw_walker": "Claw Walker",
+  "entity.crawlmode.arcade_token_witch": "Token Witch",
+  "entity.crawlmode.arcade_inklet": "Inklet",
+  "entity.crawlmode.arcade_squid_bouncer": "Squid Bouncer",
+  "entity.crawlmode.arcade_ink_reader": "Ink Reader",
+  "entity.crawlmode.arcade_grand_claw": "The Grand Claw",
+  "entity.crawlmode.arcade_auntie_eight": "Auntie Eight",
+  "entity.crawlmode.arcade_captain_highscore": "Captain Highscore",
+  "entity.crawlmode.arcade_escalator": "The Escalator"
 }

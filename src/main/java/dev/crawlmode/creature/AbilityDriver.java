@@ -168,6 +168,7 @@ final class AbilityDriver implements Surroundings {
                     COLD_BOOMERANG, COLD_SNOWBALL, COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE -> false;
             case SPOTLESS, PRIVATE_VIEW -> false;
             case BAGGAGE_CLAIM, FOUR_BEATS -> false;
+            case CROSSHAIR, EIGHT_ARMS -> false;
         };
     }
 
@@ -232,6 +233,7 @@ final class AbilityDriver implements Surroundings {
                     throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case SPOTLESS, PRIVATE_VIEW -> throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case BAGGAGE_CLAIM, FOUR_BEATS -> throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
+            case CROSSHAIR, EIGHT_ARMS -> throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case HEAL -> allies(ability.radius(), true).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
             case RALLY -> allies(ability.radius(), false).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
         }
@@ -261,6 +263,7 @@ final class AbilityDriver implements Surroundings {
                     COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE -> {}
             case SPOTLESS, PRIVATE_VIEW -> {}
             case BAGGAGE_CLAIM, FOUR_BEATS -> {}
+            case CROSSHAIR, EIGHT_ARMS -> {}
         }
     }
 

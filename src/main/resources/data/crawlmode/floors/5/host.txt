@@ -18,3 +18,26 @@ boss.reset.arcade_chorus: The diva has rested her voice and found all of it agai
 boss.sendoff.arcade_salvage_crew: Glug! Old Ballast has sprung his last leak! Somebody get the plug, and somebody else get the anchor!
 boss.sendoff.arcade_shoplifters: The ride is over! Please leave the crab by the exit on your left!
 boss.sendoff.arcade_chorus: And that was the final curtain! She would have wanted flowers. She would have wanted ALL the flowers!
+
+boss.entrance.arcade_claws: The Grand Claw! Fifty tokens a go and nobody has EVER won! Two lines on the floor, contestant. Let them settle, then be somewhere else!
+boss.entrance.arcade_claws: Look up! No, look down, the lines are down there! The Grand Claw picks its prize where they cross!
+boss.entrance.arcade_ink: Auntie Eight! She has a cup of tea for you, and a slap, and seven more slaps! Green is for go!
+boss.entrance.arcade_ink: Be polite, contestant, this is somebody's auntie! Four arms, then the other four. Change places when she does!
+boss.entrance.arcade_pier: CAPTAIN HIGHSCORE! All hands, all tokens, all of it! He has taken the anchor AND the claw, and he keeps SCORE!
+boss.entrance.arcade_pier: Insert coin to begin! Too late, it has begun! The Captain of the Pier sails a cabinet and he has never once lost the high score!
+boss.entrance.arcade_flooded_mall: THE ESCALATOR! It was out of order for years, contestant, and now it is out of the floor! Mind the gap! Mind the TEETH!
+boss.entrance.arcade_flooded_mall: Going up? Going down? Going STRAIGHT AT YOU! The terror of the Flooded Mall has learned every trick its tenants had!
+boss.phase.arcade_claws: It has dropped a prize! Two prizes! They are not happy to be out!
+boss.phase.arcade_ink: Auntie is calling the great-nephews down to say hello. Say hello, contestant. Briskly.
+boss.phase.arcade_pier: Level two! The Captain has found the crosshair button, and he is pressing it with feeling!
+boss.phase.arcade_pier: FINAL LEVEL! All lives on the line, extra crew on deck, and the music is going double!
+boss.phase.arcade_flooded_mall: Now it brings the sea in with it! Find the gap in the wave, contestant, there is one!
+boss.phase.arcade_flooded_mall: It has learned to count to eight! Green floor! Get on the GREEN floor!
+boss.reset.arcade_claws: The Grand Claw has been restocked! Same prizes, same odds, which is to say none!
+boss.reset.arcade_ink: Auntie Eight has put the kettle back on. She knew you would return. They all do!
+boss.reset.arcade_pier: GAME OVER! Continue? The Captain says yes, and he has already reset the board!
+boss.reset.arcade_flooded_mall: Somebody called the repair man! It is as good as new, which was never very good!
+boss.sendoff.arcade_claws: WINNER! You beat the claw! Nobody beats the claw! Somebody check that claw!
+boss.sendoff.arcade_ink: Auntie is taking a nap. Eight arms, one little snore. Take your box and tiptoe!
+boss.sendoff.arcade_pier: NEW HIGH SCORE! Type your name, contestant! Three letters! Make them good ones!
+boss.sendoff.arcade_flooded_mall: OUT OF ORDER! And this time for good! Please use the stairs!

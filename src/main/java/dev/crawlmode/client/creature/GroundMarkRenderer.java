@@ -130,6 +130,8 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             flat(state, poseStack, collector, LANE,
                     new Sheet(state.halfWidth, 0, state.length * state.progress, repeats * state.progress, ABOVE_MARK));
             poseStack.popPose();
+        } else if (state.form == GroundMark.Form.SAFE_LANE) {
+            safeLane(state, poseStack, collector);
         } else if (state.form == GroundMark.Form.JAR) {
             jar(state, poseStack, collector);
         } else if (state.form == GroundMark.Form.LIMELIGHT) {
@@ -155,6 +157,14 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             flat(state, poseStack, collector, refuge ? REFUGE_FILL : CIRCLE_FILL, new Sheet(filled, -filled, filled, 1, ABOVE_MARK));
         }
         super.submit(state, poseStack, collector, camera);
+    }
+
+    private static void safeLane(State state, PoseStack poseStack, SubmitNodeCollector collector) {
+        poseStack.pushPose();
+        poseStack.rotateDegrees(Axis.YP, -state.turn);
+        flat(state, poseStack, collector, texture("arcade_safe_lane"),
+                new Sheet(state.halfWidth, 0, state.length, state.length / (2 * state.halfWidth), ABOVE_GROUND / 2));
+        poseStack.popPose();
     }
 
     private static void luggage(State state, PoseStack poseStack, SubmitNodeCollector collector) {

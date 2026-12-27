@@ -174,6 +174,7 @@ public final class AbilityRoutine {
                     COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE -> around.hasTarget();
             case SPOTLESS, PRIVATE_VIEW -> around.hasTarget();
             case BAGGAGE_CLAIM, FOUR_BEATS -> around.hasTarget();
+            case CROSSHAIR, EIGHT_ARMS -> around.hasTarget();
             case CLUTCH -> around.hasTarget() && around.helpers() < FEWEST_EGGS;
             case HOWL -> around.hasTarget() && around.helpers() == 0;
         };

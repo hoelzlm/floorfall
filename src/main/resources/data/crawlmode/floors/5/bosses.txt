@@ -1,5 +1,8 @@
 # See "How to fill a Floor" in docs/adr/0004.
 
+domain arcade_pier name="The Pier" factions=arcade_salvage_crew,arcade_claws
+domain arcade_flooded_mall name="The Flooded Mall" factions=arcade_shoplifters,arcade_chorus,arcade_ink
+
 boss arcade_salvage_crew entity=crawlmode:arcade_old_ballast name="Old Ballast" health=1900 damage=8 tier=gold reveals=true bar=green signature=arcade_anchor_chain
 phase arcade_salvage_crew from=100 ability=arcade_anchor_chain ability=arcade_lead_boots ability=arcade_depth_charge
 phase arcade_salvage_crew from=50 ability=arcade_anchor_chain ability=arcade_bilge_pump ability=arcade_lead_boots ability=arcade_depth_charge summon=arcade_ships_boy summon=arcade_ships_boy pace=120
@@ -16,3 +19,24 @@ phase arcade_chorus from=30 ability=arcade_final_aria ability=arcade_curtain_wav
 trophy arcade_salvage_crew crawlmode:door_policy
 trophy arcade_shoplifters crawlmode:compound_interest
 trophy arcade_chorus crawlmode:understudy
+
+boss arcade_claws entity=crawlmode:arcade_grand_claw name="The Grand Claw" health=1900 damage=8 tier=gold reveals=true bar=pink signature=arcade_crosshair
+phase arcade_claws from=100 ability=arcade_crosshair ability=arcade_claw_swing ability=arcade_plush_drop
+phase arcade_claws from=55 ability=arcade_crosshair ability=arcade_coin_spill ability=arcade_claw_swing ability=arcade_plush_drop summon=arcade_runaway_plush summon=arcade_runaway_plush pace=120
+
+boss arcade_ink entity=crawlmode:arcade_auntie_eight name="Auntie Eight" health=2000 damage=9 tier=gold bar=purple signature=arcade_eight_arms
+phase arcade_ink from=100 ability=arcade_eight_arms ability=arcade_tea_spray ability=arcade_shawl_sweep
+phase arcade_ink from=55 ability=arcade_eight_arms ability=arcade_ink_well ability=arcade_tea_spray ability=arcade_shawl_sweep summon=arcade_spare_inklet summon=arcade_spare_inklet pace=120
+
+boss arcade_pier entity=crawlmode:arcade_captain_highscore name="Captain Highscore" health=3200 damage=11 tier=radiant reveals=true bar=white signature=arcade_captain_anchor
+phase arcade_pier from=100 ability=arcade_captain_anchor ability=arcade_captain_coins ability=arcade_captain_joystick
+phase arcade_pier from=66 ability=arcade_captain_crosshair ability=arcade_captain_anchor ability=arcade_captain_coins ability=arcade_captain_joystick
+phase arcade_pier from=33 ability=arcade_captain_crosshair ability=arcade_captain_anchor ability=arcade_captain_coins summon=arcade_ships_boy summon=arcade_runaway_plush pace=125
+
+boss arcade_flooded_mall entity=crawlmode:arcade_escalator name="The Escalator" health=3400 damage=11 tier=midnight reveals=true bar=white signature=arcade_escalator_ride
+phase arcade_flooded_mall from=100 ability=arcade_escalator_ride ability=arcade_comb_teeth ability=arcade_handrail_lash
+phase arcade_flooded_mall from=66 ability=arcade_escalator_wave ability=arcade_escalator_ride ability=arcade_comb_teeth ability=arcade_handrail_lash
+phase arcade_flooded_mall from=33 ability=arcade_escalator_arms ability=arcade_escalator_wave ability=arcade_escalator_ride ability=arcade_comb_teeth summon=arcade_ticket_crab summon=arcade_spare_inklet pace=125
+
+trophy arcade_pier crawlmode:ups_and_downs
+trophy arcade_flooded_mall crawlmode:party_line

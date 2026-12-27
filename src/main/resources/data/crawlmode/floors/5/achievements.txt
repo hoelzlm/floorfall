@@ -4,3 +4,6 @@ window-shopping | reach.floor.5 | silver | Floor 5! More than half the way down,
 man-overboard | kill.boss.arcade_salvage_crew | gold | Old Ballast is scrap! I am told the anchor alone is worth more than you are! Box!
 end-of-the-ride | kill.boss.arcade_shoplifters | gold | You stopped the carousel! There are children crying somewhere, and I have never been prouder! Box!
 the-fat-eel-sings | kill.boss.arcade_chorus | radiant | The Prima Donna has left the building through the floor! What a voice, what a mess, what a BOX!
+
+captain-of-nothing | kill.boss.arcade_pier | radiant | Captain Highscore is scrap, and his score is yours! I shall have it engraved on a very small box. Here is a big one!
+take-the-stairs | kill.boss.arcade_flooded_mall | midnight | You stopped the Escalator! The first repair this mall has seen in years! BOX!
