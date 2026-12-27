@@ -178,6 +178,7 @@ public final class AbilityRoutine {
             case BAGGAGE_CLAIM, FOUR_BEATS -> around.hasTarget();
             case TURNOVER, DEAD_END -> around.hasTarget();
             case CROSSHAIR, EIGHT_ARMS -> around.hasTarget();
+            case STATUE_GARDEN, TILT -> around.hasTarget();
             case BACKLOT_RECAST, BACKLOT_ARC_WEB -> around.hasTarget();
             case CLUTCH -> around.hasTarget() && around.helpers() < FEWEST_EGGS;
             case HOWL -> around.hasTarget() && around.helpers() == 0;

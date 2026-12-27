@@ -16,7 +16,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public final class ColdProp extends Entity {
-    public enum Form { CRATE, SNOWBALL, CLEAVER }
+    public enum Form { CRATE, SNOWBALL, CLEAVER, STATUE }
 
     private static final int GLIDES_FOR = 2;
     private static final int LEFT_ALONE_FOR = 3;

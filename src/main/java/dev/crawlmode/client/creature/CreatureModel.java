@@ -47,6 +47,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
     private final NightPoses nightPoses;
     private final HeapPoses heapPoses;
     private final ParlourPoses parlourPoses;
+    private final FrostPoses frostPoses;
     private final SoundstagePoses soundstagePoses;
 
     public CreatureModel(ModelPart root, CreatureShape shape) {
@@ -82,6 +83,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         nightPoses = new NightPoses(parts);
         heapPoses = new HeapPoses(parts);
         parlourPoses = new ParlourPoses(parts);
+        frostPoses = new FrostPoses(parts);
         soundstagePoses = new SoundstagePoses(parts);
     }
 
@@ -120,6 +122,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         nightPoses.pose(state);
         heapPoses.pose(state);
         parlourPoses.pose(state);
+        frostPoses.pose(state);
         soundstagePoses.pose(state);
     }
 

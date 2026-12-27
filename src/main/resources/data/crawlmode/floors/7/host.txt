@@ -18,3 +18,25 @@ boss.reset.cold_haul: The mammoth has been fed, watered and reloaded! All the wa
 boss.sendoff.cold_cuts: Big Brisket is OFF the menu! Somebody take his table, and somebody else take his number!
 boss.sendoff.cold_returns: Delivered at last! The Undeliverable has found a permanent address, and it is the floor!
 boss.sendoff.cold_haul: Heavy Goods has been unloaded! There will be delays on all routes, and mammoth on all menus!
+boss.entrance.cold_sculptors: The Master Sculptor! Every statue down here used to move, contestant! Count them as they rise, and stand on the diagonal!
+boss.entrance.cold_sculptors: Quiet, please, the artist is working! He wants you to hold VERY still. Forever! Watch his statues!
+boss.phase.cold_sculptors: You have criticised his work! Here come the interns, and they have not been paid since the last ice age!
+boss.reset.cold_sculptors: You walked out of the exhibition, so he started over! Full health, fresh block of ice!
+boss.sendoff.cold_sculptors: The Master Sculptor has melted into art history! Critics are calling it his wettest work!
+boss.entrance.cold_stock: Director Walrus! Everything must go, contestant, and that includes the floor! When it tilts, walk UPHILL!
+boss.entrance.cold_stock: Please welcome the management! Director Walrus is doing a clearance sale, and you are in aisle one!
+boss.phase.cold_stock: Profits are down, so he has called in the temps! Short little temps, in very bright vests!
+boss.reset.cold_stock: The director has held a long meeting and feels much better! All the way from the top, please!
+boss.sendoff.cold_stock: Director Walrus has been let go! Security, escort the tusks from the building!
+boss.entrance.cold_walk_in: THE THERMOSTAT! It runs the whole walk-in, and somebody has been touching it! It learned from the butcher and the management!
+boss.entrance.cold_walk_in: Minus eighteen and falling! The Walk-In belongs to The Thermostat! Mind the floor, it chops AND it tilts!
+boss.phase.cold_walk_in: It has turned itself down a notch! The chopping board is out, contestant, stand on the other tiles!
+boss.phase.cold_walk_in: Every dial is in the red, or in this case the blue! It has phoned for staff!
+boss.reset.cold_walk_in: You left the door open, so it cooled itself back down! Full health and very cross!
+boss.sendoff.cold_walk_in: The Thermostat is OFF! Somebody is going to have to throw away all that fish!
+boss.entrance.cold_loading_dock: OLD PERMAFROST! It was on the loading dock before there was a dock! It knows the parcels, the sledges and the statues!
+boss.entrance.cold_loading_dock: Something very old has thawed out at gate three! Old Permafrost! When the snow rolls, run; when a parcel marks you, move!
+boss.phase.cold_loading_dock: The ice is cracking and the post has arrived! Those circles have your name on them, contestant!
+boss.phase.cold_loading_dock: It has remembered it was once an art piece! Statues! Dogs! Complaints! All at once!
+boss.reset.cold_loading_dock: It froze up again while you were away! Ten thousand years more, or you come back in!
+boss.sendoff.cold_loading_dock: Old Permafrost is defrosting! I give it four to six weeks, and then a very large puddle!

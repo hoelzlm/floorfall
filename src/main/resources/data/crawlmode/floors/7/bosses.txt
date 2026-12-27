@@ -1,5 +1,8 @@
 # The Bosses of Cold Storage. See "How to fill a Floor" in docs/adr/0004.
 
+domain cold_walk_in name="The Walk-In" factions=cold_cuts,cold_stock
+domain cold_loading_dock name="The Loading Dock" factions=cold_returns,cold_haul,cold_sculptors
+
 boss cold_cuts entity=crawlmode:cold_big_brisket name="Big Brisket" health=2250 damage=10 tier=gold bar=red signature=cold_chopping
 phase cold_cuts from=100 ability=cold_chopping ability=cold_long_slice ability=cold_spare_ribs
 phase cold_cuts from=50 ability=cold_chopping ability=cold_tenderise ability=cold_long_slice ability=cold_spare_ribs summon=cold_apprentice summon=cold_apprentice pace=120
@@ -12,6 +15,25 @@ phase cold_returns from=25 ability=cold_wrong_address ability=cold_postage abili
 boss cold_haul entity=crawlmode:cold_heavy_goods name="Heavy Goods" health=2250 damage=10 tier=midnight bar=white signature=cold_whiteout
 phase cold_haul from=100 ability=cold_whiteout ability=cold_stamp ability=cold_falling_cargo
 phase cold_haul from=50 ability=cold_whiteout ability=cold_right_of_way ability=cold_falling_cargo ability=cold_stamp summon=cold_lead_dog summon=cold_lead_dog pace=120
+boss cold_sculptors entity=crawlmode:cold_master_sculptor name="The Master Sculptor" health=2200 damage=10 tier=gold bar=blue signature=cold_statues
+phase cold_sculptors from=100 ability=cold_statues ability=cold_mallet ability=cold_offcuts
+phase cold_sculptors from=50 ability=cold_statues ability=cold_rough_block ability=cold_offcuts ability=cold_mallet summon=cold_pupil summon=cold_pupil pace=120
+
+boss cold_stock entity=crawlmode:cold_director_walrus name="Director Walrus" health=2200 damage=10 tier=gold bar=pink signature=cold_clearance
+phase cold_stock from=100 ability=cold_clearance ability=cold_flop ability=cold_bulk_order
+phase cold_stock from=50 ability=cold_clearance ability=cold_memo ability=cold_bulk_order ability=cold_flop summon=cold_night_temp summon=cold_night_temp pace=120
+
+boss cold_walk_in entity=crawlmode:cold_thermostat name="The Thermostat" health=3600 damage=11 tier=radiant reveals=true bar=green signature=thermo_tilt
+phase cold_walk_in from=100 ability=thermo_tilt ability=thermo_steam ability=thermo_dials
+phase cold_walk_in from=66 ability=thermo_chopping ability=thermo_tilt ability=thermo_cold_snap ability=thermo_steam ability=thermo_dials
+phase cold_walk_in from=33 ability=thermo_chopping ability=thermo_tilt ability=thermo_dials ability=thermo_cold_snap ability=thermo_steam summon=cold_apprentice summon=cold_night_temp pace=125
+trophy cold_walk_in crawlmode:extended_warranty
+
+boss cold_loading_dock entity=crawlmode:cold_old_permafrost name="Old Permafrost" health=3600 damage=11 tier=midnight reveals=true bar=white signature=permafrost_whiteout
+phase cold_loading_dock from=100 ability=permafrost_whiteout ability=permafrost_stamp ability=permafrost_boulders
+phase cold_loading_dock from=66 ability=permafrost_delivery ability=permafrost_whiteout ability=permafrost_boulders ability=permafrost_stamp
+phase cold_loading_dock from=33 ability=permafrost_statues ability=permafrost_delivery ability=permafrost_whiteout ability=permafrost_stamp ability=permafrost_boulders summon=cold_lead_dog summon=cold_complaint pace=125
+trophy cold_loading_dock crawlmode:perfect_record
 
 # The weapon each Boss leaves to its killer. They are in no Loot Box.
 trophy cold_cuts crawlmode:prime_cut

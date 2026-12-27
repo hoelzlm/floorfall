@@ -27,6 +27,8 @@
   "entity.crawlmode.tower_bell": "The Bell Without a Tower",
   "entity.crawlmode.lord_bramblegate": "Lord Bramblegate",
   "crawlmode.boss.reaping": "Reaping! Stand in a green row, then step across into the row that was just cut",
+  "crawlmode.boss.statue_garden": "Statue garden! They shatter in the order they rose. Stand diagonal from the next one",
+  "crawlmode.boss.tilt": "The floor is tilting! Walk against it, away from the red edge",
   "crawlmode.boss.high_water": "High water! Get inside the circle, then out of it",
   "stairwell.crawlmode.sealed": "OPENS IN",
   "stairwell.crawlmode.open": "GO DOWN",

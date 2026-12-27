@@ -4,3 +4,5 @@ cold-feet | reach.floor.7 | gold | Floor 7! Cold feet are perfectly normal at th
 off-the-bone | kill.boss.cold_cuts | gold | You butchered the butcher! I would call it irony, but he would have called it lunch! Box!
 return-to-sender | kill.boss.cold_returns | gold | The Undeliverable has been delivered! Please rate your experience! I rate it a BOX!
 that-was-a-mammoth | kill.boss.cold_haul | radiant | You stopped a loaded mammoth in the snow! My insurer is crying, and it is freezing to his face! Box!
+kill.boss.cold_walk_in | kill.boss.cold_walk_in | radiant | You broke The Thermostat! The temperature is now whatever YOU say it is, contestant! Box!
+kill.boss.cold_loading_dock | kill.boss.cold_loading_dock | midnight | You beat Old Permafrost! It survived the ice age and not one afternoon with you! Box!

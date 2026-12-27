@@ -1,6 +1,8 @@
 package dev.crawlmode.creature;
 
+import dev.crawlmode.engine.boss.Lair;
 import dev.crawlmode.engine.boss.Lane;
+import dev.crawlmode.engine.cold.Tilt;
 import dev.crawlmode.engine.rail.LuggageTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -9,9 +11,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class GroundMark extends Entity {
@@ -22,6 +26,7 @@ public final class GroundMark extends Entity {
             LUGGAGE, LUGGAGE_MINE,
             TILTH, THORNS, GATEWAY,
             SAFE_LANE,
+            BRINK, SLOPE, SLIDE,
             ROD }
 
     private static final double WIDEST_LIGHT = 5;
@@ -175,6 +180,31 @@ public final class GroundMark extends Entity {
         return mark;
     }
 
+    static GroundMark brink(ServerLevel level, Lane lane, double y, int ticks) {
+        GroundMark mark = lane(level, lane, y, ticks);
+        mark.getEntityData().set(FORM, Form.BRINK.ordinal());
+        return mark;
+    }
+
+    static GroundMark slope(ServerLevel level, Form form, Vec3 centre, double reach, double yaw, double speed, int ticks) {
+        GroundMark mark = circle(level, form, centre, reach, ticks);
+        mark.getEntityData().set(TURN, (float) yaw);
+        mark.getEntityData().set(LENGTH, (float) speed);
+        return mark;
+    }
+
+    private void carryDownhill() {
+        Vec3 downhill = Vec3.directionFromRotation(0, turn());
+        AABB floor = getBoundingBox().inflate(halfWidth() - getBbWidth() / 2, 0, halfWidth() - getBbWidth() / 2).expandTowards(0, Lair.HEIGHT, 0);
+        for (Player player : level().getEntitiesOfClass(Player.class, floor, Player::isLocalInstanceAuthoritative)) {
+            if (player.isSpectator() || player.getAbilities().flying) {
+                continue;
+            }
+            float friction = player.onGround() ? level().getBlockState(player.blockPosition().below()).getBlock().getFriction() : 1;
+            player.addDeltaMovement(downhill.scale(Tilt.pull(length(), friction)));
+        }
+    }
+
     void heat(double share) {
         getEntityData().set(TURN, (float) share);
     }
@@ -223,6 +253,9 @@ public final class GroundMark extends Entity {
     @Override
     public void tick() {
         super.tick();
+        if (level().isClientSide() && form() == Form.SLIDE) {
+            carryDownhill();
+        }
         if (!level().isClientSide() && tickCount > getEntityData().get(TICKS)) {
             discard();
         }
