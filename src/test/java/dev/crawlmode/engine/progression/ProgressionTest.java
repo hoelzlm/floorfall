@@ -4,12 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.StringReader;
 import java.util.List;
 import java.util.Map;
@@ -94,7 +94,7 @@ class ProgressionTest {
     @Test
     void bossesGiveExperienceByTierTimesTheFloorFactor() {
         progression.bossKilled(CRAWLER, LootTier.GOLD, 1);
-        assertEquals(onFloor(100, 1), sheet().experience());
+        assertEquals(onFloor(100, 1), 100 * (sheet().level() - 1) + sheet().experience());
         progression.bossKilled(CRAWLER, LootTier.RADIANT, 2);
         assertEquals(4, sheet().level());
     }
