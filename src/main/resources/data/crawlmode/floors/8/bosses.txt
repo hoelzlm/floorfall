@@ -1,5 +1,8 @@
 # The Bosses of Floor 8. See "How to fill a Floor" in docs/adr/0004.
 
+domain backlot_stage_one name="Stage One" factions=backlot_stunts,backlot_weather
+domain backlot_stage_two name="Stage Two" factions=backlot_props,backlot_crew,backlot_extras
+
 boss backlot_stunts entity=crawlmode:backlot_breakneck_bruno name="Breakneck Bruno" health=2500 damage=12 tier=radiant bar=yellow signature=backlot_house_front
 phase backlot_stunts from=100 ability=backlot_house_front ability=backlot_fire_gag ability=backlot_crutch_sweep
 phase backlot_stunts from=60 ability=backlot_whole_street ability=backlot_fire_gag ability=backlot_big_swing ability=backlot_crutch_sweep summon=backlot_trainee summon=backlot_trainee pace=115
@@ -14,6 +17,26 @@ phase backlot_crew from=100 ability=backlot_three_shots ability=backlot_rewrites
 phase backlot_crew from=60 ability=backlot_three_shots ability=backlot_again ability=backlot_rewrites ability=backlot_key_light summon=backlot_runner summon=backlot_runner pace=115
 phase backlot_crew from=30 ability=backlot_three_shots ability=backlot_close_up ability=backlot_again ability=backlot_rewrites pace=130
 
+boss backlot_extras entity=crawlmode:backlot_cast_of_thousands name="The Cast of Thousands" health=2600 damage=10 tier=gold bar=white signature=backlot_recast
+phase backlot_extras from=100 ability=backlot_recast ability=backlot_stampede ability=backlot_headshots
+phase backlot_extras from=50 ability=backlot_recast ability=backlot_stampede ability=backlot_headshots summon=backlot_walk_on summon=backlot_walk_on pace=120
+
+boss backlot_weather entity=crawlmode:backlot_thunderhead name="Thunderhead" health=2700 damage=10 tier=radiant reveals=true bar=blue signature=backlot_arc_lights
+phase backlot_weather from=100 ability=backlot_arc_lights ability=backlot_hailstorm ability=backlot_thunderclap
+phase backlot_weather from=50 ability=backlot_arc_lights ability=backlot_hailstorm ability=backlot_squall ability=backlot_thunderclap pace=120
+
+boss backlot_stage_one entity=crawlmode:backlot_producer name="The Producer" health=4200 damage=13 tier=midnight reveals=true bar=yellow signature=backlot_producer_front
+phase backlot_stage_one from=100 ability=backlot_producer_front ability=backlot_cigar ability=backlot_axe_budget
+phase backlot_stage_one from=66 ability=backlot_producer_arcs ability=backlot_producer_front ability=backlot_cigar ability=backlot_axe_budget pace=110
+phase backlot_stage_one from=33 ability=backlot_producer_street ability=backlot_producer_arcs ability=backlot_cigar ability=backlot_cash_flow summon=backlot_runner summon=backlot_runner pace=125
+
+boss backlot_stage_two entity=crawlmode:backlot_sequel name="The Sequel" health=4400 damage=13 tier=jackpot reveals=true bar=red signature=backlot_sequel_double
+phase backlot_stage_two from=100 ability=backlot_sequel_double ability=backlot_twice_the_reels ability=backlot_double_stomp
+phase backlot_stage_two from=66 ability=backlot_sequel_shots ability=backlot_sequel_double ability=backlot_twice_the_reels ability=backlot_double_stomp pace=110
+phase backlot_stage_two from=33 ability=backlot_sequel_recast ability=backlot_sequel_shots ability=backlot_sequel_double ability=backlot_bigger_bang summon=backlot_trainee summon=backlot_extra pace=125
+
 trophy backlot_stunts crawlmode:curb_appeal
 trophy backlot_props crawlmode:stage_left
 trophy backlot_crew crawlmode:cut_to_the_chase
+trophy backlot_stage_one crawlmode:cause
+trophy backlot_stage_two crawlmode:effect

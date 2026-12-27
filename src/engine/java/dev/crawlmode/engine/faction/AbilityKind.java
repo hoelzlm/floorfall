@@ -113,6 +113,8 @@ public enum AbilityKind {
     FOUR_BEATS("four_beats", true, Set.of("damage", "count", "active", "stun")),
     CROSSHAIR("crosshair", true, Set.of("damage", "radius", "speed", "active", "stun")),
     EIGHT_ARMS("eight_arms", true, Set.of("damage", "radius", "active", "stun")),
+    BACKLOT_RECAST("backlot_recast", true, Set.of("damage", "radius", "active", "stun")),
+    BACKLOT_ARC_WEB("backlot_arc_web", true, Set.of("damage", "radius", "count", "active", "stun")),
     ;
 
     private final String key;
@@ -146,6 +148,7 @@ public enum AbilityKind {
             case REAPING, HIGH_WATER -> true;
             case BAGGAGE_CLAIM, FOUR_BEATS -> true;
             case CROSSHAIR, EIGHT_ARMS -> true;
+            case BACKLOT_RECAST, BACKLOT_ARC_WEB -> true;
             default -> false;
         };
     }

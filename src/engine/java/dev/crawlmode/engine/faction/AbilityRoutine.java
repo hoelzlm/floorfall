@@ -177,6 +177,7 @@ public final class AbilityRoutine {
             case REAPING, HIGH_WATER -> around.hasTarget();
             case BAGGAGE_CLAIM, FOUR_BEATS -> around.hasTarget();
             case CROSSHAIR, EIGHT_ARMS -> around.hasTarget();
+            case BACKLOT_RECAST, BACKLOT_ARC_WEB -> around.hasTarget();
             case CLUTCH -> around.hasTarget() && around.helpers() < FEWEST_EGGS;
             case HOWL -> around.hasTarget() && around.helpers() == 0;
         };

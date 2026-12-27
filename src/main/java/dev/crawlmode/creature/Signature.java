@@ -63,6 +63,8 @@ abstract class Signature {
             case FOUR_BEATS -> new BeatDrop(boss, ability);
             case CROSSHAIR -> new ClawDrop(boss, ability);
             case EIGHT_ARMS -> new ArmSlam(boss, ability);
+            case BACKLOT_RECAST -> new Recasting(boss, ability);
+            case BACKLOT_ARC_WEB -> new ArcLights(boss, ability);
             default -> throw new IllegalArgumentException(ability.kind() + " is no signature attack");
         };
     }
