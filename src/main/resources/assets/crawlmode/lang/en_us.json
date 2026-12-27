@@ -10,6 +10,8 @@
   "entity.crawlmode.butler_below": "The Butler Below",
   "entity.crawlmode.baron_bust": "Baron Bust",
   "crawlmode.boss.spotless": "Spotless! Walk on, never back over your own footprints",
+  "crawlmode.boss.reaping": "Reaping! Stand in a green row, then step across into the row that was just cut",
+  "crawlmode.boss.high_water": "High water! Get inside the circle, then out of it",
   "stairwell.crawlmode.sealed": "OPENS IN",
   "stairwell.crawlmode.open": "GO DOWN",
   "stairwell.crawlmode.out": "WAY OUT",

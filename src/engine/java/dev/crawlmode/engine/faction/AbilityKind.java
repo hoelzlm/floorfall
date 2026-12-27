@@ -105,6 +105,8 @@ public enum AbilityKind {
     BACKLOT_SHOT_LIST("backlot_shot_list", true, Set.of("damage", "active", "stun")),
     SPOTLESS("spotless", true, Set.of("damage", "radius", "active", "stun")),
     PRIVATE_VIEW("private_view", true, Set.of("damage", "radius", "count", "active")),
+    REAPING("reaping", true, Set.of("damage", "count", "active")),
+    HIGH_WATER("high_water", true, Set.of("damage", "radius", "active")),
     ;
 
     private final String key;
@@ -134,6 +136,7 @@ public enum AbilityKind {
                     BACKLOT_FACADE, BACKLOT_STAND_IN, BACKLOT_SHOT_LIST,
                     COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE -> true;
             case SPOTLESS, PRIVATE_VIEW -> true;
+            case REAPING, HIGH_WATER -> true;
             default -> false;
         };
     }
