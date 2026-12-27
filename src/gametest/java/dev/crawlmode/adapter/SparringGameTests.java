@@ -1,6 +1,7 @@
 package dev.crawlmode.adapter;
 
 import dev.crawlmode.adapter.SparringBout.Ring;
+import dev.crawlmode.engine.arcade.Crosshair;
 import dev.crawlmode.engine.boss.BossDef;
 import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.AbilityKind;
@@ -85,7 +86,8 @@ final class SparringGameTests {
 
     private static Hit hit(Ability ability) {
         int atOnce = ability.kind() == AbilityKind.SCATTER ? Scatter.around(new Vector(1, 0, 0)).size() : 1;
-        return new Hit(ability.id(), atOnce, ability.damage());
+        double worst = ability.kind() == AbilityKind.CROSSHAIR ? Crosshair.CROSSING_FACTOR : 1;
+        return new Hit(ability.id(), atOnce, ability.damage() * worst);
     }
 
     private static float blow(Ring ring, LivingEntity monster, float damage) {
