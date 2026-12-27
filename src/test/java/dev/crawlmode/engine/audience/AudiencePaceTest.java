@@ -2,6 +2,7 @@ package dev.crawlmode.engine.audience;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.crawlmode.engine.faction.Domains;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.util.Arrays;
 import java.util.Set;
@@ -14,6 +15,7 @@ class AudiencePaceTest {
     private static final int FIGHTS = 12;
     private static final int KILLS_IN_A_FIGHT = 5;
     private static final int SECONDS_BETWEEN_FIGHTS = 240;
+    private static final int BOSSES_WITHOUT_DOMAINS = 2;
 
     private long now;
     private int floor = 1;
@@ -48,6 +50,10 @@ class AudiencePaceTest {
         }
     }
 
+    private static int bossesOn(int floor) {
+        return Domains.shippedOn(floor).all().stream().mapToInt(domain -> domain.factions().size() + 1).max().orElse(BOSSES_WITHOUT_DOMAINS);
+    }
+
     private void playFloor(boolean daring) {
         for (int fight = 0; fight < FIGHTS; fight++) {
             pass(SECONDS_BETWEEN_FIGHTS);
@@ -61,7 +67,7 @@ class AudiencePaceTest {
                 audience.silly(CRAWLER);
             }
         }
-        for (int boss = 0; boss < 2; boss++) {
+        for (int boss = 0; boss < bossesOn(floor); boss++) {
             pass(SECONDS_BETWEEN_FIGHTS);
             audience.bossKilled(CRAWLER);
             pass(1);
