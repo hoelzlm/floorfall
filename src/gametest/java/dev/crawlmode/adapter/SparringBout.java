@@ -6,6 +6,7 @@ import dev.crawlmode.creature.CrawlCreature;
 import dev.crawlmode.creature.CreatureTypes;
 import dev.crawlmode.creature.GroundMark;
 import dev.crawlmode.creature.Territory;
+import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.boss.Lair;
 import dev.crawlmode.engine.faction.AbilityKind;
 import dev.crawlmode.gametest.MockCrawlers;
@@ -110,6 +111,7 @@ final class SparringBout {
     private final Map<String, Double> sources = new HashMap<>();
     private final Set<CrawlCreature> bosses = new HashSet<>();
     private Ring ring;
+    private Effect.ShowCharacterSheet training;
     private ServerPlayer crawler;
     private ServerLevel level;
     private boolean started;
@@ -133,6 +135,11 @@ final class SparringBout {
         level = ring.level();
         ring.enter();
         gear.equip(ring.helper(), crawler);
+        training = gear.training(crawler);
+    }
+
+    void train() {
+        ProgressionAdapter.show(level.getServer(), training);
     }
 
     int mostAtOnce() {

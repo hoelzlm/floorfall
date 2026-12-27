@@ -89,11 +89,11 @@ record SparringGear(String name, int level, Map<GearSlot, String> items, List<Wo
             }
             crawler.setItemSlot(EquipmentSlot.byName(slot.key()), stack);
         }
-        train(crawler);
+        ProgressionAdapter.show(crawler.level().getServer(), training(crawler));
     }
 
-    void train(ServerPlayer crawler) {
-        ProgressionAdapter.show(crawler.level().getServer(), new Effect.ShowCharacterSheet(crawler.getUUID(), sheet(crawler)));
+    Effect.ShowCharacterSheet training(ServerPlayer crawler) {
+        return new Effect.ShowCharacterSheet(crawler.getUUID(), sheet(crawler));
     }
 
     @Override
