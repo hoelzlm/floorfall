@@ -102,7 +102,8 @@ public enum AbilityKind {
     BACKLOT_CONTINUITY("backlot_continuity", true, Set.of("range", "damage", "radius", "active")),
     BACKLOT_FACADE("backlot_facade", true, Set.of("damage", "count", "active", "stun")),
     BACKLOT_STAND_IN("backlot_stand_in", true, Set.of("damage", "radius", "active", "into", "stun")),
-    BACKLOT_SHOT_LIST("backlot_shot_list", true, Set.of("damage", "active", "stun"));
+    BACKLOT_SHOT_LIST("backlot_shot_list", true, Set.of("damage", "active", "stun")),
+    ;
 
     private final String key;
     private final boolean attack;
