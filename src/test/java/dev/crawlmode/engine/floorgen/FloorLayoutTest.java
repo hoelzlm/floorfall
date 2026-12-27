@@ -55,11 +55,11 @@ class FloorLayoutTest {
     }
 
     @Test
-    void hasFiveAreasOfNineRoomsEach() {
+    void hasTheAreasOfItsDataWithNineRoomsEach() {
         FloorLayout layout = layout(1);
 
-        assertEquals(5, layout.areaCount());
-        for (int area = 0; area < 5; area++) {
+        assertEquals(FloorSpec.ALL.getFirst().areas(), layout.areaCount());
+        for (int area = 0; area < layout.areaCount(); area++) {
             int a = area;
             assertEquals(9, layout.cells().stream().filter(c -> c.area() == a).count());
         }

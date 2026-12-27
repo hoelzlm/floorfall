@@ -41,15 +41,19 @@ class VillageRuinsLayoutTest {
     }
 
     private static FloorLayout layout(long seed) {
-        return VillageRuinsLayout.generate(seed, library(), FloorSpec.forFloor(3).orElseThrow());
+        return VillageRuinsLayout.generate(seed, library(), spec());
+    }
+
+    private static FloorSpec spec() {
+        return FloorSpec.forFloor(3).orElseThrow();
     }
 
     @Test
-    void aStartVillageAndThreeRuinsOfNineCellsEach() {
+    void aStartVillageAndRuinsOfNineCellsEach() {
         FloorLayout layout = layout(1);
 
-        assertEquals(4, layout.areaCount());
-        for (int area = 0; area < 4; area++) {
+        assertEquals(spec().areas(), layout.areaCount());
+        for (int area = 0; area < spec().areas(); area++) {
             int a = area;
             assertEquals(9, layout.cells().stream().filter(c -> c.area() == a).count());
         }
@@ -89,15 +93,15 @@ class VillageRuinsLayoutTest {
     }
 
     @Test
-    void threeHiddenStairwellsOneInTheStartAreaButNotWhereCrawlersArrive() {
+    void hiddenStairwellsOneInTheStartAreaButNotWhereCrawlersArrive() {
         for (long seed = 0; seed < 50; seed++) {
             FloorLayout layout = layout(seed);
             List<Stairwell> wells = layout.stairwells();
 
-            assertEquals(3, wells.size());
+            assertTrue(wells.size() >= spec().minStairwells() && wells.size() <= spec().maxStairwells());
             assertEquals(1, wells.stream().filter(w -> layout.cell(w.cell()).orElseThrow().area() == 0).count());
             assertFalse(wells.stream().anyMatch(w -> w.cell().equals(new CellPos(0, 0))));
-            assertEquals(3, new HashSet<>(wells).size());
+            assertEquals(wells.size(), new HashSet<>(wells).size());
             assertTrue(wells.stream().allMatch(w -> layout.isStairwell(w.x(), w.y(), w.z())));
             assertTrue(wells.stream().allMatch(w -> layout.cell(w.cell()).orElseThrow().template().role()
                     == FloorTemplate.Role.STAIRWELL_ROOM));

@@ -54,7 +54,7 @@ class FloorFourTest {
                 assertTrue(cell.template().role() != FloorTemplate.Role.VILLAGE || spawns.isEmpty(), "seed " + seed + " " + cell);
                 spawns.forEach(spawn -> holders.add(spawn.mob().factionId()));
             }
-            assertEquals(3, holders.size(), "seed " + seed);
+            assertEquals(FACTIONS.forFloor(4).size(), holders.size(), "seed " + seed);
         }
     }
 
