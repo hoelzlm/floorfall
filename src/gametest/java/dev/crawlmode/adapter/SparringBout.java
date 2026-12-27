@@ -28,6 +28,7 @@ import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Input;
@@ -99,6 +100,9 @@ final class SparringBout {
             }
             crawler.setHealth(crawler.getMaxHealth());
             crawler.getFoodData().setFoodLevel(20);
+            for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+                crawler.getItemBySlot(slot).setDamageValue(0);
+            }
         }
     }
 
