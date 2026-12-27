@@ -1,0 +1,160 @@
+"""The Night Stock: whoever restocks the freezer after closing. High-visibility orange, barcodes, cardboard and fish."""
+
+from drawing import Skin
+from .shape import Shape
+
+TUX = Skin("#1f2b3d", "hide")
+BELLY = Skin("#f1f4f6", "hide")
+BEAK = Skin("#f2992e", "plain")
+VIS = Skin("#f2b019", "cloth")
+ORANGE = Skin("#ee6a24", "cloth")
+BROWN = Skin("#8a5e44", "hide")
+BROWN_PALE = Skin("#c3997a", "hide")
+CARD = Skin("#b98a56", "plain", 1.3)
+TAPE = Skin("#dcc489", "plain")
+HAT = Skin("#f4cf2c", "plain")
+TUSK = Skin("#f0e8d0", "marble")
+FEATHER = Skin("#e8edf2", "wool")
+FEATHER_DARK = Skin("#aab4c2", "wool")
+PARKA = Skin("#2f7a68", "cloth")
+SUIT = Skin("#2b3348", "cloth")
+SHIRT = Skin("#e9ecf2", "cloth")
+TIE = Skin("#c8303a", "cloth")
+STEEL = Skin("#8d99a6", "metal")
+GOLD = Skin("#e2b33c", "metal")
+PAPER = Skin("#f5f1e2", "plain")
+
+PALETTE = {"k": "#141214", "w": "#ffffff", "e": "#ffd53a", "E": "#fff7c0", "r": "#d8302a", "s": "#c8d0d8", "n": "#4a2f18",
+           "g": "#ffd966", "b": "#2f5fa8", "o": "#f2992e", "d": "#6b4a2a", "R": "#ff6a50"}
+
+BARS = ["kwkkwkwk", "kwkkwkwk", "kwkkwkwk"]
+
+
+def stripes(width, high):
+    return ["" if y not in (high, high + 2) else "s" * width for y in range(high + 3)]
+
+
+cold_shelf_penguin = Shape("cold_shelf_penguin", PALETTE, glow="eE")
+for side, sign in (("right", -1), ("left", 1)):
+    leg = cold_shelf_penguin.part(side + "_leg", at=(sign * 3, 3, 0))
+    leg.box((-1.5, -3, -1.5), (3, 4, 3), BEAK)
+    leg.box((-2.5, -3, -5), (5, 1, 6), BEAK)
+body = cold_shelf_penguin.part("body", at=(0, 3, 0))
+body.box((-6, 0, -5), (12, 12, 10), TUX)
+body.box((-4, 0, -5.5), (8, 11, 1), BELLY)
+body.box((-6.5, 4, -6), (13, 6, 12), VIS, art={"sides": ["", "", "", "s" * 12]})
+tag = body.part("tag", at=(3, 6, -6), turn=(0, 0, 12))
+tag.box((-2, -4, -1), (5, 6, 1), PAPER, art={"front": ["", ".rr.r", ".r.rr", "", "kwkwk", "kwkwk"]})
+head = body.part("head", at=(0, 11, -1))
+head.box((-4.5, 0, -4), (9, 8, 8), TUX, art={"front": ["", "", ".wwk.kww", ".wEk.kEw", ".www.www"]})
+head.box((-1.5, 1, -8), (3, 2, 4), BEAK)
+jaw = head.part("jaw", at=(0, 1, -4), turn=(8, 0, 0))
+jaw.box((-1, -1, -3), (2, 1, 3), BEAK)
+cap = head.part("hat", at=(0, 8, 0))
+cap.box((-4, 0, -4), (8, 2, 8), ORANGE)
+cap.box((-3, -0.5, -7), (6, 1, 3), ORANGE)
+for side, sign in (("right", -1), ("left", 1)):
+    arm = body.part(side + "_arm", at=(sign * 7, 10, 0), turn=(0, 0, sign * -22))
+    arm.box((-1, -10, -3), (2, 11, 6), TUX)
+
+cold_walrus_stacker = Shape("cold_walrus_stacker", PALETTE, glow="eE")
+for side, sign in (("right", -1), ("left", 1)):
+    leg = cold_walrus_stacker.part(side + "_leg", at=(sign * 6, 10, 0))
+    leg.box((-4, -10, -4), (8, 11, 8), BROWN)
+    leg.box((-5, -10, -7), (10, 3, 11), Skin("#3a3f4a", "cloth"))
+body = cold_walrus_stacker.part("body", at=(0, 10, 0), turn=(6, 0, 0))
+body.box((-11, 0, -8), (22, 17, 15), BROWN)
+body.box((-11.5, 2, -8.5), (23, 14, 16), ORANGE, art={"front": [".......ss.....ss", ".......ss.....ss", ".......ss.....ss", ".......ss.....ss", ".......ss.....ss", "sssssssssssssssssssssss", "sssssssssssssssssssssss"], "sides": [""] * 5 + ["s" * 16] * 2})
+body.box((-7, 17, -6), (14, 3, 12), BROWN)
+stack = body.part("load", at=(0, 16, 8), turn=(-8, 0, 3))
+for x, y, wide, high in ((-10, -8, 20, 9), (-8, 1, 14, 8), (-4, 9, 10, 7)):
+    stack.box((x, y, -1), (wide, high, 9), CARD, art={"back": ["....tt", "....tt"], "front": [""]} if False else {"back": [".kwkkwk", ".kwkkwk", ".kwkkwk"]})
+    stack.box((x - 0.5, y + high / 2 - 1, -1.5), (wide + 1, 2, 10), TAPE)
+head = body.part("head", at=(0, 16, -7), turn=(-4, 0, 0))
+head.box((-6, -1, -6), (12, 11, 10), BROWN, art={"front": ["", "", ".kEk....kEk.", ".kek....kek."]})
+jaw = head.part("jaw", at=(0, 3, -6))
+jaw.box((-6.5, -3, -3), (13, 5, 4), BROWN_PALE, art={"front": [".d.d.d.d.d.d.", "d.d.d.k.d.d.d", ".d.d.d.d.d.d."]})
+for side in (-1, 1):
+    jaw.box((side * 4 - 1, -10, -2.5), (2, 7, 2), TUSK)
+hat = head.part("hat", at=(0, 10, -1), turn=(0, 0, -5))
+hat.box((-7, 0, -7), (14, 2, 14), HAT)
+hat.box((-5.5, 2, -5.5), (11, 5, 11), HAT, art={"front": ["", "....kkk", "....kkk"]})
+for side, sign in (("right", -1), ("left", 1)):
+    arm = body.part(side + "_arm", at=(sign * 14.5, 14, 0), turn=(-38, 0, sign * -8))
+    arm.box((-3, -12, -3.5), (6, 15, 7), BROWN)
+    arm.box((-3.5, -16, -4), (7, 5, 8), Skin("#3a3f4a", "cloth"))
+    fork = arm.part(side + "_fork", at=(0, -15, -3), turn=(38, 0, 0))
+    fork.box((-2.5, -1, -2), (5, 4, 3), ORANGE)
+    fork.box((-1.5, -1, -13), (3, 1, 11), STEEL)
+
+cold_stocktaker = Shape("cold_stocktaker", PALETTE, glow="eEgR")
+for side, sign in (("right", -1), ("left", 1)):
+    leg = cold_stocktaker.part(side + "_leg", at=(sign * 2.5, 10, 0))
+    leg.box((-1, -9, -1), (2, 10, 2), BEAK)
+    leg.box((-2, -10, -4), (4, 1, 6), BEAK)
+body = cold_stocktaker.part("body", at=(0, 10, 0), turn=(4, 0, 0))
+body.box((-5.5, -2, -4), (11, 15, 8), PARKA, art={"front": ["", "....ss", ".....s", "bbbbsbbbbbb", ".....s", ".....s", ".....s.kwkw", ".....s.kwkw"]})
+body.box((-6, -3, -4.5), (12, 3, 9), FEATHER_DARK)
+body.box((-6, 11, -4.5), (12, 3, 9), FEATHER)
+head = body.part("head", at=(0, 13, 0))
+head.box((-6, 0, -5), (12, 11, 10), FEATHER, art={"front": ["", "kkkkk..kkkkk", "kgggk..kgggk", "kgEgkkkkgEgk", "kgeegk.kgeeg"[:12], "kgggk..kgggk", "kkkkk..kkkkk"], "sides": ["", "", "", "d.d.d", ".d.d.d"]})
+head.box((-1, 2, -7), (2, 4, 2), BEAK)
+for side, sign in (("right", -1), ("left", 1)):
+    ear = head.part(side + "_ear", at=(sign * 5, 10, -1), turn=(0, 0, sign * -26))
+    ear.box((-1.5, 0, -1), (3, 5, 2), FEATHER_DARK)
+pencil = head.part("pencil", at=(6.5, 6, -1), turn=(62, 0, 0))
+pencil.box((-0.5, -4, -0.5), (1, 9, 1), HAT, art={"sides": ["r", "", "", "", "", "", "", "", "k"]})
+arm = body.part("right_arm", at=(-7, 11, 0), turn=(-55, 0, 6))
+arm.box((-1.5, -10, -2), (3, 11, 4), PARKA)
+arm.box((-1.5, -13, -1.5), (3, 3, 3), FEATHER_DARK)
+board = arm.part("clipboard", at=(1, -13, -1), turn=(62, 0, 0))
+board.box((-4, -1, -1), (8, 12, 1), Skin("#8a6238", "wood"))
+board.box((-3, 0, -1.5), (6, 9, 1), PAPER, art={"front": ["kkkk", "", "kk.r", "", "kkk.r", "", "kk.r", "", "kkkk"], "back": ["kkkk", "", "kk.r", "", "kkk.r", "", "kk.r"]})
+board.box((-2, 10, -1.8), (4, 2, 2), STEEL)
+arm = body.part("left_arm", at=(7, 11, 0), turn=(-30, 0, -10))
+arm.box((-1.5, -10, -2), (3, 11, 4), PARKA)
+arm.box((-1.5, -13, -1.5), (3, 3, 3), FEATHER_DARK)
+scanner = arm.part("scanner", at=(0, -13, 0), turn=(62, 0, 0))
+scanner.box((-1, -4, -1), (2, 5, 2), Skin("#30343c", "plain"))
+scanner.box((-2, 1, -2), (4, 3, 5), ORANGE)
+scanner.box((-1, 2, -3), (2, 1, 1), Skin("#e03028", "plain"), art={"front": ["RR"]})
+
+cold_director_walrus = Shape("cold_director_walrus", PALETTE, glow="eEg")
+for side, sign in (("right", -1), ("left", 1)):
+    leg = cold_director_walrus.part(side + "_leg", at=(sign * 9, 13, 0))
+    leg.box((-6, -12, -6), (12, 13, 12), SUIT)
+    leg.box((-7, -13, -11), (14, 5, 17), Skin("#1a1a20", "metal"))
+body = cold_director_walrus.part("body", at=(0, 13, 0), turn=(4, 0, 0))
+body.box((-18, -3, -13), (36, 17, 26), SUIT, art={"front": ["." * 16 + "gg" + "." * 2 + "gg"] * 1})
+body.box((-16, 14, -11), (32, 15, 22), SUIT)
+body.box((-6, 4, -14), (12, 24, 1), SHIRT, art={"front": ["ww........ww", ".ww......ww", "..ww....ww"]})
+body.box((-2, 25, -15.5), (4, 3, 2), TIE)
+body.box((-3, 6, -15), (6, 19, 1), TIE, art={"front": ["", "", "gggggg", "", "", "", "", "", "", "", "", "", "", "", "", "", ".rrrr.", "..rr.."]})
+for side, sign in (("right", -1), ("left", 1)):
+    body.box((sign * 9 - 3, 8, -13.6), (6, 20, 1), Skin("#3a4460", "cloth"))
+badge = body.part("tag", at=(12, 20, -14), turn=(0, 0, -14))
+badge.box((-5, -5, -1), (10, 9, 1), Skin("#f4cf2c", "plain"), art={"front": ["", ".rr.r.r.rr", ".r..r.r.r.", ".rr.rrr.rr", "..r.r.r.r.", ".rr.r.r.rr", "", "kkkkkkkkkk"]})
+head = body.part("head", at=(0, 28, -5), turn=(-4, 0, 0))
+head.box((-11, -1, -10), (22, 18, 17), BROWN, art={"front": ["", "", "", "", "..kkkk......kkkk", "..kEEk......kEEk", "..keek......keek"]})
+head.box((-12, 7, -11), (10, 6, 1), GOLD, art={"front": ["gggggggggg", "g........g", "g........g", "g........g", "g........g", "gggggggggg"]})
+head.box((2, 7, -11), (10, 6, 1), GOLD, art={"front": ["gggggggggg", "g........g", "g........g", "g........g", "g........g", "gggggggggg"]})
+head.box((-2, 11, -11), (4, 1, 1), GOLD)
+jaw = head.part("jaw", at=(0, 5, -10))
+jaw.box((-13, -5, -6), (26, 8, 7), BROWN_PALE, art={"front": ["", ".d.d.d.d.d.k.k.d.d.d.d.d", "d.d.d.d.d.d..d.d.d.d.d.d", ".d.d.d.d.d....d.d.d.d.d", "d.d.d.d.d......d.d.d.d.d"]})
+for side in (-1, 1):
+    jaw.box((side * 7 - 2, -19, -5), (4, 15, 4), TUSK)
+    jaw.box((side * 7 - 2.5, -8, -5.5), (5, 2, 5), GOLD)
+top = head.part("hat", at=(0, 17, -1), turn=(0, 0, -4))
+top.box((-11, 0, -10), (22, 2, 19), Skin("#16161c", "cloth"))
+top.box((-8, 2, -7), (16, 12, 13), Skin("#16161c", "cloth"), art={"sides": [""] * 8 + ["r" * 16] * 2})
+for side, sign in (("right", -1), ("left", 1)):
+    arm = body.part(side + "_arm", at=(sign * 20, 25, 0), turn=(-26, 0, sign * -8))
+    arm.box((-4, -20, -5), (8, 24, 10), SUIT)
+    arm.box((-4.5, -22, -5.5), (9, 3, 11), SHIRT)
+    arm.box((-4, -29, -6), (9, 8, 11), BROWN)
+pen = body.children[-2].part("right_hand", at=(0, -27, -5), turn=(20, 0, 0))
+pen.box((-2, -2, -16), (4, 4, 18), Skin("#c8303a", "metal"))
+pen.box((-1, -1, -20), (2, 2, 4), GOLD)
+case = body.children[-1].part("left_hand", at=(0, -29, 0))
+case.box((-3, -13, -9), (7, 13, 18), Skin("#7a4a28", "cloth"), art={"left": ["", "", "......gggg", "", "gggggggggggggggggg"]})
+case.box((-1, 0, -3), (2, 3, 6), GOLD)

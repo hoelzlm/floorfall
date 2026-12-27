@@ -1,0 +1,150 @@
+"""The Ice Sculptors: artists who only work below zero. Blue ice, stone dust, leather aprons and far too many chisels."""
+
+from drawing import Skin
+from .shape import Shape
+
+ICE = Skin("#8fd8f2", "marble")
+DEEP_ICE = Skin("#4f9fd4", "marble")
+FROST = Skin("#eef9ff", "wool")
+BEAR = Skin("#e9e4d6", "wool")
+BEAR_DARK = Skin("#c9c0ac", "wool")
+LEATHER = Skin("#8a5a34", "cloth")
+SMOCK = Skin("#6a5aa8", "cloth")
+BERET = Skin("#c23b4e", "cloth")
+STEEL = Skin("#b9c6d0", "metal")
+WOOD = Skin("#8a6238", "wood")
+MUSE = Skin("#cfeefc", "marble")
+ROBE = Skin("#7fbfe6", "cloth")
+ROBE_DARK = Skin("#4a86c2", "cloth")
+
+PALETTE = {"k": "#141a2a", "e": "#62f3ff", "E": "#efffff", "w": "#ffffff", "i": "#c9efff", "I": "#72c4ea", "p": "#e98da0", "g": "#f0c24e",
+           "n": "#4a2f18", "r": "#c23b4e", "v": "#8b6fd0", "y": "#ffd34d", "s": "#96a6b4"}
+
+
+def chisel(hand, long, turn=(78, 0, 0), name="chisel"):
+    tool = hand.part(name, turn=turn)
+    tool.box((-1, -4, -1), (2, 6, 2), WOOD)
+    tool.box((-1.5, 2, -1.5), (3, 1, 3), STEEL)
+    tool.box((-0.5, 3, -0.5), (1, long, 1), STEEL)
+    tool.box((-2, 3 + long, -0.5), (4, 3, 1), STEEL, art={"front": ["wwww"], "back": ["wwww"]})
+    return tool
+
+
+cold_chip_imp = Shape("cold_chip_imp", PALETTE, glow="eE")
+for side, sign in (("right", -1), ("left", 1)):
+    leg = cold_chip_imp.part(side + "_leg", at=(sign * 2.5, 6, 0))
+    leg.box((-1.5, -6, -1.5), (3, 7, 3), DEEP_ICE)
+    leg.box((-2, -6, -3.5), (4, 2, 5), ICE)
+body = cold_chip_imp.part("body", at=(0, 6, 0), turn=(10, 0, 0))
+body.box((-4, 0, -3), (8, 7, 6), ICE)
+body.box((-4.5, -1, -3.5), (9, 6, 1), LEATHER, art={"front": ["", "", "..nnnnn", "..n.s.n"]})
+head = body.part("head", at=(0, 6, -1), turn=(-8, 0, 0))
+head.box((-5, 0, -4), (10, 8, 8), ICE, art={"front": ["", "", ".kEk..kEk.", ".kek..kek.", "", ".k.kkkk.k.", "..wkwkwk..", "...kkkk..."]})
+for x, high, turn in ((-4, 5, 18), (-1, 7, 0), (2, 4, -16)):
+    shard = head.part(f"shard_{x + 4}", at=(x + 1, 7, 1), turn=(-18, 0, turn))
+    shard.box((-1, 0, -1), (2, high, 2), FROST)
+for side, sign in (("right", -1), ("left", 1)):
+    ear = head.part(side + "_ear", at=(sign * 5, 5, 0), turn=(0, sign * -18, sign * 20))
+    ear.box((-6 if sign < 0 else 0, -1.5, -0.5), (6, 3, 1), DEEP_ICE, art={"front": ["", ".iiii"]})
+    arm = body.part(side + "_arm", at=(sign * 5, 6, 0), turn=(-45, 0, sign * -14))
+    arm.box((-1, -6, -1), (2, 7, 2), DEEP_ICE)
+    arm.box((-1.5, -8, -1.5), (3, 2, 3), ICE)
+    chisel(arm.part(side + "_hand", at=(0, -7, 0)), 3, name=side + "_chisel")
+
+cold_chisel_bear = Shape("cold_chisel_bear", PALETTE, glow="eE")
+for side, sign in (("right", -1), ("left", 1)):
+    leg = cold_chisel_bear.part(side + "_leg", at=(sign * 6, 12, 0))
+    leg.box((-4, -12, -4), (8, 13, 8), BEAR)
+    leg.box((-4.5, -12, -6), (9, 3, 10), BEAR_DARK, art={"front": ["", "", "k.k.k.k.k"]})
+body = cold_chisel_bear.part("body", at=(0, 12, 0), turn=(10, 0, 0))
+body.box((-10, 0, -7), (20, 18, 13), BEAR)
+body.box((-8, -5, -8), (16, 20, 1), LEATHER, art={"front": ["nnnnnnnnnnnnnnnn", "", "", "..nnnnnnnnnnnn", "..n.s..s..s..n", "..n.ws.ws.ws.n", "..n..........n", "..nnnnnnnnnnnn"]})
+body.box((-10.5, 2, -7.5), (21, 2, 14), LEATHER, art={"front": ["", "..........ggg"]})
+body.box((-9, 18, -5), (18, 4, 10), BEAR)
+head = body.part("head", at=(0, 19, -6), turn=(-6, 0, 0))
+head.box((-6, -1, -7), (12, 11, 10), BEAR, art={"front": ["", "", ".kEk....kEk.", ".kek....kek."]})
+head.box((-3, -1, -12), (6, 5, 5), BEAR_DARK, art={"front": [".kkkk.", "..kk..", "", "kwkkwk"]})
+jaw = head.part("jaw", at=(0, -1, -7))
+jaw.box((-2.5, -2, -5), (5, 2, 6), BEAR_DARK)
+beret = head.part("hat", at=(1, 10, -2), turn=(0, 0, -10))
+beret.box((-7, 0, -5), (14, 3, 10), BERET)
+beret.box((-0.5, 3, -0.5), (1, 2, 1), BERET)
+for side, sign in (("right", -1), ("left", 1)):
+    ear = head.part(side + "_ear", at=(sign * 5, 9, 0))
+    ear.box((-2, 0, -1), (4, 4, 2), BEAR, art={"front": ["", ".pp.", ".pp."]})
+    arm = body.part(side + "_arm", at=(sign * 13, 16, 0), turn=(-34, 0, sign * -8))
+    arm.box((-3.5, -13, -3.5), (7, 16, 7), BEAR)
+    arm.box((-4, -17, -4), (8, 5, 8), BEAR_DARK)
+great = chisel(body.children[-1].part("right_hand", at=(0, -15, 0)), 14)
+great.box((-4, 20, -1), (8, 5, 2), STEEL, art={"front": ["", "", "", "", "wwwwwwww"]})
+mallet = body.children[-1].part("left_hand", at=(0, -15, 0))
+mallet.box((-1, -2, -12), (2, 2, 14), WOOD)
+mallet.box((-4, -4, -17), (8, 7, 7), ICE, art={"front": ["iiiiiiii", "i......i", "i......i", "i......i", "i......i", "i......i", "iiiiiiii"]})
+
+cold_frost_muse = Shape("cold_frost_muse", PALETTE, glow="eEiI")
+body = cold_frost_muse.part("body", at=(0, 16, 0))
+body.box((-7, -15, -6), (14, 5, 12), ROBE_DARK, art={"sides": ["", "", "", "i.i.i.i.i.i.i.", ".i.i.i.i.i.i.i"]})
+body.box((-5.5, -10, -4.5), (11, 7, 9), ROBE, art={"front": ["...i...i", "...i...i"]})
+body.box((-4, -3, -3), (8, 6, 6), ROBE)
+body.box((-4.5, 3, -3.5), (9, 9, 7), MUSE, art={"front": ["vv.....vv", ".vv...vv", "..vv.vv", "...vvv", "....g"]})
+body.box((-4.5, 1, -3.5), (9, 2, 7), ROBE_DARK, art={"front": ["....g", "....g"]})
+head = body.part("head", at=(0, 12, 0))
+head.box((-3.5, 0, -3.5), (7, 8, 7), MUSE, art={"front": ["", "", "", "kEk.kEk", ".e...e.", "", "..ppp"]})
+head.box((-4, 1, 1), (8, 9, 4), FROST)
+head.box((-4.5, -6, 2), (9, 8, 3), FROST)
+head.box((-4, 7, -4), (8, 2, 5), FROST)
+halo = head.part("orbit", at=(0, 9, 0))
+for x, z in ((-7, 0), (5, 0), (-1, -7), (-1, 5), (-6, -5), (4, 3)):
+    halo.box((x, 0, z), (2, 4, 2), ICE, art={"front": ["EE", "ie", "ie"]})
+for side, sign in (("right", -1), ("left", 1)):
+    arm = body.part(side + "_arm", at=(sign * 6, 11, 0), turn=(-28, 0, sign * -16))
+    arm.box((-1.5, -10, -1.5), (3, 11, 3), MUSE)
+    arm.box((-2.5, -5, -2.5), (5, 5, 5), ROBE)
+    arm.box((-1.5, -13, -1.5), (3, 3, 3), MUSE)
+lyre = body.children[-1].part("lyre", at=(1, -12, 0), turn=(28, 0, 0))
+for x in (-5, 4):
+    lyre.box((x, -1, -1), (1, 10, 2), STEEL)
+lyre.box((-5, -2, -1), (10, 1, 2), STEEL)
+lyre.box((-4, 7, -0.5), (8, 1, 1), STEEL)
+for x in (-3, -1, 1, 3):
+    lyre.box((x - 0.5, -1, -0.2), (1, 8, 1), DEEP_ICE, art={"front": ["E", "E", "E", "E", "E", "E", "E", "E"]})
+
+cold_master_sculptor = Shape("cold_master_sculptor", PALETTE, glow="eEy")
+for side, sign in (("right", -1), ("left", 1)):
+    leg = cold_master_sculptor.part(side + "_leg", at=(sign * 8, 20, 0))
+    leg.box((-4, -19, -4), (8, 20, 8), SMOCK)
+    leg.box((-5, -20, -8), (10, 5, 13), LEATHER, art={"sides": ["", "", "", "", "nnnnnnnnnnnnn"]})
+body = cold_master_sculptor.part("body", at=(0, 20, 0), turn=(5, 0, 0))
+body.box((-13, -4, -9), (26, 12, 18), SMOCK)
+body.box((-12, 8, -8), (24, 20, 16), SMOCK, art={"front": ["..........wwww", "...........ww", "..rr.......ww", ".rrrr......ww", "..rr.......ww", "...........ww......yy", "...........ww.....yyyy", "......i....ww......yy"]})
+body.box((-11, -10, -10), (22, 24, 1), LEATHER, art={"front": ["nnnnnnnnnnnnnnnnnnnnnn", "", "", "", "..nnnnnnnn..nnnnnnnn", "..n.s.s..n..n.i..i.n", "..n.s.s..n..n.ii.i.n", "..n......n..n......n", "..nnnnnnnn..nnnnnnnn"]})
+body.box((-13.5, 8, -9.5), (27, 3, 19), LEATHER, art={"front": ["", "............ggg"]})
+body.box((-6, 27, -10), (12, 6, 3), BERET, art={"front": ["............", "rr........rr", "............", ".r........r."]})
+block = body.part("load", at=(3, 14, 13), turn=(0, -8, 4))
+block.box((-11, 0, -5), (22, 24, 10), DEEP_ICE, art={"back": ["", "", "......iiiiiiiiii", ".....ii........ii", ".....i..ww..ww..i", ".....i..kw..wk..i", ".....i..........i", ".....i....ii....i", ".....ii..iiii..ii", "......ii.kkkk.ii", ".......iiiiiiii"]})
+block.box((-9, 24, -4), (8, 5, 8), ICE)
+head = body.part("head", at=(0, 28, -3), turn=(-6, 0, 0))
+head.box((-8, 0, -8), (16, 15, 14), MUSE, art={"front": ["", "", "", "..kkk......gggg", "..kEk.....gkEkg", "..kek.....gkekg", "..........g....g", "...........gggg", "............g", "............g"]})
+head.box((-2.5, 3, -11), (5, 6, 3), MUSE)
+moustache = head.part("moustache", at=(0, 4, -9))
+for side, sign in (("right", -1), ("left", 1)):
+    wing = moustache.part(side + "_whisker", turn=(0, 0, sign * -18))
+    wing.box((0 if sign > 0 else -11, -2, -1), (11, 3, 2), FROST)
+    wing.box((9 if sign > 0 else -12, 0, -1), (3, 4, 2), FROST)
+beard = head.part("jaw", at=(0, 1, -7))
+beard.box((-3, -9, -2), (6, 10, 3), FROST)
+beard.box((-1.5, -13, -1.5), (3, 4, 2), FROST)
+beret = head.part("hat", at=(-1, 15, -1), turn=(0, 0, 9))
+beret.box((-12, 0, -10), (24, 5, 19), BERET)
+beret.box((-9, 5, -7), (18, 2, 13), BERET)
+beret.box((-1, 7, -1), (2, 4, 2), BERET)
+for side, sign in (("right", -1), ("left", 1)):
+    arm = body.part(side + "_arm", at=(sign * 17, 24, 0), turn=(-30, 0, sign * -10))
+    arm.box((-4.5, -16, -4.5), (9, 20, 9), SMOCK)
+    arm.box((-5, -19, -5), (10, 4, 10), FROST)
+    arm.box((-3.5, -25, -3.5), (7, 6, 7), MUSE)
+great = chisel(body.children[-2].part("right_hand", at=(0, -23, 0)), 26)
+great.box((-6, 30, -1), (12, 8, 2), STEEL, art={"front": ["", "", "", "", "", "", "", "wwwwwwwwwwww"]})
+mallet = body.children[-1].part("left_hand", at=(0, -23, 0))
+mallet.box((-1.5, -3, -20), (3, 3, 23), WOOD)
+mallet.box((-7, -8, -30), (14, 13, 12), DEEP_ICE, art={"front": ["iiiiiiiiiiiiii"] + ["i............i"] * 11 + ["iiiiiiiiiiiiii"]})
