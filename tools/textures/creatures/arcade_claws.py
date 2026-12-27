@@ -90,6 +90,6 @@ for side, sign in (("right", -1), ("left", 1)):
     arm.box((-2, -9, -2), (4, 10, 4), DRESS, art={"sides": ["", "", "", "", "", "", "", "gggg"]})
     arm.box((-1, -13, -1), (2, 4, 2), FACE)
     if sign < 0:
-        staff = arm.part("staff", at=(0, -12, -1), turn=(40, 0, 0))
+        staff = arm.part("staff", at=(-4, -12, -1), turn=(40, 0, 18))
         staff.box((-0.5, -12, -0.5), (1, 24, 1), Skin("#8a6238", "wood"))
-        staff.box((-4, 12, -0.5), (8, 8, 1), COIN, art={side: ["...yy...", ".yGGGGy.", ".GyyyyG.", "yGyGGyGy", "yGyGGyGy", ".GyyyyG.", ".yGGGGy.", "...yy..."] for side in ("front", "back")})
+        staff.box((-3, 12, -0.5), (6, 6, 1), COIN, art={side: [".yGGy.", "yGyyGy", "GyGGyG", "GyGGyG", "yGyyGy", ".yGGy."] for side in ("front", "back")})

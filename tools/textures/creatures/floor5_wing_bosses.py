@@ -51,16 +51,16 @@ crown.box((-7, 0, -3), (14, 2, 6), GOLD, art={"front": ["r..c..r..c..r."]})
 for x in (-7, -2, 3):
     crown.box((x + 0.5, 2, -1), (3, 3, 2), GOLD)
 crane = body.part("crane", at=(0, 32, 6))
-crane.box((-2.5, 0, -2.5), (5, 20, 5), CHROME, art={"sides": ["", "rrrrr", "", "", "", "rrrrr", "", "", "", "", "rrrrr"]})
-crane.box((-3.5, 18, -22), (7, 5, 25), CANDY, art={"sides": [ring(25, "g", ".")]})
-hook = crane.part("hook", at=(0, 18, -18))
-hook.box((-0.5, -8, -0.5), (1, 8, 1), IRON)
-hook.box((-4, -12, -4), (8, 5, 8), GOLD, art={"sides": ["yyyyyyyy", "", "kkkkkkkk"]})
-for name, at, turn in (("right_prong", (-4, -11, 0), (0, 0, -35)), ("left_prong", (4, -11, 0), (0, 0, 35)), ("back_prong", (0, -11, 4), (35, 0, 0))):
+crane.box((-2.5, 0, -2.5), (5, 28, 5), CHROME, art={"sides": ["", "rrrrr", "", "", "", "rrrrr", "", "", "", "", "rrrrr"]})
+crane.box((-3.5, 26, -26), (7, 5, 29), CANDY, art={"sides": [ring(29, "g", ".")]})
+hook = crane.part("hook", at=(0, 26, -22))
+hook.box((-0.5, -3, -0.5), (1, 3, 1), IRON)
+hook.box((-4, -7, -4), (8, 5, 8), GOLD, art={"sides": ["yyyyyyyy", "", "kkkkkkkk"]})
+for name, at, turn in (("right_prong", (-4, -6, 0), (0, 0, -40)), ("left_prong", (4, -6, 0), (0, 0, 40)), ("back_prong", (0, -6, 4), (40, 0, 0))):
     prong = hook.part(name, at=at, turn=turn)
-    prong.box((-1.5, -9, -1.5), (3, 10, 3), CHROME)
-    tip = prong.part(name + "_tip", at=(0, -9, 0), turn=(-turn[0] * 2, 0, -turn[2] * 2))
-    tip.box((-1, -7, -1), (2, 7, 2), CHROME)
+    prong.box((-1.5, -6, -1.5), (3, 7, 3), CHROME)
+    tip = prong.part(name + "_tip", at=(0, -6, 0), turn=(-turn[0] * 2, 0, -turn[2] * 2))
+    tip.box((-1, -5, -1), (2, 5, 2), CHROME)
 for side, sign in (("right", -1), ("left", 1)):
     arm = body.part(side + "_arm", at=(sign * 21, 24, 0), turn=(-20, 0, sign * -10))
     arm.box((-3, -14, -3), (6, 17, 6), CHROME, art={"sides": ["", "", "", "kkkkkk", "", "", "", "kkkkkk"]})
@@ -116,7 +116,7 @@ body = arcade_captain_highscore.part("body", at=(0, 14, 0))
 body.box((-14, 0, -9), (28, 14, 18), PURPLE, art={"front": ["", "", "....gggggggg....gggggggg....", "....gKKKKKKg....gKKKKKKg....", "....gKKyyKKg....gKKyyKKg....", "....gKKyyKKg....gKKyyKKg....", "....gKKKKKKg....gKKKKKKg....", "....gggggggg....gggggggg....", "", ".oo.......................oo", "..oo.....................oo.", "...oo...................oo.."],
                                                   "sides": ["", "cc", "", "...cc", "", "......cc", "", ".........cc", "", "............cc"]})
 body.box((-16, 14, -15), (32, 4, 8), BLUE, art={"top": ["", "..............................", ".....kk......rr...yy...cc......", "....kkkk....rrrr.yyyy.cccc.....", ".....kk......rr...yy...cc......"], "front": [ring(32, "Y", "o")]})
-panel = body.part("joystick", at=(-9, 18, -11), turn=(8, 0, -10))
+panel = body.part("joystick", at=(-12, 17, -11), turn=(8, 0, -16))
 panel.box((-1, 0, -1), (2, 6, 2), CHROME)
 panel.box((-2.5, 6, -2.5), (5, 5, 5), Skin("#e0312e", "plain"), art={"front": ["ww...", "w...."]})
 body.box((-14, 17, -8), (28, 19, 17), PURPLE, art={"sides": ["gg", "gg", "cc", "gg", "gg", "cc", "gg", "gg", "cc", "gg", "gg"]})
@@ -196,6 +196,9 @@ lamp.box((-3.5, 7, -3.5), (7, 6, 7), Skin("#ff9d3c", "plain"), art={"sides": [""
 for side, sign in (("right", -1), ("left", 1)):
     fin = head.part(side + "_ear", at=(sign * 12, 8, -2), turn=(0, sign * 28, sign * -14))
     fin.box((0 if sign > 0 else -12, -8, 0), (12, 16, 1), TEAL_CRAB, art={face: ["c..c..c..c..", "", ".C..C..C..C.", "", "..c..c..c..c", "", "...C..C..C..", "", "....c..c..c."] for face in ("front", "back")})
-crest = head.part("crest", at=(0, 14, -2))
-for n, tall in enumerate((5, 8, 6)):
-    crest.box((-1, 0, -2 + n * 5), (2, tall, 3), TEAL_CRAB)
+sign = head.part("crest", at=(0, 14, 3))
+sign.box((-8, 0, -1), (2, 5, 2), CHROME)
+sign.box((6, 0, -1), (2, 5, 2), CHROME)
+arrows = ["gggggggggggggggggggggg", "g....................g", "g....cc........rrrr..g", "g...cccc.......rrrr..g", "g..cccccc......rrrr..g", "g.cccccccc...rrrrrrrrg", "g...cccc......rrrrrr.g", "g...cccc.......rrrr..g", "g...cccc........rr...g", "g....................g", "gggggggggggggggggggggg"]
+sign.box((-11, 5, -1.5), (22, 11, 3), Skin("#0b0b14", "plain"), art={"front": arrows, "back": arrows})
+sign.box((-12, 16, -2), (24, 2, 4), GOLD)

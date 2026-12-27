@@ -33,10 +33,10 @@ phase arcade_pier from=100 ability=arcade_captain_anchor ability=arcade_captain_
 phase arcade_pier from=66 ability=arcade_captain_crosshair ability=arcade_captain_anchor ability=arcade_captain_coins ability=arcade_captain_joystick
 phase arcade_pier from=33 ability=arcade_captain_crosshair ability=arcade_captain_anchor ability=arcade_captain_coins summon=arcade_ships_boy summon=arcade_runaway_plush pace=125
 
-boss arcade_flooded_mall entity=crawlmode:arcade_escalator name="The Escalator" health=3400 damage=11 tier=midnight reveals=true bar=white signature=arcade_escalator_ride
+boss arcade_flooded_mall entity=crawlmode:arcade_escalator name="The Escalator" health=3250 damage=11 tier=midnight reveals=true bar=white signature=arcade_escalator_ride
 phase arcade_flooded_mall from=100 ability=arcade_escalator_ride ability=arcade_comb_teeth ability=arcade_handrail_lash
 phase arcade_flooded_mall from=66 ability=arcade_escalator_wave ability=arcade_escalator_ride ability=arcade_comb_teeth ability=arcade_handrail_lash
 phase arcade_flooded_mall from=33 ability=arcade_escalator_arms ability=arcade_escalator_wave ability=arcade_escalator_ride ability=arcade_comb_teeth summon=arcade_ticket_crab summon=arcade_spare_inklet pace=125
 
-trophy arcade_pier crawlmode:ups_and_downs
-trophy arcade_flooded_mall crawlmode:party_line
+trophy arcade_pier crawlmode:small_change
+trophy arcade_flooded_mall crawlmode:ups_and_downs
