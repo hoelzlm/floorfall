@@ -154,6 +154,7 @@ final class BalanceGameTests {
         private void tick() {
             report();
             for (Map.Entry<SparringBout.Ring, SparringBout> taken : rings.entrySet()) {
+                taken.getValue().train();
                 taken.getKey().rest();
                 taken.getValue().tick();
                 if (taken.getValue().result().isPresent() && !waiting.isEmpty()) {
@@ -321,7 +322,6 @@ final class BalanceGameTests {
             card.rings.get(ring).enter(ring);
             MockCrawlers.arrive(crawler);
         }
-        helper.onEachTick(() -> crawlers.forEach(full::train));
         card.fight(() -> judges.forEach(Runnable::run));
     }
 
