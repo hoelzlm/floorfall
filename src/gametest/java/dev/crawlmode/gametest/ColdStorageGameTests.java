@@ -1,8 +1,10 @@
 package dev.crawlmode.gametest;
 
+import dev.crawlmode.adapter.ColdLairs;
 import dev.crawlmode.cold.ColdBlocks;
 import dev.crawlmode.cold.ConveyorBlock;
 import dev.crawlmode.creature.CrawlCreature;
+import dev.crawlmode.creature.GroundMark;
 import dev.crawlmode.engine.cold.BlastFreeze;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.Cell;
@@ -11,6 +13,7 @@ import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.template.TemplateBlocks;
 import java.util.Comparator;
+import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -31,6 +34,7 @@ final class ColdStorageGameTests {
     private static final String CALLING = "internet_darling";
     private static final String IMPROVEMENT = "piano_fund";
     private static final float ROOMY = 1.5F;
+    private static final int SEATS = 2;
 
     private ColdStorageGameTests() {}
 
@@ -72,13 +76,60 @@ final class ColdStorageGameTests {
         crawler.level().getChunkSource().move(crawler);
     }
 
+    private static void neverFreezes(GameTestHelper helper, int seat) {
+        ServerPlayer crawler = MockCrawlers.join(helper);
+        Crawls.apocalypse(helper.getLevel().getServer());
+        FloorLayout layout = Crawls.layout(helper.getLevel().getServer(), FloorSpec.forFloor(7).orElseThrow());
+        Cell lair = layout.cells().stream()
+                .filter(cell -> cell.area() == layout.areaCount() - SEATS + seat && ColdLairs.cells().contains(cell.pos()))
+                .findFirst().orElseThrow();
+        helper.assertFalse(lair.template().heaters().isEmpty(), lair.template().name() + " could never freeze");
+        Vec3 loading = new Vec3(lair.pos().originX() + 8, FloorLayout.FLOOR_Y + 9, lair.pos().originZ() + 8);
+        BlockPos corner = new BlockPos(lair.pos().originX(), FloorLayout.FLOOR_Y, lair.pos().originZ());
+        helper.onEachTick(() -> {
+            if (crawler.level().dimension().identifier().getPath().equals("floor_7")) {
+                crawler.getAbilities().invulnerable = true;
+                stand(crawler, loading);
+            }
+        });
+        helper.startSequence().thenExecute(() -> {
+            Crawls.call(crawler, CALLING);
+            Crawls.call(crawler, IMPROVEMENT);
+            Crawls.visitFloor(crawler, 7);
+        }).thenWaitUntil(() -> {
+            helper.assertTrue(crawler.level().dimension().identifier().getPath().equals("floor_7"), "not there yet");
+            helper.assertFalse(crawler.level().getBlockState(corner).isAir(), "not built");
+            helper.assertTrue(Awake.at(helper, crawler.level(), corner), "asleep");
+            helper.assertTrue(BlastFreeze.ticksUntilNext(lair.pos(), crawler.level().getGameTime()) > BlastFreeze.NOTICE + 10, "too close to a blast");
+        }).thenWaitUntil(() -> {
+            int left = BlastFreeze.ticksUntilNext(lair.pos(), crawler.level().getGameTime());
+            helper.assertTrue(left > 3 && left < 60, "the blast would be " + left + " ticks away");
+        }).thenExecute(() -> {
+            AABB room = new AABB(corner).expandTowards(FloorTemplate.SIZE - 1, 6, FloorTemplate.SIZE - 1);
+            List<GroundMark> warnings = crawler.level().getEntitiesOfClass(GroundMark.class, room, mark ->
+                    mark.form() == GroundMark.Form.REFUGE && Math.abs(mark.halfWidth() - BlastFreeze.WARMS_WITHIN) < 0.01);
+            helper.assertValueEqual(warnings.size(), 0, "warnings in a Seat");
+        }).thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theSeatOfTheWalkInNeverFreezes(GameTestHelper helper) {
+        neverFreezes(helper, 0);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theSeatOfTheLoadingDockNeverFreezes(GameTestHelper helper) {
+        neverFreezes(helper, 1);
+    }
+
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
     static void theBlastFreezeSparesTheWarmAndFreezesTheRest(GameTestHelper helper) {
         ServerPlayer warm = MockCrawlers.join(helper);
         ServerPlayer cold = MockCrawlers.join(helper);
         Crawls.apocalypse(helper.getLevel().getServer());
         Cell room = Crawls.layout(helper.getLevel().getServer(), FloorSpec.forFloor(7).orElseThrow()).cells().stream()
-                .filter(cell -> cell.template().name().equals("cold_sorting_hall") && cell.area() > 0).findFirst().orElseThrow();
+                .filter(cell -> cell.template().name().equals("cold_sorting_hall") && cell.area() > 0
+                        && !ColdLairs.cells().contains(cell.pos())).findFirst().orElseThrow();
         CrawlCreature[] monster = {null};
         Vec3 loading = new Vec3(room.pos().originX() + 8, FloorLayout.FLOOR_Y + 9, room.pos().originZ() + 8);
         helper.startSequence().thenExecute(() -> {

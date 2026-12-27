@@ -6,3 +6,5 @@ always | Not every parcel is a parcel. Hit the ones that twitch before they hit 
 always | The hounds hate being looked at. Look at them. When you cannot look at all of them, find a wall.
 always | A crate that says FRAGILE means it. Stop hitting while the label glows.
 always | A mate of theirs inside blue ice is healing, not trapped. Break the ice and the meal is over.
+always | When the floor tilts, walk against it. The red edge bites. A statue shoots straight, never diagonally.
+always | Floor 7 has two wings with a locked Seat at the end of each. Beat every Boss of a wing and its door opens.
