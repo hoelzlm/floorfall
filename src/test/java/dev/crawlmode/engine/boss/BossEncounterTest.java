@@ -9,6 +9,7 @@ import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.LootSource;
 import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.faction.Bodies;
+import dev.crawlmode.engine.faction.Faction;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.floorgen.Cell;
@@ -50,7 +51,7 @@ class BossEncounterTest {
     private record Setup(FloorLayout layout, FactionAreas areas, BossPlan plan) {}
 
     private static Setup setup(long seed) {
-        FloorLayout layout = FloorLayout.generate(seed, LIBRARY);
+        FloorLayout layout = FloorLayout.generate(seed, LIBRARY, FloorSpec.ALL.getFirst());
         FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(1), layout.areaCount());
         return new Setup(layout, areas, BossPlan.generate(layout, areas, FACTIONS.forFloor(1), BOSSES, Bodies::of, seed));
     }
@@ -59,9 +60,10 @@ class BossEncounterTest {
     void everyFactionGetsOneBossInARoomOfItsOwnArea() {
         for (long seed = 0; seed < 60; seed++) {
             Setup s = setup(seed);
-            assertEquals(FACTIONS.forFloor(1).size(), s.plan().placements().size());
+            assertEquals(FACTIONS.forFloor(1).size() + s.areas().domains().size(), s.plan().placements().size());
             for (BossPlacement p : s.plan().placements()) {
-                assertEquals(p.def().id(), s.areas().factionOf(p.area()).orElseThrow().id());
+                assertEquals(p.def().id(), s.areas().factionOf(p.area()).map(Faction::id)
+                        .orElseGet(() -> s.areas().domainOf(p.area()).orElseThrow().id()));
                 Cell cell = s.layout().cell(new CellPos(
                         Math.floorDiv(p.x(), 16), Math.floorDiv(p.z(), 16))).orElseThrow();
                 assertEquals(p.area(), cell.area());
@@ -134,7 +136,7 @@ class BossEncounterTest {
             Optional<BossKill> kill = e.onBossKilled(p.def().id(), CRAWLER);
             assertTrue(kill.isPresent());
             for (Gate g : s.layout().gates()) {
-                boolean behindThisFaction = s.areas().factionOf(g.parentArea()).orElseThrow().id().equals(p.def().id());
+                boolean behindThisFaction = s.areas().keysOf(g).equals(List.of(p.def().id()));
                 assertEquals(behindThisFaction, kill.get().openedGates().contains(g));
                 assertEquals(!behindThisFaction, e.isGateClosed(g));
             }

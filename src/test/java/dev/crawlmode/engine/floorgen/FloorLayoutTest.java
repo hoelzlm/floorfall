@@ -24,7 +24,7 @@ class FloorLayoutTest {
     }
 
     private static FloorLayout layout(long seed) {
-        return FloorLayout.generate(seed, LIBRARY);
+        return FloorLayout.generate(seed, LIBRARY, FloorSpec.ALL.getFirst());
     }
 
     @Test
@@ -99,13 +99,13 @@ class FloorLayoutTest {
     }
 
     @Test
-    void fiveOrSixDistinctStairwellsWithAtLeastOneInTheStartArea() {
+    void distinctStairwellsOfItsDataWithAtLeastOneInTheStartArea() {
         Set<Integer> counts = new HashSet<>();
         for (long seed = 0; seed < 200; seed++) {
             FloorLayout layout = layout(seed);
             List<Stairwell> wells = layout.stairwells();
             counts.add(wells.size());
-            assertTrue(wells.size() == 5 || wells.size() == 6, "seed " + seed);
+            assertTrue(wells.size() >= FloorSpec.ALL.getFirst().minStairwells() && wells.size() <= FloorSpec.ALL.getFirst().maxStairwells(), "seed " + seed);
             assertEquals(wells.size(), Set.copyOf(wells).size());
             assertTrue(wells.stream().anyMatch(w -> layout.cell(w.cell()).orElseThrow().area() == 0), "seed " + seed);
             assertTrue(wells.stream().noneMatch(w -> w.cell().equals(new CellPos(0, 0))), "never on the spawn cell");
@@ -114,7 +114,7 @@ class FloorLayoutTest {
                 assertEquals(Optional.empty(), layout.blockAt(w.x(), w.y(), w.z()));
             }
         }
-        assertEquals(Set.of(5, 6), counts);
+        assertEquals(Set.of(FloorSpec.ALL.getFirst().minStairwells(), FloorSpec.ALL.getFirst().maxStairwells()), counts);
     }
 
     @Test

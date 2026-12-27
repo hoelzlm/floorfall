@@ -38,7 +38,10 @@ record PlayedFloor(FactionAreas areas, Optional<Domain> beaten) {
         progression.bossKilled(crawler, BOSSES.of(beaten.get().id()).tier(), floor, BossKind.AREA);
     }
 
-    void killOneBoss(Progression progression, UUID crawler, int floor) {
-        progression.bossKilled(crawler, beaten.map(domain -> BOSSES.of(domain.factions().getFirst()).tier()).orElse(LootTier.GOLD), floor);
+    void killSome(Progression progression, UUID crawler, int floor, int bosses) {
+        for (int boss = 0; boss < bosses; boss++) {
+            LootTier tier = beaten.isEmpty() ? LootTier.GOLD : BOSSES.of(beaten.get().factions().get(boss)).tier();
+            progression.bossKilled(crawler, tier, floor);
+        }
     }
 }

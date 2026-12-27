@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
 
 class BossesTest {
     private static Factions factions() {
-        return Factions.load(List.of(FloorFile.FACTIONS.of(FloorSpec.ALL.getFirst())));
+        return DomainFixture.threeFactionsOfFloorOne();
     }
 
     private static final String VALID = """
@@ -164,12 +164,12 @@ class BossesTest {
     }
 
     @Test
-    void everyBossOfTheFirstThreeFloorsLeavesAWeaponNoOtherBossHas() {
-        List<String> trophies = Stream.of(1, 2, 3).flatMap(floor -> everyFaction().forFloor(floor).stream())
-                .map(faction -> everyBoss().of(faction.id()).trophies()).peek(own -> assertEquals(1, own.size()))
-                .flatMap(List::stream).toList();
+    void noTwoBossesLeaveTheSameWeaponAndEveryAreaBossLeavesOne() {
+        List<BossDef> bosses = everyBoss().all();
+        List<String> trophies = bosses.stream().flatMap(boss -> boss.trophies().stream()).toList();
 
-        assertEquals(9, Set.copyOf(trophies).size());
+        assertEquals(trophies.size(), Set.copyOf(trophies).size());
+        bosses.stream().filter(boss -> boss.kind() == BossKind.AREA).forEach(boss -> assertEquals(1, boss.trophies().size(), boss.id()));
     }
 
     @Test

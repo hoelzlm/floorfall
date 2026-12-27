@@ -10,7 +10,6 @@ import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.faction.SpawnPlanner;
 import dev.crawlmode.engine.floorgen.ArrivalGuard;
 import dev.crawlmode.engine.floorgen.ArrivalPlanner;
-import dev.crawlmode.engine.floorgen.Cell;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.TemplateLibrary;
@@ -21,9 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Function;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class CrowdPaceTest {
@@ -52,10 +49,8 @@ class CrowdPaceTest {
         FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(spec.floor()), layout.areaCount());
         ArrivalGuard guard = new ArrivalGuard(layout, ArrivalPlanner.plan(layout, Set.of()).subList(0, crowd.acts()));
         PlayedFloor played = PlayedFloor.of(areas);
-        Function<Cell, Stream<PlannedSpawn>> spawns =
-                cell -> SpawnPlanner.forCell(cell, areas, Set.of(), guard, size.monstersPerRoom(), Bodies::of, seed).stream();
-        List<PlannedSpawn> monsters = layout.cells().stream().filter(played::clears).flatMap(spawns).toList();
-        int onTheWholeFloor = (int) layout.cells().stream().flatMap(spawns).count();
+        List<PlannedSpawn> monsters = layout.cells().stream().filter(played::clears).flatMap(cell ->
+                SpawnPlanner.forCell(cell, areas, Set.of(), guard, size.monstersPerRoom(), Bodies::of, seed).stream()).toList();
         double worth = size.killWorth(Set.of(), crowd.inEachAct(), SpawnPlanner.abundance(Set.of(), guard, size.monstersPerRoom()));
         Progression progression = new Progression(ProgressionRules.load(new StringReader(ProgressionRulesTest.shippedText())));
         UUID crawler = new UUID(0, 1);
@@ -65,16 +60,15 @@ class CrowdPaceTest {
             List.of(LootTier.COPPER, LootTier.COPPER, LootTier.SILVER, LootTier.SILVER, LootTier.SILVER, LootTier.SILVER,
                     LootTier.GOLD, LootTier.GOLD).forEach(tier -> progression.achieved(crawler, tier));
         }
-        int reached = Math.min(monsters.size(), onTheWholeFloor / crowd.acts());
-        int killed = (int) Math.round(reached * SHARE_OF_MONSTERS_KILLED);
+        int killed = (int) Math.round(monsters.size() * SHARE_OF_MONSTERS_KILLED / crowd.acts());
         monsters.stream().limit(killed).forEach(spawn -> progression.mobKilled(crawler, spawn.mob().rank(), spec.floor(), worth));
-        if (crowd.acts() <= 3) {
+        if (crowd.acts() == 1) {
             played.killBosses(progression, crawler, spec.floor());
         } else {
-            played.killOneBoss(progression, crawler, spec.floor());
+            played.killSome(progression, crawler, spec.floor(), crowd.acts() <= 3 ? 2 : 1);
         }
         progression.descended(crawler, spec.floor());
-        return new Cleared(progression.sheet(crawler).orElseThrow().level(), reached);
+        return new Cleared(progression.sheet(crawler).orElseThrow().level(), monsters.size() / crowd.acts());
     }
 
     @Test

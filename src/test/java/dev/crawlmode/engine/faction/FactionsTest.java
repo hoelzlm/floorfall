@@ -88,10 +88,10 @@ class FactionsTest {
     }
 
     @Test
-    void everyShippedFloorHasThreeValidFactions() {
+    void everyShippedFloorHasValidFactions() {
         Factions all = Factions.shipped();
         for (FloorSpec spec : FloorSpec.ALL) {
-            assertEquals(3, all.forFloor(spec.floor()).size(), "Floor " + spec.floor());
+            assertTrue(all.forFloor(spec.floor()).size() >= 3, "Floor " + spec.floor());
             for (Faction f : all.forFloor(spec.floor())) {
                 assertFalse(f.mob(Rank.SHAMAN).abilities().isEmpty());
                 assertTrue(f.mob(Rank.ELITE).health() > f.mob(Rank.GRUNT).health());
