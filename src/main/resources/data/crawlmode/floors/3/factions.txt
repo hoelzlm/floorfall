@@ -46,3 +46,49 @@ ability prophets_ash erupt cooldown=60 windup=20 active=22 range=0-16 damage=16 
 ability prophets_toll ripple cooldown=110 windup=24 active=34 range=0-10 damage=16 radius=11 particle=minecraft:small_flame sound=minecraft:block.bell.use
 ability prophets_embers volley cooldown=70 windup=20 range=0-18 damage=12 speed=0.8 count=5 look=ember particle=minecraft:flame sound=minecraft:entity.blaze.shoot
 offshoot prophets_wick entity=crawlmode:ashen_acolyte name="Prophet's Wick" health=26 damage=6 ability=ash_burst
+
+ability straw_flail whirl cooldown=130 windup=18 active=24 range=0-3 damage=8 radius=2.2 particle=minecraft:wax_on sound=minecraft:block.grass.break
+ability hay_stamp slam cooldown=90 windup=18 range=0-3.6 damage=11 radius=3.2 particle=minecraft:poof sound=minecraft:block.grass.place
+ability bale_toss lob cooldown=130 windup=18 range=6-15 damage=10 radius=2.2 speed=0.6 look=hay particle=minecraft:dust_plume sound=minecraft:block.grass.step
+ability crow_flock swarm cooldown=100 windup=18 range=3-16 damage=4 speed=0.5 look=crow particle=minecraft:smoke sound=minecraft:entity.phantom.flap
+ability keeper_mend heal cooldown=140 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:entity.parrot.ambient
+
+ability pail_spit shoot cooldown=60 windup=14 range=3-16 damage=7 speed=0.8 look=bucket particle=minecraft:splash sound=minecraft:item.bucket.empty_fish
+ability toad_leap leap cooldown=110 windup=18 active=20 range=4-11 damage=11 radius=2.4 particle=minecraft:splash sound=minecraft:entity.frog.long_jump
+ability toad_tongue lasso cooldown=100 windup=16 range=3-12 damage=5 speed=0.9 look=tongue particle=minecraft:item_slime sound=minecraft:entity.frog.tongue
+ability widow_mend heal cooldown=140 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:entity.witch.ambient
+ability widow_mire puddle cooldown=110 windup=18 range=3-14 damage=2 radius=2.4 speed=0.55 look=mire lasts=100 effect=minecraft:slowness:2:40 particle=minecraft:item_slime sound=minecraft:block.mud.step
+
+faction ruin_straw floor=3 name="The Straw Parish"
+mob ruin_straw grunt entity=crawlmode:straw_man name="Straw Man" health=34 damage=7 weight=60 ability=straw_flail
+mob ruin_straw elite entity=crawlmode:hay_golem name="Hay Golem" health=92 damage=11 weight=28 ability=hay_stamp ability=bale_toss
+mob ruin_straw shaman entity=crawlmode:crow_keeper name="Crow Keeper" health=60 damage=5 weight=12 ability=keeper_mend ability=crow_flock
+
+faction ruin_well floor=3 name="The Well Folk"
+mob ruin_well grunt entity=crawlmode:bucket_creeper name="Bucket Creeper" health=30 damage=6 weight=60 ability=pail_spit
+mob ruin_well elite entity=crawlmode:mossback_toad name="Mossback Toad" health=90 damage=11 weight=28 ability=toad_leap ability=toad_tongue
+mob ruin_well shaman entity=crawlmode:well_widow name="Well Widow" health=58 damage=5 weight=12 ability=widow_mend ability=widow_mire
+
+ability judge_reaping reaping cooldown=220 windup=44 active=30 count=5 damage=22 particle=minecraft:sweep_attack sound=minecraft:item.hoe.till
+ability judge_scythe whirl cooldown=110 windup=20 active=24 range=0-4 damage=14 radius=3.2 particle=minecraft:wax_on sound=minecraft:entity.player.attack.sweep
+ability judge_sheaves lob cooldown=70 windup=20 range=0-20 damage=12 radius=2.4 speed=0.7 look=hay particle=minecraft:dust_plume sound=minecraft:block.grass.step
+ability judge_crows swarm cooldown=110 windup=20 range=0-18 damage=7 speed=0.5 look=crow particle=minecraft:smoke sound=minecraft:entity.phantom.flap
+offshoot judge_bailiff entity=crawlmode:straw_man name="Straw Bailiff" health=26 damage=6 ability=straw_flail
+
+ability mother_high_water high_water cooldown=230 windup=44 active=34 radius=5 damage=22 particle=minecraft:splash sound=minecraft:ambient.underwater.enter
+ability mother_pails volley cooldown=70 windup=20 range=0-20 damage=10 speed=0.8 count=5 look=bucket particle=minecraft:splash sound=minecraft:item.bucket.empty
+ability mother_slosh slam cooldown=90 windup=22 range=0-4.5 damage=15 radius=4 particle=minecraft:splash sound=minecraft:entity.generic.splash
+ability mother_mire puddle cooldown=130 windup=20 range=3-16 damage=3 radius=3 speed=0.6 look=mire lasts=100 effect=minecraft:slowness:1:40 particle=minecraft:item_slime sound=minecraft:block.mud.step
+offshoot mother_daughter entity=crawlmode:bucket_creeper name="Daughter Pail" health=24 damage=5 ability=pail_spit
+
+ability bell_last_light last_light cooldown=260 windup=90 damage=28 radius=2 count=3 particle=minecraft:soul_fire_flame sound=minecraft:block.bell.resonate
+ability bell_high_water high_water cooldown=230 windup=44 active=34 radius=5 damage=22 particle=minecraft:splash sound=minecraft:ambient.underwater.enter
+ability bell_toll ripple cooldown=110 windup=24 active=34 range=0-10 damage=15 radius=11 particle=minecraft:small_flame sound=minecraft:block.bell.use
+ability bell_clapper slam cooldown=90 windup=22 range=0-5 damage=16 radius=4.5 particle=minecraft:sweep_attack sound=minecraft:block.anvil.land
+ability bell_shards volley cooldown=70 windup=20 range=0-24 damage=10 speed=0.9 count=5 look=bronze particle=minecraft:wax_on sound=minecraft:block.bell.use
+
+ability bramble_reaping reaping cooldown=220 windup=44 active=30 count=5 damage=23 particle=minecraft:sweep_attack sound=minecraft:item.hoe.till
+ability bramble_rockfall rockfall cooldown=170 windup=40 damage=24 radius=2 count=9 look=boulder particle=minecraft:dust_plume sound=minecraft:entity.ravager.roar
+ability bramble_false_gates decoys cooldown=230 windup=26 active=110 damage=18 speed=0.9 count=2 look=thorn breaks=1 stun=80 particle=minecraft:composter sound=minecraft:entity.illusioner.mirror_move
+ability bramble_thorns volley cooldown=70 windup=20 range=0-24 damage=10 speed=0.9 count=5 look=thorn particle=minecraft:composter sound=minecraft:entity.evoker.prepare_attack
+ability bramble_portcullis slam cooldown=90 windup=22 range=0-5 damage=16 radius=4.5 particle=minecraft:dust_plume sound=minecraft:block.anvil.land

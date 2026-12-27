@@ -17,3 +17,26 @@ boss.reset.rust_wasps: Walk away from a Queen and she grows right back! Royal je
 boss.sendoff.mash_grubs: Pop! The Brood Mother is all over the place! I do mean all over!
 boss.sendoff.dune_dingoes: The King is dead! Long live whoever picks up that crown! The pack is looking at YOU!
 boss.sendoff.rust_wasps: The Hive Queen has buzzed off for good! Swat of the season!
+
+boss.entrance.works_welders: Night shift, contestant, and here is the Foreman! His press follows you around. Keep walking and never stop under it!
+boss.entrance.works_welders: Hard hats on! Foreman Slag! Three stamps, each one quicker than the last. You want to be elsewhere for all of them!
+boss.phase.works_welders: The Foreman blows the whistle for overtime! Torch out, imps in, tea break cancelled!
+boss.reset.works_welders: You clocked off early, so the Foreman had a smoke and welded himself shut again!
+boss.sendoff.works_welders: Foreman Slag has been made redundant! Permanently! Hand in your hat on the way out!
+boss.entrance.works_magnets: Feel that tug? Madam Magnet! Red is red and blue is blue, and you never stand where your own colour is!
+boss.entrance.works_magnets: Madam Magnet receives you! She will tell you your colour. Then take it to the OTHER half, darling, and quickly!
+boss.phase.works_magnets: The Madam claps for her little urchins! Sharp company, contestant, do not sit down!
+boss.reset.works_magnets: Madam Magnet has pulled herself together while you were away! Not a nail out of place!
+boss.sendoff.works_magnets: The attraction is over! Madam Magnet is now scrap, and very collectible scrap at that!
+boss.entrance.distillery: Smell that? BIG STILL! The whole night shift drinks from it and the grubs live in the dregs!
+boss.entrance.distillery: The Distillery presents Big Still! A furnace in the belly, eggs in the mash and a very short temper!
+boss.phase.distillery: Big Still has learned the Foreman's stamp! Keep your feet moving, contestant!
+boss.phase.distillery: It is boiling over! Eggs, steam and the press all at once! Somebody turn down the heat!
+boss.reset.distillery: You left the tap running! Big Still is full to the brim again!
+boss.sendoff.distillery: Big Still has been decommissioned! Drinks are on the house, and the house is gone!
+boss.entrance.scrapyard: Meet the management of the Scrapyard! KING CRUSHER! Everything here ends up in that mouth, contestant!
+boss.entrance.scrapyard: All hail King Crusher, crowned in bumpers! He calls dogs, he dives like a wasp and he sorts by colour!
+boss.phase.scrapyard: Two tonnes of King and he is flying! Watch the shadow, contestant, and leave it!
+boss.phase.scrapyard: The magnets are on! Read your colour and get away from it, or be filed under metal!
+boss.reset.scrapyard: King Crusher has had a fresh coat of rust while you were hiding! Good as new!
+boss.sendoff.scrapyard: King Crusher has been crushed! Poetry, contestant! Somebody fold him into a cube!

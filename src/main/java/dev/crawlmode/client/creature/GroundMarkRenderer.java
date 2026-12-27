@@ -48,12 +48,25 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
     private static final Identifier HOP = texture("finale_hop");
     private static final Identifier FUSE = texture("finale_fuse");
     private static final float FOCUSES = 0.75F;
+    private static final Identifier STUBBLE = texture("village_stubble");
+    private static final Identifier FLOOD = texture("village_flood");
+    private static final Identifier SHALLOWS = texture("village_shallows");
+    private static final float LAIR_REACH = 7;
     private static final int SLICES = 48;
     private static final int FRAMES = 4;
     private static final float WIDEST_FRAME = 1.4F;
     private static final float HUNG_AT = 1;
     private static final float OFF_THE_WALL = 0.08F;
     private static final float LIFTED_FOR_ITS_OWNER = 0.03F;
+
+    private static final Identifier STAMP_HEAD = texture("works_stamp");
+    private static final Identifier RED_HALF = texture("works_red");
+    private static final Identifier BLUE_HALF = texture("works_blue");
+    private static final Identifier RED_CHARGE = texture("works_charge_red");
+    private static final Identifier BLUE_CHARGE = texture("works_charge_blue");
+    private static final float STAMP_WAITS_AT = 4;
+    private static final float STAMP_DROPS_FOR = 0.25F;
+    private static final float STAMP_THICK = 0.8F;
 
     public static final class State extends EntityRenderState {
         private GroundMark.Form form = GroundMark.Form.CIRCLE;
@@ -90,7 +103,8 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
 
     @Override
     protected AABB getBoundingBoxForCulling(GroundMark mark, float partialTicks) {
-        return mark.getBoundingBox().inflate(Math.max(mark.length(), mark.halfWidth()), 0, Math.max(mark.length(), mark.halfWidth()))
+        float reach = Math.max(Math.max(mark.length(), mark.halfWidth()), LAIR_REACH);
+        return mark.getBoundingBox().inflate(reach, 0, reach)
                 .expandTowards(0, mark.length(), 0);
     }
 
@@ -130,6 +144,14 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             flat(state, poseStack, collector, LANE,
                     new Sheet(state.halfWidth, 0, state.length * state.progress, repeats * state.progress, ABOVE_MARK));
             poseStack.popPose();
+        } else if (state.form == GroundMark.Form.STUBBLE) {
+            poseStack.pushPose();
+            poseStack.rotateDegrees(Axis.YP, -state.turn);
+            flat(state, poseStack, collector, STUBBLE,
+                    new Sheet(state.halfWidth, 0, state.length, state.length / (2 * state.halfWidth), ABOVE_GROUND));
+            poseStack.popPose();
+        } else if (state.form == GroundMark.Form.FLOOD || state.form == GroundMark.Form.SHALLOWS) {
+            beyond(state, poseStack, collector, state.form == GroundMark.Form.FLOOD ? FLOOD : SHALLOWS);
         } else if (state.form == GroundMark.Form.SAFE_LANE) {
             safeLane(state, poseStack, collector);
         } else if (state.form == GroundMark.Form.JAR) {
@@ -149,6 +171,13 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             luggage(state, poseStack, collector);
         } else if (state.form == GroundMark.Form.PORTRAIT) {
             portrait(state, poseStack, collector);
+        } else if (state.form == GroundMark.Form.STAMP) {
+            stamp(state, poseStack, collector);
+        } else if (state.form == GroundMark.Form.RED_HALF || state.form == GroundMark.Form.BLUE_HALF) {
+            half(state, poseStack, collector);
+        } else if (state.form == GroundMark.Form.RED_CHARGE || state.form == GroundMark.Form.BLUE_CHARGE) {
+            Identifier texture = state.form == GroundMark.Form.RED_CHARGE ? RED_CHARGE : BLUE_CHARGE;
+            flat(state, poseStack, collector, texture, new Sheet(state.halfWidth, -state.halfWidth, state.halfWidth, 1, ABOVE_MARK + 0.02F));
         } else {
             boolean refuge = state.form == GroundMark.Form.REFUGE;
             float reach = state.halfWidth;
@@ -157,6 +186,49 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             flat(state, poseStack, collector, refuge ? REFUGE_FILL : CIRCLE_FILL, new Sheet(filled, -filled, filled, 1, ABOVE_MARK));
         }
         super.submit(state, poseStack, collector, camera);
+    }
+
+    private static void half(State state, PoseStack poseStack, SubmitNodeCollector collector) {
+        Identifier texture = state.form == GroundMark.Form.RED_HALF ? RED_HALF : BLUE_HALF;
+        poseStack.pushPose();
+        poseStack.rotateDegrees(Axis.YP, -state.turn);
+        float repeats = state.length / (2 * state.halfWidth);
+        flat(state, poseStack, collector, texture, new Sheet(state.halfWidth, 0, state.length, repeats, ABOVE_GROUND));
+        flat(state, poseStack, collector, texture,
+                new Sheet(state.halfWidth, 0, state.length * state.progress, repeats * state.progress, ABOVE_MARK));
+        poseStack.popPose();
+    }
+
+    private static void stamp(State state, PoseStack poseStack, SubmitNodeCollector collector) {
+        float reach = state.halfWidth;
+        float filled = reach * state.progress;
+        flat(state, poseStack, collector, CIRCLE, new Sheet(reach, -reach, reach, 1, ABOVE_GROUND));
+        flat(state, poseStack, collector, CIRCLE_FILL, new Sheet(filled, -filled, filled, 1, ABOVE_MARK));
+        float falling = Math.max(0, (state.progress - 1 + STAMP_DROPS_FOR) / STAMP_DROPS_FOR);
+        float foot = STAMP_WAITS_AT * (1 - falling * falling);
+        float side = reach * 0.7F;
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(STAMP_HEAD), (pose, buffer) -> {
+            block(buffer, pose, state, side, foot, foot + STAMP_THICK);
+            block(buffer, pose, state, side / 3, foot + STAMP_THICK, foot + STAMP_THICK * 2.5F);
+        });
+    }
+
+    private static void block(VertexConsumer buffer, PoseStack.Pose pose, State state, float side, float low, float high) {
+        float[][] corners = {{-side, -side}, {side, -side}, {side, side}, {-side, side}};
+        for (int face = 0; face < corners.length; face++) {
+            float[] from = corners[face];
+            float[] to = corners[(face + 1) % corners.length];
+            foam(buffer, pose, state, from[0], low, from[1], 0, 1);
+            foam(buffer, pose, state, from[0], high, from[1], 0, 0.5F);
+            foam(buffer, pose, state, to[0], high, to[1], 1, 0.5F);
+            foam(buffer, pose, state, to[0], low, to[1], 1, 1);
+        }
+        for (float y : new float[] {low, high}) {
+            for (int corner = 0; corner < corners.length; corner++) {
+                float[] at = corners[y == low ? corner : corners.length - 1 - corner];
+                foam(buffer, pose, state, at[0], y, at[1], at[0] > 0 ? 1 : 0, at[1] > 0 ? 0.5F : 0);
+            }
+        }
     }
 
     private static void safeLane(State state, PoseStack poseStack, SubmitNodeCollector collector) {
@@ -194,6 +266,38 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             foam(buffer, pose, state, -half, HUNG_AT + half * 2, OFF_THE_WALL, 1, 0);
         });
         poseStack.popPose();
+    }
+
+    private static void beyond(State state, PoseStack poseStack, SubmitNodeCollector collector, Identifier texture) {
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, buffer) -> {
+            for (int slice = 0; slice < SLICES; slice++) {
+                shore(buffer, pose, state, slice, false);
+                shore(buffer, pose, state, slice, true);
+                shore(buffer, pose, state, slice + 1, true);
+                shore(buffer, pose, state, slice + 1, false);
+            }
+        });
+    }
+
+    private static void shore(VertexConsumer buffer, PoseStack.Pose pose, State state, int slice, boolean atTheWall) {
+        double turn = slice * 2 * Math.PI / SLICES;
+        float alongX = (float) Math.cos(turn);
+        float alongZ = (float) Math.sin(turn);
+        float away = state.halfWidth;
+        if (atTheWall) {
+            away = Math.max(away, Math.min(toTheWall(state.length, alongX), toTheWall(state.turn, alongZ)));
+        }
+        float x = state.length + alongX * away;
+        float z = state.turn + alongZ * away;
+        buffer.addVertex(pose, x, ABOVE_GROUND, z).setColor(-1).setUv(x / 4, z / 4).setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(state.lightCoords).setNormal(0, 1, 0);
+    }
+
+    private static float toTheWall(float offset, float towards) {
+        if (Mth.abs(towards) < 1.0E-4F) {
+            return Float.MAX_VALUE;
+        }
+        return ((towards > 0 ? LAIR_REACH : -LAIR_REACH) - offset) / towards;
     }
 
     private static void ring(State state, PoseStack poseStack, SubmitNodeCollector collector, Identifier texture, float outer, float height) {

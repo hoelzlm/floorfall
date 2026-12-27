@@ -20,3 +20,16 @@ creature pale_prophet width=1.6 height=4.5 eye=3.9 speed=0.24 keep=6 steady=100 
 # The Vermin, see vermin.txt.
 creature thatch_rat width=0.6 height=0.6 eye=0.35 speed=0.29 voice=minecraft:entity.fox pitch=170
 creature feral_turnip width=0.6 height=0.8 eye=0.5 speed=0.25 voice=minecraft:entity.witch pitch=190
+
+creature straw_man width=0.7 height=1.8 eye=1.4 speed=0.31 voice=minecraft:entity.husk pitch=130
+creature hay_golem width=1.6 height=2.5 eye=2.0 speed=0.22 steady=70 voice=minecraft:entity.husk pitch=55
+creature crow_keeper width=0.8 height=2.3 eye=1.9 speed=0.25 keep=8 voice=minecraft:entity.parrot pitch=55
+
+creature bucket_creeper width=0.7 height=1.2 eye=0.9 speed=0.3 keep=6 voice=minecraft:entity.frog pitch=140
+creature mossback_toad width=1.7 height=1.7 eye=1.2 speed=0.22 steady=60 voice=minecraft:entity.frog pitch=50
+creature well_widow width=0.8 height=2.4 eye=1.9 speed=0.25 keep=9 voice=minecraft:entity.witch pitch=90
+
+creature harvest_judge width=1.8 height=4.1 eye=3.5 speed=0.25 steady=100 lair=true voice=minecraft:entity.evoker pitch=65
+creature mother_well width=2.4 height=3.9 eye=2.8 speed=0.22 steady=100 lair=true voice=minecraft:entity.witch pitch=45
+creature tower_bell width=2.6 height=4.6 eye=3.6 speed=0.21 steady=100 lair=true voice=minecraft:entity.iron_golem pitch=40
+creature lord_bramblegate width=2.9 height=4.8 eye=3.9 speed=0.2 steady=100 lair=true voice=minecraft:entity.ravager pitch=40

@@ -1,1 +1,4 @@
 # See "How to fill a Floor" in docs/adr/0004.
+
+kill.boss.sunken_chapel | kill.boss.sunken_chapel | radiant | You silenced the Bell Without a Tower! My ears thank you, contestant! Box!
+kill.boss.long_field | kill.boss.long_field | radiant | You broke down Lord Bramblegate! Trespassing of the highest order, contestant! Box!

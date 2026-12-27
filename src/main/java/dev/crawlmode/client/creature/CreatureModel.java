@@ -42,6 +42,8 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
     private final BacklotPoses backlotPoses;
     private final ColdPoses coldPoses;
     private final MarblePoses marblePoses;
+    private final WorksPoses worksPoses;
+    private final VillagePoses villagePoses;
     private final NightPoses nightPoses;
     private final ParlourPoses parlourPoses;
 
@@ -73,6 +75,8 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         backlotPoses = new BacklotPoses(parts);
         coldPoses = new ColdPoses(parts);
         marblePoses = new MarblePoses(parts);
+        worksPoses = new WorksPoses(parts);
+        villagePoses = new VillagePoses(parts);
         nightPoses = new NightPoses(parts);
         parlourPoses = new ParlourPoses(parts);
     }
@@ -107,6 +111,8 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         backlotPoses.pose(state);
         coldPoses.pose(state);
         marblePoses.pose(state);
+        worksPoses.pose(state);
+        villagePoses.pose(state);
         nightPoses.pose(state);
         parlourPoses.pose(state);
     }
