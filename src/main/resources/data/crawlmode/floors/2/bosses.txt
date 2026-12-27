@@ -20,15 +20,15 @@ trophy mash_grubs crawlmode:loose_cannon
 trophy dune_dingoes crawlmode:power_chord
 trophy rust_wasps crawlmode:rain_check
 
-boss works_welders entity=crawlmode:foreman_slag name="Foreman Slag" health=850 damage=4 tier=gold bar=red signature=foreman_press
+boss works_welders entity=crawlmode:foreman_slag name="Foreman Slag" health=930 damage=4 tier=gold bar=red signature=foreman_press
 phase works_welders from=100 ability=foreman_press ability=foreman_wrench ability=foreman_slag_lob
 phase works_welders from=55 ability=foreman_press ability=foreman_slag_lob ability=foreman_torch ability=foreman_wrench summon=foreman_imp summon=foreman_imp pace=120
 
-boss works_magnets entity=crawlmode:madam_magnet name="Madam Magnet" health=850 damage=4 tier=gold reveals=true bar=purple signature=madam_polarity
+boss works_magnets entity=crawlmode:madam_magnet name="Madam Magnet" health=980 damage=4 tier=gold reveals=true bar=purple signature=madam_polarity
 phase works_magnets from=100 ability=madam_polarity ability=madam_clap ability=madam_nails
 phase works_magnets from=50 ability=madam_polarity ability=madam_yank ability=madam_clap ability=madam_nails summon=madam_urchin summon=madam_urchin pace=120
 
-boss distillery entity=crawlmode:big_still name="Big Still" health=1700 damage=5 tier=radiant reveals=true bar=white signature=still_clutch
+boss distillery entity=crawlmode:big_still name="Big Still" health=1430 damage=5 tier=radiant reveals=true bar=white signature=still_clutch
 phase distillery from=100 ability=still_clutch ability=still_gush ability=still_mug
 phase distillery from=66 ability=still_press ability=still_clutch ability=still_gush ability=still_steam
 phase distillery from=33 ability=still_press ability=still_clutch ability=still_gush ability=still_mug pace=125

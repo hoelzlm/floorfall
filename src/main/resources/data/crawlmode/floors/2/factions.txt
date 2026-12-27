@@ -79,7 +79,7 @@ mob works_magnets grunt entity=crawlmode:nail_urchin name="Nail Urchin" health=2
 mob works_magnets elite entity=crawlmode:magnet_hulk name="Magnet Hulk" health=64 damage=10 weight=22 ability=magnet_yank ability=magnet_clap
 mob works_magnets shaman entity=crawlmode:coil_witch name="Coil Witch" health=42 damage=4 weight=12 ability=rally ability=coil_zap
 
-ability foreman_press press cooldown=180 windup=40 active=46 damage=11 radius=1.9 particle=minecraft:lava sound=minecraft:block.piston.contract
+ability foreman_press press cooldown=180 windup=40 active=46 damage=13 radius=1.9 particle=minecraft:lava sound=minecraft:block.piston.contract
 ability foreman_wrench slam cooldown=80 windup=22 range=0-4.5 damage=13 radius=4 particle=minecraft:sweep_attack sound=minecraft:entity.player.attack.sweep
 ability foreman_slag_lob puddle cooldown=80 windup=20 range=3-18 damage=5 radius=2.6 speed=0.6 look=slag lasts=100 particle=minecraft:lava sound=minecraft:item.bucket.empty_lava
 ability foreman_torch jet cooldown=110 windup=22 active=30 range=0-6 damage=4 particle=minecraft:flame sound=minecraft:entity.blaze.shoot
@@ -93,7 +93,7 @@ offshoot madam_urchin entity=crawlmode:nail_urchin name="Madam's Urchin" health=
 
 # The Area Bosses of the Works, with numbers of their own for what their vassals taught them.
 ability still_clutch clutch cooldown=220 windup=30 into=brood_egg count=3 radius=5 particle=minecraft:falling_honey sound=minecraft:entity.turtle.lay_egg
-ability still_press press cooldown=170 windup=40 active=46 damage=12 radius=2 particle=minecraft:lava sound=minecraft:block.piston.contract
+ability still_press press cooldown=170 windup=40 active=46 damage=14 radius=2 particle=minecraft:lava sound=minecraft:block.piston.contract
 ability still_gush lob cooldown=70 windup=20 range=0-24 damage=9 radius=3 speed=0.7 look=mash particle=minecraft:falling_honey sound=minecraft:entity.witch.throw
 ability still_steam jet cooldown=110 windup=22 active=30 range=0-6.5 damage=5 particle=minecraft:cloud sound=minecraft:block.fire.extinguish
 ability still_mug slam cooldown=80 windup=22 range=0-5 damage=14 radius=4.5 particle=minecraft:falling_honey sound=minecraft:entity.generic.splash

@@ -350,6 +350,7 @@ final class BossGameTests {
         });
         fight.signature(AbilityKind.PRESS, wound -> wound.thenExecute(() -> {
             fight.clearTheAir();
+            fight.boss.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0);
             fight.immortal = false;
             fight.crawler.setHealth(fight.crawler.getMaxHealth());
         }).thenIdle(90).thenExecute(() -> helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(),
@@ -395,6 +396,7 @@ final class BossGameTests {
             spot.set(acrossTheLine(fight));
             fight.stand(spot.get());
             fight.clearTheAir();
+            fight.boss.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0);
             fight.immortal = false;
             fight.crawler.setHealth(fight.crawler.getMaxHealth());
         }), "the halves never go dark", () -> fight.marks(GroundMark.Form.RED_HALF).isEmpty()).thenExecute(() ->
