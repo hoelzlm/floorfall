@@ -98,7 +98,7 @@ ability backlot_squall volley cooldown=70 windup=20 range=0-20 damage=12 speed=0
 # What the Area Bosses took from their vassals, and the attacks of their own.
 ability backlot_producer_front backlot_facade cooldown=180 windup=44 active=1 damage=56 count=1 stun=80 particle=minecraft:campfire_cosy_smoke sound=minecraft:block.chain.break
 ability backlot_producer_street backlot_facade cooldown=210 windup=44 active=114 damage=54 count=3 stun=80 particle=minecraft:campfire_cosy_smoke sound=minecraft:block.chain.break
-ability backlot_producer_arcs backlot_arc_web cooldown=190 windup=70 active=20 damage=56 radius=0.6 count=6 stun=80 particle=minecraft:electric_spark sound=minecraft:block.conduit.ambient
+ability backlot_producer_arcs backlot_arc_web cooldown=190 windup=70 active=20 damage=56 radius=0.4 count=6 stun=80 particle=minecraft:electric_spark sound=minecraft:block.conduit.ambient
 ability backlot_cigar lob cooldown=70 windup=20 range=0-20 damage=20 radius=3.4 speed=0.65 look=backlot_cigar particle=minecraft:smoke sound=minecraft:item.firecharge.use
 ability backlot_cash_flow volley cooldown=60 windup=20 range=0-20 damage=17 speed=0.8 count=7 look=coin particle=minecraft:wax_on sound=minecraft:block.note_block.bell
 ability backlot_axe_budget whirl cooldown=90 windup=22 active=22 range=0-5 damage=20 radius=4.6 particle=minecraft:sweep_attack sound=minecraft:entity.player.attack.sweep

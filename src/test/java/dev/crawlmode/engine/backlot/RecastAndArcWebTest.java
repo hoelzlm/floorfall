@@ -65,11 +65,13 @@ class RecastAndArcWebTest {
 
     @Test
     void fromAnywhereASafeMeshIsNoMoreThanAFewBlocksAway() {
-        for (int step = 0; step < 24; step++) {
-            ArcWeb web = ArcWeb.raise(LAIR, 5, 0.55, step * 0.3);
-            for (ArcWeb.Spot from : floor()) {
-                ArcWeb.Spot nearest = web.meshes(floor(), from.x(), from.z(), BODY, 1).getFirst();
-                assertTrue(Math.hypot(nearest.x() - from.x(), nearest.z() - from.z()) <= 3, "from " + from);
+        for (ArcWeb web : List.of(ArcWeb.raise(LAIR, 5, 0.55, 0), ArcWeb.raise(LAIR, 6, 0.4, 0))) {
+            for (int step = 0; step < 24; step++) {
+                ArcWeb turned = ArcWeb.raise(LAIR, web.rods().size(), web.halfWidth(), step * 0.3);
+                for (ArcWeb.Spot from : floor()) {
+                    ArcWeb.Spot nearest = turned.meshes(floor(), from.x(), from.z(), BODY, 1).getFirst();
+                    assertTrue(Math.hypot(nearest.x() - from.x(), nearest.z() - from.z()) <= 3, web.rods().size() + " rods from " + from);
+                }
             }
         }
     }
