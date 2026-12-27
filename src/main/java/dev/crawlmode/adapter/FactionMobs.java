@@ -81,7 +81,7 @@ final class FactionMobs {
             Muster.outfit(mob, def.name(), def.health(), def.damage());
             def.gear().forEach((slot, itemId) -> equip(mob, slot, itemId));
             Allegiance.enlist(mob, def);
-            Domains.shippedOn(factions().faction(def.factionId()).floor()).all().stream()
+            Domains.allShipped().stream()
                     .filter(domain -> domain.factions().contains(def.factionId()))
                     .forEach(domain -> Allegiance.swear(mob, domain.id()));
             mob.addTag(def.rank().tag());
