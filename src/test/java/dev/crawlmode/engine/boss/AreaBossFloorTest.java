@@ -29,6 +29,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class AreaBossFloorTest {
@@ -63,7 +64,7 @@ class AreaBossFloorTest {
     private static final List<Planned> RUINS = floors(3, 3, 3);
 
     private static List<Planned> both() {
-        return java.util.stream.Stream.concat(HALLS.stream(), RUINS.stream()).toList();
+        return Stream.concat(HALLS.stream(), RUINS.stream()).toList();
     }
 
     @Test
