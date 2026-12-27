@@ -18,7 +18,8 @@ public final class GroundMark extends Entity {
     public enum Form { CIRCLE, LANE, REFUGE, CREST, JAR, SPOT, RING, HOP, FUSE, LIMELIGHT, FACADE,
             PORTRAIT,
             STUBBLE, FLOOD, SHALLOWS,
-            LUGGAGE, LUGGAGE_MINE }
+            LUGGAGE, LUGGAGE_MINE,
+            TILTH, THORNS, GATEWAY }
 
     private static final double WIDEST_LIGHT = 5;
     private static final double CREST_HEIGHT = 2.6;
@@ -128,6 +129,24 @@ public final class GroundMark extends Entity {
         GroundMark mark = circle(level, form, lairCentre, radius, ticks);
         mark.getEntityData().set(LENGTH, (float) (centre.x - lairCentre.x));
         mark.getEntityData().set(TURN, (float) (centre.z - lairCentre.z));
+        return mark;
+    }
+
+    static GroundMark tilth(ServerLevel level, Lane square, double y, int ticks) {
+        GroundMark mark = lane(level, square, y, ticks);
+        mark.getEntityData().set(FORM, Form.TILTH.ordinal());
+        return mark;
+    }
+
+    static GroundMark gateway(ServerLevel level, Lane path, double y, int ticks) {
+        GroundMark mark = lane(level, path, y, ticks);
+        mark.getEntityData().set(FORM, Form.GATEWAY.ordinal());
+        return mark;
+    }
+
+    static GroundMark thorns(ServerLevel level, Vec3 centre, double radius, double gapYaw, int ticks) {
+        GroundMark mark = circle(level, Form.THORNS, centre, radius, ticks);
+        mark.getEntityData().set(TURN, (float) gapYaw);
         return mark;
     }
 

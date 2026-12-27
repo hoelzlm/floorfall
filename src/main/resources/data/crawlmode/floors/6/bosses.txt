@@ -1,5 +1,8 @@
 # The Bosses of Floor 6. See "How to fill a Floor" in docs/adr/0004.
 
+domain potting_shed name="The Potting Shed" factions=hothouse_hungry_beds,hothouse_compost
+domain long_border name="The Long Border" factions=hothouse_damp_order,hothouse_glass_keepers,hothouse_topiary
+
 boss hothouse_hungry_beds entity=crawlmode:hothouse_prize_specimen name="The Prize Specimen" health=2400 damage=9 tier=gold reveals=true bar=green signature=hothouse_prize_roots
 phase hothouse_hungry_beds from=100 ability=hothouse_prize_roots ability=hothouse_prize_bite ability=hothouse_prize_seeds
 phase hothouse_hungry_beds from=60 ability=hothouse_prize_roots ability=hothouse_prize_bite ability=hothouse_prize_seeds ability=hothouse_prize_nectar summon=hothouse_cutting summon=hothouse_cutting pace=115
@@ -17,3 +20,23 @@ phase hothouse_glass_keepers from=25 ability=hothouse_under_glass ability=hothou
 trophy hothouse_hungry_beds crawlmode:grassroots_movement
 trophy hothouse_damp_order crawlmode:final_verdict
 trophy hothouse_glass_keepers crawlmode:glass_ceiling
+
+boss hothouse_compost entity=crawlmode:hothouse_grand_mulch name="The Grand Mulch" health=2200 damage=10 tier=gold bar=red signature=hothouse_mulch_turnover
+phase hothouse_compost from=100 ability=hothouse_mulch_turnover ability=hothouse_mulch_clods ability=hothouse_mulch_heave
+phase hothouse_compost from=50 ability=hothouse_mulch_turnover ability=hothouse_mulch_clods ability=hothouse_mulch_heave ability=hothouse_mulch_stew summon=hothouse_loose_peel summon=hothouse_loose_peel pace=120
+
+boss hothouse_topiary entity=crawlmode:hothouse_maze_lord name="The Maze Lord" health=2200 damage=10 tier=gold bar=green signature=hothouse_maze_dead_end
+phase hothouse_topiary from=100 ability=hothouse_maze_dead_end ability=hothouse_maze_clippings ability=hothouse_maze_prune
+phase hothouse_topiary from=50 ability=hothouse_maze_dead_end ability=hothouse_maze_clippings ability=hothouse_maze_prune ability=hothouse_maze_dash summon=hothouse_stray_hedge summon=hothouse_stray_hedge pace=120
+
+boss potting_shed entity=crawlmode:hothouse_head_gardener name="The Head Gardener" health=4200 damage=11 tier=radiant reveals=true bar=white signature=hothouse_gardener_roots
+phase potting_shed from=100 ability=hothouse_gardener_roots ability=hothouse_gardener_seeds ability=hothouse_gardener_shears
+phase potting_shed from=66 ability=hothouse_gardener_turnover ability=hothouse_gardener_roots ability=hothouse_gardener_seeds ability=hothouse_gardener_shears
+phase potting_shed from=33 ability=hothouse_gardener_turnover ability=hothouse_gardener_roots ability=hothouse_gardener_seeds ability=hothouse_gardener_can summon=hothouse_cutting summon=hothouse_loose_peel pace=125
+trophy potting_shed crawlmode:return_to_sender
+
+boss long_border entity=crawlmode:hothouse_quarter_queen name="The Queen of the Quarter Acre" health=4400 damage=11 tier=midnight reveals=true bar=white signature=hothouse_queen_dead_end
+phase long_border from=100 ability=hothouse_queen_dead_end ability=hothouse_queen_petals ability=hothouse_queen_scythe
+phase long_border from=66 ability=hothouse_queen_sigh ability=hothouse_queen_dead_end ability=hothouse_queen_petals ability=hothouse_queen_scythe
+phase long_border from=33 ability=hothouse_queen_cloche ability=hothouse_queen_sigh ability=hothouse_queen_dead_end ability=hothouse_queen_petals ability=hothouse_queen_thorns summon=hothouse_altar_boy summon=hothouse_stray_hedge pace=125
+trophy long_border crawlmode:banana_stand
