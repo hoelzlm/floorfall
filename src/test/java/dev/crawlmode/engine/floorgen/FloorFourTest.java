@@ -80,6 +80,21 @@ class FloorFourTest {
         assertEquals(List.of(), trapped.stream().limit(40).toList());
     }
 
+    @Test
+    void trainsKeepOutOfTheSeatsAndStillRunOnTheNineSections() {
+        for (long seed = 0; seed < SEEDS; seed++) {
+            FloorLayout layout = FloorLayout.generate(seed, LIBRARY, SPEC);
+            FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(4), layout.areaCount());
+            BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(4), BOSSES, Bodies::of, seed);
+            Set<CellPos> lairs = plan.placements().stream().map(boss -> CellPos.containing(boss.x(), boss.z()))
+                    .collect(Collectors.toSet());
+            assertEquals(FACTIONS.forFloor(4).size() + BOSSES.domainsOn(4).size(), lairs.size(), "seed " + seed);
+            List<TrainLine> lines = TrainLines.through(layout.cells(), lairs);
+            assertFalse(lines.isEmpty(), "seed " + seed + " has no train");
+            assertTrue(lines.stream().flatMap(line -> line.cells().stream()).noneMatch(lairs::contains), "seed " + seed);
+        }
+    }
+
     private static boolean comesOut(FloorLayout layout, Set<List<Integer>> reached, List<Integer> from) {
         Set<List<Integer>> seen = new HashSet<>();
         Deque<List<Integer>> todo = new ArrayDeque<>(List.of(from));

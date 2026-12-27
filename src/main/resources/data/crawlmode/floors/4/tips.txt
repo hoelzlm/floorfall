@@ -7,3 +7,6 @@ always | The Undertrack is blind. Crouch, and you are furniture. Swing something
 always | Got a penalty fare? Hit the Warden who wrote it, or get out of his sight. Paying is for tourists.
 always | Red lamp up: stand still. It is that easy, and nobody ever manages it.
 always | That door only covers his front. He turns like a cupboard. You do not.
+always | Baggage claim: the Trunk calls your colour. Stand in that circle, not the nearest one. Your own one turns green for you.
+always | The Band counts to four before it plays. Jump on each beat. Holding the button down is not rhythm, and it is noticed.
+always | The Night Line has two wings with a locked Seat at the end of each. Beat every Boss of a wing and its door opens.
