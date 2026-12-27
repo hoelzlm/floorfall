@@ -25,6 +25,7 @@ final class FloorMapRenderer {
         NPC("npc", 7),
         MONSTER("monster", 7),
         BOSS("boss", 11),
+        AREA_BOSS("area_boss", 15),
         SAFE_ROOM_DOOR("safe_room_door", 11);
 
         private final Identifier sprite;
@@ -44,6 +45,7 @@ final class FloorMapRenderer {
                 case MATE -> MATE;
                 case NPC -> NPC;
                 case BOSS -> BOSS;
+                case AREA_BOSS -> AREA_BOSS;
             };
         }
     }
@@ -126,6 +128,9 @@ final class FloorMapRenderer {
     private List<LegendRow> legend() {
         List<LegendRow> rows = new ArrayList<>();
         for (Mark mark : Mark.values()) {
+            if (mark == Mark.AREA_BOSS && !view.hasMetAnAreaBoss()) {
+                continue;
+            }
             rows.add(new LegendRow(mark.label, mark, 0));
         }
         rows.add(new LegendRow(label("painted"), null, PAINTED_EDGE));

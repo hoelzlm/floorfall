@@ -117,7 +117,7 @@ class BossesTest {
         for (BossDef boss : everyBoss().all()) {
             Creature body = creatures.creature(boss.entity().substring("crawlmode:".length())).orElseThrow();
             assertTrue(body.keepsToItsLair(), boss.name());
-            for (var mob : everyFaction().faction(boss.factionId()).mobs().values()) {
+            for (var mob : boss.factions().stream().flatMap(id -> everyFaction().faction(id).mobs().values().stream()).toList()) {
                 Creature follower = creatures.creature(mob.entity().substring("crawlmode:".length())).orElseThrow();
                 assertTrue(body.width() * body.height() > 1.3 * follower.width() * follower.height(), boss.name() + " and " + mob.name());
             }
@@ -129,7 +129,7 @@ class BossesTest {
         HostLineSource host = DataFileHostLineSource.shipped(bound -> 0);
         for (BossDef boss : everyBoss().all()) {
             for (BossMoment moment : BossMoment.values()) {
-                assertTrue(host.lineFor(moment.topic(boss.factionId())).isPresent(), moment.topic(boss.factionId()));
+                assertTrue(host.lineFor(moment.topic(boss.id())).isPresent(), moment.topic(boss.id()));
             }
         }
     }

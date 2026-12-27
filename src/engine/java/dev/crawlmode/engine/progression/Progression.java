@@ -5,6 +5,7 @@ import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.boss.BossKind;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.save.Saved;
@@ -98,7 +99,11 @@ public final class Progression implements Saved<Progression.Snapshot> {
     }
 
     public void bossKilled(UUID crawler, LootTier tier, int floor) {
-        gain(crawler, rules.bossAward(tier, floor));
+        bossKilled(crawler, tier, floor, BossKind.FACTION);
+    }
+
+    public void bossKilled(UUID crawler, LootTier tier, int floor, BossKind kind) {
+        gain(crawler, rules.bossAward(tier, floor, kind));
     }
 
     public void descended(UUID crawler, int floor) {

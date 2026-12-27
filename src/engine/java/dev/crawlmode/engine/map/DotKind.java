@@ -5,5 +5,6 @@ public enum DotKind {
     CRAWLER,
     NPC,
     BOSS,
-    MATE
+    MATE,
+    AREA_BOSS
 }

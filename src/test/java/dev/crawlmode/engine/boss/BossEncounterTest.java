@@ -61,7 +61,7 @@ class BossEncounterTest {
             Setup s = setup(seed);
             assertEquals(FACTIONS.forFloor(1).size(), s.plan().placements().size());
             for (BossPlacement p : s.plan().placements()) {
-                assertEquals(p.def().factionId(), s.areas().factionOf(p.area()).orElseThrow().id());
+                assertEquals(p.def().id(), s.areas().factionOf(p.area()).orElseThrow().id());
                 Cell cell = s.layout().cell(new CellPos(
                         Math.floorDiv(p.x(), 16), Math.floorDiv(p.z(), 16))).orElseThrow();
                 assertEquals(p.area(), cell.area());
@@ -113,9 +113,9 @@ class BossEncounterTest {
             while (progress) {
                 progress = false;
                 for (BossPlacement p : s.plan().placements()) {
-                    if (!dead.contains(p.def().factionId()) && e.reachableAreas().contains(p.area())) {
-                        e.onBossKilled(p.def().factionId(), CRAWLER);
-                        dead.add(p.def().factionId());
+                    if (!dead.contains(p.def().id()) && e.reachableAreas().contains(p.area())) {
+                        e.onBossKilled(p.def().id(), CRAWLER);
+                        dead.add(p.def().id());
                         progress = true;
                     }
                 }
@@ -131,10 +131,10 @@ class BossEncounterTest {
             Setup s = setup(seed);
             BossEncounter e = new BossEncounter(s.layout(), s.areas(), s.plan());
             BossPlacement p = s.plan().placements().get(0);
-            Optional<BossKill> kill = e.onBossKilled(p.def().factionId(), CRAWLER);
+            Optional<BossKill> kill = e.onBossKilled(p.def().id(), CRAWLER);
             assertTrue(kill.isPresent());
             for (Gate g : s.layout().gates()) {
-                boolean behindThisFaction = s.areas().factionOf(g.parentArea()).orElseThrow().id().equals(p.def().factionId());
+                boolean behindThisFaction = s.areas().factionOf(g.parentArea()).orElseThrow().id().equals(p.def().id());
                 assertEquals(behindThisFaction, kill.get().openedGates().contains(g));
                 assertEquals(!behindThisFaction, e.isGateClosed(g));
             }
@@ -158,7 +158,7 @@ class BossEncounterTest {
     void aBossThatDiesOfSomethingElseStillOpensItsGatesButGivesNoLoot() {
         Setup s = setup(3);
         BossEncounter e = new BossEncounter(s.layout(), s.areas(), s.plan());
-        String id = s.plan().placements().get(0).def().factionId();
+        String id = s.plan().placements().get(0).def().id();
         BossKill kill = e.onBossKilled(id, Optional.empty()).orElseThrow();
         assertFalse(kill.openedGates().isEmpty());
         assertTrue(kill.loot().isEmpty());
@@ -168,7 +168,7 @@ class BossEncounterTest {
     void aBossIsKilledOnlyOnce() {
         Setup s = setup(3);
         BossEncounter e = new BossEncounter(s.layout(), s.areas(), s.plan());
-        String id = s.plan().placements().get(0).def().factionId();
+        String id = s.plan().placements().get(0).def().id();
         assertTrue(e.onBossKilled(id, CRAWLER).isPresent());
         assertTrue(e.onBossKilled(id, CRAWLER).isEmpty());
         assertTrue(e.onBossKilled("no_such_faction", CRAWLER).isEmpty());
@@ -182,7 +182,7 @@ class BossEncounterTest {
             Setup s = setup(seed);
             for (BossPlacement p : s.plan().placements()) {
                 BossEncounter e = new BossEncounter(s.layout(), s.areas(), s.plan());
-                BossKill kill = e.onBossKilled(p.def().factionId(), CRAWLER).orElseThrow();
+                BossKill kill = e.onBossKilled(p.def().id(), CRAWLER).orElseThrow();
                 if (p.def().revealsStairwell()) {
                     Stairwell well = kill.revealedStairwell().orElseThrow();
                     assertTrue(s.layout().stairwells().contains(well));

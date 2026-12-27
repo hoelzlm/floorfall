@@ -53,6 +53,10 @@ public final class Ranking implements Saved<Ranking.Snapshot> {
         standings.put(crawler, standings.getOrDefault(crawler, Standing.NONE).withBoss());
     }
 
+    public void tookAnAreaBoss(UUID crawler) {
+        standings.put(crawler, standings.getOrDefault(crawler, Standing.NONE).withAreaBoss());
+    }
+
     public boolean isFirstOfItsActOn(UUID crawler, int floor) {
         String act = crawl.parties().stream().filter(party -> party.members().contains(crawler)).findFirst()
                 .map(party -> "party " + party.id()).orElse(crawler.toString());
@@ -91,7 +95,8 @@ public final class Ranking implements Saved<Ranking.Snapshot> {
         return new Standing(played.stream().mapToInt(Standing::floor).max().orElse(0),
                 (int) Math.round(played.stream().mapToInt(Standing::level).average().orElse(1)),
                 played.stream().mapToInt(Standing::bosses).max().orElse(0),
-                played.stream().mapToLong(Standing::viewers).max().orElse(0));
+                played.stream().mapToLong(Standing::viewers).max().orElse(0),
+                played.stream().mapToInt(Standing::areaBosses).max().orElse(0));
     }
 
     private static List<Rank> placed(List<Entry> entries) {

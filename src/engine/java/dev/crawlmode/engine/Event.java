@@ -1,7 +1,9 @@
 package dev.crawlmode.engine;
 
 import dev.crawlmode.engine.audience.KillStyle;
+import dev.crawlmode.engine.boss.BossKind;
 import dev.crawlmode.engine.boss.BossMoment;
+import dev.crawlmode.engine.boss.SeatState;
 import dev.crawlmode.engine.calling.Deed;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.Stairwell;
@@ -95,7 +97,11 @@ public sealed interface Event {
 
     record FloorSurveyed(int floor, List<MapTile> tiles) implements Event {}
 
-    record BossesLocated(int floor, List<MapCell> places) implements Event {}
+    record BossesLocated(int floor, List<MapCell> places, List<MapCell> areaPlaces) implements Event {
+        public BossesLocated(int floor, List<MapCell> places) {
+            this(floor, places, List.of());
+        }
+    }
 
     record CrawlerMoved(UUID crawler, int x, int z) implements Event {}
 
@@ -104,11 +110,20 @@ public sealed interface Event {
     record StairwellAidUsed(UUID crawler, String aid, int x, int z, List<Stairwell> stairwells, long salt)
             implements Event {}
 
-    record BossKilled(UUID crawler, LootTier tier, int x, int z, List<MapRect> area, Set<UUID> near) implements Event {
+    record BossKilled(UUID crawler, LootTier tier, int x, int z, List<MapRect> area, Set<UUID> near, BossKind kind)
+            implements Event {
         public BossKilled(UUID crawler, LootTier tier, int x, int z, List<MapRect> area) {
             this(crawler, tier, x, z, area, Set.of());
         }
+
+        public BossKilled(UUID crawler, LootTier tier, int x, int z, List<MapRect> area, Set<UUID> near) {
+            this(crawler, tier, x, z, area, near, BossKind.FACTION);
+        }
     }
+
+    record VassalFell(int floor, SeatState seat) implements Event {}
+
+    record SeatGateApproached(UUID crawler, SeatState seat) implements Event {}
 
     record TrophyWon(UUID crawler, LootTier tier, List<String> items) implements Event {}
 

@@ -41,7 +41,7 @@ class VillageRuinsLayoutTest {
     }
 
     private static FloorLayout layout(long seed) {
-        return VillageRuinsLayout.generate(seed, library());
+        return VillageRuinsLayout.generate(seed, library(), FloorSpec.forFloor(3).orElseThrow());
     }
 
     @Test

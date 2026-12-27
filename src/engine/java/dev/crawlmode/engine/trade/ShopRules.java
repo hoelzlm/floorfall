@@ -2,7 +2,7 @@ package dev.crawlmode.engine.trade;
 
 import dev.crawlmode.engine.LootItem;
 import dev.crawlmode.engine.LootTables;
-import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.boss.BossKind;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.faction.OptionLine;
@@ -89,7 +89,7 @@ public final class ShopRules {
     }
 
     private static List<String> payers() {
-        return Stream.concat(Stream.of(Rank.values()).map(Rank::key), Stream.of(Bosses.RANK_KEY)).toList();
+        return Stream.concat(Stream.of(Rank.values()).map(Rank::key), Stream.of(BossKind.values()).map(BossKind::payKey)).toList();
     }
 
     private static void requireKnown(List<String> known, String kind, String name) {

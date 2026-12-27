@@ -12,6 +12,7 @@ import net.minecraft.world.entity.Mob;
 
 public final class Allegiance {
     private static final String TAG_FACTION = "crawlmode_faction:";
+    private static final String TAG_DOMAIN = "crawlmode_domain:";
     private static final String TAG_ABILITY = "crawlmode_ability:";
 
     private static final String TAG_LEAVES = "crawlmode_leaves:";
@@ -24,6 +25,10 @@ public final class Allegiance {
 
     public static void join(Mob mob, String factionId) {
         mob.addTag(TAG_FACTION + factionId);
+    }
+
+    public static void swear(Mob mob, String domainId) {
+        mob.addTag(TAG_DOMAIN + domainId);
     }
 
     public static void enlistVermin(Mob mob) {
@@ -48,6 +53,7 @@ public final class Allegiance {
 
     static void adopt(Mob parent, Mob young) {
         factionOf(parent).ifPresent(faction -> young.addTag(TAG_FACTION + faction));
+        domainOf(parent).ifPresent(domain -> swear(young, domain));
         young.addTag(TAG_UNPAID);
     }
 
@@ -79,7 +85,13 @@ public final class Allegiance {
     }
 
     public static boolean sameFaction(Entity one, Entity other) {
-        return factionOf(one).isPresent() && factionOf(one).equals(factionOf(other)) && !Hexes.isTurned(one) && !Hexes.isTurned(other);
+        boolean sided = factionOf(one).isPresent() && factionOf(one).equals(factionOf(other))
+                || domainOf(one).isPresent() && domainOf(one).equals(domainOf(other));
+        return sided && !Hexes.isTurned(one) && !Hexes.isTurned(other);
+    }
+
+    private static Optional<String> domainOf(Entity entity) {
+        return tagged(entity, TAG_DOMAIN).stream().findFirst();
     }
 
     static List<String> abilitiesOf(Entity entity) {

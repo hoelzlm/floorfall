@@ -20,6 +20,7 @@ import dev.crawlmode.engine.arms.SetPower;
 import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.audience.KillStyle;
 import dev.crawlmode.engine.boss.BossEncounter;
+import dev.crawlmode.engine.boss.BossKind;
 import dev.crawlmode.engine.calling.CallingRules;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.faction.Fallen;
@@ -168,7 +169,7 @@ final class RichCrawl {
         engine.handle(new Event.KillSeen(crawler, KillStyle.EXPLOSION, 0.2));
         engine.handle(new Event.KilledWith(crawler, "crawlmode:grudgekeeper"));
         engine.handle(new Event.CrawlerHurt(crawler, 0.1, true));
-        engine.handle(new Event.BossKilled(crawler, LootTier.GOLD, 40, 40, List.of()));
+        engine.handle(new Event.BossKilled(crawler, LootTier.GOLD, 40, 40, List.of(), Set.of(), BossKind.AREA));
         engine.handle(new Event.LootBoxGranted(crawler, LootTier.GOLD, LootSource.BOSS_KILL));
         engine.handle(new Event.PetEggUsed(crawler));
         engine.handle(new Event.PetDowned(crawler));
@@ -179,7 +180,8 @@ final class RichCrawl {
         Fallen fallen = new Fallen();
         fallen.died(Set.of(Fallen.tag(new CellPos(-1, 2), 1)));
         return new CrawlSave(clock.nowTicks(), engine.snapshot(),
-                Map.of(1, new FloorTraces(new BossEncounter.Snapshot(Set.of("tunnel_gang")), fallen.snapshot())));
+                Map.of(1, new FloorTraces(new BossEncounter.Snapshot(Set.of("tunnel_gang"), Set.of(new BossEncounter.Warning(ANA, 7))),
+                        fallen.snapshot())));
     }
 
     static void everyoneLeaves(CrawlEngine engine) {

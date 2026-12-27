@@ -19,7 +19,7 @@ class TraderPlannerTest {
     @Test
     void everyVillageHasOneTraderAndTheFirstStandsWhereCrawlersArrive() {
         for (long seed = 0; seed < 40; seed++) {
-            FloorLayout layout = VillageRuinsLayout.generate(seed, LIBRARY);
+            FloorLayout layout = VillageRuinsLayout.generate(seed, LIBRARY, FloorSpec.forFloor(3).orElseThrow());
             List<TraderSpot> spots = TraderPlanner.plan(layout, List.of("one", "two"));
             assertEquals(layout.areaCount(), spots.size());
             Set<Integer> areas = new HashSet<>();
@@ -37,7 +37,7 @@ class TraderPlannerTest {
     @Test
     void aTraderHasGroundBelowRoomToStandAndNoDoorOnTheSpot() {
         for (long seed = 0; seed < 40; seed++) {
-            FloorLayout layout = VillageRuinsLayout.generate(seed, LIBRARY);
+            FloorLayout layout = VillageRuinsLayout.generate(seed, LIBRARY, FloorSpec.forFloor(3).orElseThrow());
             List<DoorPos> doors = SafeRoomDoorPlanner.plan(3, layout, Set.of()).stream().map(Entrance::door).toList();
             for (TraderSpot spot : TraderPlanner.plan(layout, List.of("one"))) {
                 assertTrue(layout.blockAt(spot.x(), spot.y() - 1, spot.z()).isPresent());

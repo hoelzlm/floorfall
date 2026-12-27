@@ -4,7 +4,9 @@ import dev.crawlmode.creature.Allegiance;
 import dev.crawlmode.creature.Muster;
 import dev.crawlmode.creature.Territory;
 import dev.crawlmode.engine.boss.BossDef;
+import dev.crawlmode.engine.boss.BossKind;
 import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.faction.Domains;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.Fallen;
 import dev.crawlmode.engine.faction.GearSlot;
@@ -79,6 +81,9 @@ final class FactionMobs {
             Muster.outfit(mob, def.name(), def.health(), def.damage());
             def.gear().forEach((slot, itemId) -> equip(mob, slot, itemId));
             Allegiance.enlist(mob, def);
+            Domains.shippedOn(factions().faction(def.factionId()).floor()).all().stream()
+                    .filter(domain -> domain.factions().contains(def.factionId()))
+                    .forEach(domain -> Allegiance.swear(mob, domain.id()));
             mob.addTag(def.rank().tag());
         }).orElse(null);
     }
@@ -95,9 +100,13 @@ final class FactionMobs {
         return raise(level, def.entity(), x, y, z, mob -> {
             Muster.outfit(mob, def.name(), def.health(), def.damage());
             def.gear().forEach((slot, itemId) -> equip(mob, slot, itemId));
-            Allegiance.join(mob, def.factionId());
+            Allegiance.join(mob, def.id());
+            if (def.kind() == BossKind.AREA) {
+                Allegiance.swear(mob, def.id());
+            }
             mob.addTag(Rank.MOB_TAG + Bosses.RANK_KEY);
-            mob.addTag(Bosses.MOB_TAG + def.factionId());
+            mob.addTag(Bosses.PAY_TAG + def.kind().payKey());
+            mob.addTag(Bosses.MOB_TAG + def.id());
         });
     }
 

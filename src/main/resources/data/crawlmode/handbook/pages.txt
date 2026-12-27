@@ -53,13 +53,17 @@ Small things roam the corridors in ones, twos and threes, and come to whoever wa
 They teach a little, and less the better you get. No prize, no applause. Even we have standards.
 
 page | The Locals
-Each Floor has three Factions. Grunts come in numbers, Elites hit harder, Shamans make it everybody's problem.
+Factions hold each Floor. Grunts come in numbers, Elites hit harder, Shamans make it everybody's problem.
 Before a special attack they wind up. That is your cue to be elsewhere.
 
 page | The Bosses
-Each Faction has one, in a big room. Beat it for a good Loot Box and an open gate. Some give away a Stairwell too.
-Marks on the ground are where not to stand. Dodge its big trick. Some reel then: hit it.
+Each Faction has one, in a big room. Beat it for a good box and an open gate. Some reveal a Stairwell.
+Marks on the ground are where not to stand. Some reel after their big trick: hit them.
 Leave, and it heals.
+
+page | Area Bosses
+Some Floors have them. Each rules a few Factions from behind a shut gate. Beat all their Bosses to open it.
+It knows all their tricks, pays double and reveals a Stairwell.
 
 page | Safe Rooms
 Look for a little house front with a striped awning. Each Floor has at least {doors}. Every one leads to the same room, and it is yours alone.

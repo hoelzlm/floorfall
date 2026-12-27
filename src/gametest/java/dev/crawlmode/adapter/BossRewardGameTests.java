@@ -330,7 +330,7 @@ final class BossRewardGameTests {
 
     private static boolean guardsAGate(CrawlCreature mob) {
         FloorLayout layout = TemplateFloorAdapter.layoutFor(mob.level()).orElseThrow();
-        return CreatureCombat.factionLedBy(mob).isPresent() && layout.cellAt(mob.getX(), mob.getZ())
+        return CreatureCombat.bossIdOf(mob).isPresent() && layout.cellAt(mob.getX(), mob.getZ())
                 .filter(cell -> layout.gates().stream().anyMatch(gate -> gate.parentArea() == cell.area())).isPresent();
     }
 

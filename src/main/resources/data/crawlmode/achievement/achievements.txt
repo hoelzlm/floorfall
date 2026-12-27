@@ -3,7 +3,7 @@
 # Add an entry here to add an Achievement; no code needed for existing triggers.
 # Triggers: kill.grunt, kill.elite, kill.shaman, kill.boss, reach.stairwell,
 #           Silly triggers (death.*, kill.*, eat.*, jump.N, kill.any.N) come from SillyTriggers.
-#           reach.floor.<number>, kill.boss.<faction>, reach.descent-window, death.fall, lootbox.poof, crawl.won.
+#           reach.floor.<number>, kill.boss.<faction or domain>, kill.boss.area, reach.descent-window, death.fall, lootbox.poof, crawl.won.
 # Counted triggers end in the number they need, any number from 1: level.N, spells.known.N, spells.rank.N,
 #           kill.signature.N (different Signature Weapons killed with), kill.explosion.N, hurt.own-blast.N (survived),
 #           viewers.N, crates.opened.N, kill.boss.N, calling.begun.1, goods.bought.N, coins.spent.N, pet.hatched.N, pet.rests.N.
@@ -13,6 +13,7 @@ first-grunt | kill.grunt | copper | Your first Grunt! It had a family. Probably.
 first-elite | kill.elite | silver | An Elite, felled! The audience is mildly impressed. Silver for you!
 first-shaman | kill.shaman | silver | You slew a Shaman! Rude, but very entertaining. Take your box!
 first-boss | kill.boss | gold | A BOSS! Down! The crowd goes wild, and the Boss goes home in pieces!
+top-of-the-bill | kill.boss.area | radiant | An AREA Boss! You fired middle management and then walked upstairs for the big office! Box!
 first-stairwell | reach.stairwell | copper | You found a Stairwell! Look at you, reading signs. Here is a little something!
 first-descent-window | reach.descent-window | silver | The Descent Window is open, contestant! Hurry, hurry, hurry, and also: a box!
 fell-to-death | death.fall | copper | You died to a fall! Gravity sends its regards, and so do I. A consolation box!

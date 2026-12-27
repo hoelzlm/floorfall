@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.floorgen;
 
+import dev.crawlmode.engine.faction.Domains;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -11,17 +12,19 @@ import java.util.Random;
 import java.util.Set;
 
 public final class VillageRuinsLayout {
-    public static final int RUIN_AREAS = 3;
-    public static final int STAIRWELLS = 3;
     private static final int GATE_STEP = 3;
 
     private VillageRuinsLayout() {}
 
-    public static FloorLayout generate(long seed, TemplateLibrary library) {
-        Random rnd = new Random(seed ^ 0x7111A6E5L);
-        int areas = 1 + RUIN_AREAS;
+    public static FloorLayout generate(long seed, TemplateLibrary library, FloorSpec spec) {
+        return generate(seed, library, spec, Domains.shippedOn(spec.floor()).seatParents(spec.areas()));
+    }
 
-        Sections sections = Sections.grow(areas, rnd);
+    static FloorLayout generate(long seed, TemplateLibrary library, FloorSpec spec, List<Set<Integer>> seatParents) {
+        Random rnd = new Random(seed ^ 0x7111A6E5L);
+        int areas = spec.areas();
+
+        Sections sections = Sections.grow(areas, seatParents, rnd);
         List<CellPos> centres = sections.centres();
         List<Sections.Link> links = sections.links();
 
@@ -59,7 +62,9 @@ public final class VillageRuinsLayout {
             }
         }
 
-        Set<CellPos> wellCells = pickStairwellCells(areaOf, centres, rnd);
+        int spread = spec.maxStairwells() - spec.minStairwells();
+        int wellCount = spec.minStairwells() + (spread > 0 ? rnd.nextInt(spread + 1) : 0);
+        Set<CellPos> wellCells = pickStairwellCells(areaOf, centres, areas - seatParents.size(), wellCount, rnd);
 
         Map<CellPos, Cell> cells = new LinkedHashMap<>();
         List<Stairwell> wells = new ArrayList<>();
@@ -87,14 +92,15 @@ public final class VillageRuinsLayout {
         return FloorLayout.assemble(areas, cells, wells, gates);
     }
 
-    private static Set<CellPos> pickStairwellCells(Map<CellPos, Integer> areaOf, List<CellPos> centres, Random rnd) {
+    private static Set<CellPos> pickStairwellCells(Map<CellPos, Integer> areaOf, List<CellPos> centres, int firstSeat, int wells,
+            Random rnd) {
         List<CellPos> start = new ArrayList<>();
         List<CellPos> ruins = new ArrayList<>();
         for (Map.Entry<CellPos, Integer> e : areaOf.entrySet()) {
             int area = e.getValue();
             if (area == 0 && !e.getKey().equals(centres.get(0))) {
                 start.add(e.getKey());
-            } else if (area > 0 && !e.getKey().equals(centres.get(area))) {
+            } else if (area > 0 && area < firstSeat && !e.getKey().equals(centres.get(area))) {
                 ruins.add(e.getKey());
             }
         }
@@ -102,7 +108,7 @@ public final class VillageRuinsLayout {
         Collections.shuffle(ruins, rnd);
         Set<CellPos> chosen = new HashSet<>();
         chosen.add(start.get(0));
-        chosen.addAll(ruins.subList(0, STAIRWELLS - 1));
+        chosen.addAll(ruins.subList(0, wells - 1));
         return chosen;
     }
 

@@ -29,7 +29,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 @EventBusSubscriber(modid = CrawlMode.MOD_ID, value = Dist.CLIENT)
 public final class FloorMapClient {
     private static final double[] MINIMAP_ZOOMS = {2, 3, 4, 1};
-    private static final double[] FULL_SCREEN_ZOOMS = {2, 3, 0.5, 1};
+    private static final double[] FULL_SCREEN_ZOOMS = {2, 3, 0.25, 0.5, 1};
     private static final FloorMapView VIEW = new FloorMapView();
     private static final FloorMapRenderer RENDERER = new FloorMapRenderer(VIEW);
     static final KeyMapping.Category CATEGORY =

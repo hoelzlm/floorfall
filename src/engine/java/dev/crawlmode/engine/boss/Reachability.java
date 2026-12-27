@@ -12,7 +12,7 @@ final class Reachability {
     private Reachability() {}
 
     static boolean isOpen(Gate gate, FactionAreas areas, Set<String> deadBosses) {
-        return areas.factionOf(gate.parentArea()).map(f -> deadBosses.contains(f.id())).orElse(true);
+        return deadBosses.containsAll(areas.keysOf(gate));
     }
 
     static Set<Integer> areas(FloorLayout layout, FactionAreas areas, Set<String> deadBosses) {

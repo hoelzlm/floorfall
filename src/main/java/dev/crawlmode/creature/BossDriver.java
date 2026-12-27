@@ -71,7 +71,7 @@ final class BossDriver implements BossScene {
         this.fight = new BossFight(def, mob.getRandom()::nextInt);
         this.ordinary = new AbilityDriver(mob, List.of(), hatchery);
         this.bar = new ServerBossEvent(mob.getUUID(), Component.literal(def.name()), BossEvent.BossBarColor.valueOf(def.bar().name()),
-                BossEvent.BossBarOverlay.PROGRESS);
+                BossEvent.BossBarOverlay.valueOf(def.kind().barOverlay()));
         if (mob.getExistingData(CreatureCombat.LAIR).isEmpty()) {
             Territory.bindTo(mob, Lair.around(mob.getBlockX(), mob.getBlockZ()));
         }
@@ -286,7 +286,7 @@ final class BossDriver implements BossScene {
     }
 
     private void tell(BossMoment moment) {
-        staging.staged(def.factionId(), moment, fight.phaseNumber(), audience);
+        staging.staged(def.id(), moment, fight.phaseNumber(), audience);
     }
 
     private void pace(double share) {

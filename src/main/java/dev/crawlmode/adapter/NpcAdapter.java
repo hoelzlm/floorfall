@@ -6,6 +6,7 @@ import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.LootItem;
 import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.npc.Belongings;
 import dev.crawlmode.engine.npc.NpcService;
@@ -98,11 +99,14 @@ final class NpcAdapter {
     }
 
     static Optional<Event> looted(LivingDeathEvent death) {
-        return KillCredit.of(death).flatMap(crawler -> death.getEntity().entityTags().stream()
-                .filter(tag -> tag.startsWith(Rank.MOB_TAG)).map(tag -> tag.substring(Rank.MOB_TAG.length()))
-                .findFirst().map(rank -> new Event.MonsterLooted(crawler.getUUID(), death.getEntity().getUUID(), rank,
+        return KillCredit.of(death).flatMap(crawler -> tagged(death.getEntity(), Bosses.PAY_TAG)
+                .or(() -> tagged(death.getEntity(), Rank.MOB_TAG)).map(rank -> new Event.MonsterLooted(crawler.getUUID(), death.getEntity().getUUID(), rank,
                         death.getSource().getDirectEntity() instanceof ThrownExplosive bomb ? bomb.coinsTimes() : 1,
                         KillCredit.near(death.getEntity()))));
+    }
+
+    private static Optional<String> tagged(Entity entity, String prefix) {
+        return entity.entityTags().stream().filter(tag -> tag.startsWith(prefix)).map(tag -> tag.substring(prefix.length())).findFirst();
     }
 
     static void dropCoins(MinecraftServer server, Effect.DropCoins drop) {
