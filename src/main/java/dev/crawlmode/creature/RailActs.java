@@ -102,7 +102,7 @@ final class RailActs {
                 }
             }
             case RAIL_GUARD -> {
-                yaw = mob.getYHeadRot();
+                yaw = mob.getYRot();
                 hold(true);
             }
             default -> {}
