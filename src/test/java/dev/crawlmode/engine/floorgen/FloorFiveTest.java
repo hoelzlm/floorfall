@@ -28,6 +28,7 @@ class FloorFiveTest {
     private static final Set<Side> ALL_SIDES = Set.of(Side.values());
     private static final int LAIR_PLANE = 8;
     private static final int SEEDS = 150;
+    private static final int HIGH_TIDE_SEEDS = 600;
 
     private static List<FloorTemplate> templates() {
         return Stream.of(LIBRARY.villages(), LIBRARY.rooms(), LIBRARY.corridors(), LIBRARY.stairwellRooms()).flatMap(List::stream).toList();
@@ -171,6 +172,32 @@ class FloorFiveTest {
                 }
             }
         }
+        assertEquals(List.of(), unreached.stream().limit(20).toList());
+    }
+
+    @Test
+    void theHighTideCutsNobodyOffFromABossAStairwellOrASafeRoomDoor() {
+        List<String> unreached = new ArrayList<>();
+        int flooded = 0;
+        for (long seed = 0; seed < HIGH_TIDE_SEEDS; seed++) {
+            FloorLayout layout = FloorLayout.generate(seed, LIBRARY, SPEC);
+            flooded += layout.cells().stream().anyMatch(cell -> !cell.template().tide().isEmpty()) ? 1 : 0;
+            Set<List<Integer>> reached = FootWalk.fromSpawnAtHighTide(layout);
+            String where = "seed " + seed + " ";
+            layout.stairwells().stream().filter(well -> !reached.contains(List.of(well.x(), well.y(), well.z())))
+                    .forEach(well -> unreached.add(where + well));
+            FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(5), layout.areaCount());
+            BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(5), BOSSES, Bodies::of, seed);
+            assertEquals(9, layout.areaCount());
+            assertEquals(2, plan.placements().stream().filter(boss -> areas.domainOf(boss.area()).isPresent()).count());
+            plan.placements().stream().filter(boss -> !isReached(layout, reached, boss.x(), boss.y(), boss.z()))
+                    .forEach(boss -> unreached.add(where + boss.def().name() + " in " + layout.cellAt(boss.x(), boss.z()).orElseThrow()));
+            Set<CellPos> lairs = plan.placements().stream().map(at -> CellPos.containing(at.x(), at.z())).collect(Collectors.toSet());
+            SafeRoomDoorPlanner.plan(5, layout, lairs).stream().map(Entrance::door)
+                    .filter(door -> !reached.contains(List.of(door.frontX(), door.y(), door.frontZ())))
+                    .forEach(door -> unreached.add(where + door));
+        }
+        assertTrue(flooded > HIGH_TIDE_SEEDS / 2, flooded + " Floors with a tide");
         assertEquals(List.of(), unreached.stream().limit(20).toList());
     }
 }

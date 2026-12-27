@@ -63,6 +63,7 @@ final class BossGameTests {
         private final Vec3 origin;
         private CrawlCreature boss;
         private boolean immortal = true;
+        private double sunk;
 
         private Fight(GameTestHelper helper, String faction) {
             this.helper = helper;
@@ -116,7 +117,18 @@ final class BossGameTests {
         }
 
         private void stand(Vec3 at) {
-            crawler.teleportTo(at.x, origin.y + 1, at.z);
+            crawler.teleportTo(at.x, origin.y + 1 - sunk, at.z);
+        }
+
+        private void flood() {
+            for (int x = 0; x <= 14; x++) {
+                for (int z = 0; z <= 14; z++) {
+                    boolean rim = x == 0 || x == 14 || z == 0 || z == 14;
+                    arena.set(x, -1, z, Blocks.STONE);
+                    arena.set(x, 0, z, rim ? Blocks.STONE : Blocks.WATER);
+                }
+            }
+            sunk = 1;
         }
 
         private void leap() {
@@ -1007,7 +1019,17 @@ final class BossGameTests {
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
     static void theGrandClawTakesWhoeverStandsStillUnderTheCrossing(GameTestHelper helper) {
+        underTheCrossing(helper, new Fight(helper, "arcade_claws"));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theGrandClawTakesAWaderUnderTheCrossing(GameTestHelper helper) {
         Fight fight = new Fight(helper, "arcade_claws");
+        fight.flood();
+        underTheCrossing(helper, fight);
+    }
+
+    private static void underTheCrossing(GameTestHelper helper, Fight fight) {
         fight.signature(AbilityKind.CROSSHAIR, wound -> fight.until(wound.thenExecute(() -> {
             stillFacing(fight);
             helper.onEachTick(() -> fight.stand(fight.origin.add(3.5, 1, 3.5)));
@@ -1017,7 +1039,17 @@ final class BossGameTests {
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
     static void theGrandClawSparesWhoeverStepsOffBothLines(GameTestHelper helper) {
+        offBothLines(helper, new Fight(helper, "arcade_claws"));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theGrandClawSparesAWaderWhoStepsOffBothLines(GameTestHelper helper) {
         Fight fight = new Fight(helper, "arcade_claws");
+        fight.flood();
+        offBothLines(helper, fight);
+    }
+
+    private static void offBothLines(GameTestHelper helper, Fight fight) {
         AtomicReference<Vec3> spot = new AtomicReference<>();
         fight.signature(AbilityKind.CROSSHAIR, wound -> fight.until(fight.until(wound.thenExecute(() -> {
             stillFacing(fight);
@@ -1045,7 +1077,17 @@ final class BossGameTests {
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
     static void auntieEightCatchesWhoeverStaysWhereItWasGreen(GameTestHelper helper) {
+        stayingWhereItWasGreen(helper, new Fight(helper, "arcade_ink"));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void auntieEightCatchesAWaderWhoStaysWhereItWasGreen(GameTestHelper helper) {
         Fight fight = new Fight(helper, "arcade_ink");
+        fight.flood();
+        stayingWhereItWasGreen(helper, fight);
+    }
+
+    private static void stayingWhereItWasGreen(GameTestHelper helper, Fight fight) {
         AtomicReference<Vec3> spot = new AtomicReference<>();
         fight.signature(AbilityKind.EIGHT_ARMS, wound -> fight.until(fight.until(wound.thenExecute(() -> stillFacing(fight)),
                 "no green arm", () -> !fight.marks(GroundMark.Form.SAFE_LANE).isEmpty()).thenExecute(() -> {
@@ -1058,7 +1100,17 @@ final class BossGameTests {
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
     static void auntieEightSparesWhoeverChangesOverToTheGreen(GameTestHelper helper) {
+        changingOverToTheGreen(helper, new Fight(helper, "arcade_ink"));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void auntieEightSparesAWaderWhoChangesOverToTheGreen(GameTestHelper helper) {
         Fight fight = new Fight(helper, "arcade_ink");
+        fight.flood();
+        changingOverToTheGreen(helper, fight);
+    }
+
+    private static void changingOverToTheGreen(GameTestHelper helper, Fight fight) {
         fight.signature(AbilityKind.EIGHT_ARMS, wound -> fight.until(wound.thenExecute(() -> {
             stillFacing(fight);
             standOnGreen(fight);
