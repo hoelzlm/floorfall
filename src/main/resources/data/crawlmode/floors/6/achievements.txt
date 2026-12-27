@@ -4,3 +4,5 @@ green-fingers | reach.floor.6 | gold | Floor 6! Your fingers are green, contesta
 light-weeding | kill.hothouse-stub | copper | You stamped on a mushroom before it grew up! Gardening is mostly that! A little box!
 best-in-show | kill.hothouse-prize | gold | You beat the prize plant! That makes YOU the prize plant! Stand still for the ribbon!
 do-not-tap-the-glass | kill.hothouse-collector | radiant | The Collector is finished, and the set is incomplete! What a tragedy! What a box!
+head-of-the-shed | kill.boss.potting_shed | midnight | You sacked the Head Gardener! No notice, no reference! Who is going to water us now? A midnight box!
+regicide-in-bloom | kill.boss.long_border | midnight | You have deposed a flower bed with a crown on! History will not know what to make of you! A midnight box!

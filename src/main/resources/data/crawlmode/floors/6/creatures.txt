@@ -21,3 +21,16 @@ creature hothouse_grand_collector width=1.4 height=4.2 eye=3.5 speed=0.27 keep=5
 # The Vermin, see vermin.txt.
 creature hothouse_walking_weed width=0.6 height=1.1 eye=0.9 speed=0.28 voice=minecraft:entity.frog pitch=150
 creature hothouse_potted_slug width=0.7 height=0.9 eye=0.4 speed=0.18 steady=50 voice=minecraft:entity.slime pitch=80
+
+creature hothouse_peel_rat width=0.8 height=0.8 eye=0.5 speed=0.32 voice=minecraft:entity.fox pitch=150
+creature hothouse_heap_hulk width=1.8 height=2.5 eye=1.6 speed=0.21 steady=80 voice=minecraft:entity.zoglin pitch=55
+creature hothouse_rot_vicar width=0.8 height=2.4 eye=1.9 speed=0.25 keep=9 voice=minecraft:entity.wandering_trader pitch=55
+
+creature hothouse_box_hound width=0.9 height=1.3 eye=1.0 speed=0.31 voice=minecraft:entity.wolf pitch=80
+creature hothouse_hedge_knight width=1.5 height=2.9 eye=2.3 speed=0.24 steady=70 voice=minecraft:entity.iron_golem pitch=130
+creature hothouse_dame_secateur width=0.8 height=2.5 eye=2.0 speed=0.26 keep=9 voice=minecraft:entity.witch pitch=130
+
+creature hothouse_grand_mulch width=2.9 height=3.9 eye=2.8 speed=0.2 steady=100 lair=true voice=minecraft:entity.ravager pitch=50
+creature hothouse_maze_lord width=2.0 height=4.5 eye=3.6 speed=0.25 steady=100 lair=true voice=minecraft:entity.evoker pitch=60
+creature hothouse_head_gardener width=2.6 height=4.8 eye=4.0 speed=0.23 steady=100 lair=true voice=minecraft:entity.villager pitch=45
+creature hothouse_quarter_queen width=2.95 height=4.8 eye=3.9 speed=0.2 steady=100 lair=true voice=minecraft:entity.witch pitch=50

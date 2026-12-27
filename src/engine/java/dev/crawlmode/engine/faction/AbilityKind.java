@@ -111,6 +111,8 @@ public enum AbilityKind {
     HIGH_WATER("high_water", true, Set.of("damage", "radius", "active")),
     BAGGAGE_CLAIM("baggage_claim", true, Set.of("damage", "radius", "count", "active", "stun")),
     FOUR_BEATS("four_beats", true, Set.of("damage", "count", "active", "stun")),
+    TURNOVER("turnover", true, Set.of("damage", "count", "active")),
+    DEAD_END("dead_end", true, Set.of("damage", "radius", "active")),
     CROSSHAIR("crosshair", true, Set.of("damage", "radius", "speed", "active", "stun")),
     EIGHT_ARMS("eight_arms", true, Set.of("damage", "radius", "active", "stun")),
     BACKLOT_RECAST("backlot_recast", true, Set.of("damage", "radius", "active", "stun")),
@@ -147,6 +149,7 @@ public enum AbilityKind {
             case PRESS, POLARITY -> true;
             case REAPING, HIGH_WATER -> true;
             case BAGGAGE_CLAIM, FOUR_BEATS -> true;
+            case TURNOVER, DEAD_END -> true;
             case CROSSHAIR, EIGHT_ARMS -> true;
             case BACKLOT_RECAST, BACKLOT_ARC_WEB -> true;
             default -> false;

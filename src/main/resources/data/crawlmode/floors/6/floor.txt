@@ -1,10 +1,11 @@
 # See "How to fill a Floor" in docs/adr/0004.
 
 name | The Hothouse
-areas | 4
-stairwells | 3 | 3
+areas | 9
+stairwells | 4 | 6
 levels | 38 | 43
-experience | 9
+experience | 7.5
+boss-experience | 0.2
 coins | 6
 audience | 19
 least-box | silver
