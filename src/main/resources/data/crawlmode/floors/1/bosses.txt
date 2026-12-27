@@ -24,7 +24,7 @@ trophy marble_goblins crawlmode:dead_lift
 trophy brass_constructs crawlmode:borrowed_time
 trophy sour_llamas crawlmode:cutting_remark
 
-boss marble_staff entity=crawlmode:matron_mop name="Matron Mop" health=650 damage=3 tier=gold bar=blue signature=matron_spotless
+boss marble_staff entity=crawlmode:matron_mop name="Matron Mop" health=700 damage=3 tier=gold bar=blue signature=matron_spotless
 phase marble_staff from=100 ability=matron_spotless ability=matron_mopping ability=matron_suds
 phase marble_staff from=55 ability=matron_spotless ability=matron_suds ability=matron_mopping summon=matron_sprite summon=matron_sprite pace=120
 
