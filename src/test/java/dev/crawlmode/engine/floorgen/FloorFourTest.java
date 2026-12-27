@@ -81,7 +81,7 @@ class FloorFourTest {
     }
 
     @Test
-    void trainsKeepOutOfTheSeatsAndStillRunOnTheNineSections() {
+    void trainsKeepOutOfEveryLairAndRunOnNineSectionsWhileTheGatesAreShut() {
         for (long seed = 0; seed < SEEDS; seed++) {
             FloorLayout layout = FloorLayout.generate(seed, LIBRARY, SPEC);
             FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(4), layout.areaCount());
@@ -92,6 +92,9 @@ class FloorFourTest {
             List<TrainLine> lines = TrainLines.through(layout.cells(), lairs);
             assertFalse(lines.isEmpty(), "seed " + seed + " has no train");
             assertTrue(lines.stream().flatMap(line -> line.cells().stream()).noneMatch(lairs::contains), "seed " + seed);
+            Set<CellPos> gated = layout.gates().stream().map(Gate::cell).collect(Collectors.toSet());
+            assertTrue(lines.stream().anyMatch(line -> line.cells().stream().noneMatch(gated::contains)),
+                    "seed " + seed + " has no line that runs while the gates are shut");
         }
     }
 
