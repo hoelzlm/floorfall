@@ -5,6 +5,9 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.creature.GroundMark;
+import dev.crawlmode.engine.rail.LuggageTag;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -54,6 +57,7 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
     private static final float WIDEST_FRAME = 1.4F;
     private static final float HUNG_AT = 1;
     private static final float OFF_THE_WALL = 0.08F;
+    private static final float LIFTED_FOR_ITS_OWNER = 0.03F;
 
     public static final class State extends EntityRenderState {
         private GroundMark.Form form = GroundMark.Form.CIRCLE;
@@ -152,6 +156,8 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             front(state, poseStack, collector, FRONT, angle, 0);
             front(state, poseStack, collector, FRONT_BACK, angle, FRONT_THICKNESS);
             poseStack.popPose();
+        } else if (state.form == GroundMark.Form.LUGGAGE || state.form == GroundMark.Form.LUGGAGE_MINE) {
+            luggage(state, poseStack, collector);
         } else if (state.form == GroundMark.Form.PORTRAIT) {
             portrait(state, poseStack, collector);
         } else {
@@ -162,6 +168,21 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             flat(state, poseStack, collector, refuge ? REFUGE_FILL : CIRCLE_FILL, new Sheet(filled, -filled, filled, 1, ABOVE_MARK));
         }
         super.submit(state, poseStack, collector, camera);
+    }
+
+    private static void luggage(State state, PoseStack poseStack, SubmitNodeCollector collector) {
+        int tags = LuggageTag.values().length;
+        boolean mine = state.form == GroundMark.Form.LUGGAGE_MINE;
+        LocalPlayer viewer = Minecraft.getInstance().player;
+        if (mine && (viewer == null || viewer.getId() != (int) state.turn / tags)) {
+            return;
+        }
+        float reach = state.halfWidth;
+        float filled = mine ? reach : reach * state.progress;
+        float lift = mine ? LIFTED_FOR_ITS_OWNER : 0;
+        flat(state, poseStack, collector, mine ? REFUGE_FILL : CIRCLE_FILL, new Sheet(filled, -filled, filled, 1, ABOVE_GROUND + lift));
+        flat(state, poseStack, collector, texture("night_tag_" + (int) state.turn % tags),
+                new Sheet(reach, -reach, reach, 1, ABOVE_MARK + lift));
     }
 
     private static void portrait(State state, PoseStack poseStack, SubmitNodeCollector collector) {

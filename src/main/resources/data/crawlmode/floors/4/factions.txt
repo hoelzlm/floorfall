@@ -34,6 +34,27 @@ mob night_couplers grunt entity=crawlmode:night_rail_rat name="Rail Rat" health=
 mob night_couplers elite entity=crawlmode:night_door_keeper name="Door Keeper" health=106 damage=13 weight=26 ability=night_bulkhead
 mob night_couplers shaman entity=crawlmode:night_fuse_fitter name="Fuse Fitter" health=64 damage=5 weight=12 ability=night_plug_in ability=night_live_wire ability=night_patch_up
 
+ability night_umbrella_swoop dive cooldown=80 windup=18 active=20 range=3-10 damage=7 speed=0.7 particle=minecraft:cloud sound=minecraft:entity.phantom.swoop
+ability night_suitcase_slam slam cooldown=90 windup=22 range=0-4 damage=14 radius=3.5 effect=minecraft:slowness:2:40 particle=minecraft:poof sound=minecraft:block.barrel.close
+ability night_claim_hook lasso cooldown=100 windup=18 range=4-15 damage=6 speed=0.8 look=claim_tag particle=minecraft:wax_on sound=minecraft:item.lead.tied
+ability night_claim_mend heal cooldown=140 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:block.amethyst_block.chime
+
+ability night_tin_note shoot cooldown=60 windup=14 range=3-18 damage=8 speed=0.8 look=busker_note particle=minecraft:note sound=minecraft:block.note_block.flute
+ability night_bear_drum ripple cooldown=110 windup=22 active=24 range=0-7 damage=14 radius=7 particle=minecraft:poof sound=minecraft:block.note_block.basedrum
+ability night_bellows rally cooldown=200 windup=20 radius=12 effect=minecraft:speed:2:120 particle=minecraft:note sound=minecraft:block.note_block.didgeridoo
+ability night_wheeze volley cooldown=80 windup=18 range=2-14 damage=5 speed=0.7 count=3 effect=minecraft:slowness:1:60 look=busker_note particle=minecraft:note sound=minecraft:block.note_block.bit
+ability night_refrain heal cooldown=150 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:block.note_block.harp
+
+faction night_lost floor=4 name="The Lost Property"
+mob night_lost grunt entity=crawlmode:night_umbrella_bat name="Umbrella Bat" health=42 damage=6 weight=62 ability=night_umbrella_swoop
+mob night_lost elite entity=crawlmode:night_suitcase_ogre name="Suitcase Ogre" health=110 damage=13 weight=26 ability=night_suitcase_slam
+mob night_lost shaman entity=crawlmode:night_claims_medium name="Claims Medium" health=64 damage=5 weight=12 ability=night_claim_mend ability=night_claim_hook
+
+faction night_buskers floor=4 name="The Buskers"
+mob night_buskers grunt entity=crawlmode:night_tin_whistler name="Tin Whistler" health=41 damage=5 weight=62 ability=night_tin_note
+mob night_buskers elite entity=crawlmode:night_drum_bear name="Drum Bear" health=108 damage=13 weight=26 ability=night_bear_drum
+mob night_buskers shaman entity=crawlmode:night_squeeze_wraith name="Squeezebox Wraith" health=65 damage=5 weight=12 ability=night_refrain ability=night_bellows ability=night_wheeze
+
 # What the Bosses do (bosses.txt says in which phase), and the helpers they call.
 ability night_express rail_express cooldown=170 windup=30 active=135 damage=34 count=6 stun=80 particle=minecraft:cloud sound=minecraft:item.goat_horn.sound.6
 ability night_paddle_sweep slam cooldown=80 windup=22 range=0-5 damage=16 radius=4.5 particle=minecraft:sweep_attack sound=minecraft:entity.player.attack.sweep
@@ -52,3 +73,28 @@ ability night_coupling_throw volley cooldown=70 windup=20 range=4-18 damage=13 s
 ability night_full_steam charge cooldown=100 windup=24 active=16 range=4-15 damage=22 speed=0.8 particle=minecraft:cloud sound=minecraft:entity.goat.prepare_ram
 ability night_scrap_field rail_trap cooldown=120 windup=22 range=0-14 damage=14 radius=0.9 count=5 lasts=220 effect=minecraft:slowness:7:30 look=night_trap particle=minecraft:crit sound=minecraft:block.chain.place
 offshoot night_stowaway entity=crawlmode:night_rail_rat name="Loyal Stowaway" health=29 damage=6 ability=night_jaw_traps
+
+ability night_claim baggage_claim cooldown=180 windup=60 active=20 damage=32 radius=1.8 count=4 stun=70 particle=minecraft:wax_on sound=minecraft:block.barrel.open
+ability night_trunk_snap slam cooldown=80 windup=22 range=0-5 damage=16 radius=4.5 particle=minecraft:sweep_attack sound=minecraft:block.chest.close
+ability night_flying_luggage lob cooldown=70 windup=20 range=0-20 damage=14 radius=2.5 speed=0.65 look=suitcase particle=minecraft:poof sound=minecraft:entity.snowball.throw
+ability night_strap_lash lasso cooldown=110 windup=18 range=5-16 damage=12 speed=0.9 look=claim_tag particle=minecraft:wax_on sound=minecraft:item.lead.tied
+offshoot night_stray_umbrella entity=crawlmode:night_umbrella_bat name="Stray Umbrella" health=29 damage=6 ability=night_umbrella_swoop
+
+ability night_four_beats four_beats cooldown=190 windup=80 active=80 damage=14 count=4 stun=80 particle=minecraft:note sound=minecraft:block.note_block.basedrum
+ability night_cymbal_fan volley cooldown=70 windup=20 range=0-20 damage=12 speed=0.85 count=5 look=busker_note particle=minecraft:note sound=minecraft:block.bell.use
+ability night_bass_boot slam cooldown=90 windup=22 range=0-5 damage=16 radius=4.5 particle=minecraft:poof sound=minecraft:block.note_block.basedrum
+ability night_long_note jet cooldown=130 windup=20 active=30 range=0-7 damage=5 particle=minecraft:note sound=minecraft:block.note_block.didgeridoo
+offshoot night_backing_whistler entity=crawlmode:night_tin_whistler name="Backing Whistler" health=29 damage=5 ability=night_tin_note
+
+ability night_board_express rail_express cooldown=170 windup=30 active=135 damage=34 count=6 stun=80 particle=minecraft:cloud sound=minecraft:item.goat_horn.sound.6
+ability night_board_claim baggage_claim cooldown=180 windup=60 active=20 damage=34 radius=1.8 count=4 stun=70 particle=minecraft:wax_on sound=minecraft:block.barrel.open
+ability night_flap_storm volley cooldown=60 windup=20 range=0-24 damage=13 speed=0.9 count=5 look=ticket particle=minecraft:crit sound=minecraft:item.book.page_turn
+ability night_board_drop slam cooldown=80 windup=22 range=0-5 damage=17 radius=4.5 particle=minecraft:sweep_attack sound=minecraft:block.iron_trapdoor.close
+ability night_delayed lob cooldown=90 windup=22 range=0-20 damage=15 radius=3 speed=0.65 look=suitcase particle=minecraft:poof sound=minecraft:block.bell.use
+
+ability night_carriage_breach rail_breach cooldown=160 windup=26 active=132 damage=34 radius=3.4 count=3 stun=80 particle=minecraft:dust_plume sound=minecraft:entity.ravager.roar
+ability night_carriage_beats four_beats cooldown=190 windup=80 active=80 damage=15 count=4 stun=80 particle=minecraft:note sound=minecraft:block.note_block.basedrum
+ability night_carriage_turntable rail_turntable cooldown=170 windup=34 active=130 range=0-9 damage=30 radius=0.8 speed=2.4 particle=minecraft:crit sound=minecraft:block.piston.extend
+ability night_carriage_sparks volley cooldown=60 windup=20 range=0-24 damage=13 speed=0.9 count=5 look=spark particle=minecraft:electric_spark sound=minecraft:block.chain.break
+ability night_carriage_doors slam cooldown=80 windup=22 range=0-5 damage=17 radius=4.8 particle=minecraft:sweep_attack sound=minecraft:block.iron_door.close
+ability night_carriage_rush charge cooldown=110 windup=24 active=16 range=4-15 damage=22 speed=0.8 particle=minecraft:cloud sound=minecraft:entity.goat.prepare_ram
