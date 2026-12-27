@@ -38,4 +38,4 @@ boss scrapyard entity=crawlmode:king_crusher name="King Crusher" health=1700 dam
 phase scrapyard from=100 ability=crusher_howl ability=crusher_hubcaps ability=crusher_chomp
 phase scrapyard from=66 ability=crusher_impale ability=crusher_howl ability=crusher_hubcaps ability=crusher_chomp
 phase scrapyard from=33 ability=crusher_polarity ability=crusher_impale ability=crusher_hubcaps ability=crusher_chomp pace=125
-trophy scrapyard crawlmode:long_goodbye
+trophy scrapyard crawlmode:second_opinion

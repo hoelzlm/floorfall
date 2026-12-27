@@ -120,6 +120,7 @@ final class FloorTwoCreatureGameTests {
 
     @CrawlGameTest(maxTicks = 1500)
     static void aBrewerLaysAFewGrublingsWithoutReward(GameTestHelper helper) {
+        RuinCreatureGameTests.walls(helper);
         sturdy(crawler(helper));
         onlyAbilities(spawn(helper, GRUBS, Rank.SHAMAN, 7, 4));
         helper.runAfterDelay(1300, () -> {

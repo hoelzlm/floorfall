@@ -1,5 +1,8 @@
 # The Bosses of The Night Line. See "How to fill a Floor" in docs/adr/0004.
 
+domain night_concourse name="The Concourse" factions=night_shift,night_lost
+domain night_deep_line name="The Deep Line" factions=night_burrowers,night_couplers,night_buskers
+
 boss night_shift entity=crawlmode:night_stationmaster name="The Stationmaster" health=1650 damage=6 tier=gold reveals=true bar=blue signature=night_express
 phase night_shift from=100 ability=night_express ability=night_paddle_sweep ability=night_ticket_storm
 phase night_shift from=50 ability=night_express ability=night_final_notice ability=night_paddle_sweep ability=night_ticket_storm summon=night_trainee summon=night_trainee pace=120
@@ -12,6 +15,26 @@ phase night_burrowers from=25 ability=night_breach ability=night_quake ability=n
 boss night_couplers entity=crawlmode:night_big_shunt name="Big Shunt" health=1600 damage=6 tier=radiant bar=red signature=night_turntable
 phase night_couplers from=100 ability=night_turntable ability=night_coupling_throw ability=night_full_steam
 phase night_couplers from=50 ability=night_turntable ability=night_scrap_field ability=night_full_steam ability=night_coupling_throw summon=night_stowaway summon=night_stowaway pace=125
+
+boss night_lost entity=crawlmode:night_unclaimed_trunk name="The Unclaimed Trunk" health=1550 damage=6 tier=gold bar=yellow signature=night_claim
+phase night_lost from=100 ability=night_claim ability=night_trunk_snap ability=night_flying_luggage
+phase night_lost from=50 ability=night_claim ability=night_flying_luggage ability=night_strap_lash ability=night_trunk_snap summon=night_stray_umbrella summon=night_stray_umbrella pace=120
+
+boss night_buskers entity=crawlmode:night_one_man_band name="The One-Man Band" health=1500 damage=6 tier=gold bar=pink signature=night_four_beats
+phase night_buskers from=100 ability=night_four_beats ability=night_bass_boot ability=night_cymbal_fan
+phase night_buskers from=55 ability=night_four_beats ability=night_long_note ability=night_cymbal_fan ability=night_bass_boot summon=night_backing_whistler summon=night_backing_whistler pace=120
+
+boss night_concourse entity=crawlmode:night_timetable name="The Timetable" health=2600 damage=7 tier=radiant reveals=true bar=white signature=night_board_express
+phase night_concourse from=100 ability=night_board_express ability=night_board_drop ability=night_flap_storm
+phase night_concourse from=66 ability=night_board_claim ability=night_board_express ability=night_board_drop ability=night_flap_storm
+phase night_concourse from=33 ability=night_board_claim ability=night_board_express ability=night_delayed ability=night_board_drop ability=night_flap_storm summon=night_trainee summon=night_stray_umbrella pace=125
+trophy night_concourse crawlmode:overdue_notice
+
+boss night_deep_line entity=crawlmode:night_last_carriage name="The Last Carriage" health=2600 damage=7 tier=radiant reveals=true bar=white signature=night_carriage_breach
+phase night_deep_line from=100 ability=night_carriage_breach ability=night_carriage_doors ability=night_carriage_sparks
+phase night_deep_line from=66 ability=night_carriage_beats ability=night_carriage_breach ability=night_carriage_rush ability=night_carriage_doors ability=night_carriage_sparks
+phase night_deep_line from=33 ability=night_carriage_turntable ability=night_carriage_beats ability=night_carriage_breach ability=night_carriage_sparks ability=night_carriage_doors summon=night_stowaway summon=night_backing_whistler pace=125
+trophy night_deep_line crawlmode:long_goodbye
 
 # The weapon each Boss leaves to its killer. They are in no Loot Box.
 trophy night_shift crawlmode:right_of_way

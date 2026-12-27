@@ -22,5 +22,21 @@
   "entity.crawlmode.night_fuse_box": "Fuse Box",
   "entity.crawlmode.night_stationmaster": "The Stationmaster",
   "entity.crawlmode.night_gravel_mother": "Grandmother Gravel",
-  "entity.crawlmode.night_big_shunt": "Big Shunt"
+  "entity.crawlmode.night_big_shunt": "Big Shunt",
+  "entity.crawlmode.night_umbrella_bat": "Umbrella Bat",
+  "entity.crawlmode.night_suitcase_ogre": "Suitcase Ogre",
+  "entity.crawlmode.night_claims_medium": "Claims Medium",
+  "entity.crawlmode.night_unclaimed_trunk": "The Unclaimed Trunk",
+  "entity.crawlmode.night_tin_whistler": "Tin Whistler",
+  "entity.crawlmode.night_drum_bear": "Drum Bear",
+  "entity.crawlmode.night_squeeze_wraith": "Squeezebox Wraith",
+  "entity.crawlmode.night_one_man_band": "The One-Man Band",
+  "entity.crawlmode.night_timetable": "The Timetable",
+  "entity.crawlmode.night_last_carriage": "The Last Carriage",
+  "crawlmode.boss.claim.yellow": "Baggage claim! Your tag: YELLOW",
+  "crawlmode.boss.claim.blue": "Baggage claim! Your tag: BLUE",
+  "crawlmode.boss.claim.purple": "Baggage claim! Your tag: PURPLE",
+  "crawlmode.boss.claim.white": "Baggage claim! Your tag: WHITE",
+  "crawlmode.boss.beats.count": "%s...",
+  "crawlmode.boss.beats.jump": "JUMP!"
 }

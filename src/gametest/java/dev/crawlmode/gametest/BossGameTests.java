@@ -10,11 +10,13 @@ import dev.crawlmode.creature.GroundMark;
 import dev.crawlmode.creature.Territory;
 import dev.crawlmode.engine.boss.Lair;
 import dev.crawlmode.engine.faction.AbilityKind;
+import dev.crawlmode.engine.rail.LuggageTag;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -142,6 +144,10 @@ final class BossGameTests {
 
         private void signature(AbilityKind kind, Consumer<GameTestSequence> rest) {
             rest.accept(until(fighting(), kind + " never comes", () -> winds(kind)));
+        }
+
+        private void disarm() {
+            boss.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0);
         }
 
         private void clearTheAir() {
@@ -616,6 +622,142 @@ final class BossGameTests {
             helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health in the lamp");
             helper.assertTrue(other.getHealth() < other.getMaxHealth(), "the dark did no harm");
         }).thenSucceed());
+    }
+
+    private static Optional<? extends GroundMark> claimOf(Fight fight, ServerPlayer crawler) {
+        return fight.marks(GroundMark.Form.LUGGAGE_MINE).stream()
+                .filter(mark -> (int) mark.turn() / LuggageTag.values().length == crawler.getId()).findFirst();
+    }
+
+    private static Vec3 someoneElsesCircle(Fight fight, GroundMark mine) {
+        return fight.marks(GroundMark.Form.LUGGAGE).stream().map(GroundMark::position)
+                .filter(at -> at.distanceTo(mine.position()) > 2).findFirst().orElseThrow();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theTrunkTakesWhoeverStandsOnAnotherTag(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_lost");
+        AtomicReference<Vec3> spot = new AtomicReference<>();
+        helper.onEachTick(() -> {
+            if (spot.get() != null && !fight.marks(GroundMark.Form.LUGGAGE).isEmpty()) {
+                fight.stand(spot.get());
+            }
+        });
+        helper.onEachTick(() -> {
+            if (fight.boss != null) {
+                fight.disarm();
+            }
+        });
+        fight.signature(AbilityKind.BAGGAGE_CLAIM, wound -> fight.until(fight.until(wound, "no tag",
+                () -> claimOf(fight, fight.crawler).isPresent()).thenExecute(() -> {
+                    spot.set(someoneElsesCircle(fight, claimOf(fight, fight.crawler).orElseThrow()));
+                    fight.stand(spot.get());
+                    fight.clearTheAir();
+                    fight.immortal = false;
+                    fight.crawler.setHealth(fight.crawler.getMaxHealth());
+                }), "nobody was claimed", () -> fight.hurtByBoss() && fight.crawler.getHealth() < fight.crawler.getMaxHealth() - 5)
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theTrunkSparesEveryCrawlerOnTheirOwnTag(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_lost");
+        ServerPlayer other = fight.arena.companion(2.5, 2.5);
+        other.getAttribute(Attributes.MAX_HEALTH).setBaseValue(TOUGH);
+        AtomicReference<Vec3> mine = new AtomicReference<>();
+        AtomicReference<Vec3> theirs = new AtomicReference<>();
+        helper.onEachTick(() -> {
+            if (mine.get() != null) {
+                fight.stand(mine.get());
+                other.teleportTo(theirs.get().x, fight.origin.y + 1, theirs.get().z);
+            }
+        });
+        helper.onEachTick(() -> {
+            if (fight.boss != null) {
+                fight.disarm();
+            }
+        });
+        fight.signature(AbilityKind.BAGGAGE_CLAIM, wound -> fight.until(fight.until(wound, "not both are tagged",
+                () -> claimOf(fight, fight.crawler).isPresent() && claimOf(fight, other).isPresent()).thenExecute(() -> {
+                    mine.set(claimOf(fight, fight.crawler).orElseThrow().position());
+                    theirs.set(claimOf(fight, other).orElseThrow().position());
+                    helper.assertTrue(mine.get().distanceTo(theirs.get()) > 2, "two Crawlers share a tag");
+                    fight.stand(mine.get());
+                    other.teleportTo(theirs.get().x, fight.origin.y + 1, theirs.get().z);
+                    fight.clearTheAir();
+                    fight.immortal = false;
+                    fight.crawler.setHealth(fight.crawler.getMaxHealth());
+                    other.setHealth(other.getMaxHealth());
+                }), "the Trunk is not dazed", () -> fight.is(BossLook.Mood.STAGGERED)).thenExecute(() -> {
+                    helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health on their own tag");
+                    helper.assertValueEqual(other.getHealth(), other.getMaxHealth(), "the mate's health on their own tag");
+                }).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theBandShakesWhoeverKeepsTheirFeetOnTheFloor(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_buskers");
+        AtomicBoolean grounded = new AtomicBoolean();
+        helper.onEachTick(() -> {
+            if (grounded.get()) {
+                fight.stand(fight.origin.add(3.5, 1, 3.5));
+                fight.crawler.setOnGround(true);
+            }
+        });
+        helper.onEachTick(() -> {
+            if (fight.boss != null) {
+                fight.disarm();
+            }
+        });
+        fight.signature(AbilityKind.FOUR_BEATS, wound -> fight.until(wound.thenExecute(() -> {
+            grounded.set(true);
+            fight.clearTheAir();
+            fight.immortal = false;
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        }), "no beat was felt", () -> fight.hurtByBoss() && fight.crawler.getHealth() < fight.crawler.getMaxHealth() - 5)
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theBandSparesWhoeverIsInTheAirOnTheBeat(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_buskers");
+        AtomicBoolean jumping = new AtomicBoolean();
+        helper.onEachTick(() -> {
+            if (jumping.get() && !fight.is(BossLook.Mood.STAGGERED)) {
+                fight.leap();
+            }
+        });
+        helper.onEachTick(() -> {
+            if (fight.boss != null) {
+                fight.disarm();
+            }
+        });
+        fight.signature(AbilityKind.FOUR_BEATS, wound -> fight.until(wound.thenExecute(() -> {
+            jumping.set(true);
+            fight.leap();
+            fight.clearTheAir();
+            fight.immortal = false;
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        }), "the Band is not dazed", () -> fight.is(BossLook.Mood.STAGGERED)).thenExecute(() ->
+                helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health in the air"))
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theTimetableDoesWhatItsVassalsDid(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_concourse");
+        fight.signature(AbilityKind.RAIL_EXPRESS, wound -> fight.until(wound.thenExecute(() ->
+                fight.boss.setHealth(fight.boss.getMaxHealth() / 2)), "no baggage claim",
+                () -> fight.winds(AbilityKind.BAGGAGE_CLAIM)).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theLastCarriageDoesWhatItsVassalsDid(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "night_deep_line");
+        fight.signature(AbilityKind.RAIL_BREACH, wound -> fight.until(fight.until(wound.thenExecute(() ->
+                fight.boss.setHealth(fight.boss.getMaxHealth() / 2)), "no beats", () -> fight.winds(AbilityKind.FOUR_BEATS))
+                .thenExecute(() -> fight.boss.setHealth(fight.boss.getMaxHealth() / 5)), "no turntable",
+                () -> fight.winds(AbilityKind.RAIL_TURNTABLE)).thenSucceed());
     }
 
     private static boolean covers(GroundMark lane, Vec3 at, double margin) {

@@ -1,6 +1,7 @@
 package dev.crawlmode.creature;
 
 import dev.crawlmode.engine.boss.Lane;
+import dev.crawlmode.engine.rail.LuggageTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -16,7 +17,8 @@ import net.minecraft.world.phys.Vec3;
 public final class GroundMark extends Entity {
     public enum Form { CIRCLE, LANE, REFUGE, CREST, JAR, SPOT, RING, HOP, FUSE, LIMELIGHT, FACADE,
             PORTRAIT,
-            STAMP, RED_HALF, BLUE_HALF, RED_CHARGE, BLUE_CHARGE }
+            STAMP, RED_HALF, BLUE_HALF, RED_CHARGE, BLUE_CHARGE,
+            LUGGAGE, LUGGAGE_MINE }
 
     private static final double WIDEST_LIGHT = 5;
     private static final double CREST_HEIGHT = 2.6;
@@ -53,6 +55,18 @@ public final class GroundMark extends Entity {
 
     public float landsAt() {
         return getEntityData().get(TURN);
+    }
+
+    static GroundMark luggage(ServerLevel level, Vec3 centre, double radius, int tag, int ticks) {
+        GroundMark mark = circle(level, Form.LUGGAGE, centre, radius, ticks);
+        mark.getEntityData().set(TURN, (float) tag);
+        return mark;
+    }
+
+    static GroundMark claim(ServerLevel level, Vec3 centre, double radius, int tag, int owner, int ticks) {
+        GroundMark mark = circle(level, Form.LUGGAGE_MINE, centre, radius, ticks);
+        mark.getEntityData().set(TURN, (float) (owner * LuggageTag.values().length + tag));
+        return mark;
     }
 
     static GroundMark lane(ServerLevel level, Lane lane, double y, int ticks) {

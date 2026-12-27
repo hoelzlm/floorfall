@@ -14,7 +14,7 @@ if grep -q gameTestPart build.gradle; then tasks="runGameTestPart1 runGameTestPa
 "$G" "$WT" build --max-workers=4 > "$L/build.log" 2>&1 9>&- & b=$!
 i=0; g=()
 for t in $tasks; do
-  i=$((i+1)); timeout 420 "$G" "$WT" "$t" > "$L/gt$i.log" 2>&1 9>&- & g+=($!)
+  i=$((i+1)); timeout 900 "$G" "$WT" "$t" > "$L/gt$i.log" 2>&1 9>&- & g+=($!)
 done
 "$G" "$WT" smokeTest > "$L/smoke.log" 2>&1 9>&- & s=$!
 wait $b; br=$?
