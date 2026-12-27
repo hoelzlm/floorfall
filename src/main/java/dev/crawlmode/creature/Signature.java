@@ -55,6 +55,8 @@ abstract class Signature {
             case BACKLOT_SHOT_LIST -> new ShotCall(boss, ability);
             case SPOTLESS -> new MopUp(boss, ability);
             case PRIVATE_VIEW -> new FrameBeams(boss, ability);
+            case PRESS -> new StampingPress(boss, ability);
+            case POLARITY -> new Poles(boss, ability);
             default -> throw new IllegalArgumentException(ability.kind() + " is no signature attack");
         };
     }

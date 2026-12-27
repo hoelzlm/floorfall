@@ -96,7 +96,7 @@ class ProgressionTest {
         progression.bossKilled(CRAWLER, LootTier.GOLD, 1);
         assertEquals(onFloor(100, 1), 100 * (sheet().level() - 1) + sheet().experience());
         progression.bossKilled(CRAWLER, LootTier.RADIANT, 2);
-        assertEquals(4, sheet().level());
+        assertEquals(2, sheet().level());
     }
 
     @Test

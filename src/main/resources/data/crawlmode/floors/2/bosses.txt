@@ -1,5 +1,8 @@
 # Floor 2 bosses, loaded together with bosses.txt. Same format. Exactly one of the three reveals a Stairwell.
 
+domain distillery name="The Distillery" factions=mash_grubs,works_welders
+domain scrapyard name="The Scrapyard" factions=dune_dingoes,rust_wasps,works_magnets
+
 boss mash_grubs entity=crawlmode:brood_mother name="Brood Mother" health=720 damage=3 tier=gold bar=white signature=clutch
 phase mash_grubs from=100 ability=clutch ability=belly_flop ability=brood_vomit
 phase mash_grubs from=50 ability=clutch ability=belly_flop ability=brood_vomit pace=135
@@ -16,3 +19,23 @@ phase rust_wasps from=55 ability=impale ability=queen_swarm ability=queen_fan su
 trophy mash_grubs crawlmode:loose_cannon
 trophy dune_dingoes crawlmode:power_chord
 trophy rust_wasps crawlmode:rain_check
+
+boss works_welders entity=crawlmode:foreman_slag name="Foreman Slag" health=850 damage=4 tier=gold bar=red signature=foreman_press
+phase works_welders from=100 ability=foreman_press ability=foreman_wrench ability=foreman_slag_lob
+phase works_welders from=55 ability=foreman_press ability=foreman_slag_lob ability=foreman_torch ability=foreman_wrench summon=foreman_imp summon=foreman_imp pace=120
+
+boss works_magnets entity=crawlmode:madam_magnet name="Madam Magnet" health=850 damage=4 tier=gold reveals=true bar=purple signature=madam_polarity
+phase works_magnets from=100 ability=madam_polarity ability=madam_clap ability=madam_nails
+phase works_magnets from=50 ability=madam_polarity ability=madam_yank ability=madam_clap ability=madam_nails summon=madam_urchin summon=madam_urchin pace=120
+
+boss distillery entity=crawlmode:big_still name="Big Still" health=1700 damage=5 tier=radiant reveals=true bar=white signature=still_clutch
+phase distillery from=100 ability=still_clutch ability=still_gush ability=still_mug
+phase distillery from=66 ability=still_press ability=still_clutch ability=still_gush ability=still_steam
+phase distillery from=33 ability=still_press ability=still_clutch ability=still_gush ability=still_mug pace=125
+trophy distillery crawlmode:grudgekeeper
+
+boss scrapyard entity=crawlmode:king_crusher name="King Crusher" health=1700 damage=5 tier=radiant reveals=true bar=white signature=crusher_howl
+phase scrapyard from=100 ability=crusher_howl ability=crusher_hubcaps ability=crusher_chomp
+phase scrapyard from=66 ability=crusher_impale ability=crusher_howl ability=crusher_hubcaps ability=crusher_chomp
+phase scrapyard from=33 ability=crusher_polarity ability=crusher_impale ability=crusher_hubcaps ability=crusher_chomp pace=125
+trophy scrapyard crawlmode:long_goodbye

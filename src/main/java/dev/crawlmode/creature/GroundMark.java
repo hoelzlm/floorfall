@@ -15,7 +15,8 @@ import net.minecraft.world.phys.Vec3;
 
 public final class GroundMark extends Entity {
     public enum Form { CIRCLE, LANE, REFUGE, CREST, JAR, SPOT, RING, HOP, FUSE, LIMELIGHT, FACADE,
-            PORTRAIT }
+            PORTRAIT,
+            STAMP, RED_HALF, BLUE_HALF, RED_CHARGE, BLUE_CHARGE }
 
     private static final double WIDEST_LIGHT = 5;
     private static final double CREST_HEIGHT = 2.6;
@@ -75,6 +76,12 @@ public final class GroundMark extends Entity {
         mark.aim(beam, y);
         mark.show(Form.PORTRAIT, beam.halfWidth(), number, ticks);
         level.addFreshEntity(mark);
+        return mark;
+    }
+
+    static GroundMark half(ServerLevel level, Form form, Lane lane, double y, int ticks) {
+        GroundMark mark = lane(level, lane, y, ticks);
+        mark.getEntityData().set(FORM, form.ordinal());
         return mark;
     }
 
