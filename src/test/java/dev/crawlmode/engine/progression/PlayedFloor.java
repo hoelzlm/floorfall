@@ -9,7 +9,9 @@ import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.floorgen.Cell;
 import java.util.Comparator;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 record PlayedFloor(FactionAreas areas, Optional<Domain> beaten) {
     private static final Bosses BOSSES = Bosses.shipped(Factions.shipped());
@@ -36,6 +38,16 @@ record PlayedFloor(FactionAreas areas, Optional<Domain> beaten) {
         }
         beaten.get().factions().forEach(faction -> progression.bossKilled(crawler, BOSSES.of(faction).tier(), floor));
         progression.bossKilled(crawler, BOSSES.of(beaten.get().id()).tier(), floor, BossKind.AREA);
+    }
+
+    int bossExperience(ProgressionRules rules, int floor) {
+        Domain domain = beaten.orElseThrow();
+        return rules.bossAward(BOSSES.of(domain.id()).tier(), floor, BossKind.AREA)
+                + domain.factions().stream().mapToInt(faction -> rules.bossAward(BOSSES.of(faction).tier(), floor, BossKind.FACTION)).sum();
+    }
+
+    static Set<LootTier> factionBossTiers(int floor) {
+        return Factions.shipped().forFloor(floor).stream().map(faction -> BOSSES.of(faction.id()).tier()).collect(Collectors.toSet());
     }
 
     void killSome(Progression progression, UUID crawler, int floor, int bosses) {

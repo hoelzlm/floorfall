@@ -160,7 +160,8 @@ public final class ProgressionRules {
     }
 
     int killAward(Rank rank, int floor) {
-        return onFloor(kill(rank), floor);
+        double share = rank == Rank.GRUNT ? 1 : FloorSpec.nearest(floor).eliteExperienceFactor();
+        return (int) Math.round(onFloor(kill(rank), floor) * share);
     }
 
     int verminAward(int floor) {

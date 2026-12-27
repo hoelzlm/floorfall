@@ -86,9 +86,14 @@ class ProgressionTest {
     void killsGiveExperienceByRankTimesTheFloorFactor() {
         progression.mobKilled(CRAWLER, Rank.GRUNT, 1);
         assertEquals(10, sheet().experience());
-        progression.mobKilled(CRAWLER, Rank.SHAMAN, 2);
-        assertEquals(2, sheet().level());
-        assertEquals(0, sheet().experience());
+        progression.mobKilled(CRAWLER, Rank.GRUNT, 2);
+        assertEquals(10 + Math.round(10 * FloorSpec.forFloor(2).orElseThrow().experienceFactor()), sheet().experience());
+    }
+
+    @Test
+    void elitesAndShamansPayOnlyTheFloorsShare() {
+        progression.mobKilled(CRAWLER, Rank.SHAMAN, 1);
+        assertEquals(Math.round(30 * FloorSpec.ALL.getFirst().eliteExperienceFactor()), sheet().experience());
     }
 
     @Test
@@ -96,7 +101,8 @@ class ProgressionTest {
         progression.bossKilled(CRAWLER, LootTier.GOLD, 1);
         assertEquals(onFloor(100, 1), 100 * (sheet().level() - 1) + sheet().experience());
         progression.bossKilled(CRAWLER, LootTier.RADIANT, 2);
-        assertEquals(2, sheet().level());
+        assertEquals(3, sheet().level());
+        assertEquals(onFloor(100, 1) + onFloor(200, 2) - 100 - 150, sheet().experience());
     }
 
     @Test

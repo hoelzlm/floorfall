@@ -106,6 +106,12 @@ class VerminPaceTest {
     }
 
     @Test
+    void onEveryFloorOnePaysWhatItAlwaysPaid() {
+        assertEquals(List.of(7, 21, 35, 39, 53, 63, 67, 74, 88),
+                FloorSpec.ALL.stream().map(spec -> RULES.verminAward(spec.floor())).toList());
+    }
+
+    @Test
     void oneIsWorthClearlyLessThanAGrunt() {
         for (FloorSpec spec : FloorSpec.ALL) {
             assertTrue(RULES.verminAward(spec.floor()) <= 0.65 * RULES.killAward(Rank.GRUNT, spec.floor()));
