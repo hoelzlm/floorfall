@@ -61,6 +61,8 @@ abstract class Signature {
             case HIGH_WATER -> new Flood(boss, ability);
             case BAGGAGE_CLAIM -> new ClaimsCounter(boss, ability);
             case FOUR_BEATS -> new BeatDrop(boss, ability);
+            case STATUE_GARDEN -> new StatuesOnShow(boss, ability);
+            case TILT -> new Clearance(boss, ability);
             default -> throw new IllegalArgumentException(ability.kind() + " is no signature attack");
         };
     }

@@ -1,6 +1,8 @@
 package dev.crawlmode.engine.boss;
 
 public record Lane(double x, double z, double towardsX, double towardsZ, double length, double halfWidth) {
+    public record Point(double x, double z) {}
+
     public static Lane towards(double x, double z, double targetX, double targetZ, double length, double halfWidth) {
         double distance = Math.hypot(targetX - x, targetZ - z);
         return distance == 0 ? new Lane(x, z, 0, 1, length, halfWidth)

@@ -176,6 +176,7 @@ public final class AbilityRoutine {
             case PRESS, POLARITY -> around.hasTarget();
             case REAPING, HIGH_WATER -> around.hasTarget();
             case BAGGAGE_CLAIM, FOUR_BEATS -> around.hasTarget();
+            case STATUE_GARDEN, TILT -> around.hasTarget();
             case CLUTCH -> around.hasTarget() && around.helpers() < FEWEST_EGGS;
             case HOWL -> around.hasTarget() && around.helpers() == 0;
         };

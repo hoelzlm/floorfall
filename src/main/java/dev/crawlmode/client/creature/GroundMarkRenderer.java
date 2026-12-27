@@ -59,6 +59,9 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
     private static final float OFF_THE_WALL = 0.08F;
     private static final float LIFTED_FOR_ITS_OWNER = 0.03F;
 
+    private static final Identifier BRINK = texture("cold_brink");
+    private static final Identifier SLOPE = texture("cold_slope");
+    private static final Identifier SLIDE = texture("cold_slide");
     private static final Identifier STAMP_HEAD = texture("works_stamp");
     private static final Identifier RED_HALF = texture("works_red");
     private static final Identifier BLUE_HALF = texture("works_blue");
@@ -167,6 +170,18 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             poseStack.popPose();
         } else if (state.form == GroundMark.Form.LUGGAGE || state.form == GroundMark.Form.LUGGAGE_MINE) {
             luggage(state, poseStack, collector);
+        } else if (state.form == GroundMark.Form.BRINK) {
+            poseStack.pushPose();
+            poseStack.rotateDegrees(Axis.YP, -state.turn);
+            float repeats = state.length / (2 * state.halfWidth);
+            flat(state, poseStack, collector, BRINK, new Sheet(state.halfWidth, 0, state.length, repeats, ABOVE_MARK));
+            poseStack.popPose();
+        } else if (state.form == GroundMark.Form.SLOPE || state.form == GroundMark.Form.SLIDE) {
+            poseStack.pushPose();
+            poseStack.rotateDegrees(Axis.YP, -state.turn);
+            flat(state, poseStack, collector, state.form == GroundMark.Form.SLOPE ? SLOPE : SLIDE,
+                    new Sheet(state.halfWidth, -state.halfWidth, state.halfWidth, 1, ABOVE_GROUND));
+            poseStack.popPose();
         } else if (state.form == GroundMark.Form.PORTRAIT) {
             portrait(state, poseStack, collector);
         } else if (state.form == GroundMark.Form.STAMP) {
