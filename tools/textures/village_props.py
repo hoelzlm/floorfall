@@ -174,6 +174,6 @@ def build():
     for look, (palette, rows) in MISSILES.items():
         save(sprite(rows.strip("\n").split("\n"), palette, (16, 16)), "entity/missile/" + look)
     puddle("mire", "#2b3a16", "#55702c", "#a6bf63", "#d8e59a")
-    flood("flood", "#d8321e", "#ffb347", 105)
-    flood("shallows", "#38c9a4", "#f4ffd9", 80)
+    flood("flood", "#e8361e", "#ffb347", 165)
+    flood("shallows", "#3fe0a0", "#f4ffd9", 140)
     stubble()
