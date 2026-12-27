@@ -42,9 +42,11 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
     private final BacklotPoses backlotPoses;
     private final ColdPoses coldPoses;
     private final MarblePoses marblePoses;
+    private final WorksPoses worksPoses;
     private final VillagePoses villagePoses;
     private final NightPoses nightPoses;
     private final HeapPoses heapPoses;
+    private final ParlourPoses parlourPoses;
 
     public CreatureModel(ModelPart root, CreatureShape shape) {
         super(root);
@@ -74,9 +76,11 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         backlotPoses = new BacklotPoses(parts);
         coldPoses = new ColdPoses(parts);
         marblePoses = new MarblePoses(parts);
+        worksPoses = new WorksPoses(parts);
         villagePoses = new VillagePoses(parts);
         nightPoses = new NightPoses(parts);
         heapPoses = new HeapPoses(parts);
+        parlourPoses = new ParlourPoses(parts);
     }
 
     private static Function<String, ModelPart> partsOrNothing(Function<String, ModelPart> lookup) {
@@ -109,9 +113,11 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         backlotPoses.pose(state);
         coldPoses.pose(state);
         marblePoses.pose(state);
+        worksPoses.pose(state);
         villagePoses.pose(state);
         nightPoses.pose(state);
         heapPoses.pose(state);
+        parlourPoses.pose(state);
     }
 
     protected void look(CreatureRenderState state) {

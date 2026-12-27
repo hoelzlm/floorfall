@@ -22,6 +22,18 @@ creature brood_egg width=0.9 height=1.1 eye=0.6 speed=0.01 steady=100 behaviour=
 creature dingo_king width=2.2 height=4.0 eye=3.4 speed=0.29 steady=100 lair=true voice=minecraft:entity.hoglin pitch=70
 creature hive_queen width=2.0 height=3.3 eye=2.7 speed=0.3 keep=6 hover=1 steady=100 lair=true behaviour=flyer voice=minecraft:entity.phantom pitch=60
 
+# The Night Welders and the Scrap Magnets, and the four Bosses that came with them.
+creature slag_imp width=0.7 height=1.4 eye=1.1 speed=0.3 keep=7 voice=minecraft:entity.blaze pitch=170
+creature boiler_brute width=1.4 height=2.3 eye=1.5 speed=0.21 steady=80 behaviour=machine voice=minecraft:entity.iron_golem pitch=75
+creature flux_sister width=0.8 height=2.2 eye=1.8 speed=0.25 keep=9 voice=minecraft:entity.witch pitch=80
+creature nail_urchin width=0.8 height=1.0 eye=0.6 speed=0.35 voice=minecraft:entity.silverfish pitch=50
+creature magnet_hulk width=1.5 height=2.4 eye=1.3 speed=0.23 steady=60 voice=minecraft:entity.iron_golem pitch=130
+creature coil_witch width=0.8 height=2.4 eye=1.8 speed=0.26 keep=9 voice=minecraft:entity.witch pitch=120
+creature foreman_slag width=2.4 height=3.6 eye=2.9 speed=0.24 steady=100 lair=true voice=minecraft:entity.piglin_brute pitch=65
+creature madam_magnet width=1.9 height=4.2 eye=2.8 speed=0.25 steady=100 lair=true voice=minecraft:entity.witch pitch=60
+creature big_still width=2.9 height=4.8 eye=3.3 speed=0.21 steady=100 lair=true behaviour=machine voice=minecraft:entity.copper_golem pitch=45
+creature king_crusher width=2.9 height=4.6 eye=2.6 speed=0.24 steady=100 lair=true behaviour=machine voice=minecraft:entity.iron_golem pitch=40
+
 # The Vermin, see vermin.txt.
 creature swarf_mite width=0.6 height=0.7 eye=0.4 speed=0.28 voice=minecraft:entity.endermite pitch=80
 creature loose_washer width=0.6 height=0.8 eye=0.4 speed=0.3 voice=minecraft:entity.armadillo pitch=140

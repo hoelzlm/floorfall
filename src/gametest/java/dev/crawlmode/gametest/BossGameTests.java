@@ -479,6 +479,108 @@ final class BossGameTests {
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void thePressStampsWhoeverStandsStill(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "works_welders");
+        fight.signature(AbilityKind.PRESS, wound -> fight.until(wound.thenExecute(() -> {
+            fight.clearTheAir();
+            fight.immortal = false;
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        }), "nobody was stamped", () -> fight.hurtByBoss() && fight.crawler.getHealth() < fight.crawler.getMaxHealth() - 5)
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void thePressSparesWhoeverWalksOn(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "works_welders");
+        AtomicInteger steps = new AtomicInteger();
+        helper.onEachTick(() -> {
+            if (fight.boss != null) {
+                fight.stand(fight.origin.add(roundTheRoom(steps.getAndIncrement() * 0.2)));
+            }
+        });
+        fight.signature(AbilityKind.PRESS, wound -> wound.thenExecute(() -> {
+            fight.clearTheAir();
+            fight.boss.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0);
+            fight.immortal = false;
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        }).thenIdle(90).thenExecute(() -> helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(),
+                "health after three stamps")).thenSucceed());
+    }
+
+    private static Vec3 roundTheRoom(double walked) {
+        double side = 11;
+        double along = walked % (side * 4);
+        if (along < side) {
+            return new Vec3(2 + along, 1, 2);
+        }
+        if (along < side * 2) {
+            return new Vec3(2 + side, 1, 2 + along - side);
+        }
+        if (along < side * 3) {
+            return new Vec3(2 + side * 3 - along, 1, 2 + side);
+        }
+        return new Vec3(2, 1, 2 + side * 4 - along);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theMagnetHurlsWhoeverStaysInTheirOwnColour(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "works_magnets");
+        fight.signature(AbilityKind.POLARITY, wound -> fight.until(wound.thenExecute(() -> {
+            fight.clearTheAir();
+            fight.immortal = false;
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        }), "nobody was hurled", () -> fight.hurtByBoss() && fight.crawler.getHealth() < fight.crawler.getMaxHealth() - 5)
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theMagnetSparesWhoeverCrossesToTheOtherColour(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "works_magnets");
+        AtomicReference<Vec3> spot = new AtomicReference<>();
+        helper.onEachTick(() -> {
+            if (spot.get() != null) {
+                fight.crawler.teleportTo(spot.get().x, spot.get().y, spot.get().z);
+            }
+        });
+        fight.signature(AbilityKind.POLARITY, wound -> fight.until(wound.thenExecute(() -> {
+            spot.set(acrossTheLine(fight));
+            fight.stand(spot.get());
+            fight.clearTheAir();
+            fight.boss.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0);
+            fight.immortal = false;
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        }), "the halves never go dark", () -> fight.marks(GroundMark.Form.RED_HALF).isEmpty()).thenExecute(() ->
+                helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health in the other colour"))
+                .thenSucceed());
+    }
+
+    private static Vec3 acrossTheLine(Fight fight) {
+        GroundMark.Form other = fight.marks(GroundMark.Form.RED_CHARGE).isEmpty() ? GroundMark.Form.RED_HALF : GroundMark.Form.BLUE_HALF;
+        GroundMark half = fight.marks(other).getFirst();
+        double turn = Math.toRadians(half.turn());
+        Vec3 along = new Vec3(-Math.sin(turn), 0, Math.cos(turn));
+        return Stream.of(0.2, 0.8).map(share -> half.position().add(along.scale(half.length() * share)))
+                .map(at -> new Vec3(at.x, fight.origin.y + 1, at.z))
+                .max(Comparator.comparingDouble(at -> at.distanceToSqr(fight.boss.position()))).orElseThrow();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theStillDoesWhatItsVassalsDid(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "distillery");
+        fight.signature(AbilityKind.CLUTCH, wound -> fight.until(wound.thenExecute(() ->
+                fight.boss.setHealth(fight.boss.getMaxHealth() / 2)), "no press", () -> fight.winds(AbilityKind.PRESS)).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theCrusherDoesWhatItsVassalsDid(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "scrapyard");
+        fight.signature(AbilityKind.HOWL, wound -> fight.until(fight.until(wound.thenExecute(() ->
+                fight.boss.setHealth(fight.boss.getMaxHealth() / 2)), "no dive", () -> fight.winds(AbilityKind.IMPALE))
+                .thenExecute(() -> fight.boss.setHealth(fight.boss.getMaxHealth() / 5)), "no poles",
+                () -> fight.winds(AbilityKind.POLARITY)).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
     static void turningTheHeapDigsUpWhoeverStandsStill(GameTestHelper helper) {
         Fight fight = new Fight(helper, "hothouse_compost");
         AtomicReference<Vec3> spot = fight.pin();
@@ -893,6 +995,93 @@ final class BossGameTests {
                 fight.boss.setHealth(fight.boss.getMaxHealth() / 2)), "no beats", () -> fight.winds(AbilityKind.FOUR_BEATS))
                 .thenExecute(() -> fight.boss.setHealth(fight.boss.getMaxHealth() / 5)), "no turntable",
                 () -> fight.winds(AbilityKind.RAIL_TURNTABLE)).thenSucceed());
+    }
+
+    private static void stillFacing(Fight fight) {
+        fight.disarm();
+        fight.clearTheAir();
+        fight.immortal = false;
+        fight.crawler.setHealth(fight.crawler.getMaxHealth());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theGrandClawTakesWhoeverStandsStillUnderTheCrossing(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "arcade_claws");
+        fight.signature(AbilityKind.CROSSHAIR, wound -> fight.until(wound.thenExecute(() -> {
+            stillFacing(fight);
+            helper.onEachTick(() -> fight.stand(fight.origin.add(3.5, 1, 3.5)));
+        }), "the claw did no harm", () -> fight.hurtByBoss() && fight.crawler.getHealth() <= fight.crawler.getMaxHealth() - 25)
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theGrandClawSparesWhoeverStepsOffBothLines(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "arcade_claws");
+        AtomicReference<Vec3> spot = new AtomicReference<>();
+        fight.signature(AbilityKind.CROSSHAIR, wound -> fight.until(fight.until(wound.thenExecute(() -> {
+            stillFacing(fight);
+            helper.onEachTick(() -> {
+                if (spot.get() == null) {
+                    fight.stand(fight.origin.add(3.5, 1, 3.5));
+                } else {
+                    fight.stand(spot.get());
+                }
+            });
+        }), "no spot beside the crossing", () -> !fight.marks(GroundMark.Form.REFUGE).isEmpty())
+                .thenExecute(() -> spot.set(fight.marks(GroundMark.Form.REFUGE).getFirst().position())),
+                "the Claw is not dazed", () -> fight.is(BossLook.Mood.STAGGERED)).thenExecute(() ->
+                        helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health beside the lines"))
+                .thenSucceed());
+    }
+
+    private static void standOnGreen(Fight fight) {
+        fight.marks(GroundMark.Form.SAFE_LANE).stream().findFirst().ifPresent(lane -> fight.stand(along(lane, 4)));
+    }
+
+    private static Vec3 along(GroundMark lane, double away) {
+        return lane.position().add(Vec3.directionFromRotation(0, lane.turn()).scale(away));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void auntieEightCatchesWhoeverStaysWhereItWasGreen(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "arcade_ink");
+        AtomicReference<Vec3> spot = new AtomicReference<>();
+        fight.signature(AbilityKind.EIGHT_ARMS, wound -> fight.until(fight.until(wound.thenExecute(() -> stillFacing(fight)),
+                "no green arm", () -> !fight.marks(GroundMark.Form.SAFE_LANE).isEmpty()).thenExecute(() -> {
+                    spot.set(along(fight.marks(GroundMark.Form.SAFE_LANE).getFirst(), 4));
+                    helper.onEachTick(() -> fight.stand(spot.get()));
+                }), "the second four arms did no harm",
+                () -> fight.hurtByBoss() && fight.crawler.getHealth() <= fight.crawler.getMaxHealth() - 20)
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void auntieEightSparesWhoeverChangesOverToTheGreen(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "arcade_ink");
+        fight.signature(AbilityKind.EIGHT_ARMS, wound -> fight.until(wound.thenExecute(() -> {
+            stillFacing(fight);
+            standOnGreen(fight);
+            helper.onEachTick(() -> standOnGreen(fight));
+        }), "Auntie is not dazed", () -> fight.is(BossLook.Mood.STAGGERED)).thenExecute(() ->
+                helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health on the green"))
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void captainHighscoreDoesWhatHisVassalsDid(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "arcade_pier");
+        fight.signature(AbilityKind.SWEEP, wound -> fight.until(wound.thenExecute(() ->
+                fight.boss.setHealth(fight.boss.getMaxHealth() / 2)), "no crosshair",
+                () -> fight.winds(AbilityKind.CROSSHAIR)).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theEscalatorDoesWhatItsVassalsDid(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "arcade_flooded_mall");
+        fight.signature(AbilityKind.CAROM, wound -> fight.until(fight.until(wound.thenExecute(() ->
+                fight.boss.setHealth(fight.boss.getMaxHealth() / 2)), "no wave", () -> fight.winds(AbilityKind.BREAKER))
+                .thenExecute(() -> fight.boss.setHealth(fight.boss.getMaxHealth() / 5)), "no arms",
+                () -> fight.winds(AbilityKind.EIGHT_ARMS)).thenSucceed());
     }
 
     private static boolean covers(GroundMark lane, Vec3 at, double margin) {

@@ -55,12 +55,16 @@ abstract class Signature {
             case BACKLOT_SHOT_LIST -> new ShotCall(boss, ability);
             case SPOTLESS -> new MopUp(boss, ability);
             case PRIVATE_VIEW -> new FrameBeams(boss, ability);
+            case PRESS -> new StampingPress(boss, ability);
+            case POLARITY -> new Poles(boss, ability);
             case REAPING -> new Harvest(boss, ability);
             case HIGH_WATER -> new Flood(boss, ability);
             case BAGGAGE_CLAIM -> new ClaimsCounter(boss, ability);
             case FOUR_BEATS -> new BeatDrop(boss, ability);
             case TURNOVER -> new HeapTurning(boss, ability);
             case DEAD_END -> new HedgeMaze(boss, ability);
+            case CROSSHAIR -> new ClawDrop(boss, ability);
+            case EIGHT_ARMS -> new ArmSlam(boss, ability);
             default -> throw new IllegalArgumentException(ability.kind() + " is no signature attack");
         };
     }

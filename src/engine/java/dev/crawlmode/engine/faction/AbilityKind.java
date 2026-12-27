@@ -105,12 +105,16 @@ public enum AbilityKind {
     BACKLOT_SHOT_LIST("backlot_shot_list", true, Set.of("damage", "active", "stun")),
     SPOTLESS("spotless", true, Set.of("damage", "radius", "active", "stun")),
     PRIVATE_VIEW("private_view", true, Set.of("damage", "radius", "count", "active")),
+    PRESS("press", true, Set.of("damage", "radius", "active")),
+    POLARITY("polarity", true, Set.of("damage", "active")),
     REAPING("reaping", true, Set.of("damage", "count", "active")),
     HIGH_WATER("high_water", true, Set.of("damage", "radius", "active")),
     BAGGAGE_CLAIM("baggage_claim", true, Set.of("damage", "radius", "count", "active", "stun")),
     FOUR_BEATS("four_beats", true, Set.of("damage", "count", "active", "stun")),
     TURNOVER("turnover", true, Set.of("damage", "count", "active")),
     DEAD_END("dead_end", true, Set.of("damage", "radius", "active")),
+    CROSSHAIR("crosshair", true, Set.of("damage", "radius", "speed", "active", "stun")),
+    EIGHT_ARMS("eight_arms", true, Set.of("damage", "radius", "active", "stun")),
     ;
 
     private final String key;
@@ -140,9 +144,11 @@ public enum AbilityKind {
                     BACKLOT_FACADE, BACKLOT_STAND_IN, BACKLOT_SHOT_LIST,
                     COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE -> true;
             case SPOTLESS, PRIVATE_VIEW -> true;
+            case PRESS, POLARITY -> true;
             case REAPING, HIGH_WATER -> true;
             case BAGGAGE_CLAIM, FOUR_BEATS -> true;
             case TURNOVER, DEAD_END -> true;
+            case CROSSHAIR, EIGHT_ARMS -> true;
             default -> false;
         };
     }
