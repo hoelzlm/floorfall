@@ -18,3 +18,26 @@ boss.reset.ash_cult: The Prophet has relit every lamp you put out! He would like
 boss.sendoff.ghost_bandits: You cannot kill a ghost, they said! And yet there is a very empty coat on my floor!
 boss.sendoff.wild_beasts: Timber! The Mother of Tusks is down, and the whole Floor just jumped an inch!
 boss.sendoff.ash_cult: Lights out, Prophet! He always said it would end like this. He was right once!
+
+boss.entrance.ruin_straw: All rise for the Harvest Judge! He rules his court in rows, contestant, and he mows them one half at a time. Step across. ONCE!
+boss.entrance.ruin_straw: Court is in session! The Harvest Judge has a scythe for a gavel. Red rows are guilty, green rows are not, and then they swap!
+boss.phase.ruin_straw: The Judge has called his bailiffs! They are stuffed with straw and very keen!
+boss.reset.ruin_straw: Case adjourned! The Harvest Judge has restitched himself and would like to start the trial again!
+boss.sendoff.ruin_straw: The Judge is chaff! Sentence passed, contestant, and for once it was on him!
+boss.entrance.ruin_well: Something is coming up the well, and it brought the well with it! OLD MOTHER WELL! When the water rises, get close. Then get out!
+boss.entrance.ruin_well: Old Mother Well, everybody! First she floods the floor around her skirts, then the skirts themselves. In, then out, contestant!
+boss.phase.ruin_well: Her daughters have climbed out to help! Little pails, big grudges!
+boss.reset.ruin_well: You left, so she refilled! Old Mother Well is brimming again!
+boss.sendoff.ruin_well: The well has run dry! No more wishes, contestant, and you only got the one anyway!
+boss.entrance.sunken_chapel: Ask not for whom it tolls, contestant, it tolls for ratings! THE BELL WITHOUT A TOWER! It learned the Prophet's sermon and Mother's tide!
+boss.entrance.sunken_chapel: The Sunken Chapel's loudest member! No tower, no rope, no manners. Watch for lamplight, watch for water!
+boss.phase.sunken_chapel: The bell is filling up! That is Mother Well's trick: in first, then out!
+boss.phase.sunken_chapel: Full peal! The Prophet's lamps, the Widow's tide, and the whole congregation is coming to help!
+boss.reset.sunken_chapel: The Bell has been rehung, so to speak! Back to full and ringing!
+boss.sendoff.sunken_chapel: CLUNK! That is the sound of a cracked bell, contestant, and it is the sweetest note I have heard all day!
+boss.entrance.long_field: The gate is open, and it is walking towards you! LORD BRAMBLEGATE! Every landlord in the Long Field answers to him!
+boss.entrance.long_field: Bow to Lord Bramblegate, a whole gatehouse with opinions! He mows like the Judge, contestant, and worse things follow!
+boss.phase.long_field: The masonry is coming off! He learned that from the Mother of Tusks. Mind the marked spots!
+boss.phase.long_field: Now there are several of him! The King of Thieves taught him that. Only one of those gates is real!
+boss.reset.long_field: His Lordship has repointed his brickwork while you were out! Full health, full of himself!
+boss.sendoff.long_field: The gatehouse has fallen! Lord Bramblegate is a very nice pile of rubble, and you may walk right through!

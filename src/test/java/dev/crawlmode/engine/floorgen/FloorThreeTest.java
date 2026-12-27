@@ -113,6 +113,19 @@ class FloorThreeTest {
     }
 
     @Test
+    void everyBossAndEverySeatGateCanBeWalkedTo() {
+        for (long seed = 0; seed < 15; seed++) {
+            FloorLayout layout = VillageRuinsLayout.generate(seed, LIBRARY, FloorSpec.forFloor(3).orElseThrow());
+            FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(3), layout.areaCount());
+            BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(3), BOSSES, Bodies::of, seed);
+            Set<List<Integer>> reached = FootWalk.fromSpawn(layout);
+            for (BossPlacement boss : plan.placements()) {
+                assertTrue(FootWalk.reaches(layout, reached, boss.x(), boss.y(), boss.z()), "seed " + seed + " " + boss.def().id());
+            }
+        }
+    }
+
+    @Test
     void villageShopsAreDecorativeOnly() {
         Set<String> interactive = Set.of("minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel",
                 "minecraft:ender_chest", "minecraft:lectern", "minecraft:cartography_table", "minecraft:smithing_table",
