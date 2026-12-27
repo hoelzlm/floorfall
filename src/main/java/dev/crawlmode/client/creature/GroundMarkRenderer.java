@@ -48,6 +48,10 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
     private static final Identifier HOP = texture("finale_hop");
     private static final Identifier FUSE = texture("finale_fuse");
     private static final float FOCUSES = 0.75F;
+    private static final Identifier STUBBLE = texture("village_stubble");
+    private static final Identifier FLOOD = texture("village_flood");
+    private static final Identifier SHALLOWS = texture("village_shallows");
+    private static final float LAIR_REACH = 7;
     private static final int SLICES = 48;
     private static final int FRAMES = 4;
     private static final float WIDEST_FRAME = 1.4F;
@@ -99,7 +103,8 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
 
     @Override
     protected AABB getBoundingBoxForCulling(GroundMark mark, float partialTicks) {
-        return mark.getBoundingBox().inflate(Math.max(mark.length(), mark.halfWidth()), 0, Math.max(mark.length(), mark.halfWidth()))
+        float reach = Math.max(Math.max(mark.length(), mark.halfWidth()), LAIR_REACH);
+        return mark.getBoundingBox().inflate(reach, 0, reach)
                 .expandTowards(0, mark.length(), 0);
     }
 
@@ -139,6 +144,14 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             flat(state, poseStack, collector, LANE,
                     new Sheet(state.halfWidth, 0, state.length * state.progress, repeats * state.progress, ABOVE_MARK));
             poseStack.popPose();
+        } else if (state.form == GroundMark.Form.STUBBLE) {
+            poseStack.pushPose();
+            poseStack.rotateDegrees(Axis.YP, -state.turn);
+            flat(state, poseStack, collector, STUBBLE,
+                    new Sheet(state.halfWidth, 0, state.length, state.length / (2 * state.halfWidth), ABOVE_GROUND));
+            poseStack.popPose();
+        } else if (state.form == GroundMark.Form.FLOOD || state.form == GroundMark.Form.SHALLOWS) {
+            beyond(state, poseStack, collector, state.form == GroundMark.Form.FLOOD ? FLOOD : SHALLOWS);
         } else if (state.form == GroundMark.Form.JAR) {
             jar(state, poseStack, collector);
         } else if (state.form == GroundMark.Form.LIMELIGHT) {
@@ -243,6 +256,38 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             foam(buffer, pose, state, -half, HUNG_AT + half * 2, OFF_THE_WALL, 1, 0);
         });
         poseStack.popPose();
+    }
+
+    private static void beyond(State state, PoseStack poseStack, SubmitNodeCollector collector, Identifier texture) {
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, buffer) -> {
+            for (int slice = 0; slice < SLICES; slice++) {
+                shore(buffer, pose, state, slice, false);
+                shore(buffer, pose, state, slice, true);
+                shore(buffer, pose, state, slice + 1, true);
+                shore(buffer, pose, state, slice + 1, false);
+            }
+        });
+    }
+
+    private static void shore(VertexConsumer buffer, PoseStack.Pose pose, State state, int slice, boolean atTheWall) {
+        double turn = slice * 2 * Math.PI / SLICES;
+        float alongX = (float) Math.cos(turn);
+        float alongZ = (float) Math.sin(turn);
+        float away = state.halfWidth;
+        if (atTheWall) {
+            away = Math.max(away, Math.min(toTheWall(state.length, alongX), toTheWall(state.turn, alongZ)));
+        }
+        float x = state.length + alongX * away;
+        float z = state.turn + alongZ * away;
+        buffer.addVertex(pose, x, ABOVE_GROUND, z).setColor(-1).setUv(x / 4, z / 4).setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(state.lightCoords).setNormal(0, 1, 0);
+    }
+
+    private static float toTheWall(float offset, float towards) {
+        if (Mth.abs(towards) < 1.0E-4F) {
+            return Float.MAX_VALUE;
+        }
+        return ((towards > 0 ? LAIR_REACH : -LAIR_REACH) - offset) / towards;
     }
 
     private static void ring(State state, PoseStack poseStack, SubmitNodeCollector collector, Identifier texture, float outer, float height) {

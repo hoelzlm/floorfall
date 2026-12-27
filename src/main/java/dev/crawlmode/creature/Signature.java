@@ -57,6 +57,8 @@ abstract class Signature {
             case PRIVATE_VIEW -> new FrameBeams(boss, ability);
             case PRESS -> new StampingPress(boss, ability);
             case POLARITY -> new Poles(boss, ability);
+            case REAPING -> new Harvest(boss, ability);
+            case HIGH_WATER -> new Flood(boss, ability);
             case BAGGAGE_CLAIM -> new ClaimsCounter(boss, ability);
             case FOUR_BEATS -> new BeatDrop(boss, ability);
             default -> throw new IllegalArgumentException(ability.kind() + " is no signature attack");

@@ -2,3 +2,4 @@
 
 always | There are villages down here, and nothing hostile sets foot in them. Uncle Gullet keeps a stall there. Count your fingers afterwards.
 always | Somebody will ask you what you want to become. It is a kind question with a short deadline. Say something before they do.
+always | Two corners of this place end in a locked Seat. Beat every Boss of a Domain and its gate opens. You do not have to. The Stairwells will not mind.
