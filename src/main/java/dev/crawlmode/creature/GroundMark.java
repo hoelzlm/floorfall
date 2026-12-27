@@ -133,14 +133,18 @@ public final class GroundMark extends Entity {
     }
 
     static GroundMark tilth(ServerLevel level, Lane square, double y, int ticks) {
-        GroundMark mark = lane(level, square, y, ticks);
-        mark.getEntityData().set(FORM, Form.TILTH.ordinal());
-        return mark;
+        return laid(level, Form.TILTH, square, y, ticks);
     }
 
     static GroundMark gateway(ServerLevel level, Lane path, double y, int ticks) {
-        GroundMark mark = lane(level, path, y, ticks);
-        mark.getEntityData().set(FORM, Form.GATEWAY.ordinal());
+        return laid(level, Form.GATEWAY, path, y, ticks);
+    }
+
+    private static GroundMark laid(ServerLevel level, Form form, Lane lane, double y, int ticks) {
+        GroundMark mark = new GroundMark(CreatureTypes.GROUND_MARK.get(), level);
+        mark.aim(lane, y);
+        mark.show(form, lane.halfWidth(), lane.length(), ticks);
+        level.addFreshEntity(mark);
         return mark;
     }
 
