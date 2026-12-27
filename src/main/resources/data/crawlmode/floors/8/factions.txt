@@ -59,3 +59,53 @@ ability backlot_key_light backlot_limelight cooldown=110 windup=20 active=130 ra
 ability backlot_close_up backlot_flash cooldown=110 windup=40 range=0-20 damage=20 effect=minecraft:blindness:1:40 particle=minecraft:end_rod sound=minecraft:block.beacon.activate
 ability backlot_again backlot_continuity cooldown=100 windup=22 active=70 range=0-20 damage=20 radius=1.6 particle=minecraft:enchanted_hit sound=minecraft:entity.evoker.prepare_attack
 offshoot backlot_runner entity=crawlmode:backlot_best_boy name="Unpaid Intern" health=36 damage=10 ability=backlot_wrench_throw
+
+# The Extras are in every scene and in everybody's way.
+ability backlot_bump_into pounce cooldown=90 windup=14 active=18 range=3-9 damage=15 speed=0.6 particle=minecraft:poof sound=minecraft:entity.villager.no
+ability backlot_shoulder_in charge cooldown=100 windup=20 active=16 range=4-13 damage=19 speed=0.7 particle=minecraft:dust_plume sound=minecraft:entity.villager.ambient
+ability backlot_elbows whirl cooldown=90 windup=20 active=20 range=0-3 damage=19 radius=3.1 particle=minecraft:sweep_attack sound=minecraft:entity.player.attack.sweep
+ability backlot_open_call brood cooldown=130 windup=22 into=backlot_walk_on count=2 uses=2 particle=minecraft:poof sound=minecraft:entity.villager.trade
+ability backlot_exposure rally cooldown=200 windup=20 radius=12 effect=minecraft:absorption:2:160 particle=minecraft:happy_villager sound=minecraft:entity.villager.yes
+ability backlot_headshot_toss shoot cooldown=60 windup=14 range=0-14 damage=12 speed=0.8 look=backlot_script particle=minecraft:enchanted_hit sound=minecraft:entity.witch.throw
+offshoot backlot_walk_on entity=crawlmode:backlot_background_walker name="Walk-on" health=26 damage=10 ability=backlot_bump_into
+
+# The Weather Department stands well back and makes it rain.
+ability backlot_drizzle volley cooldown=70 windup=18 range=3-16 damage=9 speed=0.7 count=3 look=backlot_raindrop particle=minecraft:splash sound=minecraft:weather.rain
+ability backlot_gale jet cooldown=90 windup=24 active=24 range=0-9 damage=10 particle=minecraft:cloud sound=minecraft:entity.breeze.idle_air
+ability backlot_suction drag cooldown=120 windup=22 active=40 range=4-13 damage=15 radius=2.4 speed=0.22 particle=minecraft:white_smoke sound=minecraft:item.elytra.flying
+ability backlot_hail lob cooldown=80 windup=20 range=4-18 damage=17 radius=2.8 speed=0.6 look=backlot_hailstone particle=minecraft:snowflake sound=minecraft:entity.snowball.throw
+ability backlot_dry_off heal cooldown=140 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:item.bucket.empty
+
+faction backlot_extras floor=8 name="The Extras"
+mob backlot_extras grunt entity=crawlmode:backlot_background_walker name="Background Walker" health=52 damage=13 weight=60 ability=backlot_bump_into
+mob backlot_extras elite entity=crawlmode:backlot_crowd_of_three name="Crowd of Three" health=186 damage=19 weight=28 ability=backlot_elbows ability=backlot_shoulder_in
+mob backlot_extras shaman entity=crawlmode:backlot_casting_agent name="Casting Agent" health=122 damage=10 weight=12 ability=backlot_open_call ability=backlot_exposure ability=backlot_headshot_toss
+
+faction backlot_weather floor=8 name="The Weather Department"
+mob backlot_weather grunt entity=crawlmode:backlot_cloudling name="Cloudling" health=46 damage=9 weight=60 ability=backlot_drizzle
+mob backlot_weather elite entity=crawlmode:backlot_wind_machine name="Wind Machine" health=166 damage=15 weight=28 ability=backlot_gale ability=backlot_suction
+mob backlot_weather shaman entity=crawlmode:backlot_rainmaker name="Rainmaker" health=118 damage=10 weight=12 ability=backlot_hail ability=backlot_dry_off
+
+# The two new Bosses and their helpers.
+ability backlot_recast backlot_recast cooldown=170 windup=40 active=34 damage=60 radius=4.5 stun=80 particle=minecraft:witch sound=minecraft:entity.illusioner.cast_spell
+ability backlot_stampede slam cooldown=80 windup=22 range=0-4.5 damage=19 radius=4.2 particle=minecraft:dust_plume sound=minecraft:entity.ravager.step
+ability backlot_headshots volley cooldown=60 windup=20 range=0-20 damage=17 speed=0.75 count=5 look=backlot_script particle=minecraft:enchanted_hit sound=minecraft:item.book.page_turn
+ability backlot_arc_lights backlot_arc_web cooldown=180 windup=64 active=20 damage=58 radius=0.55 count=5 stun=80 particle=minecraft:electric_spark sound=minecraft:block.conduit.ambient
+ability backlot_hailstorm lob cooldown=80 windup=22 range=0-20 damage=19 radius=3.4 speed=0.6 look=backlot_hailstone particle=minecraft:snowflake sound=minecraft:entity.snowball.throw
+ability backlot_thunderclap slam cooldown=90 windup=24 range=0-4.5 damage=19 radius=4.2 particle=minecraft:electric_spark sound=minecraft:entity.lightning_bolt.thunder
+ability backlot_squall volley cooldown=70 windup=20 range=0-20 damage=12 speed=0.7 count=6 look=backlot_raindrop particle=minecraft:splash sound=minecraft:weather.rain
+
+# What the Area Bosses took from their vassals, and the attacks of their own.
+ability backlot_producer_front backlot_facade cooldown=180 windup=44 active=1 damage=56 count=1 stun=80 particle=minecraft:campfire_cosy_smoke sound=minecraft:block.chain.break
+ability backlot_producer_street backlot_facade cooldown=210 windup=44 active=114 damage=54 count=3 stun=80 particle=minecraft:campfire_cosy_smoke sound=minecraft:block.chain.break
+ability backlot_producer_arcs backlot_arc_web cooldown=190 windup=70 active=20 damage=56 radius=0.4 count=6 stun=80 particle=minecraft:electric_spark sound=minecraft:block.conduit.ambient
+ability backlot_cigar lob cooldown=70 windup=20 range=0-20 damage=20 radius=3.4 speed=0.65 look=backlot_cigar particle=minecraft:smoke sound=minecraft:item.firecharge.use
+ability backlot_cash_flow volley cooldown=60 windup=20 range=0-20 damage=17 speed=0.8 count=7 look=coin particle=minecraft:wax_on sound=minecraft:block.note_block.bell
+ability backlot_axe_budget whirl cooldown=90 windup=22 active=22 range=0-5 damage=20 radius=4.6 particle=minecraft:sweep_attack sound=minecraft:entity.player.attack.sweep
+
+ability backlot_sequel_double backlot_stand_in cooldown=190 windup=30 active=100 damage=58 radius=4.8 into=backlot_dummy stun=90 particle=minecraft:white_smoke sound=minecraft:entity.illusioner.prepare_mirror
+ability backlot_sequel_shots backlot_shot_list cooldown=190 windup=66 active=60 damage=58 stun=80 particle=minecraft:end_rod sound=minecraft:block.note_block.bell
+ability backlot_sequel_recast backlot_recast cooldown=170 windup=40 active=36 damage=52 radius=5.2 stun=80 particle=minecraft:witch sound=minecraft:entity.illusioner.cast_spell
+ability backlot_twice_the_reels volley cooldown=60 windup=20 range=0-20 damage=17 speed=0.8 count=10 look=coin particle=minecraft:wax_on sound=minecraft:entity.blaze.shoot
+ability backlot_double_stomp slam cooldown=90 windup=24 range=0-5 damage=20 radius=5 particle=minecraft:dust_plume sound=minecraft:entity.ravager.step
+ability backlot_bigger_bang lob cooldown=80 windup=22 range=0-20 damage=20 radius=3.8 speed=0.6 look=bomb particle=minecraft:smoke sound=minecraft:entity.tnt.primed

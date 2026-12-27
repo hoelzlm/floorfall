@@ -48,6 +48,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
     private final HeapPoses heapPoses;
     private final ParlourPoses parlourPoses;
     private final FrostPoses frostPoses;
+    private final SoundstagePoses soundstagePoses;
 
     public CreatureModel(ModelPart root, CreatureShape shape) {
         super(root);
@@ -83,6 +84,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         heapPoses = new HeapPoses(parts);
         parlourPoses = new ParlourPoses(parts);
         frostPoses = new FrostPoses(parts);
+        soundstagePoses = new SoundstagePoses(parts);
     }
 
     private static Function<String, ModelPart> partsOrNothing(Function<String, ModelPart> lookup) {
@@ -121,6 +123,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         heapPoses.pose(state);
         parlourPoses.pose(state);
         frostPoses.pose(state);
+        soundstagePoses.pose(state);
     }
 
     protected void look(CreatureRenderState state) {

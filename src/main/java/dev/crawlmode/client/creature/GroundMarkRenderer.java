@@ -42,6 +42,9 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
     private static final float STANDS_FOR = 0.4F;
     private static final float FRONT_THICKNESS = 0.18F;
     private static final Identifier REFUGE = texture("refuge");
+    private static final Identifier ROD = texture("backlot_rod");
+    private static final float ROD_HALF = 0.14F;
+    private static final float RISES_WITHIN = 5;
     private static final Identifier REFUGE_FILL = texture("refuge_fill");
 
     private static final Identifier SPOT = texture("finale_spot");
@@ -171,8 +174,11 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             poseStack.popPose();
         } else if (state.form == GroundMark.Form.FLOOD || state.form == GroundMark.Form.SHALLOWS) {
             beyond(state, poseStack, collector, state.form == GroundMark.Form.FLOOD ? FLOOD : SHALLOWS);
-        } else if (state.form == GroundMark.Form.SAFE_LANE) {
+        } else if (state.form == GroundMark.Form.SAFE_LANE || state.form == GroundMark.Form.QUILL_GAP
+                || state.form == GroundMark.Form.WAKE) {
             safeLane(state, poseStack, collector);
+        } else if (state.form == GroundMark.Form.ROD) {
+            rod(state, poseStack, collector);
         } else if (state.form == GroundMark.Form.JAR) {
             jar(state, poseStack, collector);
         } else if (state.form == GroundMark.Form.LIMELIGHT) {
@@ -217,6 +223,21 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             flat(state, poseStack, collector, refuge ? REFUGE_FILL : CIRCLE_FILL, new Sheet(filled, -filled, filled, 1, ABOVE_MARK));
         }
         super.submit(state, poseStack, collector, camera);
+    }
+
+    private static void rod(State state, PoseStack poseStack, SubmitNodeCollector collector) {
+        float height = state.length * Math.min(1, state.progress * RISES_WITHIN);
+        for (int side = 0; side < 4; side++) {
+            poseStack.pushPose();
+            poseStack.rotateDegrees(Axis.YP, side * 90);
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(ROD), (pose, buffer) -> {
+                foam(buffer, pose, state, -ROD_HALF, 0, ROD_HALF, 0, 1);
+                foam(buffer, pose, state, ROD_HALF, 0, ROD_HALF, 1, 1);
+                foam(buffer, pose, state, ROD_HALF, height, ROD_HALF, 1, 0);
+                foam(buffer, pose, state, -ROD_HALF, height, ROD_HALF, 0, 0);
+            });
+            poseStack.popPose();
+        }
     }
 
     private static void half(State state, PoseStack poseStack, SubmitNodeCollector collector) {

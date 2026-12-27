@@ -4,6 +4,8 @@ always | Last Floor. The Stairwell here leads out. Out, contestant. I would iron
 always | A duellist with a raised blade wants you to hit it. Do not. Wait for the lunge, step aside, and then be rude.
 always | When the Waltzing Pair dances, stand in their circle and keep step. They only cut people who cannot dance.
 always | A second mask takes one blow, any blow. Spend a small one on it.
+always | When the quills hang on the walls, do not stay where they point. Step out to the green, between two of them.
+always | A sandbag is only dangerous where it is going. Walk in the green behind it.
 always | Somebody handed you a burning candle? Hit a monster. It is theirs now. That is the whole trick.
 always | The Burning Glass needs a second to focus. Keep walking and you are merely well lit.
 always | The Comeback Kid gets up at the count of three. Do not hit it, stand on it. On the Backlot they teach you the opposite. I am so sorry.

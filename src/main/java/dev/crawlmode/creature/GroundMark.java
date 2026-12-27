@@ -26,7 +26,9 @@ public final class GroundMark extends Entity {
             LUGGAGE, LUGGAGE_MINE,
             TILTH, THORNS, GATEWAY,
             SAFE_LANE,
-            BRINK, SLOPE, SLIDE }
+            BRINK, SLOPE, SLIDE,
+            ROD,
+            QUILL_GAP, WAKE }
 
     private static final double WIDEST_LIGHT = 5;
     private static final double CREST_HEIGHT = 2.6;
@@ -113,6 +115,12 @@ public final class GroundMark extends Entity {
         return mark;
     }
 
+    static GroundMark rod(ServerLevel level, Vec3 foot, double height, int ticks) {
+        GroundMark mark = circle(level, Form.ROD, foot, 0.5, ticks);
+        mark.getEntityData().set(LENGTH, (float) height);
+        return mark;
+    }
+
     static boolean isInTheLimelight(ServerLevel level, Entity who) {
         return !level.getEntitiesOfClass(GroundMark.class, who.getBoundingBox().inflate(WIDEST_LIGHT, 3, WIDEST_LIGHT),
                 mark -> mark.form() == Form.LIMELIGHT && who.position().subtract(mark.position()).horizontalDistance() <= mark.halfWidth()).isEmpty();
@@ -171,6 +179,15 @@ public final class GroundMark extends Entity {
         GroundMark mark = circle(level, Form.THORNS, centre, radius, ticks);
         mark.getEntityData().set(TURN, (float) gapYaw);
         return mark;
+    }
+
+    static GroundMark green(ServerLevel level, Form form, Lane lane, double y, int ticks) {
+        return laid(level, form, lane, y, ticks);
+    }
+
+    void stretch(Lane lane, double y) {
+        aim(lane, y);
+        getEntityData().set(LENGTH, (float) lane.length());
     }
 
     static GroundMark brink(ServerLevel level, Lane lane, double y, int ticks) {

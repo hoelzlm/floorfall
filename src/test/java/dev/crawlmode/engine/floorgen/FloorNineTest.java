@@ -178,6 +178,39 @@ class FloorNineTest {
     }
 
     @Test
+    void theLastStairwellNeverHidesBehindAnAreaBoss() {
+        for (long seed = 0; seed < SEEDS; seed++) {
+            FloorLayout layout = FloorLayout.generate(seed, LIBRARY, SPEC);
+            FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(SPEC.floor()), layout.areaCount());
+            Set<Integer> seats = areas.domains().stream().map(areas::seatOf).collect(Collectors.toSet());
+
+            assertEquals(2, seats.size());
+            assertTrue(layout.stairwells().stream().noneMatch(well -> seats.contains(layout.cell(well.cell()).orElseThrow().area())),
+                    "seed " + seed);
+        }
+    }
+
+    @Test
+    void aSeatOpensOnlyForTheDeathsOfItsOwnDomainAndItsAreaBossRevealsAStairwell() {
+        for (long seed = 0; seed < SEEDS; seed++) {
+            FloorLayout layout = FloorLayout.generate(seed, LIBRARY, SPEC);
+            FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(SPEC.floor()), layout.areaCount());
+            BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(SPEC.floor()), BOSSES, Bodies::of, seed);
+            BossEncounter encounter = new BossEncounter(layout, areas, plan);
+            var first = areas.domains().getFirst();
+            var second = areas.domains().getLast();
+
+            first.factions().forEach(faction -> encounter.onBossKilled(faction, UUID.randomUUID()));
+
+            assertTrue(layout.gates().stream().filter(gate -> gate.area() == areas.seatOf(first))
+                    .noneMatch(encounter::isGateClosed), "seed " + seed);
+            assertTrue(layout.gates().stream().filter(gate -> gate.area() == areas.seatOf(second))
+                    .allMatch(encounter::isGateClosed), "seed " + seed);
+            assertTrue(encounter.onBossKilled(first.id(), UUID.randomUUID()).orElseThrow().revealedStairwell().isPresent(), "seed " + seed);
+        }
+    }
+
+    @Test
     void everyRoomHoldsItsMonstersAndTheTradersPlacesHoldNone() {
         for (long seed = 0; seed < SEEDS; seed++) {
             FloorLayout layout = FloorLayout.generate(seed, LIBRARY, SPEC);

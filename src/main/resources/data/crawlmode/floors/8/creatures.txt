@@ -21,3 +21,15 @@ creature backlot_stand_in width=0.7 height=2.0 eye=1.6 speed=0.01 steady=100 voi
 # The Vermin, see vermin.txt.
 creature backlot_gaffer_roach width=0.7 height=0.5 eye=0.3 speed=0.31 voice=minecraft:entity.silverfish pitch=50
 creature backlot_rubber_chicken width=0.6 height=1.2 eye=1.0 speed=0.28 voice=minecraft:entity.chicken pitch=190
+
+# The Extras and the Weather Department.
+creature backlot_background_walker width=0.7 height=1.9 eye=1.6 speed=0.3 voice=minecraft:entity.villager pitch=100
+creature backlot_crowd_of_three width=1.6 height=2.3 eye=1.8 speed=0.26 steady=60 voice=minecraft:entity.villager pitch=65
+creature backlot_casting_agent width=0.7 height=2.2 eye=1.8 speed=0.27 keep=8 voice=minecraft:entity.villager pitch=140
+creature backlot_cloudling width=0.9 height=1.7 eye=1.2 speed=0.27 keep=9 voice=minecraft:entity.allay pitch=70
+creature backlot_wind_machine width=1.5 height=2.4 eye=1.6 speed=0.23 steady=80 behaviour=machine voice=minecraft:entity.breeze pitch=70
+creature backlot_rainmaker width=0.8 height=2.2 eye=1.7 speed=0.26 keep=9 voice=minecraft:entity.witch pitch=80
+creature backlot_cast_of_thousands width=2.7 height=3.6 eye=2.8 speed=0.24 steady=100 lair=true voice=minecraft:entity.pillager pitch=50
+creature backlot_thunderhead width=2.6 height=3.8 eye=2.9 speed=0.23 keep=5 steady=100 lair=true voice=minecraft:entity.warden pitch=140
+creature backlot_producer width=2.9 height=4.8 eye=3.9 speed=0.23 steady=100 lair=true voice=minecraft:entity.piglin_brute pitch=60
+creature backlot_sequel width=2.95 height=4.7 eye=3.7 speed=0.23 steady=100 lair=true voice=minecraft:entity.ravager pitch=60
