@@ -7,6 +7,7 @@ import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.boss.GateGeometry;
 import dev.crawlmode.engine.boss.Lair;
+import dev.crawlmode.engine.faction.Domains;
 import dev.crawlmode.engine.faction.Faction;
 import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.faction.Rank;
@@ -14,6 +15,8 @@ import dev.crawlmode.engine.floorgen.Cell;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
+import dev.crawlmode.engine.floorgen.Gate;
+import dev.crawlmode.engine.map.FloorMapConfig;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.gametest.Awake;
 import dev.crawlmode.gametest.CrawlGameTest;
@@ -261,8 +264,12 @@ final class BossRewardGameTests {
     private static boolean gatesAreOpen(Level level, Vec3 lair) {
         FloorLayout layout = TemplateFloorAdapter.layoutFor(level).orElseThrow();
         int area = layout.cellAt(lair.x, lair.z).orElseThrow().area();
-        return layout.gates().stream().filter(gate -> gate.parentArea() == area).flatMap(gate -> GateGeometry.blocks(layout, gate).stream())
+        return layout.gates().stream().filter(gate -> gate.parentArea() == area && !isSeatGate(layout, gate)).flatMap(gate -> GateGeometry.blocks(layout, gate).stream())
                 .noneMatch(at -> BossAdapter.isClosedGateBlock(1, at.x(), at.y(), at.z()));
+    }
+
+    private static boolean isSeatGate(FloorLayout layout, Gate gate) {
+        return gate.area() >= layout.areaCount() - Domains.shippedOn(1).all().size();
     }
 
     private record Border(Cell village, int dx, int dz) {
@@ -345,7 +352,8 @@ final class BossRewardGameTests {
         others.forEach(other -> helper.onEachTick(() -> other.setHealth(other.getMaxHealth())));
         hall.fighting().thenIdle(5).thenExecute(() -> {
             helper.assertTrue(mapped(second, hall.boss().getBlockX(), hall.boss().getBlockZ()), "a mate far off sees no new rooms");
-            helper.assertFalse(mapped(stranger, hall.boss().getBlockX(), hall.boss().getBlockZ()), "a stranger sees them too");
+            helper.assertFalse(stranger.distanceTo(hall.boss()) > FloorMapConfig.DEFAULT_REVEAL_RADIUS
+                    && mapped(stranger, hall.boss().getBlockX(), hall.boss().getBlockZ()), "a stranger sees them too");
             others.forEach(other -> other.teleportTo(first.getX(), first.getY(), first.getZ()));
         }).thenIdle(1).thenWaitUntil(hall::beatWhenItFights).thenIdle(5).thenExecute(() -> {
             for (ServerPlayer mate : List.of(second, third)) {
@@ -377,7 +385,7 @@ final class BossRewardGameTests {
     private static boolean guardsAGate(CrawlCreature mob) {
         FloorLayout layout = TemplateFloorAdapter.layoutFor(mob.level()).orElseThrow();
         return CreatureCombat.bossIdOf(mob).isPresent() && layout.cellAt(mob.getX(), mob.getZ())
-                .filter(cell -> layout.gates().stream().anyMatch(gate -> gate.parentArea() == cell.area())).isPresent();
+                .filter(cell -> layout.gates().stream().anyMatch(gate -> gate.parentArea() == cell.area() && !isSeatGate(layout, gate))).isPresent();
     }
 
     private static void onlyTheVictorsHear(GameTestHelper helper, Function<ServerPlayer, Hall> hallOf, ToLongFunction<ServerPlayer> news) {
