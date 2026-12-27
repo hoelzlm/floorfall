@@ -98,6 +98,23 @@ final class CreatureGameTests {
     }
 
     @CrawlGameTest(maxTicks = PATIENCE)
+    static void aCasterSqueezedIntoACornerLaysItsWholeBroodBesideIt(GameTestHelper helper) {
+        BlockPos.betweenClosed(0, 1, 0, 3, 4, 3).forEach(at -> helper.setBlock(at, Blocks.STONE_BRICKS));
+        BlockPos nook = new BlockPos(1, 1, 1);
+        BlockPos.betweenClosed(nook, nook.above(3)).forEach(at -> helper.setBlock(at, Blocks.AIR));
+        ServerPlayer crawler = crawler(helper);
+        CrawlCreature brewer = onlyAbilities(spawn(helper, "mash_grubs", Rank.SHAMAN, 1, 1));
+        AABB inTheNook = AABB.encapsulatingFullBlocks(helper.absolutePos(nook), helper.absolutePos(nook.above()));
+        helper.onEachTick(() -> {
+            brewer.setTarget(crawler);
+            Vec3 squeezed = helper.absoluteVec(new Vec3(1.4, 1, 1.4));
+            brewer.snapTo(squeezed.x, squeezed.y, squeezed.z);
+        });
+        helper.succeedWhen(() -> helper.assertValueEqual(helper.getLevel().getEntitiesOfClass(CrawlCreature.class, inTheNook,
+                young -> young != brewer).size(), 2, "young beside the brewer"));
+    }
+
+    @CrawlGameTest(maxTicks = PATIENCE)
     static void hallGoblinFindsAndHurtsACrawler(GameTestHelper helper) {
         fights(helper, GOBLINS, Rank.GRUNT);
     }
