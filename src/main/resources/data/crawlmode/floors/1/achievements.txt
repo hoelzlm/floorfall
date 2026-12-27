@@ -1,1 +1,4 @@
 # See "How to fill a Floor" in docs/adr/0004.
+
+kill.boss.servants_wing | kill.boss.servants_wing | radiant | You beat the Butler Below! From now on you fetch your own tea, contestant! Box!
+kill.boss.long_gallery | kill.boss.long_gallery | radiant | You toppled Baron Bust! Art criticism of the highest order, contestant! Box!

@@ -46,6 +46,10 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
     private static final Identifier FUSE = texture("finale_fuse");
     private static final float FOCUSES = 0.75F;
     private static final int SLICES = 48;
+    private static final int FRAMES = 4;
+    private static final float WIDEST_FRAME = 1.4F;
+    private static final float HUNG_AT = 1;
+    private static final float OFF_THE_WALL = 0.08F;
 
     public static final class State extends EntityRenderState {
         private GroundMark.Form form = GroundMark.Form.CIRCLE;
@@ -135,6 +139,8 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             front(state, poseStack, collector, FRONT, angle, 0);
             front(state, poseStack, collector, FRONT_BACK, angle, FRONT_THICKNESS);
             poseStack.popPose();
+        } else if (state.form == GroundMark.Form.PORTRAIT) {
+            portrait(state, poseStack, collector);
         } else {
             boolean refuge = state.form == GroundMark.Form.REFUGE;
             float reach = state.halfWidth;
@@ -143,6 +149,20 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             flat(state, poseStack, collector, refuge ? REFUGE_FILL : CIRCLE_FILL, new Sheet(filled, -filled, filled, 1, ABOVE_MARK));
         }
         super.submit(state, poseStack, collector, camera);
+    }
+
+    private static void portrait(State state, PoseStack poseStack, SubmitNodeCollector collector) {
+        Identifier painting = texture("marble_frame_" + Mth.clamp((int) state.length, 1, FRAMES));
+        float half = Math.min(state.halfWidth, WIDEST_FRAME);
+        poseStack.pushPose();
+        poseStack.rotateDegrees(Axis.YP, -state.turn);
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(painting), (pose, buffer) -> {
+            foam(buffer, pose, state, -half, HUNG_AT, OFF_THE_WALL, 1, 1);
+            foam(buffer, pose, state, half, HUNG_AT, OFF_THE_WALL, 0, 1);
+            foam(buffer, pose, state, half, HUNG_AT + half * 2, OFF_THE_WALL, 0, 0);
+            foam(buffer, pose, state, -half, HUNG_AT + half * 2, OFF_THE_WALL, 1, 0);
+        });
+        poseStack.popPose();
     }
 
     private static void ring(State state, PoseStack poseStack, SubmitNodeCollector collector, Identifier texture, float outer, float height) {

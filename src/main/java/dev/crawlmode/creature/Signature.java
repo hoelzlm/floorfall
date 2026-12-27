@@ -53,6 +53,8 @@ abstract class Signature {
             case BACKLOT_FACADE -> new HouseFront(boss, ability);
             case BACKLOT_STAND_IN -> new BodyDouble(boss, ability);
             case BACKLOT_SHOT_LIST -> new ShotCall(boss, ability);
+            case SPOTLESS -> new MopUp(boss, ability);
+            case PRIVATE_VIEW -> new FrameBeams(boss, ability);
             default -> throw new IllegalArgumentException(ability.kind() + " is no signature attack");
         };
     }
