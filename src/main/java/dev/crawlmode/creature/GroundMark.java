@@ -19,7 +19,8 @@ public final class GroundMark extends Entity {
             PORTRAIT,
             STAMP, RED_HALF, BLUE_HALF, RED_CHARGE, BLUE_CHARGE,
             STUBBLE, FLOOD, SHALLOWS,
-            LUGGAGE, LUGGAGE_MINE }
+            LUGGAGE, LUGGAGE_MINE,
+            SAFE_LANE }
 
     private static final double WIDEST_LIGHT = 5;
     private static final double CREST_HEIGHT = 2.6;
@@ -83,6 +84,12 @@ public final class GroundMark extends Entity {
         mark.aim(falls, y);
         mark.show(Form.FACADE, falls.halfWidth(), falls.length(), ticks);
         level.addFreshEntity(mark);
+        return mark;
+    }
+
+    static GroundMark safeLane(ServerLevel level, Lane lane, double y, int ticks) {
+        GroundMark mark = lane(level, lane, y, ticks);
+        mark.getEntityData().set(FORM, Form.SAFE_LANE.ordinal());
         return mark;
     }
 

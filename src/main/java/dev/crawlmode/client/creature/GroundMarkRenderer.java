@@ -152,6 +152,8 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             poseStack.popPose();
         } else if (state.form == GroundMark.Form.FLOOD || state.form == GroundMark.Form.SHALLOWS) {
             beyond(state, poseStack, collector, state.form == GroundMark.Form.FLOOD ? FLOOD : SHALLOWS);
+        } else if (state.form == GroundMark.Form.SAFE_LANE) {
+            safeLane(state, poseStack, collector);
         } else if (state.form == GroundMark.Form.JAR) {
             jar(state, poseStack, collector);
         } else if (state.form == GroundMark.Form.LIMELIGHT) {
@@ -227,6 +229,14 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
                 foam(buffer, pose, state, at[0], y, at[1], at[0] > 0 ? 1 : 0, at[1] > 0 ? 0.5F : 0);
             }
         }
+    }
+
+    private static void safeLane(State state, PoseStack poseStack, SubmitNodeCollector collector) {
+        poseStack.pushPose();
+        poseStack.rotateDegrees(Axis.YP, -state.turn);
+        flat(state, poseStack, collector, texture("arcade_safe_lane"),
+                new Sheet(state.halfWidth, 0, state.length, state.length / (2 * state.halfWidth), ABOVE_GROUND / 2));
+        poseStack.popPose();
     }
 
     private static void luggage(State state, PoseStack poseStack, SubmitNodeCollector collector) {
