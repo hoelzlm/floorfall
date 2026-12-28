@@ -32,6 +32,28 @@ mob finale_champions grunt entity=crawlmode:finale_comeback_kid name="Comeback K
 mob finale_champions elite entity=crawlmode:finale_old_rival name="Old Rival" health=221 damage=20 weight=28 ability=finale_seen_it_all ability=finale_big_swing
 mob finale_champions shaman entity=crawlmode:finale_corner_coach name="Corner Coach" health=154 damage=8 weight=12 ability=finale_throw_the_towel ability=finale_bucket_shot
 
+ability finale_bad_notice shoot cooldown=60 windup=16 range=2-18 damage=13 speed=0.95 effect=minecraft:slowness:1:40 look=finale_nib particle=minecraft:squid_ink sound=minecraft:item.book.page_turn
+ability finale_hard_cover slam cooldown=90 windup=20 range=0-3.5 damage=22 radius=3.2 particle=minecraft:sweep_attack sound=minecraft:item.book.put
+ability finale_thrown_tome lob cooldown=110 windup=18 range=5-14 damage=14 radius=2.5 speed=0.6 look=finale_tome particle=minecraft:enchant sound=minecraft:entity.witch.throw
+ability finale_juicy_rumour rally cooldown=200 windup=20 radius=12 effect=minecraft:speed:1:100 effect=minecraft:strength:1:100 particle=minecraft:note sound=minecraft:entity.villager.trade
+ability finale_ink_blot puddle cooldown=100 windup=16 range=2-16 damage=8 radius=2.2 speed=0.55 lasts=80 effect=minecraft:slowness:1:40 look=finale_blot particle=minecraft:squid_ink sound=minecraft:item.bottle.empty
+
+ability finale_trap_spring pounce cooldown=80 windup=14 active=14 range=3-8 damage=12 speed=0.8 particle=minecraft:poof sound=minecraft:block.wooden_trapdoor.open
+ability finale_dead_drop leap cooldown=100 windup=20 active=30 range=3-10 damage=21 radius=2.6 particle=minecraft:dust_plume sound=minecraft:entity.goat.long_jump
+ability finale_weight_swing whirl cooldown=100 windup=18 active=20 range=0-3.5 damage=18 radius=3 particle=minecraft:sweep_attack sound=minecraft:block.chain.break
+ability finale_fly_line lasso cooldown=100 windup=18 range=4-14 damage=9 speed=1.1 look=rope particle=minecraft:crit sound=minecraft:entity.fishing_bobber.throw
+ability finale_tie_off heal cooldown=170 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:item.lead.tied
+
+faction finale_critics floor=9 name="The Critics"
+mob finale_critics grunt entity=crawlmode:finale_poison_pen name="Poison Pen" health=76 damage=10 weight=60 ability=finale_bad_notice
+mob finale_critics elite entity=crawlmode:finale_heavy_reviewer name="Heavy Reviewer" health=232 damage=19 weight=28 ability=finale_hard_cover ability=finale_thrown_tome
+mob finale_critics shaman entity=crawlmode:finale_gossip_columnist name="Gossip Columnist" health=150 damage=8 weight=12 ability=finale_juicy_rumour ability=finale_ink_blot
+
+faction finale_understage floor=9 name="The Understage"
+mob finale_understage grunt entity=crawlmode:finale_hatch_imp name="Hatch Imp" health=78 damage=12 weight=60 ability=finale_trap_spring
+mob finale_understage elite entity=crawlmode:finale_counterweight name="Counterweight" health=238 damage=20 weight=28 ability=finale_dead_drop ability=finale_weight_swing
+mob finale_understage shaman entity=crawlmode:finale_rope_master name="Rope Master" health=152 damage=8 weight=12 ability=finale_fly_line ability=finale_tie_off
+
 # What the Bosses do (bosses.txt says in which phase), and the helpers they call.
 ability finale_empty_seat finale_chairs cooldown=190 windup=40 active=236 damage=70 radius=1.5 count=3 stun=120 particle=minecraft:flame sound=minecraft:entity.evoker.prepare_summon
 ability finale_dukes_waltz finale_waltz cooldown=120 windup=24 active=108 range=0-7 damage=29 radius=1.9 particle=minecraft:sweep_attack sound=minecraft:block.note_block.harp
@@ -56,3 +78,32 @@ ability finale_title_shot leap cooldown=100 windup=24 active=36 range=4-16 damag
 ability finale_cup_toss volley cooldown=70 windup=20 range=3-20 damage=22 speed=0.9 count=3 look=finale_cup particle=minecraft:wax_on sound=minecraft:entity.snowball.throw
 ability finale_one_two slam cooldown=80 windup=22 range=0-5 damage=32 radius=4.6 particle=minecraft:poof sound=minecraft:entity.iron_golem.attack
 offshoot finale_contender entity=crawlmode:finale_comeback_kid name="Young Contender" health=44 damage=9 ability=finale_elbow_drop
+
+ability finale_panned finale_panned cooldown=170 windup=40 damage=60 radius=0.5 count=8 stun=80 particle=minecraft:squid_ink sound=minecraft:item.book.page_turn
+ability finale_scathing finale_panned cooldown=150 windup=36 damage=60 radius=0.5 count=10 stun=60 particle=minecraft:squid_ink sound=minecraft:item.book.page_turn
+ability finale_red_ink volley cooldown=70 windup=20 range=0-20 damage=20 speed=0.95 count=5 look=finale_nib particle=minecraft:squid_ink sound=minecraft:entity.witch.throw
+ability finale_footnote puddle cooldown=90 windup=20 range=0-20 damage=14 radius=2.6 speed=0.6 lasts=100 effect=minecraft:slowness:1:40 look=finale_blot particle=minecraft:squid_ink sound=minecraft:item.bottle.empty
+ability finale_closing_the_book slam cooldown=80 windup=22 range=0-4.5 damage=30 radius=4.2 particle=minecraft:sweep_attack sound=minecraft:item.book.put
+offshoot finale_stray_quill entity=crawlmode:finale_poison_pen name="Stray Quill" health=46 damage=9 ability=finale_bad_notice
+
+ability finale_counterweights finale_counterweights cooldown=200 windup=40 active=112 damage=34 radius=1.25 count=5 speed=0.44 particle=minecraft:dust_plume sound=minecraft:block.chain.place
+ability finale_counterweights_fast finale_counterweights cooldown=180 windup=36 active=112 damage=34 radius=1.25 count=5 speed=0.54 particle=minecraft:dust_plume sound=minecraft:block.chain.place
+ability finale_trap_doors erupt cooldown=80 windup=20 active=24 range=0-20 damage=28 radius=2.4 particle=minecraft:dust_plume sound=minecraft:block.wooden_trapdoor.open
+ability finale_hoist lasso cooldown=100 windup=20 range=4-18 damage=16 speed=1.1 look=rope particle=minecraft:crit sound=minecraft:entity.fishing_bobber.throw
+ability finale_lever_blow slam cooldown=80 windup=22 range=0-4.5 damage=30 radius=4.2 particle=minecraft:poof sound=minecraft:entity.iron_golem.attack
+offshoot finale_stagehand entity=crawlmode:finale_hatch_imp name="Stagehand" health=46 damage=9 ability=finale_trap_spring
+
+ability finale_patron_chairs finale_chairs cooldown=220 windup=40 active=236 damage=60 radius=1.5 count=3 stun=80 particle=minecraft:wax_on sound=minecraft:entity.evoker.prepare_summon
+ability finale_patron_displeasure finale_panned cooldown=160 windup=40 damage=50 radius=0.5 count=9 stun=60 particle=minecraft:wax_on sound=minecraft:item.book.page_turn
+ability finale_golden_handshake volley cooldown=70 windup=20 range=0-24 damage=20 speed=1.0 count=7 look=finale_coin particle=minecraft:wax_on sound=minecraft:entity.snowball.throw
+ability finale_cane_rap ripple cooldown=110 windup=24 active=30 range=0-16 damage=26 radius=12 particle=minecraft:wax_on sound=minecraft:block.bell.use
+ability finale_standing_ovation erupt cooldown=90 windup=20 active=24 range=0-24 damage=28 radius=2.6 particle=minecraft:wax_on sound=minecraft:entity.generic.explode
+ability finale_patron_weight slam cooldown=80 windup=22 range=0-5 damage=30 radius=4.6 particle=minecraft:poof sound=minecraft:entity.iron_golem.attack
+
+ability finale_curtain_weights finale_counterweights cooldown=200 windup=40 active=112 damage=32 radius=1.25 count=5 speed=0.46 particle=minecraft:dust_plume sound=minecraft:block.chain.place
+ability finale_curtain_fuse finale_powder_trail cooldown=190 windup=88 damage=64 radius=4.2 count=4 stun=80 particle=minecraft:flame sound=minecraft:entity.tnt.primed
+ability finale_curtain_medley finale_greatest_hits cooldown=200 windup=100 active=132 damage=56 radius=4.5 count=4 stun=80 particle=minecraft:wax_on sound=minecraft:entity.ravager.roar
+ability finale_tassel_toss volley cooldown=70 windup=20 range=0-24 damage=21 speed=1.0 count=7 look=finale_tassel particle=minecraft:wax_on sound=minecraft:entity.snowball.throw
+ability finale_velvet_sweep ripple cooldown=110 windup=24 active=30 range=0-16 damage=26 radius=12 particle=minecraft:dust_plume sound=minecraft:entity.phantom.flap
+ability finale_curtain_drop slam cooldown=80 windup=22 range=0-5 damage=32 radius=4.6 particle=minecraft:poof sound=minecraft:entity.iron_golem.attack
+ability finale_curtain_call lasso cooldown=100 windup=20 range=4-20 damage=16 speed=1.2 look=rope particle=minecraft:crit sound=minecraft:entity.fishing_bobber.throw

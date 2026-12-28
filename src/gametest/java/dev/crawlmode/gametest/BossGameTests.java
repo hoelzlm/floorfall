@@ -657,6 +657,86 @@ final class BossGameTests {
                 .thenSucceed());
     }
 
+    private static Vec3 whereTheQuillsMeet(Fight fight) {
+        GroundMark quill = fight.ownMarks(GroundMark.Form.LANE).getFirst();
+        Vec3 point = quill.position().add(Vec3.directionFromRotation(0, quill.turn()).scale(quill.length()));
+        return new Vec3(point.x, fight.origin.y + 1, point.z);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theQuillsHitWhoeverStaysWhereTheyMeet(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "finale_critics");
+        AtomicReference<Vec3> spot = fight.pin();
+        fight.signature(AbilityKind.FINALE_PANNED, wound -> fight.until(wound.thenExecute(() -> {
+            fight.disarm();
+            spot.set(whereTheQuillsMeet(fight));
+            fight.bare();
+        }), "no quill struck", () -> fight.lostHealthToTheBoss()).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theQuillsSpareWhoeverStandsBetweenThemAndTheCriticIsLostForWords(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "finale_critics");
+        AtomicReference<Vec3> spot = fight.pin();
+        fight.signature(AbilityKind.FINALE_PANNED, wound -> fight.until(wound.thenExecute(() -> {
+            fight.disarm();
+            spot.set(fight.middleOfTheGreen(fight.ownMarks(GroundMark.Form.QUILL_GAP).getFirst()));
+            fight.bare();
+        }), "the critic is never speechless", () -> fight.is(BossLook.Mood.STAGGERED)).thenExecute(() ->
+                helper.assertFalse(fight.scratched(), "panned between the quills"))
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theSandbagsKnockOverWhoeverStandsStill(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "finale_understage");
+        AtomicReference<Vec3> spot = fight.pin();
+        fight.signature(AbilityKind.FINALE_COUNTERWEIGHTS, wound -> fight.until(wound.thenExecute(() -> {
+            fight.disarm();
+            spot.set(fight.origin.add(4.5, 1, 4.5));
+            fight.bare();
+        }), "no bag swung into them", () -> fight.lostHealthToTheBoss()).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theSandbagsSpareWhoeverKeepsToTheGreenBehindThem(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "finale_understage");
+        AtomicReference<Vec3> spot = fight.pin();
+        AtomicBoolean following = new AtomicBoolean();
+        helper.onEachTick(() -> {
+            if (following.get()) {
+                fight.ownMarks(GroundMark.Form.WAKE).stream().filter(mark -> !mark.isRemoved())
+                        .max(Comparator.comparingDouble(GroundMark::length))
+                        .ifPresent(wake -> spot.set(fight.middleOfTheGreen(wake)));
+            }
+        });
+        fight.signature(AbilityKind.FINALE_COUNTERWEIGHTS, wound -> fight.until(wound.thenExecute(() -> {
+            fight.disarm();
+            following.set(true);
+            fight.bare();
+        }).thenIdle(2), "the bags never stop", () -> fight.ownMarks(GroundMark.Form.WAKE).isEmpty()).thenExecute(() ->
+                helper.assertFalse(fight.scratched(), "a bag found the green"))
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theGrandPatronDoesWhatTheVassalsDid(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "royal_box");
+        fight.signature(AbilityKind.FINALE_PANNED, wound -> fight.until(wound.thenExecute(() ->
+                fight.boss.setHealth(fight.boss.getMaxHealth() / 2)), "no chairs", () -> fight.winds(AbilityKind.FINALE_CHAIRS))
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theFinalCurtainDoesWhatTheVassalsDid(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "trapdoor_rooms");
+        fight.signature(AbilityKind.FINALE_COUNTERWEIGHTS, wound -> fight.until(fight.until(wound.thenExecute(() ->
+                fight.boss.setHealth(fight.boss.getMaxHealth() / 2)), "no kegs",
+                () -> fight.winds(AbilityKind.FINALE_POWDER_TRAIL))
+                .thenExecute(() -> fight.boss.setHealth(fight.boss.getMaxHealth() / 5)), "no medley",
+                () -> fight.winds(AbilityKind.FINALE_GREATEST_HITS)).thenSucceed());
+    }
+
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
     static void theHeadGardenerDoesWhatTheVassalsDid(GameTestHelper helper) {
         Fight fight = new Fight(helper, "potting_shed");

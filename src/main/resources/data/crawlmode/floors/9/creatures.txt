@@ -20,3 +20,14 @@ creature finale_undisputed width=2.4 height=4.8 eye=3.6 speed=0.27 steady=100 la
 # The Vermin, see vermin.txt.
 creature finale_stage_moth width=0.7 height=0.7 eye=0.4 speed=0.3 hover=0.9 behaviour=flyer voice=minecraft:entity.bat pitch=60
 creature finale_thrown_tomato width=0.7 height=0.8 eye=0.5 speed=0.28 voice=minecraft:entity.slime pitch=110
+
+creature finale_poison_pen width=0.65 height=1.9 eye=1.3 speed=0.29 keep=7 voice=minecraft:entity.pillager pitch=150
+creature finale_heavy_reviewer width=1.4 height=2.4 eye=2.0 speed=0.23 steady=60 voice=minecraft:entity.villager pitch=50
+creature finale_gossip_columnist width=0.8 height=2.3 eye=1.9 speed=0.25 keep=9 voice=minecraft:entity.witch pitch=130
+creature finale_hatch_imp width=0.8 height=1.1 eye=0.7 speed=0.33 voice=minecraft:entity.vex pitch=70
+creature finale_counterweight width=1.4 height=2.3 eye=1.5 speed=0.23 steady=70 voice=minecraft:entity.iron_golem pitch=60
+creature finale_rope_master width=0.8 height=2.4 eye=1.9 speed=0.25 keep=7 voice=minecraft:entity.pillager pitch=65
+creature finale_last_word width=2.4 height=4.4 eye=3.4 speed=0.23 steady=100 lair=true voice=minecraft:entity.evoker pitch=55
+creature finale_grand_machinist width=2.4 height=4.4 eye=2.4 speed=0.25 steady=100 lair=true voice=minecraft:entity.ravager pitch=55
+creature finale_grand_patron width=2.9 height=4.8 eye=3.4 speed=0.23 steady=100 lair=true voice=minecraft:entity.villager pitch=40
+creature finale_final_curtain width=2.95 height=4.8 eye=3.5 speed=0.24 steady=100 lair=true voice=minecraft:entity.phantom pitch=45

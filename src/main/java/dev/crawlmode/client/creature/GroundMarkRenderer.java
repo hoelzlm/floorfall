@@ -174,7 +174,8 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             poseStack.popPose();
         } else if (state.form == GroundMark.Form.FLOOD || state.form == GroundMark.Form.SHALLOWS) {
             beyond(state, poseStack, collector, state.form == GroundMark.Form.FLOOD ? FLOOD : SHALLOWS);
-        } else if (state.form == GroundMark.Form.SAFE_LANE) {
+        } else if (state.form == GroundMark.Form.SAFE_LANE || state.form == GroundMark.Form.QUILL_GAP
+                || state.form == GroundMark.Form.WAKE) {
             safeLane(state, poseStack, collector);
         } else if (state.form == GroundMark.Form.ROD) {
             rod(state, poseStack, collector);

@@ -272,6 +272,11 @@ final class SparringBout {
         if (green.isPresent()) {
             return green;
         }
+        Optional<Vec3> finaleGreen = FinaleManners.stepOnto(crawler, level.getEntities(CreatureTypes.GROUND_MARK.get(), ring.space(),
+                FinaleManners::isGreen).stream().filter(mark -> notices(mark, true)).toList());
+        if (finaleGreen.isPresent()) {
+            return finaleGreen;
+        }
         for (GroundMark mark : level.getEntities(CreatureTypes.GROUND_MARK.get(), ring.space(), mark -> true)) {
             if (!notices(mark, true)) {
                 continue;

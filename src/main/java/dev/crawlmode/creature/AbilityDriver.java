@@ -174,6 +174,7 @@ final class AbilityDriver implements Surroundings {
             case CROSSHAIR, EIGHT_ARMS -> false;
             case STATUE_GARDEN, TILT -> false;
             case BACKLOT_RECAST, BACKLOT_ARC_WEB -> false;
+            case FINALE_PANNED, FINALE_COUNTERWEIGHTS -> false;
         };
     }
 
@@ -244,6 +245,7 @@ final class AbilityDriver implements Surroundings {
             case CROSSHAIR, EIGHT_ARMS -> throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case STATUE_GARDEN, TILT -> throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case BACKLOT_RECAST, BACKLOT_ARC_WEB -> throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
+            case FINALE_PANNED, FINALE_COUNTERWEIGHTS -> throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case HEAL -> allies(ability.radius(), true).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
             case RALLY -> allies(ability.radius(), false).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
         }
@@ -279,6 +281,7 @@ final class AbilityDriver implements Surroundings {
             case CROSSHAIR, EIGHT_ARMS -> {}
             case STATUE_GARDEN, TILT -> {}
             case BACKLOT_RECAST, BACKLOT_ARC_WEB -> {}
+            case FINALE_PANNED, FINALE_COUNTERWEIGHTS -> {}
         }
     }
 

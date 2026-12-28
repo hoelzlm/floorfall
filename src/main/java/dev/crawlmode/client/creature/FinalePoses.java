@@ -37,6 +37,8 @@ final class FinalePoses {
         rule(state);
         light(state);
         perform(state);
+        pan(state);
+        swing(state);
     }
 
     private static float held(CreatureRenderState state, AbilityKind kind) {
@@ -134,5 +136,31 @@ final class FinalePoses {
         rightArm.zRot += playing * 0.5F;
         leftArm.zRot -= playing * 0.5F;
         head.xRot -= playing * 0.25F;
+    }
+
+    private void pan(CreatureRenderState state) {
+        float scoring = state.windup(AbilityKind.FINALE_PANNED);
+        float flinging = held(state, AbilityKind.FINALE_PANNED);
+        rightArm.xRot -= scoring * 2.4F;
+        rightArm.zRot += scoring * 0.3F * Mth.sin(state.ageInTicks * 0.9F);
+        leftArm.zRot -= scoring * 0.5F;
+        head.xRot += scoring * 0.3F;
+        rightArm.xRot -= flinging * 0.9F;
+        rightArm.zRot += flinging * 0.9F;
+        leftArm.zRot -= flinging * 1.1F;
+        head.xRot -= flinging * 0.2F;
+    }
+
+    private void swing(CreatureRenderState state) {
+        float hauling = state.windup(AbilityKind.FINALE_COUNTERWEIGHTS);
+        rightArm.xRot -= hauling * 2.7F;
+        leftArm.xRot -= hauling * 2.7F;
+        body.xRot -= hauling * 0.15F;
+        if (state.striking(AbilityKind.FINALE_COUNTERWEIGHTS)) {
+            float pull = Mth.sin(state.ageInTicks * 0.3F);
+            rightArm.xRot -= 1.4F + pull * 1.1F;
+            leftArm.xRot -= 1.4F - pull * 1.1F;
+            body.zRot += pull * 0.08F;
+        }
     }
 }

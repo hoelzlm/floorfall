@@ -27,7 +27,8 @@ public final class GroundMark extends Entity {
             TILTH, THORNS, GATEWAY,
             SAFE_LANE,
             BRINK, SLOPE, SLIDE,
-            ROD }
+            ROD,
+            QUILL_GAP, WAKE }
 
     private static final double WIDEST_LIGHT = 5;
     private static final double CREST_HEIGHT = 2.6;
@@ -178,6 +179,15 @@ public final class GroundMark extends Entity {
         GroundMark mark = circle(level, Form.THORNS, centre, radius, ticks);
         mark.getEntityData().set(TURN, (float) gapYaw);
         return mark;
+    }
+
+    static GroundMark green(ServerLevel level, Form form, Lane lane, double y, int ticks) {
+        return laid(level, form, lane, y, ticks);
+    }
+
+    void stretch(Lane lane, double y) {
+        aim(lane, y);
+        getEntityData().set(LENGTH, (float) lane.length());
     }
 
     static GroundMark brink(ServerLevel level, Lane lane, double y, int ticks) {

@@ -69,6 +69,8 @@ abstract class Signature {
             case TILT -> new Clearance(boss, ability);
             case BACKLOT_RECAST -> new Recasting(boss, ability);
             case BACKLOT_ARC_WEB -> new ArcLights(boss, ability);
+            case FINALE_PANNED -> new QuillStorm(boss, ability);
+            case FINALE_COUNTERWEIGHTS -> new SandbagSwing(boss, ability);
             default -> throw new IllegalArgumentException(ability.kind() + " is no signature attack");
         };
     }
