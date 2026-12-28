@@ -1,6 +1,7 @@
 package dev.crawlmode.engine.progression;
 
 import dev.crawlmode.engine.LootTier;
+import dev.crawlmode.engine.boss.BossKind;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
@@ -18,7 +19,7 @@ public final class ProgressionRules {
     private static final String PER_POINT = "per-point";
     private static final String DESCENT = "descent";
     private static final String VERMIN = "kill.vermin";
-    private static final List<String> SINGLE_KEYS = List.of("max-level", "points-per-level", "max-stat", "curve", "late-levels", "mana");
+    private static final List<String> SINGLE_KEYS = List.of("max-level", "points-per-level", "max-stat", "curve", "late-levels", "mana", "area-boss");
 
     private final Map<String, double[]> entries;
 
@@ -62,7 +63,7 @@ public final class ProgressionRules {
         String key = fields[0];
         switch (key) {
             case "max-level" -> put(entries, key, key, whole(fields, 1, 2, 2));
-            case "points-per-level", "max-stat" -> put(entries, key, key, whole(fields, 1, 2, 1));
+            case "points-per-level", "max-stat", "area-boss" -> put(entries, key, key, whole(fields, 1, 2, 1));
             case "curve" -> put(entries, key, key, whole(fields, 1, 3, 1), whole(fields, 2, 3, 0));
             case "late-levels" -> put(entries, key, key, whole(fields, 1, 3, 2), decimal(fields, 2, 3));
             case "mana" -> put(entries, key, key, whole(fields, 1, 3, 1), decimal(fields, 2, 3));
@@ -166,8 +167,8 @@ public final class ProgressionRules {
         return onFloor(VERMIN, floor);
     }
 
-    int bossAward(LootTier tier, int floor) {
-        return onFloor(boss(tier), floor);
+    int bossAward(LootTier tier, int floor, BossKind kind) {
+        return (kind == BossKind.AREA ? (int) value("area-boss", 0) : 1) * onFloor(boss(tier), floor);
     }
 
     int descentAward(int floor) {

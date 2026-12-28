@@ -67,11 +67,11 @@ class FloorSixTest {
             BossEncounter encounter = new BossEncounter(layout, areas, plan);
             Set<String> killed = new HashSet<>();
             for (int turn = 0; turn < 3; turn++) {
-                plan.placements().stream().map(BossPlacement::def).filter(def -> !killed.contains(def.factionId()))
-                        .filter(def -> encounter.reachableAreas().contains(plan.of(def.factionId()).orElseThrow().area()))
+                plan.placements().stream().map(BossPlacement::def).filter(def -> !killed.contains(def.id()))
+                        .filter(def -> encounter.reachableAreas().contains(plan.of(def.id()).orElseThrow().area()))
                         .findFirst().ifPresent(def -> {
-                            encounter.onBossKilled(def.factionId(), UUID.randomUUID());
-                            killed.add(def.factionId());
+                            encounter.onBossKilled(def.id(), UUID.randomUUID());
+                            killed.add(def.id());
                         });
             }
             assertEquals(3, killed.size(), "seed " + seed);

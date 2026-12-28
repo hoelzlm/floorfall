@@ -96,7 +96,8 @@ public final class Handbook {
                 Map.entry("floors", String.valueOf(FloorSpec.last().floor())),
                 Map.entry("floor-minutes", CrawlSettings.number(settings.floorTimerMinutes())),
                 Map.entry("window-minutes", String.valueOf(CrawlConfig.DESCENT_WINDOW_MINUTES)),
-                Map.entry("doors", String.valueOf(SafeRoomDoorPlanner.DOORS_PER_FLOOR)),
+                Map.entry("doors", String.valueOf(FloorSpec.ALL.stream()
+                        .mapToInt(spec -> SafeRoomDoorPlanner.doorsFor(spec.areas())).min().orElseThrow())),
                 Map.entry("lantern-range", String.valueOf(StairwellAids.LANTERN_RANGE)),
                 Map.entry("max-level", String.valueOf(progression.maxLevel())),
                 Map.entry("points-per-level", String.valueOf(progression.pointsPerLevel())),

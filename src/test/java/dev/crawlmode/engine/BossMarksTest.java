@@ -76,4 +76,12 @@ class BossMarksTest {
 
         assertEquals(List.of(), scan());
     }
+
+    @Test
+    void anAreaBossHasAMarkOfItsOwn() {
+        revealLair();
+        engine.handle(new Event.BossesLocated(1, List.of(), List.of(LAIR)));
+
+        assertEquals(marks(new MapDot(DotKind.AREA_BOSS, 100, 0)), scan());
+    }
 }

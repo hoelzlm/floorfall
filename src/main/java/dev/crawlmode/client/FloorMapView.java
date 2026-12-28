@@ -3,6 +3,7 @@ package dev.crawlmode.client;
 import dev.crawlmode.engine.aids.Area;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
+import dev.crawlmode.engine.map.DotKind;
 import dev.crawlmode.engine.map.MapCell;
 import dev.crawlmode.engine.map.MapDot;
 import dev.crawlmode.engine.map.MapSpan;
@@ -43,6 +44,7 @@ final class FloorMapView {
     private final Set<MapCell> doors = new HashSet<>();
     private final Set<Terrain> kinds = new HashSet<>();
     private List<MapDot> dots = List.of();
+    private boolean metAnAreaBoss;
     private Changes changes;
     private int floor = NO_FLOOR;
 
@@ -66,6 +68,7 @@ final class FloorMapView {
             doors.clear();
             kinds.clear();
             dots = List.of();
+            metAnAreaBoss = false;
             changes = null;
             this.floor = floor;
         }
@@ -124,7 +127,12 @@ final class FloorMapView {
     void showDots(int floor, List<MapDot> dots) {
         if (floor == this.floor) {
             this.dots = List.copyOf(dots);
+            metAnAreaBoss |= dots.stream().anyMatch(dot -> dot.kind() == DotKind.AREA_BOSS);
         }
+    }
+
+    boolean hasMetAnAreaBoss() {
+        return metAnAreaBoss;
     }
 
     List<MapDot> dots() {

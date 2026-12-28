@@ -30,6 +30,9 @@ award | achievement.radiant | 100
 award | achievement.midnight | 160
 award | achievement.jackpot | 250
 
+# area-boss | factor on the experience of its tier, for an Area Boss
+area-boss | 2
+
 # floor | number | factor on kills, Bosses and the descent from that Floor
 
 # mana | pool without Wits | regained per second without Wits

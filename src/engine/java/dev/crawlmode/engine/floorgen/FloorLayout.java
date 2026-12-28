@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.floorgen;
 
+import dev.crawlmode.engine.faction.Domains;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -43,16 +44,25 @@ public final class FloorLayout {
     }
 
     public static FloorLayout generate(long seed, TemplateLibrary library, FloorSpec spec) {
+        return generate(seed, library, spec, Domains.shippedOn(spec.floor()).seatParents(spec.areas()));
+    }
+
+    public static FloorLayout generate(long seed, TemplateLibrary library, FloorSpec spec, List<Set<Integer>> seatParents) {
         if (!library.villages().isEmpty()) {
-            return VillageRuinsLayout.generate(seed, library);
+            return VillageRuinsLayout.generate(seed, library, spec, seatParents);
         }
-        return generate(seed, library, spec.areas(), spec.minStairwells(), spec.maxStairwells());
+        return generate(seed, library, spec.areas(), spec.minStairwells(), spec.maxStairwells(), seatParents);
     }
 
     public static FloorLayout generate(long seed, TemplateLibrary library, int areas, int minWells, int maxWells) {
+        return generate(seed, library, areas, minWells, maxWells, List.of());
+    }
+
+    private static FloorLayout generate(long seed, TemplateLibrary library, int areas, int minWells, int maxWells,
+            List<Set<Integer>> seatParents) {
         Random rnd = new Random(seed);
 
-        Sections sections = Sections.grow(areas, rnd);
+        Sections sections = Sections.grow(areas, seatParents, rnd);
         List<CellPos> centres = sections.centres();
         List<Sections.Link> links = sections.links();
 
@@ -92,7 +102,7 @@ public final class FloorLayout {
         for (Map.Entry<CellPos, Integer> e : areaOf.entrySet()) {
             if (e.getValue() == 0 && !e.getKey().equals(new CellPos(0, 0))) {
                 startCandidates.add(e.getKey());
-            } else if (e.getValue() > 0) {
+            } else if (e.getValue() > 0 && e.getValue() < areas - seatParents.size()) {
                 otherCandidates.add(e.getKey());
             }
         }

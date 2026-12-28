@@ -18,6 +18,7 @@ import java.util.stream.Stream;
 
 public final class SafeRoomDoorPlanner {
     public static final int DOORS_PER_FLOOR = 4;
+    private static final int DOORS_AT_ONCE = 2;
     public static final int MIN_SPACING_CELLS = 2;
     public static final int BOSS_CLEARANCE_CELLS = 1;
     public static final int BORROWED_SPACING_BLOCKS = 8;
@@ -27,19 +28,43 @@ public final class SafeRoomDoorPlanner {
 
     private SafeRoomDoorPlanner() {}
 
+    public static int doorsFor(int areas) {
+        return Math.max(DOORS_PER_FLOOR, areas - 1);
+    }
+
     public static List<Entrance> plan(int floor, FloorLayout layout, Set<CellPos> bossCells) {
         List<CellPos> cells = layout.cells().stream().filter(cell -> cell.template().role() != FloorTemplate.Role.STAIRWELL_ROOM
                 && !cell.pos().equals(SpawnPoint.ARRIVAL_CELL)).map(Cell::pos).toList();
-        return plan(floor, terrainOf(layout), cells, bossCells);
+        int areas = layout.areaCount();
+        Set<CellPos> atOnce = areas < Sections.LARGE ? Set.of() : ArrivalPlanner.withoutAGate(layout);
+        return plan(floor, terrainOf(layout), cells, bossCells, new Wanted(doorsFor(areas), atOnce));
     }
 
     public static List<Entrance> plan(int floor, DoorTerrain terrain, List<CellPos> cells, Set<CellPos> bossCells) {
+        return plan(floor, terrain, cells, bossCells, new Wanted(DOORS_PER_FLOOR, Set.of()));
+    }
+
+    private record Wanted(int doors, Set<CellPos> atOnce) {
+        int ofThoseAtOnce() {
+            return atOnce.isEmpty() ? 0 : DOORS_AT_ONCE;
+        }
+
+        boolean isMetBy(List<Entrance> chosen) {
+            return chosen.size() >= doors && chosen.stream().filter(this::isAtOnce).count() >= ofThoseAtOnce();
+        }
+
+        boolean isAtOnce(Entrance entrance) {
+            return atOnce.contains(entrance.door().cell());
+        }
+    }
+
+    private static List<Entrance> plan(int floor, DoorTerrain terrain, List<CellPos> cells, Set<CellPos> bossCells, Wanted wanted) {
         List<CellPos> eligible = cells.stream().filter(c -> !nearBoss(c, bossCells)).toList();
         List<Entrance> roomy = firstSpots(floor, terrain, eligible, WIDE);
-        List<Entrance> own = chooseByCells(roomy, MIN_SPACING_CELLS).size() >= DOORS_PER_FLOOR ? roomy : firstSpots(floor, terrain, eligible, NARROW);
+        List<Entrance> own = wanted.isMetBy(chooseByCells(roomy, MIN_SPACING_CELLS, wanted)) ? roomy : firstSpots(floor, terrain, eligible, NARROW);
         for (int spacing = MIN_SPACING_CELLS; spacing >= 1; spacing--) {
-            List<Entrance> chosen = chooseByCells(own, spacing);
-            if (chosen.size() >= DOORS_PER_FLOOR) {
+            List<Entrance> chosen = chooseByCells(own, spacing, wanted);
+            if (wanted.isMetBy(chosen)) {
                 return List.copyOf(chosen);
             }
         }
@@ -53,11 +78,11 @@ public final class SafeRoomDoorPlanner {
                 }
             }
         }
-        List<Entrance> chosen = choose(widened, SafeRoomDoorPlanner::blockDistance, BORROWED_SPACING_BLOCKS);
-        if (chosen.size() >= DOORS_PER_FLOOR) {
+        List<Entrance> chosen = choose(widened, SafeRoomDoorPlanner::blockDistance, BORROWED_SPACING_BLOCKS, wanted);
+        if (wanted.isMetBy(chosen)) {
             return List.copyOf(chosen);
         }
-        throw new IllegalStateException("Floor " + floor + " has no room for " + DOORS_PER_FLOOR + " Safe Room Doors");
+        throw new IllegalStateException("Floor " + floor + " has no room for " + wanted.doors() + " Safe Room Doors");
     }
 
     public static List<Entrance> candidates(int floor, DoorTerrain terrain, CellPos cell) {
@@ -68,31 +93,35 @@ public final class SafeRoomDoorPlanner {
         return cells.stream().flatMap(cell -> spots(floor, terrain, cell, clearBeside).findFirst().stream()).toList();
     }
 
-    private static List<Entrance> chooseByCells(List<Entrance> candidates, int spacing) {
-        return choose(candidates, (a, b) -> distance(a.door().cell(), b.door().cell()), spacing);
+    private static List<Entrance> chooseByCells(List<Entrance> candidates, int spacing, Wanted wanted) {
+        return choose(candidates, (a, b) -> distance(a.door().cell(), b.door().cell()), spacing, wanted);
     }
 
     private static List<Entrance> choose(List<Entrance> candidates, ToIntBiFunction<Entrance, Entrance> distance,
-            int minimum) {
+            int minimum, Wanted wanted) {
+        List<Entrance> first = wanted.ofThoseAtOnce() == 0 ? candidates : candidates.stream().filter(wanted::isAtOnce).toList();
         List<Entrance> most = List.of();
-        for (Entrance first : candidates) {
-            List<Entrance> chosen = chooseAround(first, candidates, distance, minimum);
+        for (Entrance start : first) {
+            List<Entrance> chosen = chooseAround(start, candidates, distance, minimum, wanted);
             if (chosen.size() > most.size()) {
                 most = chosen;
             }
-            if (most.size() == DOORS_PER_FLOOR) {
+            if (most.size() == wanted.doors()) {
                 break;
             }
         }
         return most;
     }
 
-    private static List<Entrance> chooseAround(Entrance first, List<Entrance> candidates, ToIntBiFunction<Entrance, Entrance> distance, int minimum) {
+    private static List<Entrance> chooseAround(Entrance first, List<Entrance> candidates, ToIntBiFunction<Entrance, Entrance> distance,
+            int minimum, Wanted wanted) {
         List<Entrance> remaining = new ArrayList<>(candidates);
         List<Entrance> chosen = new ArrayList<>(List.of(first));
         remaining.remove(first);
-        while (chosen.size() < DOORS_PER_FLOOR) {
-            Optional<Entrance> next = farthestFromChosen(remaining, chosen, distance, minimum);
+        while (chosen.size() < wanted.doors()) {
+            List<Entrance> from = chosen.size() < wanted.ofThoseAtOnce()
+                    ? remaining.stream().filter(wanted::isAtOnce).toList() : remaining;
+            Optional<Entrance> next = farthestFromChosen(from, chosen, distance, minimum);
             if (next.isEmpty()) {
                 break;
             }

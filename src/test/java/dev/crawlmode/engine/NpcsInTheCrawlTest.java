@@ -38,6 +38,7 @@ class NpcsInTheCrawlTest {
             coins elite least=3 most=5
             coins shaman least=4 most=6
             coins boss least=20 most=30
+            coins area-boss least=40 most=60
             """;
     private static final String FIRST_STOCK = "stock shop item=minecraft:bread count=3 price=20 left=2\n";
     private static final String STOCK = FIRST_STOCK + "stock shop item=minecraft:iron_sword price=60 left=1\n";

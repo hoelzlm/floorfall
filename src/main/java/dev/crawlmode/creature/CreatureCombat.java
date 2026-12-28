@@ -67,7 +67,7 @@ public final class CreatureCombat {
             if (event.getLevel() instanceof ServerLevel && event.getEntity() instanceof Mob mob) {
                 if (mob instanceof CrawlCreature creature) {
                     creature.standOn(grounds);
-                    factionLedBy(mob).map(faction -> bosses.get().of(faction)).ifPresent(def ->
+                    bossIdOf(mob).map(id -> bosses.get().of(id)).ifPresent(def ->
                             mob.setData(BOSS, new BossDriver(creature, def, hatchery, staging)));
                 }
                 List<Ability> abilities = Allegiance.abilitiesOf(mob).stream()
@@ -175,7 +175,7 @@ public final class CreatureCombat {
         return boss.getExistingData(BOSS).map(BossDriver::strikers).orElse(Set.of());
     }
 
-    public static Optional<String> factionLedBy(Mob mob) {
+    public static Optional<String> bossIdOf(Mob mob) {
         return mob.entityTags().stream().filter(tag -> tag.startsWith(Bosses.MOB_TAG))
                 .map(tag -> tag.substring(Bosses.MOB_TAG.length())).findFirst();
     }

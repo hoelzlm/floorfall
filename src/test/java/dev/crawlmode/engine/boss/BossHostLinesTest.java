@@ -27,10 +27,10 @@ class BossHostLinesTest {
         for (BossDef boss : BOSSES.all()) {
             List<String> heard = new ArrayList<>();
             for (int phase = 1; phase < boss.phases().size(); phase++) {
-                engine.handle(new Event.BossStaged(boss.factionId(), BossMoment.PHASE, phase, Set.of(ONE))).stream()
+                engine.handle(new Event.BossStaged(boss.id(), BossMoment.PHASE, phase, Set.of(ONE))).stream()
                         .map(effect -> ((Effect.HostSays) effect).line().text()).forEach(heard::add);
             }
-            assertEquals(boss.phases().size() - 1, Set.copyOf(heard).size(), boss.factionId() + " " + heard);
+            assertEquals(boss.phases().size() - 1, Set.copyOf(heard).size(), boss.id() + " " + heard);
         }
     }
 }

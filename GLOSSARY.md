@@ -41,7 +41,7 @@ What **mates** get from one another: the living ones on the same **Floor**, outs
 _Avoid_: Loot split, XP share
 
 **Section**:
-One of the parts of a **Floor**, three rooms by three, joined to the others by corridors. The start and at least two more are open from the beginning; at least one lies behind the gate of a **Boss**.
+One of the parts of a **Floor**, three rooms by three, joined to the others by corridors. The start and at least two more are open from the beginning, on a large **Floor** at least three; at least one lies behind the gate of a **Faction Boss**. A **Seat** is a **Section** too.
 _Avoid_: Area (in player text), zone, sector
 
 **Crawl Size**:
@@ -93,7 +93,7 @@ An unguarded exit of a **Floor** that leads down to the next **Floor**, built as
 _Avoid_: Portal, stairs, exit
 
 **Faction**:
-A group of related monsters on a **Floor**, ranked **Grunt**, **Elite**, **Shaman** and finally one **Boss**, with each rank rarer than the last. Every **Floor** has at least three.
+A group of related monsters on a **Floor**, ranked **Grunt**, **Elite**, **Shaman** and finally one **Faction Boss**, with each rank rarer than the last. Every **Floor** has at least three; where a **Floor** has **Domains**, each **Faction** belongs to exactly one.
 _Avoid_: Mob group, clan, tribe
 
 **Grunt**:
@@ -113,15 +113,31 @@ Weak monsters of no **Faction** that roam corridors, the start and cleared rooms
 _Avoid_: trash mob, floor mob, critter
 
 **Boss**:
-The top rank of a **Faction**, optional and not guarding a **Stairwell**. Defeating it opens a larger area of the **Floor** and may reveal a **Stairwell**, which only those who struck it at the end and the **Party** of whoever finished it are told; the opened way is there for all.
+A monster with a **Lair** and a fight of its own, optional and not guarding a **Stairwell**: a **Faction Boss** or an **Area Boss**. Defeating it pays well and may reveal a **Stairwell**, which only those who struck it at the end and the **Party** of whoever finished it are told; an opened way is there for all.
 _Avoid_: Guardian, miniboss
+
+**Faction Boss**:
+The **Boss** who tops a **Faction**. Defeating it opens the gates behind the **Sections** of its **Faction**, and counts towards opening the **Seat** of its **Domain**.
+_Avoid_: Neighbourhood boss, lieutenant
+
+**Area Boss**:
+The **Boss** who rules a **Domain** from its **Seat**, a larger fight than any **Faction Boss** of the **Floor**, with their **Signature Attacks** and none of its own. It always reveals a **Stairwell**, and nothing else lies behind it.
+_Avoid_: Floor boss, final boss
+
+**Domain**:
+Two or three **Factions** of one **Floor** together with the **Area Boss** who rules them and its **Seat**.
+_Avoid_: Area (that is the code's word for a **Section**), territory
+
+**Seat**:
+The **Section** of an **Area Boss**, at the edge of the **Floor** and held by the **Elites** and **Shamans** of its **Domain**. Its gate opens when every **Faction Boss** of the **Domain** is dead. Nothing lies behind it.
+_Avoid_: Throne room, boss section
 
 **Trophy**:
 A weapon a **Boss** leaves to the **Crawler** who defeats it, handed over at once and not in a **Loot Box**. Some **Signature Weapons** exist only as Trophies.
 _Avoid_: Boss drop, unique drop
 
 **Lair**:
-The room a **Boss** stands in. It never leaves it, takes harm only from **Crawlers** and pets that stand inside it, and heals and starts over when no **Crawler** has been inside for five seconds, or when it cannot find the one who is.
+The room a **Boss** stands in, for an **Area Boss** one in its **Seat**. It never leaves it, takes harm only from **Crawlers** and pets that stand inside it, and heals and starts over when no **Crawler** has been inside for five seconds, or when it cannot find the one who is.
 _Avoid_: Arena, boss room (in rules)
 
 **Phase**:
@@ -307,7 +323,7 @@ A stay in a **mate**'s **Safe Room**, chosen at the **Safe Room Door** they went
 _Avoid_: Guest (that is a **Guest** of a single-player world)
 
 **Safe Room Door**:
-A visible entrance to the **Safe Room** found on a **Floor**, at least four per **Floor**, looking like the front of a small farmhouse built against the wall: a lit window on each side, a red and white awning, a lantern and the sign of the house. It is the same promise on every **Floor**, with some of its material from there. The way back out of the **Safe Room** looks the same. Every door leads to the same **Safe Room** of the **Crawler** using it (or, on a **Visit**, a **mate**'s), and leaving returns them to the door they came through.
+A visible entrance to the **Safe Room** found on a **Floor**, at least four per **Floor**, about one per **Section** on a large one, looking like the front of a small farmhouse built against the wall: a lit window on each side, a red and white awning, a lantern and the sign of the house. It is the same promise on every **Floor**, with some of its material from there. The way back out of the **Safe Room** looks the same. Every door leads to the same **Safe Room** of the **Crawler** using it (or, on a **Visit**, a **mate**'s), and leaving returns them to the door they came through.
 _Avoid_: Portal, entrance
 
 **Basin**:
@@ -319,7 +335,7 @@ The water that rises and falls in some halls of Floor 5, announced by a bell. Hi
 _Avoid_: flood, water level
 
 **Floor Map**:
-A **Crawler**'s own map of the **Floor** they are on, part of the game's interface and shown as a corner minimap or held open full-screen. It starts empty on every **Floor** and fills in as the **Crawler** explores, with **Safe Room Doors** shown prominently once revealed, and a **Boss** defeat revealing a larger area. North is always up and an arrow shows where the **Crawler** stands and looks. It draws **Terrain**, marks monsters in red, **NPCs** in white, other **Crawlers** in blue and a living **Boss** with a crowned skull wherever it stands on revealed cells; a **Stairwell** is never marked and looks like plain floor. It zooms on a key, and the full-screen view has a legend. It is hidden inside the **Safe Room** and for an eliminated **Crawler**.
+A **Crawler**'s own map of the **Floor** they are on, part of the game's interface and shown as a corner minimap or held open full-screen. It starts empty on every **Floor** and fills in as the **Crawler** explores, with **Safe Room Doors** shown prominently once revealed, and a **Boss** defeat revealing a larger area. North is always up and an arrow shows where the **Crawler** stands and looks. It draws **Terrain**, marks monsters in red, **NPCs** in white, other **Crawlers** in blue a living **Faction Boss** with a crowned skull and a living **Area Boss** with a larger red one wherever they stand on revealed cells; a **Stairwell** is never marked and looks like plain floor. It zooms on a key, and the full-screen view has a legend. It is hidden inside the **Safe Room** and for an eliminated **Crawler**.
 _Avoid_: Minimap (for the whole concept), radar, waypoint map
 
 **Terrain**:

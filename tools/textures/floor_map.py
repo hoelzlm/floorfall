@@ -66,6 +66,23 @@ oooooooooo.
 ..owowogo..
 ...ooooo...
 """,
+    "area_boss": """
+.o.....o.....o.
+oyo...oyo...oyo
+oyyo.oyYyo.oyyo
+oyyyoyyyyyoyyyo
+oyyyyyyyyyyyyyo
+oaraaaaraaaarao
+ooooooooooooooo
+.orRRRRRRRRRro.
+.orooRRRRRooro.
+.orooRRRRRooro.
+.orrrrroorrrro.
+..orrrrrrrrro..
+...orrrrrrro...
+...ororororo...
+....ooooooo....
+""",
     "safe_room_door": """
 .ooooooooo.
 .oyyyyyyao.

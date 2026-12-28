@@ -25,6 +25,7 @@ class ShopRulesTest {
             coins elite least=3 most=5
             coins shaman least=4 most=6
             coins boss least=20 most=30
+            coins area-boss least=40 most=60
             """;
     private static final String BREAD = "stock madam_pica item=minecraft:bread count=3 price=5 left=2\n";
     private static final String STOCK = BREAD + """

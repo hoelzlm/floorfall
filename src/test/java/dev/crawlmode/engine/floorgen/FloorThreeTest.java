@@ -67,7 +67,7 @@ class FloorThreeTest {
     @Test
     void villagesNeverGetHostileSpawnsAndRuinsHoldEveryFaction() {
         for (long seed = 0; seed < 40; seed++) {
-            FloorLayout layout = VillageRuinsLayout.generate(seed, LIBRARY);
+            FloorLayout layout = VillageRuinsLayout.generate(seed, LIBRARY, FloorSpec.forFloor(3).orElseThrow());
             FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(3), layout.areaCount());
             Set<String> holders = new HashSet<>();
             for (Cell cell : layout.cells()) {
@@ -84,7 +84,7 @@ class FloorThreeTest {
     @Test
     void everyBossStandsInARuinRoomAndKillingThemInTurnOpensEveryGate() {
         for (long seed = 0; seed < 40; seed++) {
-            FloorLayout layout = VillageRuinsLayout.generate(seed, LIBRARY);
+            FloorLayout layout = VillageRuinsLayout.generate(seed, LIBRARY, FloorSpec.forFloor(3).orElseThrow());
             FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(3), layout.areaCount());
             BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(3), BOSSES, Bodies::of, seed);
             assertEquals(3, plan.placements().size());
@@ -99,9 +99,9 @@ class FloorThreeTest {
             while (progress) {
                 progress = false;
                 for (BossPlacement p : plan.placements()) {
-                    if (!killed.contains(p.def().factionId()) && encounter.reachableAreas().contains(p.area())) {
-                        encounter.onBossKilled(p.def().factionId(), UUID.randomUUID());
-                        killed.add(p.def().factionId());
+                    if (!killed.contains(p.def().id()) && encounter.reachableAreas().contains(p.area())) {
+                        encounter.onBossKilled(p.def().id(), UUID.randomUUID());
+                        killed.add(p.def().id());
                         progress = true;
                     }
                 }

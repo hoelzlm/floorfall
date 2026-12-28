@@ -339,7 +339,7 @@ public final class CrawlAdapter {
             }
             return;
         }
-        if (rankKey.equals(Bosses.RANK_KEY) && FactionMobs.factions().faction(factionId) != null) {
+        if (rankKey.equals(Bosses.RANK_KEY) && BossAdapter.loadBosses().of(factionId) != null) {
             if (FactionMobs.spawnBoss(source.getLevel(), BossAdapter.loadBosses().of(factionId), at.getX(), at.getY(), at.getZ()).isEmpty()) {
                 source.sendFailure(Component.literal("No room here for a Boss"));
             }

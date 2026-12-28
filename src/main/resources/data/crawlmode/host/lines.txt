@@ -163,6 +163,15 @@ boss.trophy: One careful previous owner, slightly deceased! That weapon is in yo
 boss.stairwell: And look what fell out of that Boss: a hint! There is a Stairwell somewhere to the {direction}. I coloured your map in, roughly!
 boss.stairwell: A hidden Stairwell to the {direction}, contestant! I marked the neighbourhood on your map. The house number is your problem!
 
+# An Area Boss sits behind a gate that the Faction Bosses of its Domain hold shut. {boss} becomes the Area Boss, {count} how
+# many of those Faction Bosses still live, {bosses} their names.
+boss.seat-left: Middle management is shrinking! Faction Bosses still between you and {boss}: {count}. Keep firing them!
+boss.seat-left: One less underling! {boss} is not answering the door yet. Faction Bosses left: {count}!
+boss.seat-open: That was the last of the staff! The way to {boss} is OPEN, contestant. Knock politely, or do not!
+boss.seat-open: No underlings left! The gate to {boss} is up, and the ratings are already sweating!
+boss.seat-shut: Private office, contestant! {boss} sees nobody while these still stand: {bosses}.
+boss.seat-shut: That gate belongs to {boss}. The key is a short list of funerals: {bosses}!
+
 # Parties. {party} becomes the name of the Party, {name} the Crawler the line is about, {seconds} the countdown.
 party.founded: A new act! {party} is on my books, and {name} signs for it. Friends are invited with /party invite!
 party.invitation: {name} wants you in {party}. Read the small print, then click!

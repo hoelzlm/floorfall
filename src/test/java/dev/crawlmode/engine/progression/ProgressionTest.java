@@ -27,6 +27,7 @@ class ProgressionTest {
             points-per-level | 3
             max-stat | 5
             curve | 100 | 50
+            area-boss | 2
             late-levels | 3 | 1
             award | kill.grunt | 10
             award | kill.elite | 20

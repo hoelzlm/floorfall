@@ -21,6 +21,7 @@
   "hud.crawlmode.floor_map.npc": "NPC",
   "hud.crawlmode.floor_map.monster": "Monster",
   "hud.crawlmode.floor_map.boss": "Boss",
+  "hud.crawlmode.floor_map.area_boss": "Area Boss",
   "hud.crawlmode.floor_map.safe_room_door": "Safe Room Door",
   "hud.crawlmode.floor_map.painted": "Stairwell in here",
   "hud.crawlmode.floor_map.wall": "Wall",

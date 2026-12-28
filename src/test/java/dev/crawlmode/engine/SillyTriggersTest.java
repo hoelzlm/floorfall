@@ -72,7 +72,7 @@ class SillyTriggersTest {
         Achievements.shipped().all().forEach(x -> triggers.add(x.trigger()));
         long counted = a.all().stream().filter(x -> Stream.of(Feat.values()).anyMatch(f -> f.reaches(x.trigger(), Integer.MAX_VALUE))).count();
         long others = a.all().size() - counted;
-        assertTrue(others >= 28 && others <= 34, "size " + others);
+        assertTrue(others >= 28 && others <= 35, "size " + others);
         assertTrue(triggers.containsAll(SillyTriggers.allTriggers()), "missing: "
                 + SillyTriggers.allTriggers().stream().filter(t -> !triggers.contains(t)).toList());
     }

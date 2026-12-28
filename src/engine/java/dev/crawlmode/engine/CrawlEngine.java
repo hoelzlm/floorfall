@@ -10,8 +10,10 @@ import dev.crawlmode.engine.audience.Audience;
 import dev.crawlmode.engine.audience.AudienceRules;
 import dev.crawlmode.engine.audience.AudienceView;
 import dev.crawlmode.engine.audience.Stage;
+import dev.crawlmode.engine.boss.BossKind;
 import dev.crawlmode.engine.boss.BossMoment;
 import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.boss.SeatState;
 import dev.crawlmode.engine.calling.CallingRules;
 import dev.crawlmode.engine.calling.Callings;
 import dev.crawlmode.engine.calling.Passive;
@@ -160,7 +162,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     private final Map<UUID, MapCell> standing = new HashMap<>();
     private final Map<Integer, List<MapCell>> safeRoomDoorCells = new HashMap<>();
     private final Map<Integer, Map<CellPos, MapTile>> mapTiles = new HashMap<>();
-    private final Map<Integer, List<MapCell>> bossPlaces = new HashMap<>();
+    private final Map<Integer, List<MapDot>> bossPlaces = new HashMap<>();
     private Rescues rescues;
     private FloorMapConfig floorMapConfig = FloorMapConfig.DEFAULT;
     private Progression progression;
@@ -510,7 +512,9 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                 yield List.of();
             }
             case Event.BossesLocated located -> {
-                bossPlaces.put(located.floor(), List.copyOf(located.places()));
+                bossPlaces.put(located.floor(), Stream.concat(
+                        located.places().stream().map(at -> new MapDot(DotKind.BOSS, at.x(), at.z())),
+                        located.areaPlaces().stream().map(at -> new MapDot(DotKind.AREA_BOSS, at.x(), at.z()))).toList());
                 yield List.of();
             }
             case Event.CrawlerMoved moved -> reveal(moved);
@@ -520,14 +524,25 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                 audience().ifPresent(a -> a.bossKilled(killed.crawler()));
                 List<Effect> effects = new ArrayList<>();
                 for (UUID sharer : sharers(killed.crawler(), killed.near())) {
-                    progression().ifPresent(p -> p.bossKilled(sharer, killed.tier(), currentFloor(sharer)));
+                    progression().ifPresent(p -> p.bossKilled(sharer, killed.tier(), currentFloor(sharer), killed.kind()));
                     effects.addAll(revealBossArea(sharer, killed));
                     effects.addAll(feat(sharer, log -> log.bossKilled(sharer)));
-                    ranking.tookABoss(sharer);
+                    if (killed.kind() == BossKind.AREA) {
+                        effects.addAll(unlock(sharer, Triggers.AREA_BOSS_KILL));
+                        ranking.tookAnAreaBoss(sharer);
+                    } else {
+                        ranking.tookABoss(sharer);
+                    }
                 }
                 effects.addAll(tellRivals(killed.crawler(), "rival.boss", 0));
                 yield effects;
             }
+            case Event.VassalFell fell -> crawlers.stream()
+                    .filter(crawler -> plays(crawler) && Integer.valueOf(fell.floor()).equals(floorOf.get(crawler)))
+                    .flatMap(crawler -> seatSays(fell.seat().standing().isEmpty() ? "boss.seat-open" : "boss.seat-left",
+                            fell.seat(), crawler).stream())
+                    .toList();
+            case Event.SeatGateApproached at -> plays(at.crawler()) ? seatSays("boss.seat-shut", at.seat(), at.crawler()) : List.of();
             case Event.BossStaged staged -> staged.crawlers().stream().filter(this::plays)
                     .flatMap(crawler -> staged(staged, crawler).stream()).toList();
             case Event.StairwellRevealed revealed -> revealed.crawlers().entrySet().stream().filter(entry -> plays(entry.getKey()))
@@ -802,7 +817,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         if (!plays(looted.crawler())) {
             return List.of();
         }
-        int times = looted.rank().equals(Bosses.RANK_KEY) ? 1 : looted.times();
+        int times = Bosses.isBossPay(looted.rank()) ? 1 : looted.times();
         return npcs().map(n -> times * n.trading().rules().coins(looted.rank(), currentFloor(looted.crawler()), lootPick))
                 .map(coins -> handOutCoins(looted, coins)).orElse(List.of());
     }
@@ -1026,9 +1041,9 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                 dots.add(new MapDot(DotKind.MATE, at.x(), at.z()));
             }
         }
-        for (MapCell boss : bossPlaces.getOrDefault(floor, List.of())) {
+        for (MapDot boss : bossPlaces.getOrDefault(floor, List.of())) {
             if (map.isRevealed(boss.x(), boss.z())) {
-                dots.add(new MapDot(DotKind.BOSS, boss.x(), boss.z()));
+                dots.add(boss);
             }
         }
         return map.showDots(dots) ? List.of(new Effect.UpdateMapDots(crawler, floor, dots)) : List.of();
@@ -1869,6 +1884,13 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         String topic = staged.moment().topic(staged.factionId());
         Optional<HostLine> line = staged.moment() == BossMoment.PHASE ? host.lineFor(topic, staged.phase() - 1) : host.lineFor(topic);
         return line.map(said -> List.<Effect>of(new Effect.HostSays(crawler, said))).orElse(List.of());
+    }
+
+    private List<Effect> seatSays(String topic, SeatState seat, UUID crawler) {
+        return host.lineFor(topic).map(line -> List.<Effect>of(new Effect.HostSays(crawler, new HostLine(line.topic(),
+                line.text().replace("{boss}", seat.areaBoss()).replace("{bosses}", String.join(", ", seat.standing()))
+                        .replace("{count}", Integer.toString(seat.standing().size()))))))
+                .orElse(List.of());
     }
 
     private List<Effect> said(String topic, UUID crawler) {

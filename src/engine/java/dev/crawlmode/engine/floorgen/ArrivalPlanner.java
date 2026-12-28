@@ -38,7 +38,7 @@ public final class ArrivalPlanner {
                         && isCalm(cell.template()))
                 .map(cell -> new Candidate(cell, spotsIn(cell))).filter(found -> !found.spots().isEmpty()).toList());
         List<SpawnPoint> slots = new ArrayList<>(List.of(layout.spawn()));
-        for (int section = 1; section < layout.areaCount(); section++) {
+        for (int section = 1; section < layout.areaCount() && slots.size() < SLOTS; section++) {
             int area = section;
             candidates.stream().filter(found -> found.cell().area() == area).flatMap(found -> found.clearOf(slots).stream())
                     .max(Comparator.comparing(ArrivalPlanner::isVillage)
@@ -73,7 +73,7 @@ public final class ArrivalPlanner {
         return new SpawnPoint(spot.x(), FloorLayout.FLOOR_Y + 1, spot.z());
     }
 
-    private static Set<CellPos> withoutAGate(FloorLayout layout) {
+    static Set<CellPos> withoutAGate(FloorLayout layout) {
         Set<CellPos> gates = layout.gates().stream().map(Gate::cell).collect(Collectors.toSet());
         Set<CellPos> reached = new HashSet<>();
         Deque<CellPos> edge = new ArrayDeque<>(List.of(SpawnPoint.ARRIVAL_CELL));

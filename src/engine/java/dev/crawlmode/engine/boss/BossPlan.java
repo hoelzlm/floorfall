@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.boss;
 
+import dev.crawlmode.engine.faction.Domain;
 import dev.crawlmode.engine.faction.Faction;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.floorgen.Cell;
@@ -85,6 +86,18 @@ public final class BossPlan {
                     ? Optional.of(candidates.get(rnd.nextInt(candidates.size()))) : Optional.empty();
             out.add(new BossPlacement(def, chosenArea[i], spot.x(), FloorLayout.FLOOR_Y + 1, spot.z(), reveals));
         }
+        for (Domain domain : areas.domains()) {
+            int seat = areas.seatOf(domain);
+            BossDef def = bosses.of(domain.id());
+            List<Cell> rooms = layout.cells().stream()
+                    .filter(cell -> cell.area() == seat && cell.template().role() == FloorTemplate.Role.ROOM).toList();
+            StandingRoom.Spot spot = roomiestSpot(def, bodies.apply(def.entity()), rooms, rnd);
+            List<Stairwell> revealed = out.stream().flatMap(placed -> placed.reveals().stream()).toList();
+            List<Stairwell> hidden = candidates.stream().filter(well -> !revealed.contains(well)).toList();
+            List<Stairwell> from = hidden.isEmpty() ? candidates : hidden;
+            out.add(new BossPlacement(def, seat, spot.x(), FloorLayout.FLOOR_Y + 1, spot.z(),
+                    Optional.of(from.get(rnd.nextInt(from.size())))));
+        }
         return new BossPlan(List.copyOf(out));
     }
 
@@ -98,6 +111,15 @@ public final class BossPlan {
         List<List<StandingRoom.Spot>> roomy = lairs.stream()
                 .filter(spots -> spots.size() >= Math.min(roomiest, ROOMY_SPOTS)).toList();
         List<StandingRoom.Spot> spots = roomy.get(rnd.nextInt(roomy.size()));
+        return spots.get(rnd.nextInt(spots.size()));
+    }
+
+    private static StandingRoom.Spot roomiestSpot(BossDef def, Body body, List<Cell> rooms, Random rnd) {
+        List<StandingRoom.Spot> spots = rooms.stream().map(room -> StandingRoom.in(room, body))
+                .max(Comparator.comparingInt((List<StandingRoom.Spot> found) -> found.size())).orElse(List.of());
+        if (spots.isEmpty()) {
+            throw new IllegalStateException("no room of its Seat fits " + def.name());
+        }
         return spots.get(rnd.nextInt(spots.size()));
     }
 
@@ -127,7 +149,7 @@ public final class BossPlan {
                 .toList();
     }
 
-    public Optional<BossPlacement> of(String factionId) {
-        return placements.stream().filter(p -> p.def().factionId().equals(factionId)).findFirst();
+    public Optional<BossPlacement> of(String id) {
+        return placements.stream().filter(p -> p.def().id().equals(id)).findFirst();
     }
 }
