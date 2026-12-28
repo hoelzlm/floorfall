@@ -53,7 +53,7 @@ Small things roam the corridors in ones, twos and threes, and come to whoever wa
 They teach a little, and less the better you get. No prize, no applause. Even we have standards.
 
 page | The Locals
-Factions hold each Floor. Grunts come in numbers, Elites hit harder, Shamans make it everybody's problem.
+Five Factions hold each Floor. Grunts come in numbers, Elites hit harder, Shamans make it everybody's problem.
 Before a special attack they wind up. That is your cue to be elsewhere.
 
 page | The Bosses
@@ -62,7 +62,7 @@ Marks on the ground are where not to stand. Some reel after their big trick: hit
 Leave, and it heals.
 
 page | Area Bosses
-Some Floors have them. Each rules a few Factions from behind a shut gate. Beat all their Bosses to open it.
+Each Floor has two. Each rules two or three Factions from behind a shut gate. Beat all their Bosses to open it.
 It knows all their tricks, pays double and reveals a Stairwell.
 
 page | Safe Rooms

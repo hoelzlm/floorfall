@@ -38,5 +38,5 @@ phase arcade_flooded_mall from=100 ability=arcade_escalator_ride ability=arcade_
 phase arcade_flooded_mall from=66 ability=arcade_escalator_wave ability=arcade_escalator_ride ability=arcade_comb_teeth ability=arcade_handrail_lash
 phase arcade_flooded_mall from=33 ability=arcade_escalator_arms ability=arcade_escalator_wave ability=arcade_escalator_ride ability=arcade_comb_teeth summon=arcade_ticket_crab summon=arcade_spare_inklet pace=125
 
-trophy arcade_pier crawlmode:small_change
-trophy arcade_flooded_mall crawlmode:ups_and_downs
+trophy arcade_pier crawlmode:grudgekeeper
+trophy arcade_flooded_mall crawlmode:return_to_sender

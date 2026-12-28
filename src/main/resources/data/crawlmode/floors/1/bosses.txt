@@ -36,10 +36,10 @@ boss servants_wing entity=crawlmode:butler_below name="The Butler Below" health=
 phase servants_wing from=100 ability=butler_candelabrum ability=butler_teacups ability=butler_clearing
 phase servants_wing from=66 ability=butler_spotless ability=butler_candelabrum ability=butler_teacups ability=butler_tray
 phase servants_wing from=33 ability=butler_spotless ability=butler_candelabrum ability=butler_teacups ability=butler_clearing summon=matron_sprite summon=warlord_runt pace=125
-trophy servants_wing crawlmode:talk_to_the_hand
+trophy servants_wing crawlmode:small_change
 
 boss long_gallery entity=crawlmode:baron_bust name="Baron Bust" health=1300 damage=4 tier=radiant reveals=true bar=white signature=baron_rampage
 phase long_gallery from=100 ability=baron_rampage ability=baron_rubble ability=baron_stomp
 phase long_gallery from=66 ability=baron_overload ability=baron_rampage ability=baron_rubble ability=baron_stomp
 phase long_gallery from=33 ability=baron_view ability=baron_rampage ability=baron_overload ability=baron_rubble pace=130
-trophy long_gallery crawlmode:bellringer
+trophy long_gallery crawlmode:ups_and_downs

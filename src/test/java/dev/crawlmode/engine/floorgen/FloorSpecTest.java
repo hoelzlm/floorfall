@@ -12,6 +12,8 @@ import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
 import dev.crawlmode.engine.faction.Domains;
+import dev.crawlmode.engine.faction.Faction;
+import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -67,6 +69,16 @@ class FloorSpecTest {
         assertEquals(9, FloorSpec.ALL.size());
         assertEquals(9, FloorSpec.last().floor());
         assertEquals(9, FloorSpec.ALL.stream().map(FloorSpec::name).distinct().count());
+    }
+
+    @Test
+    void everyFloorHasTwoDomainsFiveFactionsAndNineSections() {
+        Factions factions = Factions.shipped();
+        for (FloorSpec spec : FloorSpec.ALL) {
+            List<Faction> onFloor = factions.forFloor(spec.floor());
+            assertEquals(List.of(2, 5, 9), List.of(FactionAreas.assign(onFloor, spec.areas()).domains().size(), onFloor.size(),
+                    spec.areas()), spec.name());
+        }
     }
 
     @Test

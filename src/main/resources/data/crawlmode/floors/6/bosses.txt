@@ -33,7 +33,7 @@ boss potting_shed entity=crawlmode:hothouse_head_gardener name="The Head Gardene
 phase potting_shed from=100 ability=hothouse_gardener_roots ability=hothouse_gardener_seeds ability=hothouse_gardener_shears
 phase potting_shed from=66 ability=hothouse_gardener_turnover ability=hothouse_gardener_roots ability=hothouse_gardener_seeds ability=hothouse_gardener_shears
 phase potting_shed from=33 ability=hothouse_gardener_turnover ability=hothouse_gardener_roots ability=hothouse_gardener_seeds ability=hothouse_gardener_can summon=hothouse_cutting summon=hothouse_loose_peel pace=125
-trophy potting_shed crawlmode:return_to_sender
+trophy potting_shed crawlmode:bellringer
 
 boss long_border entity=crawlmode:hothouse_quarter_queen name="The Queen of the Quarter Acre" health=2900 damage=11 tier=midnight reveals=true bar=white signature=hothouse_queen_dead_end
 phase long_border from=100 ability=hothouse_queen_dead_end ability=hothouse_queen_petals ability=hothouse_queen_scythe

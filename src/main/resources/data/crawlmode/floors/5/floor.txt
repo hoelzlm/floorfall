@@ -5,7 +5,8 @@ areas | 9
 stairwells | 5 | 6
 levels | 33 | 38
 experience | 7.5
-boss-experience | 0.2
+boss-experience | 0.37
+elite-experience | 0.65
 coins | 5
 audience | 14
 least-box | silver

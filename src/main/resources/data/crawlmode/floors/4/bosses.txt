@@ -34,7 +34,7 @@ boss night_deep_line entity=crawlmode:night_last_carriage name="The Last Carriag
 phase night_deep_line from=100 ability=night_carriage_breach ability=night_carriage_doors ability=night_carriage_sparks
 phase night_deep_line from=66 ability=night_carriage_beats ability=night_carriage_breach ability=night_carriage_rush ability=night_carriage_doors ability=night_carriage_sparks
 phase night_deep_line from=33 ability=night_carriage_turntable ability=night_carriage_beats ability=night_carriage_breach ability=night_carriage_sparks ability=night_carriage_doors summon=night_stowaway summon=night_backing_whistler pace=125
-trophy night_deep_line crawlmode:long_goodbye
+trophy night_deep_line crawlmode:party_line
 
 # The weapon each Boss leaves to its killer. They are in no Loot Box.
 trophy night_shift crawlmode:right_of_way

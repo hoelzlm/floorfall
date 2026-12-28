@@ -5,3 +5,4 @@ always | If a beetle sits on your back, jump twice. If it does not let go, jump 
 always | The green springy blocks throw you up. Sneak if you would rather stay down. I would rather stay down.
 always | Mushrooms down here grow back from the stub. Step on it, or finish them in the sun. The sun does the rest.
 always | A ring of thorns has one way out. It is the green one. Walking through the other ones also works, once, and hurts.
+always | The Potting Shed and the Long Border are Seats, both locked. Beat every Boss of a Domain and its gate opens. Nobody will make you go in, dear.

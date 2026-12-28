@@ -38,4 +38,4 @@ boss long_field entity=crawlmode:lord_bramblegate name="Lord Bramblegate" health
 phase long_field from=100 ability=bramble_reaping ability=bramble_thorns ability=bramble_portcullis
 phase long_field from=66 ability=bramble_rockfall ability=bramble_reaping ability=bramble_thorns ability=bramble_portcullis
 phase long_field from=33 ability=bramble_false_gates ability=bramble_rockfall ability=bramble_reaping ability=bramble_thorns summon=tusk_cub summon=judge_bailiff pace=125
-trophy long_field crawlmode:grudgekeeper
+trophy long_field crawlmode:second_opinion

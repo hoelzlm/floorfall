@@ -5,7 +5,8 @@ areas | 9
 stairwells | 4 | 6
 levels | 53 | 58
 experience | 12.5
-boss-experience | 0.2
+boss-experience | 0.285
+elite-experience | 0.55
 coins | 9
 audience | 40
 least-box | radiant

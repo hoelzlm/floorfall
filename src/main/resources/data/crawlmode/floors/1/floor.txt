@@ -5,7 +5,8 @@ areas | 9
 stairwells | 7 | 8
 levels | 1 | 9
 experience | 1
-boss-experience | 0.55
+boss-experience | 0.53
+elite-experience | 0.55
 coins | 1
 audience | 1
 least-box | copper
