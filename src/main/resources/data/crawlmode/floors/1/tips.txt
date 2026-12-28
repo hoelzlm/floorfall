@@ -5,3 +5,4 @@ no-coins | Everything with a Rank out there carries Crawl Coins. Hit it until it
 no-pet | Boss Loot Boxes sometimes hold an egg. If yours rattles, keep it. Good company is hard to find down here. I should know.
 always | The rooms you start in are quiet. The ones further out are not. Now and then a wall there is only pretending to be one, so carry a pickaxe.
 always | Bosses hold the gates to the outer areas. Beat one and a gate opens, and sometimes the way to a Stairwell with it.
+always | Two wings of this Floor end in a locked Seat. Beat every Boss of a wing and its door opens. You do not have to. The Stairwells will not mind.

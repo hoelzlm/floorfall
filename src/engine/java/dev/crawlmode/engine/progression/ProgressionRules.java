@@ -168,7 +168,8 @@ public final class ProgressionRules {
     }
 
     int bossAward(LootTier tier, int floor, BossKind kind) {
-        return (kind == BossKind.AREA ? (int) value("area-boss", 0) : 1) * onFloor(boss(tier), floor);
+        int award = (int) Math.round(onFloor(boss(tier), floor) * FloorSpec.nearest(floor).bossExperienceFactor());
+        return (kind == BossKind.AREA ? (int) value("area-boss", 0) : 1) * award;
     }
 
     int descentAward(int floor) {

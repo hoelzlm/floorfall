@@ -11,6 +11,8 @@ import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.content.DataFormatException;
+import dev.crawlmode.engine.faction.Domains;
+import dev.crawlmode.engine.faction.Factions;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -96,22 +98,22 @@ class FloorSpecTest {
     }
 
     @Test
-    void floorOneKeepsItsOriginalShape() {
-        FloorSpec one = FloorSpec.forFloor(1).orElseThrow();
-        assertEquals(5, one.areas());
-        assertEquals(5, one.minStairwells());
-        assertEquals(6, one.maxStairwells());
+    void everyFloorHasRoomForItsStartItsFactionsAndItsSeats() {
+        Factions factions = Factions.shipped();
+        for (FloorSpec spec : FloorSpec.ALL) {
+            assertTrue(spec.areas() >= 1 + factions.forFloor(spec.floor()).size() + Domains.shippedOn(spec.floor()).all().size(), spec.name());
+        }
     }
 
     @Test
-    void floorTwoHasFourAreasAndThreeToFourStairwells() throws Exception {
+    void floorTwoHasTheAreasAndStairwellsOfItsData() throws Exception {
         FloorSpec two = FloorSpec.forFloor(2).orElseThrow();
         TemplateLibrary lib = library(two);
         for (long seed = 0; seed < 60; seed++) {
             FloorLayout layout = FloorLayout.generate(seed, lib, two);
-            assertEquals(4, layout.areaCount());
+            assertEquals(two.areas(), layout.areaCount());
             int wells = layout.stairwells().size();
-            assertTrue(wells >= 3 && wells <= 4, "wells " + wells);
+            assertTrue(wells >= two.minStairwells() && wells <= two.maxStairwells(), "wells " + wells);
             assertTrue(layout.stairwells().stream().anyMatch(w -> layout.cell(w.cell()).orElseThrow().area() == 0),
                     "a Stairwell in the start area");
         }

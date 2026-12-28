@@ -4,6 +4,8 @@ import com.mojang.logging.LogUtils;
 import dev.crawlmode.adapter.SparringBout.Result;
 import dev.crawlmode.creature.Allegiance;
 import dev.crawlmode.engine.boss.Bosses;
+import dev.crawlmode.engine.faction.Domain;
+import dev.crawlmode.engine.faction.Domains;
 import dev.crawlmode.engine.faction.Faction;
 import dev.crawlmode.engine.faction.Rank;
 import dev.crawlmode.engine.floorgen.Cell;
@@ -59,8 +61,16 @@ final class BalanceGameTests {
     private static final boolean EVERY_GROUP = Boolean.getBoolean("crawlmode.balance.groups");
     private static final List<Integer> GROUPS = List.of(3, 5, 10);
     private static final List<Integer> SAMPLED_FLOORS = List.of(1, 5, 9);
+    private static final double MOST_BARS_AGAINST_A_BOSS = 8;
+    private static final double MOST_BARS_AGAINST_AN_AREA_BOSS = 12;
+    private static final Seconds FACTION_BOSS = new Seconds(35, 150);
+    private static final Seconds FACTION_BOSS_AGAINST_A_GROUP = new Seconds(50, 150);
+    private static final Seconds AREA_BOSS = new Seconds(75, 180);
+    private static final Seconds AREA_BOSS_AGAINST_A_GROUP = new Seconds(80, 200);
 
     private BalanceGameTests() {}
+
+    private record Seconds(double least, double most) {}
 
     private record Match(String label, List<SparringBout> rounds) {
         private boolean isOver() {
@@ -188,6 +198,21 @@ final class BalanceGameTests {
         return faction.id() + " " + rank.key();
     }
 
+    private static void lasts(GameTestHelper helper, Match match, Seconds wanted) {
+        between(helper, match, "seconds", Result::seconds, wanted.least(), wanted.most());
+    }
+
+    private static void judgeABoss(GameTestHelper helper, Card card, List<Runnable> judges, List<Match> bosses, SparringGear worn,
+            String id, Seconds wanted, double mostBars) {
+        Match boss = card.match(ROUNDS_PER_BOSS, worn, CAREFUL, id + " " + Bosses.RANK_KEY);
+        Match tanked = card.match(ROUNDS_PER_BOSS, worn, CARELESS, id + " " + Bosses.RANK_KEY);
+        judges.add(() -> lasts(helper, boss, wanted));
+        judges.add(() -> between(helper, boss, HEALTH_BARS, Result::healthBars, 0.3, mostBars));
+        judges.add(() -> between(helper, tanked, "the worst hit as a share of health", Result::biggestShare, 0.05, 0.9));
+        bosses.add(boss);
+        bosses.add(tanked);
+    }
+
     private static void between(GameTestHelper helper, Match match, String what, ToDoubleFunction<Result> measure, double least, double most) {
         double value = match.mean(measure);
         helper.assertTrue(value >= least && value <= most,
@@ -259,13 +284,10 @@ final class BalanceGameTests {
                     Match room = card.match(ROUNDS_PER_ROOM, worn, CAREFUL, grunt, elite, shaman, grunt);
                     judges.add(() -> between(helper, room, HEALTH_BARS, Result::healthBars, 0.05, 2));
                 }
-                Match boss = card.match(ROUNDS_PER_BOSS, better, CAREFUL, faction.id() + " " + Bosses.RANK_KEY);
-                Match tanked = card.match(ROUNDS_PER_BOSS, better, CARELESS, faction.id() + " " + Bosses.RANK_KEY);
-                judges.add(() -> between(helper, boss, "seconds", Result::seconds, 35, 150));
-                judges.add(() -> between(helper, boss, HEALTH_BARS, Result::healthBars, 0.3, 8));
-                judges.add(() -> between(helper, tanked, "the worst hit as a share of health", Result::biggestShare, 0.05, 0.9));
-                bosses.add(boss);
-                bosses.add(tanked);
+                judgeABoss(helper, card, judges, bosses, better, faction.id(), FACTION_BOSS, MOST_BARS_AGAINST_A_BOSS);
+            }
+            for (Domain domain : Domains.shippedOn(spec.floor()).all()) {
+                judgeABoss(helper, card, judges, bosses, better, domain.id(), AREA_BOSS, MOST_BARS_AGAINST_AN_AREA_BOSS);
             }
             judges.add(() -> hitsHard(helper, spec, bosses));
         }
@@ -281,14 +303,17 @@ final class BalanceGameTests {
             if (ONLY_FLOOR == 0 ? !EVERY_GROUP && !SAMPLED_FLOORS.contains(spec.floor()) : ONLY_FLOOR != spec.floor()) {
                 continue;
             }
-            List<Faction> factions = FactionMobs.factions().forFloor(spec.floor());
-            for (Faction faction : factions.subList(0, 1)) {
+            Map<String, Seconds> sampled = new LinkedHashMap<>();
+            sampled.put(FactionMobs.factions().forFloor(spec.floor()).getFirst().id(), FACTION_BOSS_AGAINST_A_GROUP);
+            Domains.shippedOn(spec.floor()).all().stream().findFirst()
+                    .ifPresent(domain -> sampled.put(domain.id(), AREA_BOSS_AGAINST_A_GROUP));
+            for (Map.Entry<String, Seconds> boss : sampled.entrySet()) {
                 for (int group : EVERY_GROUP ? Stream.concat(Stream.of(1), GROUPS.stream()).toList() : GROUPS) {
-                    Match match = card.together(group, SparringGear.later(spec), faction.id() + " " + Bosses.RANK_KEY,
+                    Match match = card.together(group, SparringGear.later(spec), boss.getKey() + " " + Bosses.RANK_KEY,
                             FIRST.offset(number % PER_ROW * APART, 0, number / PER_ROW * APART));
                     number++;
                     if (group > 1) {
-                        judges.add(() -> between(helper, match, "seconds", Result::seconds, 50, 150));
+                        judges.add(() -> lasts(helper, match, boss.getValue()));
                     }
                 }
             }
@@ -308,7 +333,12 @@ final class BalanceGameTests {
             Match boss = card.match(1, full, CAREFUL, faction.id() + " " + Bosses.RANK_KEY);
             judges.add(() -> between(helper, room, HEALTH_BARS, Result::healthBars, 0.05, 2));
             judges.add(() -> between(helper, boss, "seconds", Result::seconds, 30, 150));
-            judges.add(() -> between(helper, boss, HEALTH_BARS, Result::healthBars, 0.3, 8));
+            judges.add(() -> between(helper, boss, HEALTH_BARS, Result::healthBars, 0.3, MOST_BARS_AGAINST_A_BOSS));
+        }
+        for (Domain domain : Domains.shippedOn(last.floor()).all()) {
+            Match boss = card.match(1, full, CAREFUL, domain.id() + " " + Bosses.RANK_KEY);
+            judges.add(() -> between(helper, boss, "seconds", Result::seconds, AREA_BOSS.least() / 2, AREA_BOSS.most()));
+            judges.add(() -> between(helper, boss, HEALTH_BARS, Result::healthBars, 0.3, MOST_BARS_AGAINST_AN_AREA_BOSS));
         }
         List<ServerPlayer> crawlers = Stream.generate(() -> MockCrawlers.join(helper)).limit(card.waiting.size()).toList();
         Crawls.apocalypse(helper.getLevel().getServer());
@@ -329,8 +359,10 @@ final class BalanceGameTests {
     static void aRoomOfFloorOneDoesNotBringTheWholeFloor(GameTestHelper helper) {
         Card card = new Card(helper);
         FloorSpec spec = FloorSpec.forFloor(1).orElseThrow();
-        List<Cell> rooms = Crawls.layout(helper.getLevel().getServer(), spec).cells().stream()
-                .filter(cell -> cell.area() > 0 && cell.template().role() == FloorTemplate.Role.ROOM
+        FloorLayout layout = Crawls.layout(helper.getLevel().getServer(), spec);
+        int firstSeat = layout.areaCount() - Domains.shippedOn(spec.floor()).all().size();
+        List<Cell> rooms = layout.cells().stream()
+                .filter(cell -> cell.area() > 0 && cell.area() < firstSeat && cell.template().role() == FloorTemplate.Role.ROOM
                         && cell.template().stairwellMarker().isEmpty() && !BossAdapter.bossCells(1).contains(cell.pos())).toList();
         List<ServerPlayer> crawlers = new ArrayList<>(List.of(MockCrawlers.join(helper)));
         Crawls.apocalypse(helper.getLevel().getServer());

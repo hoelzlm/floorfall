@@ -248,7 +248,7 @@ final class BossAdapter {
         for (Gate gate : kill.openedGates()) {
             for (GateGeometry.Pos p : GateGeometry.blocks(floor.layout(), gate)) {
                 BlockPos pos = new BlockPos(p.x(), p.y(), p.z());
-                if (level.hasChunkAt(pos) && level.getBlockState(pos).is(Blocks.IRON_BARS)) {
+                if (level.getBlockState(pos).is(Blocks.IRON_BARS)) {
                     level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
                 }
             }

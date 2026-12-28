@@ -102,7 +102,10 @@ public enum AbilityKind {
     BACKLOT_CONTINUITY("backlot_continuity", true, Set.of("range", "damage", "radius", "active")),
     BACKLOT_FACADE("backlot_facade", true, Set.of("damage", "count", "active", "stun")),
     BACKLOT_STAND_IN("backlot_stand_in", true, Set.of("damage", "radius", "active", "into", "stun")),
-    BACKLOT_SHOT_LIST("backlot_shot_list", true, Set.of("damage", "active", "stun"));
+    BACKLOT_SHOT_LIST("backlot_shot_list", true, Set.of("damage", "active", "stun")),
+    SPOTLESS("spotless", true, Set.of("damage", "radius", "active", "stun")),
+    PRIVATE_VIEW("private_view", true, Set.of("damage", "radius", "count", "active")),
+    ;
 
     private final String key;
     private final boolean attack;
@@ -130,6 +133,7 @@ public enum AbilityKind {
                     FINALE_CHAIRS, FINALE_POWDER_TRAIL, FINALE_GREATEST_HITS,
                     BACKLOT_FACADE, BACKLOT_STAND_IN, BACKLOT_SHOT_LIST,
                     COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE -> true;
+            case SPOTLESS, PRIVATE_VIEW -> true;
             default -> false;
         };
     }

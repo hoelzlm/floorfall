@@ -3,6 +3,9 @@
 # hidden Stairwell. Per Floor at least one Boss reveals and fewer than half do. signature is the attack no other Boss has.
 # A phase lasts until the health the next one starts from. Attacks and helpers are declared in factions.txt.
 
+domain servants_wing name="The Servants' Wing" factions=marble_goblins,marble_staff
+domain long_gallery name="The Long Gallery" factions=brass_constructs,sour_llamas,marble_portraits
+
 boss marble_goblins entity=crawlmode:goblin_warlord name="Goblin Warlord" health=700 damage=3 tier=gold reveals=true bar=green signature=column_drop
 phase marble_goblins from=100 ability=column_drop ability=warlord_sweep ability=keg_toss
 phase marble_goblins from=55 ability=column_drop ability=keg_toss ability=warlord_sweep summon=warlord_runt summon=warlord_runt pace=115
@@ -20,3 +23,23 @@ phase sour_llamas from=55 ability=rampage ability=overlord_batch ability=overlor
 trophy marble_goblins crawlmode:dead_lift
 trophy brass_constructs crawlmode:borrowed_time
 trophy sour_llamas crawlmode:cutting_remark
+
+boss marble_staff entity=crawlmode:matron_mop name="Matron Mop" health=700 damage=3 tier=gold bar=blue signature=matron_spotless
+phase marble_staff from=100 ability=matron_spotless ability=matron_mopping ability=matron_suds
+phase marble_staff from=55 ability=matron_spotless ability=matron_suds ability=matron_mopping summon=matron_sprite summon=matron_sprite pace=120
+
+boss marble_portraits entity=crawlmode:old_master name="The Old Master" health=650 damage=3 tier=gold bar=purple signature=master_view
+phase marble_portraits from=100 ability=master_view ability=master_palette ability=master_stroke
+phase marble_portraits from=50 ability=master_view ability=master_stroke ability=master_palette summon=unfinished_sketch summon=unfinished_sketch pace=120
+
+boss servants_wing entity=crawlmode:butler_below name="The Butler Below" health=1300 damage=4 tier=radiant reveals=true bar=white signature=butler_candelabrum
+phase servants_wing from=100 ability=butler_candelabrum ability=butler_teacups ability=butler_clearing
+phase servants_wing from=66 ability=butler_spotless ability=butler_candelabrum ability=butler_teacups ability=butler_tray
+phase servants_wing from=33 ability=butler_spotless ability=butler_candelabrum ability=butler_teacups ability=butler_clearing summon=matron_sprite summon=warlord_runt pace=125
+trophy servants_wing crawlmode:talk_to_the_hand
+
+boss long_gallery entity=crawlmode:baron_bust name="Baron Bust" health=1300 damage=4 tier=radiant reveals=true bar=white signature=baron_rampage
+phase long_gallery from=100 ability=baron_rampage ability=baron_rubble ability=baron_stomp
+phase long_gallery from=66 ability=baron_overload ability=baron_rampage ability=baron_rubble ability=baron_stomp
+phase long_gallery from=33 ability=baron_view ability=baron_rampage ability=baron_overload ability=baron_rubble pace=130
+trophy long_gallery crawlmode:bellringer

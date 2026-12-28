@@ -7,6 +7,7 @@ import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.boss.GateGeometry;
 import dev.crawlmode.engine.boss.Lair;
+import dev.crawlmode.engine.faction.Domains;
 import dev.crawlmode.engine.faction.Faction;
 import dev.crawlmode.engine.faction.PlannedSpawn;
 import dev.crawlmode.engine.faction.Rank;
@@ -14,6 +15,8 @@ import dev.crawlmode.engine.floorgen.Cell;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
+import dev.crawlmode.engine.floorgen.Gate;
+import dev.crawlmode.engine.map.FloorMapConfig;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.gametest.Awake;
 import dev.crawlmode.gametest.CrawlGameTest;
@@ -33,6 +36,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToLongFunction;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
@@ -45,6 +49,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
@@ -75,12 +80,20 @@ final class BossRewardGameTests {
             return hall;
         }
 
+        Hall hunting(String bossId) {
+            return new Hall(helper, crawler, new AtomicReference<>(), mob -> mob.entityTags().contains(Bosses.MOB_TAG + bossId));
+        }
+
         GameTestSequence fighting() {
+            return fighting(helper.startSequence());
+        }
+
+        GameTestSequence fighting(GameTestSequence sequence) {
             List<CellPos> cells = List.copyOf(BossAdapter.bossCells(1));
-            return helper.startSequence().thenWaitUntil(() -> {
+            return sequence.thenWaitUntil(() -> {
                 if (found.get() == null) {
                     CellPos cell = cells.get((int) (helper.getTick() / 40 % cells.size()));
-                    crawler.teleportTo(cell.originX() + MIDDLE, FloorLayout.FLOOR_Y + 1, cell.originZ() + MIDDLE);
+                    goTo(new Vec3(cell.originX() + MIDDLE, FloorLayout.FLOOR_Y + 1, cell.originZ() + MIDDLE));
                 }
                 look();
                 helper.assertTrue(found.get() != null, "no Boss found");
@@ -113,8 +126,12 @@ final class BossRewardGameTests {
             Lair lair = Lair.around(boss().getBlockX(), boss().getBlockZ());
             Vec3 centre = new Vec3(lair.centreX(), boss().getY(), lair.centreZ());
             Vec3 way = centre.subtract(boss().position()).multiply(1, 0, 1);
-            Vec3 at = boss().position().add((way.length() < 0.5 ? new Vec3(1, 0, 0) : way.normalize()).scale(2.5));
+            goTo(boss().position().add((way.length() < 0.5 ? new Vec3(1, 0, 0) : way.normalize()).scale(2.5)));
+        }
+
+        private void goTo(Vec3 at) {
             crawler.teleportTo(at.x, at.y, at.z);
+            ((ServerLevel) crawler.level()).getChunkSource().move(crawler);
         }
 
         void beat() {
@@ -140,6 +157,38 @@ final class BossRewardGameTests {
             return crawler.getInventory().getNonEquipmentItems().stream().filter(stack -> ItemStack.isSameItem(stack, box))
                     .mapToInt(ItemStack::getCount).sum();
         }
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aSeatGateStaysShutUntilTheLastVassalIsDead(GameTestHelper helper) {
+        Hall any = Hall.enter(helper);
+        Hall seat = any.hunting("servants_wing");
+        Hall first = any.hunting("marble_goblins");
+        Hall last = any.hunting("marble_staff");
+        AtomicReference<List<BlockPos>> gate = new AtomicReference<>();
+        GameTestSequence sequence = seat.fighting().thenExecute(() -> {
+            gate.set(gateInto(seat.boss()));
+            assertShut(helper, seat.crawler().level(), gate.get());
+        });
+        sequence = first.fighting(sequence).thenWaitUntil(first::beat).thenIdle(5)
+                .thenExecute(() -> assertShut(helper, seat.crawler().level(), gate.get()));
+        last.fighting(sequence).thenWaitUntil(last::beat).thenIdle(5).thenExecute(() -> {
+            ServerLevel level = (ServerLevel) seat.crawler().level();
+            helper.assertTrue(gate.get().stream().noneMatch(at -> BossAdapter.isClosedGateBlock(1, at.getX(), at.getY(), at.getZ())
+                    || level.getBlockState(at).is(Blocks.IRON_BARS)), "the Seat is still shut");
+        }).thenSucceed();
+    }
+
+    private static List<BlockPos> gateInto(CrawlCreature boss) {
+        FloorLayout layout = TemplateFloorAdapter.layoutFor(boss.level()).orElseThrow();
+        int area = layout.cellAt(boss.getX(), boss.getZ()).orElseThrow().area();
+        return layout.gates().stream().filter(gate -> gate.area() == area).flatMap(gate -> GateGeometry.blocks(layout, gate).stream())
+                .map(at -> new BlockPos(at.x(), at.y(), at.z())).toList();
+    }
+
+    private static void assertShut(GameTestHelper helper, Level level, List<BlockPos> gate) {
+        helper.assertTrue(!gate.isEmpty() && gate.stream().allMatch(at -> BossAdapter.isClosedGateBlock(1, at.getX(), at.getY(), at.getZ())
+                && level.getBlockState(at).is(Blocks.IRON_BARS)), "the Seat is not shut");
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
@@ -215,8 +264,12 @@ final class BossRewardGameTests {
     private static boolean gatesAreOpen(Level level, Vec3 lair) {
         FloorLayout layout = TemplateFloorAdapter.layoutFor(level).orElseThrow();
         int area = layout.cellAt(lair.x, lair.z).orElseThrow().area();
-        return layout.gates().stream().filter(gate -> gate.parentArea() == area).flatMap(gate -> GateGeometry.blocks(layout, gate).stream())
+        return layout.gates().stream().filter(gate -> gate.parentArea() == area && !isSeatGate(layout, gate)).flatMap(gate -> GateGeometry.blocks(layout, gate).stream())
                 .noneMatch(at -> BossAdapter.isClosedGateBlock(1, at.x(), at.y(), at.z()));
+    }
+
+    private static boolean isSeatGate(FloorLayout layout, Gate gate) {
+        return gate.area() >= layout.areaCount() - Domains.shippedOn(1).all().size();
     }
 
     private record Border(Cell village, int dx, int dz) {
@@ -299,7 +352,8 @@ final class BossRewardGameTests {
         others.forEach(other -> helper.onEachTick(() -> other.setHealth(other.getMaxHealth())));
         hall.fighting().thenIdle(5).thenExecute(() -> {
             helper.assertTrue(mapped(second, hall.boss().getBlockX(), hall.boss().getBlockZ()), "a mate far off sees no new rooms");
-            helper.assertFalse(mapped(stranger, hall.boss().getBlockX(), hall.boss().getBlockZ()), "a stranger sees them too");
+            helper.assertFalse(stranger.distanceTo(hall.boss()) > FloorMapConfig.DEFAULT_REVEAL_RADIUS
+                    && mapped(stranger, hall.boss().getBlockX(), hall.boss().getBlockZ()), "a stranger sees them too");
             others.forEach(other -> other.teleportTo(first.getX(), first.getY(), first.getZ()));
         }).thenIdle(1).thenWaitUntil(hall::beatWhenItFights).thenIdle(5).thenExecute(() -> {
             for (ServerPlayer mate : List.of(second, third)) {
@@ -331,7 +385,7 @@ final class BossRewardGameTests {
     private static boolean guardsAGate(CrawlCreature mob) {
         FloorLayout layout = TemplateFloorAdapter.layoutFor(mob.level()).orElseThrow();
         return CreatureCombat.bossIdOf(mob).isPresent() && layout.cellAt(mob.getX(), mob.getZ())
-                .filter(cell -> layout.gates().stream().anyMatch(gate -> gate.parentArea() == cell.area())).isPresent();
+                .filter(cell -> layout.gates().stream().anyMatch(gate -> gate.parentArea() == cell.area() && !isSeatGate(layout, gate))).isPresent();
     }
 
     private static void onlyTheVictorsHear(GameTestHelper helper, Function<ServerPlayer, Hall> hallOf, ToLongFunction<ServerPlayer> news) {

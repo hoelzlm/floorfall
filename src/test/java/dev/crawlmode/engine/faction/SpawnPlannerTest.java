@@ -22,7 +22,7 @@ class SpawnPlannerTest {
     }
 
     private static FloorLayout layout(long seed) throws Exception {
-        return FloorLayout.generate(seed, TemplateLibrary.shipped(FloorSpec.ALL.getFirst()));
+        return FloorLayout.generate(seed, TemplateLibrary.shipped(FloorSpec.ALL.getFirst()), FloorSpec.ALL.getFirst());
     }
 
     @Test
@@ -30,7 +30,7 @@ class SpawnPlannerTest {
         FloorLayout layout = layout(7);
         FactionAreas areas = FactionAreas.assign(factions().forFloor(1), layout.areaCount());
         Set<String> owners = new HashSet<>();
-        for (int a = 1; a < layout.areaCount(); a++) {
+        for (int a = 1; a < layout.areaCount() - areas.domains().size(); a++) {
             owners.add(areas.factionOf(a).orElseThrow().id());
         }
         assertEquals(factions().forFloor(1).size(), owners.size());
@@ -56,7 +56,8 @@ class SpawnPlannerTest {
             }
         }
         assertEquals(layout.areaCount() - 1, seenFactions.size());
-        seenFactions.values().forEach(s -> assertEquals(1, s.size()));
+        seenFactions.forEach((area, seen) -> assertTrue(areas.domainOf(area).map(domain -> domain.factions().containsAll(seen))
+                .orElse(seen.size() == 1), "area " + area + " " + seen));
     }
 
     @Test

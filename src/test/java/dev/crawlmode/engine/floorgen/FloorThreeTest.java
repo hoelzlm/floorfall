@@ -52,15 +52,15 @@ class FloorThreeTest {
         for (long seed = 0; seed < 20; seed++) {
             FloorLayout layout = FloorLayout.generate(seed, LIBRARY, spec);
             assertEquals(spec.areas(), layout.areaCount());
-            assertEquals(3, layout.stairwells().size());
+            assertTrue(layout.stairwells().size() >= spec.minStairwells() && layout.stairwells().size() <= spec.maxStairwells());
             assertTrue(layout.cells().stream().anyMatch(c -> c.template().role() == FloorTemplate.Role.VILLAGE));
         }
     }
 
     @Test
-    void floorThreeHasThreeFactionsWithABossEach() {
-        assertEquals(Set.of("ghost_bandits", "wild_beasts", "ash_cult"),
-                FACTIONS.forFloor(3).stream().map(f -> f.id()).collect(Collectors.toSet()));
+    void floorThreeFactionsHaveABossEach() {
+        assertTrue(FACTIONS.forFloor(3).stream().map(f -> f.id()).collect(Collectors.toSet())
+                .containsAll(Set.of("ghost_bandits", "wild_beasts", "ash_cult")));
         FACTIONS.forFloor(3).forEach(f -> assertTrue(BOSSES.of(f.id()) != null));
     }
 
@@ -77,7 +77,7 @@ class FloorThreeTest {
                 }
                 spawns.forEach(s -> holders.add(s.mob().factionId()));
             }
-            assertEquals(3, holders.size(), "seed " + seed);
+            assertEquals(FACTIONS.forFloor(3).size(), holders.size(), "seed " + seed);
         }
     }
 
@@ -87,7 +87,7 @@ class FloorThreeTest {
             FloorLayout layout = VillageRuinsLayout.generate(seed, LIBRARY, FloorSpec.forFloor(3).orElseThrow());
             FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(3), layout.areaCount());
             BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(3), BOSSES, Bodies::of, seed);
-            assertEquals(3, plan.placements().size());
+            assertEquals(FACTIONS.forFloor(3).size() + areas.domains().size(), plan.placements().size());
             for (BossPlacement p : plan.placements()) {
                 Cell cell = layout.cell(new CellPos(Math.floorDiv(p.x(), 16), Math.floorDiv(p.z(), 16))).orElseThrow();
                 assertEquals(FloorTemplate.Role.ROOM, cell.template().role());
@@ -106,7 +106,7 @@ class FloorThreeTest {
                     }
                 }
             }
-            assertEquals(3, killed.size(), "seed " + seed);
+            assertEquals(plan.placements().size(), killed.size(), "seed " + seed);
             assertTrue(layout.gates().stream().noneMatch(encounter::isGateClosed));
             assertTrue(plan.placements().stream().anyMatch(p -> p.reveals().isPresent()));
         }

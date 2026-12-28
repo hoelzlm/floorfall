@@ -14,7 +14,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public final class GroundMark extends Entity {
-    public enum Form { CIRCLE, LANE, REFUGE, CREST, JAR, SPOT, RING, HOP, FUSE, LIMELIGHT, FACADE }
+    public enum Form { CIRCLE, LANE, REFUGE, CREST, JAR, SPOT, RING, HOP, FUSE, LIMELIGHT, FACADE,
+            PORTRAIT }
 
     private static final double WIDEST_LIGHT = 5;
     private static final double CREST_HEIGHT = 2.6;
@@ -65,6 +66,14 @@ public final class GroundMark extends Entity {
         GroundMark mark = new GroundMark(CreatureTypes.GROUND_MARK.get(), level);
         mark.aim(falls, y);
         mark.show(Form.FACADE, falls.halfWidth(), falls.length(), ticks);
+        level.addFreshEntity(mark);
+        return mark;
+    }
+
+    static GroundMark portrait(ServerLevel level, Lane beam, double y, int number, int ticks) {
+        GroundMark mark = new GroundMark(CreatureTypes.GROUND_MARK.get(), level);
+        mark.aim(beam, y);
+        mark.show(Form.PORTRAIT, beam.halfWidth(), number, ticks);
         level.addFreshEntity(mark);
         return mark;
     }

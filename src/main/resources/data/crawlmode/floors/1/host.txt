@@ -16,3 +16,26 @@ boss.reset.sour_llamas: The Overlord is chewing calmly again! All that hard work
 boss.sendoff.marble_goblins: Down goes the Warlord, and down goes my pillar! The Marble Goblins are hiring, contestant!
 boss.sendoff.brass_constructs: Ding! The Colossus has struck its last hour! Mind the loose cogs on your way out!
 boss.sendoff.sour_llamas: The Overlord has spat his last! The gang is already dividing up his hay!
+
+boss.entrance.marble_staff: Wipe your feet, contestant, it is Matron Mop! She remembers every step you take on her floor. Do NOT walk back over your own footprints!
+boss.entrance.marble_staff: The Matron is on shift! She will scrub your trail from the first print to the last. Keep walking, keep going, never go back!
+boss.phase.marble_staff: Now she has called in the night brooms! Overtime, contestant, and none of it is paid!
+boss.reset.marble_staff: You walked out, so she mopped up after you! The Matron is fresh as lemon and twice as sour!
+boss.sendoff.marble_staff: Matron Mop has clocked off for good! Somebody else is going to have to do these floors, and I am looking at you!
+boss.entrance.marble_portraits: Hush, contestant, you are in the presence of the Old Master! Watch the frames light up, and remember who went first!
+boss.entrance.marble_portraits: A private view, just for you! The paintings look back in a very particular order. Stand where they have already looked!
+boss.phase.marble_portraits: The Master is sketching reinforcements! They are only roughs, but they throw charcoal like professionals!
+boss.reset.marble_portraits: While you were away he touched himself up! Not a crack in the varnish, contestant!
+boss.sendoff.marble_portraits: The Old Master is officially deceased, which I am told triples the price of everything he made!
+boss.entrance.servants_wing: Ring for service and look what answers! THE BUTLER BELOW! He taught the goblins to swing and the Matron to scrub!
+boss.entrance.servants_wing: The Butler Below will see you now! He carries his whole household in his hands, and every one of their tricks!
+boss.phase.servants_wing: The Butler puts on the Matron's apron! Mind your footprints, contestant, he counts them!
+boss.phase.servants_wing: The staff bell is ringing! Goblins, brooms, everybody downstairs! Dinner is YOU!
+boss.reset.servants_wing: You left the table early, so the Butler has laid it again! Every candle, every crumb!
+boss.sendoff.servants_wing: The Butler is down! Thirty years of service, and not once did he offer me a biscuit!
+boss.entrance.long_gallery: Bow to the Baron, contestant! Baron Bust! All head, no neck, and he walks anyway!
+boss.entrance.long_gallery: The Long Gallery presents its patron, Baron Bust! He runs like a llama, ticks like a clock and judges like a painting!
+boss.phase.long_gallery: His chest is winding up! Somebody studied under the Colossus! Hit him or hide!
+boss.phase.long_gallery: The frames are lighting up for the Baron too! Every trick in the gallery at once, how generous!
+boss.reset.long_gallery: The Baron has been dusted and restored while you were out! Back on the plinth, back to full!
+boss.sendoff.long_gallery: Off with his head! Oh, wait. He was only ever head! Sweep up the Baron, contestant!

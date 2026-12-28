@@ -25,20 +25,16 @@ class ProgressionPaceTest {
     private static final int VERMIN_ON_A_FLOOR = 120;
     private static final Factions FACTIONS = Factions.shipped();
 
-    private static List<PlannedSpawn> monstersOn(FloorSpec spec, long worldSeed) {
+    private static void clear(Progression progression, FloorSpec spec, long worldSeed) {
         long seed = spec.seedFor(worldSeed);
         FloorLayout layout = FloorLayout.generate(seed, TemplateLibrary.shipped(spec), spec);
         FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(spec.floor()), layout.areaCount());
-        return layout.cells().stream().flatMap(cell -> SpawnPlanner.forCell(cell, areas, Bodies::of, seed).stream()).toList();
-    }
-
-    private static void clear(Progression progression, FloorSpec spec, long worldSeed) {
-        List<PlannedSpawn> monsters = monstersOn(spec, worldSeed);
+        PlayedFloor played = PlayedFloor.of(areas);
+        List<PlannedSpawn> monsters = layout.cells().stream().filter(played::clears)
+                .flatMap(cell -> SpawnPlanner.forCell(cell, areas, Bodies::of, seed).stream()).toList();
         monsters.stream().limit(Math.round(monsters.size() * SHARE_OF_MONSTERS_KILLED))
                 .forEach(spawn -> progression.mobKilled(CRAWLER, spawn.mob().rank(), spec.floor()));
-        for (int boss = 0; boss < 2; boss++) {
-            progression.bossKilled(CRAWLER, LootTier.GOLD, spec.floor());
-        }
+        played.killBosses(progression, CRAWLER, spec.floor());
     }
 
     private static int level(Progression progression) {

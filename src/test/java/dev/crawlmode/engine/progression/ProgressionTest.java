@@ -9,6 +9,7 @@ import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import java.io.StringReader;
 import java.util.List;
 import java.util.Map;
@@ -63,6 +64,11 @@ class ProgressionTest {
         progression.begin(CRAWLER);
     }
 
+    private static int onFloor(int award, int floor) {
+        FloorSpec spec = FloorSpec.forFloor(floor).orElseThrow();
+        return (int) Math.round(Math.round(award * spec.experienceFactor()) * spec.bossExperienceFactor());
+    }
+
     private CharacterSheet sheet() {
         return progression.sheet(CRAWLER).orElseThrow();
     }
@@ -88,7 +94,7 @@ class ProgressionTest {
     @Test
     void bossesGiveExperienceByTierTimesTheFloorFactor() {
         progression.bossKilled(CRAWLER, LootTier.GOLD, 1);
-        assertEquals(2, sheet().level());
+        assertEquals(onFloor(100, 1), 100 * (sheet().level() - 1) + sheet().experience());
         progression.bossKilled(CRAWLER, LootTier.RADIANT, 2);
         assertEquals(4, sheet().level());
     }

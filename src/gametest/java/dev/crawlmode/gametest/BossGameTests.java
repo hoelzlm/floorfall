@@ -16,6 +16,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
@@ -142,6 +144,12 @@ final class BossGameTests {
             rest.accept(until(fighting(), kind + " never comes", () -> winds(kind)));
         }
 
+        private void clearTheAir() {
+            arena.all(CreatureTypes.MISSILE.get()).forEach(Entity::discard);
+            arena.all(CreatureTypes.PUDDLE.get()).forEach(Entity::discard);
+            crawler.removeAllEffects();
+        }
+
         private boolean hurtByBoss() {
             return crawler.getLastDamageSource() != null && crawler.getLastDamageSource().getEntity() == boss;
         }
@@ -227,6 +235,97 @@ final class BossGameTests {
         fight.signature(AbilityKind.TOPPLE, wound -> fight.until(wound.thenExecute(() ->
                 helper.assertValueEqual(fight.marks(GroundMark.Form.LANE).size(), 1, "lanes")),
                 "the column missed", fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theMopScrubsWhoeverStandsInTheirOwnFootprints(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "marble_staff");
+        fight.signature(AbilityKind.SPOTLESS, wound -> fight.until(wound.thenExecute(() -> {
+            fight.immortal = false;
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        }), "nobody was scrubbed", () -> fight.hurtByBoss() && fight.crawler.getHealth() < fight.crawler.getMaxHealth() - 5)
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theMopSparesWhoeverWalksOnInOneLine(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "marble_staff");
+        AtomicInteger steps = new AtomicInteger(-1);
+        helper.onEachTick(() -> {
+            if (fight.boss != null && !fight.is(BossLook.Mood.STAGGERED)) {
+                int step = steps.get() < 0 ? 0 : steps.getAndIncrement();
+                double row = fight.arena.where(fight.boss).z < 7.5 ? 13.5 : 1.5;
+                fight.stand(fight.origin.add(Math.min(14, 1 + step * 0.13), 1, row));
+            }
+        });
+        fight.signature(AbilityKind.SPOTLESS, wound -> fight.until(wound.thenExecute(() -> {
+            steps.set(0);
+            fight.clearTheAir();
+            fight.immortal = false;
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        }), "the Matron is not dazed", () -> fight.is(BossLook.Mood.STAGGERED)).thenExecute(() ->
+                helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health ahead of the mop"))
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void thePortraitsBurnWhoeverStaysInTheirSight(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "marble_portraits");
+        fight.signature(AbilityKind.PRIVATE_VIEW, wound -> fight.until(wound.thenExecute(() -> {
+            fight.immortal = false;
+            fight.crawler.setHealth(fight.crawler.getMaxHealth());
+        }), "no beam hit", () -> fight.hurtByBoss() && fight.crawler.getHealth() < fight.crawler.getMaxHealth() - 5).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void thePortraitsSpareWhoeverStandsBetweenTheirBeams(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "marble_portraits");
+        AtomicReference<Vec3> spot = new AtomicReference<>();
+        helper.onEachTick(() -> {
+            if (spot.get() != null) {
+                fight.crawler.teleportTo(spot.get().x, spot.get().y, spot.get().z);
+            }
+        });
+        fight.signature(AbilityKind.PRIVATE_VIEW, wound -> fight.until(fight.until(wound, "not every frame is lit",
+                () -> fight.marks(GroundMark.Form.LANE).size() == 4).thenExecute(() -> {
+                    spot.set(outOfSight(fight));
+                    fight.stand(spot.get());
+                    fight.clearTheAir();
+                    fight.immortal = false;
+                    fight.crawler.setHealth(fight.crawler.getMaxHealth());
+                }), "the frames never go dark", () -> fight.marks(GroundMark.Form.LANE).isEmpty()).thenExecute(() ->
+                helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health between the beams"))
+                .thenSucceed());
+    }
+
+    private static Vec3 outOfSight(Fight fight) {
+        List<? extends GroundMark> lanes = fight.marks(GroundMark.Form.LANE);
+        for (int x = 1; x < 15; x++) {
+            for (int z = 1; z < 15; z++) {
+                Vec3 at = fight.origin.add(x, 1, z);
+                if (lanes.stream().noneMatch(lane -> covers(lane, at, 0.5))) {
+                    return at;
+                }
+            }
+        }
+        throw new IllegalStateException("the beams leave no room");
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theButlerDoesWhatItsVassalsDid(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "servants_wing");
+        fight.signature(AbilityKind.TOPPLE, wound -> fight.until(wound.thenExecute(() ->
+                fight.boss.setHealth(fight.boss.getMaxHealth() / 2)), "no footprints are noted",
+                () -> fight.winds(AbilityKind.SPOTLESS)).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theBaronDoesWhatItsVassalsDid(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "long_gallery");
+        fight.signature(AbilityKind.RAMPAGE, wound -> fight.until(fight.until(wound.thenExecute(() ->
+                fight.boss.setHealth(fight.boss.getMaxHealth() / 2)), "no Overload", () -> fight.winds(AbilityKind.OVERLOAD))
+                .thenExecute(() -> fight.boss.setHealth(fight.boss.getMaxHealth() / 5)), "no frames",
+                () -> fight.winds(AbilityKind.PRIVATE_VIEW)).thenSucceed());
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)

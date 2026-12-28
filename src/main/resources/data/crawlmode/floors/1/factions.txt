@@ -49,3 +49,40 @@ ability rampage rampage cooldown=130 windup=30 active=40 range=0-16 damage=15 sp
 ability overlord_spit volley cooldown=60 windup=18 range=0-16 damage=5 speed=0.8 count=3 effect=minecraft:slowness:2:50 look=acid particle=minecraft:item_slime sound=minecraft:entity.llama.spit
 ability overlord_batch lob cooldown=90 windup=20 range=3-14 damage=4 radius=3.5 speed=0.6 effect=minecraft:poison:1:80 look=flask particle=minecraft:item_slime sound=minecraft:entity.witch.throw
 offshoot overlord_lackey entity=crawlmode:llama_rustler name="Overlord's Lackey" health=12 damage=3 ability=sour_spit
+
+ability broom_hop pounce cooldown=110 windup=14 active=14 range=3-8 damage=4 speed=0.6 particle=minecraft:poof sound=minecraft:entity.rabbit.jump
+ability buffing_whirl whirl cooldown=130 windup=20 active=30 range=0-4 damage=4 radius=2.6 particle=minecraft:crit sound=minecraft:block.grindstone.use
+ability linen_mend heal cooldown=140 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:entity.allay.ambient_with_item
+ability sheet_snare lasso cooldown=100 windup=16 range=4-14 damage=3 speed=0.8 look=linen particle=minecraft:white_smoke sound=minecraft:item.armor.equip_leather
+ability charcoal_flick shoot cooldown=70 windup=14 range=3-18 damage=4 speed=0.8 look=charcoal particle=minecraft:smoke sound=minecraft:entity.breeze.shoot
+ability frame_guard guard cooldown=160 windup=14 active=50 range=2-10 particle=minecraft:wax_on sound=minecraft:item.shield.block
+ability restorer_mend heal cooldown=140 windup=20 radius=12 effect=minecraft:regeneration:1:100 particle=minecraft:heart sound=minecraft:entity.villager.work_cartographer
+ability paint_splash puddle cooldown=110 windup=16 range=3-13 damage=2 radius=2.2 speed=0.55 look=paint lasts=80 particle=minecraft:item_slime sound=minecraft:item.bottle.empty
+faction marble_staff floor=1 name="The Cleaning Staff"
+mob marble_staff grunt entity=crawlmode:broom_sprite name="Broom Sprite" health=14 damage=3 weight=66 ability=broom_hop
+mob marble_staff elite entity=crawlmode:floor_polisher name="Floor Polisher" health=40 damage=6 weight=22 ability=buffing_whirl
+mob marble_staff shaman entity=crawlmode:linen_keeper name="Linen Keeper" health=26 damage=2 weight=12 ability=linen_mend ability=sheet_snare
+faction marble_portraits floor=1 name="The Portrait Gallery"
+mob marble_portraits grunt entity=crawlmode:loose_sketch name="Loose Sketch" health=14 damage=3 weight=66 ability=charcoal_flick
+mob marble_portraits elite entity=crawlmode:framed_gentleman name="Framed Gentleman" health=40 damage=6 weight=22 ability=frame_guard
+mob marble_portraits shaman entity=crawlmode:restorer name="The Restorer" health=24 damage=2 weight=12 ability=restorer_mend ability=paint_splash
+
+ability matron_spotless spotless cooldown=200 windup=60 active=30 damage=13 radius=1.2 stun=70 particle=minecraft:splash sound=minecraft:item.bucket.empty
+ability matron_mopping slam cooldown=80 windup=22 range=0-4.5 damage=7 radius=4 particle=minecraft:splash sound=minecraft:entity.generic.splash
+ability matron_suds puddle cooldown=100 windup=20 range=3-16 damage=3 radius=3 speed=0.6 look=suds lasts=120 effect=minecraft:slowness:2:40 particle=minecraft:bubble_pop sound=minecraft:item.bucket.empty
+offshoot matron_sprite entity=crawlmode:broom_sprite name="Matron's Broom" health=12 damage=3 ability=broom_hop
+ability master_view private_view cooldown=190 windup=56 active=52 count=4 damage=12 radius=1.7 particle=minecraft:end_rod sound=minecraft:entity.illusioner.prepare_mirror
+ability master_palette volley cooldown=70 windup=20 range=0-20 damage=5 speed=0.8 count=5 look=paint particle=minecraft:witch sound=minecraft:entity.snowball.throw
+ability master_stroke slam cooldown=90 windup=22 range=0-4.5 damage=7 radius=4 particle=minecraft:sweep_attack sound=minecraft:entity.player.attack.sweep
+offshoot unfinished_sketch entity=crawlmode:loose_sketch name="Unfinished Sketch" health=12 damage=3 ability=charcoal_flick
+
+ability butler_candelabrum topple cooldown=120 windup=30 active=4 range=0-13 radius=1.6 damage=16 particle=minecraft:flame sound=minecraft:entity.ravager.roar
+ability butler_spotless spotless cooldown=190 windup=60 active=30 damage=13 radius=1.3 stun=70 particle=minecraft:splash sound=minecraft:item.bucket.empty
+ability butler_teacups volley cooldown=70 windup=20 range=0-24 damage=5 speed=0.9 count=5 look=flask particle=minecraft:item_slime sound=minecraft:block.decorated_pot.shatter
+ability butler_tray guard cooldown=220 windup=16 active=60 range=0-10 particle=minecraft:wax_on sound=minecraft:item.shield.block
+ability butler_clearing slam cooldown=80 windup=22 range=0-5 damage=8 radius=4.5 particle=minecraft:sweep_attack sound=minecraft:entity.player.attack.sweep
+ability baron_rampage rampage cooldown=130 windup=32 active=40 range=0-16 damage=15 speed=0.8 stun=70 particle=minecraft:poof sound=minecraft:entity.ravager.roar
+ability baron_overload overload cooldown=240 windup=90 damage=18 radius=12 breaks=40 stun=90 particle=minecraft:electric_spark sound=minecraft:block.beacon.activate
+ability baron_view private_view cooldown=200 windup=56 active=52 count=4 damage=12 radius=1.7 particle=minecraft:end_rod sound=minecraft:entity.illusioner.prepare_mirror
+ability baron_rubble lob cooldown=60 windup=20 range=0-24 damage=8 radius=3 speed=0.7 look=rubble particle=minecraft:poof sound=minecraft:block.stone.break
+ability baron_stomp ripple cooldown=100 windup=24 active=30 range=0-9 damage=8 radius=10 particle=minecraft:poof sound=minecraft:block.stone.place

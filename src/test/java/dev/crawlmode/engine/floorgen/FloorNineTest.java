@@ -159,10 +159,10 @@ class FloorNineTest {
             FloorLayout layout = FloorLayout.generate(seed, LIBRARY, SPEC);
             FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(SPEC.floor()), layout.areaCount());
             BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(SPEC.floor()), BOSSES, Bodies::of, seed);
-            assertEquals(3, plan.placements().size());
+            assertEquals(FACTIONS.forFloor(SPEC.floor()).size() + areas.domains().size(), plan.placements().size());
             BossEncounter encounter = new BossEncounter(layout, areas, plan);
             Set<String> killed = new HashSet<>();
-            for (int turn = 0; turn < 3; turn++) {
+            for (int turn = 0; turn < plan.placements().size(); turn++) {
                 plan.placements().stream().map(BossPlacement::def).filter(def -> !killed.contains(def.id()))
                         .filter(def -> encounter.reachableAreas().contains(plan.of(def.id()).orElseThrow().area()))
                         .findFirst().ifPresent(def -> {
@@ -170,9 +170,10 @@ class FloorNineTest {
                             killed.add(def.id());
                         });
             }
-            assertEquals(3, killed.size(), "seed " + seed);
+            assertEquals(plan.placements().size(), killed.size(), "seed " + seed);
             assertTrue(layout.gates().stream().noneMatch(encounter::isGateClosed));
-            assertEquals(1, plan.placements().stream().filter(placement -> placement.reveals().isPresent()).count());
+            assertEquals(plan.placements().stream().filter(placement -> placement.def().revealsStairwell()).count(),
+                    plan.placements().stream().filter(placement -> placement.reveals().isPresent()).count());
         }
     }
 
