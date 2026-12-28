@@ -19,3 +19,25 @@ boss.reset.backlot_crew: The Auteur has thrown that take away! He says you lacke
 boss.sendoff.backlot_stunts: And he is DOWN! Wait. Wait for it. No, he really is down! Somebody call his union!
 boss.sendoff.backlot_props: The zip is open! There was nobody inside, contestant! There was NEVER anybody inside!
 boss.sendoff.backlot_crew: That is a wrap! The Auteur is finished, and the film is not! The critics are weeping with relief!
+boss.entrance.backlot_extras: Every face you never looked at, all in one coat! The Cast of Thousands! It swaps places with you, and then your old place is HIS old place. Which explodes! RUN!
+boss.entrance.backlot_extras: The Cast of Thousands! When you are suddenly standing where it stood, contestant, do not take a bow. Leave!
+boss.entrance.backlot_weather: Partly cloudy with a chance of CONTESTANT! Thunderhead! Up go the rods, and between them goes everything. Stand in a gap!
+boss.entrance.backlot_weather: Thunderhead! Rain on demand, lightning by appointment! Red lines on the floor, lovely dry gaps between them!
+boss.entrance.backlot_stage_one: The man who paid for all of this and wants it back! THE PRODUCER! He has walls, he has lightning, and he has your contract!
+boss.entrance.backlot_stage_one: THE PRODUCER! Stage One is his, contestant! Windows in the walls, gaps in the wires! He has cut the budget for anything else!
+boss.entrance.backlot_stage_two: You liked the first one? HERE IS ANOTHER! THE SEQUEL! Two heads, two of every idea, and nobody asked for any of it!
+boss.entrance.backlot_stage_two: THE SEQUEL! Bigger! Louder! Exactly the same, only MORE! Stand-ins, shot lists, recasting! You have seen it all before, so you have NO excuse!
+boss.phase.backlot_extras: The crowd scene! Walk-ons everywhere, and not one of them is paid!
+boss.phase.backlot_weather: The barometer has broken! It is raining sideways and Thunderhead is VERY pleased about it!
+boss.phase.backlot_stage_one: The Producer has found some money! More rods, contestant! SIX of them!
+boss.phase.backlot_stage_one: He is throwing the whole set at you! Streets, wires and interns! Accounting will have words!
+boss.phase.backlot_stage_two: Plot twist! Now there are shots! Three of them, and you were in the first film, so you KNOW!
+boss.phase.backlot_stage_two: The third act! Everything at once! Swapping, mirroring, filming! It makes no sense and it cost a FORTUNE!
+boss.reset.backlot_extras: The Cast of Thousands has been sent back to the holding tent! Lunch is at one!
+boss.reset.backlot_weather: Sunny spells! Thunderhead has put its rods away and is pretending it was drizzle all along.
+boss.reset.backlot_stage_one: The Producer has put your scene into turnaround! That means NO, contestant!
+boss.reset.backlot_stage_two: The Sequel has been postponed! It will return, because they always do!
+boss.sendoff.backlot_extras: The crowd disperses! Thousands of them, and every single one wants a credit!
+boss.sendoff.backlot_weather: Clear skies! Thunderhead has rained itself out! Somebody fetch a mop!
+boss.sendoff.backlot_stage_one: THE PRODUCER IS OUT! Out of money, out of time, out of executive positions! What a picture!
+boss.sendoff.backlot_stage_two: THE SEQUEL HAS FLOPPED! There will be no third one! I have been assured! I have it in WRITING!

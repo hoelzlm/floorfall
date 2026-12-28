@@ -26,7 +26,8 @@ public final class GroundMark extends Entity {
             LUGGAGE, LUGGAGE_MINE,
             TILTH, THORNS, GATEWAY,
             SAFE_LANE,
-            BRINK, SLOPE, SLIDE }
+            BRINK, SLOPE, SLIDE,
+            ROD }
 
     private static final double WIDEST_LIGHT = 5;
     private static final double CREST_HEIGHT = 2.6;
@@ -110,6 +111,12 @@ public final class GroundMark extends Entity {
     static GroundMark half(ServerLevel level, Form form, Lane lane, double y, int ticks) {
         GroundMark mark = lane(level, lane, y, ticks);
         mark.getEntityData().set(FORM, form.ordinal());
+        return mark;
+    }
+
+    static GroundMark rod(ServerLevel level, Vec3 foot, double height, int ticks) {
+        GroundMark mark = circle(level, Form.ROD, foot, 0.5, ticks);
+        mark.getEntityData().set(LENGTH, (float) height);
         return mark;
     }
 

@@ -1,10 +1,11 @@
 # See "How to fill a Floor" in docs/adr/0004.
 
 name | The Backlot
-areas | 4
-stairwells | 3 | 3
+areas | 9
+stairwells | 5 | 6
 levels | 48 | 53
 experience | 10.5
+boss-experience | 0.2
 coins | 8
 audience | 32
 least-box | gold

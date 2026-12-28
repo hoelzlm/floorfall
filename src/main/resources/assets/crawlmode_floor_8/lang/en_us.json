@@ -21,5 +21,15 @@
   "crawlmode.floor_8.notice.continuity_broken": "Continuity error!",
   "crawlmode.floor_8.notice.stand_in": "The stand-in mirrors your steps. Walk it into the monster!",
   "crawlmode.floor_8.notice.shot_shown": "Shot %s",
-  "crawlmode.floor_8.notice.shot_taken": "Shot %s, take one!"
+  "crawlmode.floor_8.notice.shot_taken": "Shot %s, take one!",
+  "entity.crawlmode.backlot_background_walker": "Background Walker",
+  "entity.crawlmode.backlot_crowd_of_three": "Crowd of Three",
+  "entity.crawlmode.backlot_casting_agent": "Casting Agent",
+  "entity.crawlmode.backlot_cloudling": "Cloudling",
+  "entity.crawlmode.backlot_wind_machine": "Wind Machine",
+  "entity.crawlmode.backlot_rainmaker": "Rainmaker",
+  "entity.crawlmode.backlot_cast_of_thousands": "The Cast of Thousands",
+  "entity.crawlmode.backlot_thunderhead": "Thunderhead",
+  "entity.crawlmode.backlot_producer": "The Producer",
+  "entity.crawlmode.backlot_sequel": "The Sequel"
 }
