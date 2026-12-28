@@ -17,6 +17,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.projectile.ItemSupplier;
@@ -66,11 +68,16 @@ public final class BananaPeel extends Entity implements ItemSupplier {
     }
 
     @Override
+    protected InterpolationHandler createInterpolationHandler() {
+        return LinearInterpolationHandler.create(this);
+    }
+
+    @Override
     public void tick() {
         super.tick();
-        applyGravity();
-        move(MoverType.SELF, getDeltaMovement());
         if (level() instanceof ServerLevel level) {
+            applyGravity();
+            move(MoverType.SELF, getDeltaMovement());
             if (tickCount > lifeTicks) {
                 discard();
                 return;
