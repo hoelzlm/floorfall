@@ -17,6 +17,7 @@ import net.minecraft.world.phys.Vec3;
 public final class GroundMark extends Entity {
     public enum Form { CIRCLE, LANE, REFUGE, CREST, JAR, SPOT, RING, HOP, FUSE, LIMELIGHT, FACADE,
             PORTRAIT,
+            STUBBLE, FLOOD, SHALLOWS,
             LUGGAGE, LUGGAGE_MINE }
 
     private static final double WIDEST_LIGHT = 5;
@@ -114,6 +115,19 @@ public final class GroundMark extends Entity {
     static GroundMark fuse(ServerLevel level, Lane lane, double y, int ticks) {
         GroundMark mark = lane(level, lane, y, ticks);
         mark.getEntityData().set(FORM, Form.FUSE.ordinal());
+        return mark;
+    }
+
+    static GroundMark stubble(ServerLevel level, Lane lane, double y, int ticks) {
+        GroundMark mark = lane(level, lane, y, ticks);
+        mark.getEntityData().set(FORM, Form.STUBBLE.ordinal());
+        return mark;
+    }
+
+    static GroundMark around(ServerLevel level, Form form, Vec3 lairCentre, Vec3 centre, double radius, int ticks) {
+        GroundMark mark = circle(level, form, lairCentre, radius, ticks);
+        mark.getEntityData().set(LENGTH, (float) (centre.x - lairCentre.x));
+        mark.getEntityData().set(TURN, (float) (centre.z - lairCentre.z));
         return mark;
     }
 

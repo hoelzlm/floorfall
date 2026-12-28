@@ -1,4 +1,6 @@
 # Floor 3 bosses, loaded together with bosses.txt. Same format. Exactly one of the three reveals a Stairwell.
+domain sunken_chapel name="The Sunken Chapel" factions=ash_cult,ruin_well
+domain long_field name="The Long Field" factions=ghost_bandits,wild_beasts,ruin_straw
 
 boss ghost_bandits entity=crawlmode:hollow_king name="The Hollow King of Thieves" health=1600 damage=6 tier=gold reveals=true bar=blue signature=shell_game
 phase ghost_bandits from=100 ability=shell_game ability=kings_hand ability=kings_coins
@@ -17,3 +19,23 @@ phase ash_cult from=25 ability=last_light ability=prophets_toll ability=prophets
 trophy ghost_bandits crawlmode:trading_places
 trophy wild_beasts crawlmode:personal_space
 trophy ash_cult crawlmode:limelight
+
+boss ruin_straw entity=crawlmode:harvest_judge name="The Harvest Judge" health=1400 damage=6 tier=gold bar=yellow signature=judge_reaping
+phase ruin_straw from=100 ability=judge_reaping ability=judge_scythe ability=judge_sheaves
+phase ruin_straw from=50 ability=judge_reaping ability=judge_sheaves ability=judge_scythe ability=judge_crows summon=judge_bailiff summon=judge_bailiff pace=120
+
+boss ruin_well entity=crawlmode:mother_well name="Old Mother Well" health=1400 damage=7 tier=gold bar=blue signature=mother_high_water
+phase ruin_well from=100 ability=mother_high_water ability=mother_pails ability=mother_slosh
+phase ruin_well from=50 ability=mother_high_water ability=mother_mire ability=mother_pails ability=mother_slosh summon=mother_daughter summon=mother_daughter pace=115
+
+boss sunken_chapel entity=crawlmode:tower_bell name="The Bell Without a Tower" health=2250 damage=8 tier=radiant reveals=true bar=white signature=bell_last_light
+phase sunken_chapel from=100 ability=bell_last_light ability=bell_shards ability=bell_clapper
+phase sunken_chapel from=66 ability=bell_high_water ability=bell_last_light ability=bell_shards ability=bell_clapper
+phase sunken_chapel from=33 ability=bell_high_water ability=bell_last_light ability=bell_shards ability=bell_toll summon=prophets_wick summon=mother_daughter pace=120
+trophy sunken_chapel crawlmode:cold_shoulder
+
+boss long_field entity=crawlmode:lord_bramblegate name="Lord Bramblegate" health=2550 damage=8 tier=radiant reveals=true bar=white signature=bramble_reaping
+phase long_field from=100 ability=bramble_reaping ability=bramble_thorns ability=bramble_portcullis
+phase long_field from=66 ability=bramble_rockfall ability=bramble_reaping ability=bramble_thorns ability=bramble_portcullis
+phase long_field from=33 ability=bramble_false_gates ability=bramble_rockfall ability=bramble_reaping ability=bramble_thorns summon=tusk_cub summon=judge_bailiff pace=125
+trophy long_field crawlmode:grudgekeeper

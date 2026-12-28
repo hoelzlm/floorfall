@@ -105,6 +105,8 @@ public enum AbilityKind {
     BACKLOT_SHOT_LIST("backlot_shot_list", true, Set.of("damage", "active", "stun")),
     SPOTLESS("spotless", true, Set.of("damage", "radius", "active", "stun")),
     PRIVATE_VIEW("private_view", true, Set.of("damage", "radius", "count", "active")),
+    REAPING("reaping", true, Set.of("damage", "count", "active")),
+    HIGH_WATER("high_water", true, Set.of("damage", "radius", "active")),
     BAGGAGE_CLAIM("baggage_claim", true, Set.of("damage", "radius", "count", "active", "stun")),
     FOUR_BEATS("four_beats", true, Set.of("damage", "count", "active", "stun")),
     ;
@@ -136,6 +138,7 @@ public enum AbilityKind {
                     BACKLOT_FACADE, BACKLOT_STAND_IN, BACKLOT_SHOT_LIST,
                     COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE -> true;
             case SPOTLESS, PRIVATE_VIEW -> true;
+            case REAPING, HIGH_WATER -> true;
             case BAGGAGE_CLAIM, FOUR_BEATS -> true;
             default -> false;
         };
