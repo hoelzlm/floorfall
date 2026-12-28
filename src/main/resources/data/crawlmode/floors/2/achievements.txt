@@ -1,1 +1,4 @@
 # See "How to fill a Floor" in docs/adr/0004.
+
+kill.boss.distillery | kill.boss.distillery | radiant | You shut down Big Still! Closing time, contestant, and you are the one calling it! Box!
+kill.boss.scrapyard | kill.boss.scrapyard | radiant | You scrapped King Crusher! What is he worth by the kilo? A lot, I hear! Box!

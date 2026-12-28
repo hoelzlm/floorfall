@@ -167,6 +167,7 @@ final class AbilityDriver implements Surroundings {
                     BACKLOT_SCALES, BACKLOT_FLASH, BACKLOT_CONTINUITY, BACKLOT_FACADE, BACKLOT_STAND_IN, BACKLOT_SHOT_LIST,
                     COLD_BOOMERANG, COLD_SNOWBALL, COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE -> false;
             case SPOTLESS, PRIVATE_VIEW -> false;
+            case PRESS, POLARITY -> false;
             case REAPING, HIGH_WATER -> false;
             case BAGGAGE_CLAIM, FOUR_BEATS -> false;
         };
@@ -232,6 +233,7 @@ final class AbilityDriver implements Surroundings {
                     COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE ->
                     throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case SPOTLESS, PRIVATE_VIEW -> throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
+            case PRESS, POLARITY -> throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case REAPING, HIGH_WATER -> throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case BAGGAGE_CLAIM, FOUR_BEATS -> throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case HEAL -> allies(ability.radius(), true).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
@@ -262,6 +264,7 @@ final class AbilityDriver implements Surroundings {
                     BACKLOT_FACADE, BACKLOT_STAND_IN, BACKLOT_SHOT_LIST,
                     COLD_CHOPPING_BOARD, COLD_MISDELIVERY, COLD_AVALANCHE -> {}
             case SPOTLESS, PRIVATE_VIEW -> {}
+            case PRESS, POLARITY -> {}
             case REAPING, HIGH_WATER -> {}
             case BAGGAGE_CLAIM, FOUR_BEATS -> {}
         }
