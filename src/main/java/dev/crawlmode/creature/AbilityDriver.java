@@ -172,6 +172,7 @@ final class AbilityDriver implements Surroundings {
             case BAGGAGE_CLAIM, FOUR_BEATS -> false;
             case TURNOVER, DEAD_END -> false;
             case CROSSHAIR, EIGHT_ARMS -> false;
+            case STATUE_GARDEN, TILT -> false;
         };
     }
 
@@ -240,6 +241,7 @@ final class AbilityDriver implements Surroundings {
             case BAGGAGE_CLAIM, FOUR_BEATS -> throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case TURNOVER, DEAD_END -> throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case CROSSHAIR, EIGHT_ARMS -> throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
+            case STATUE_GARDEN, TILT -> throw new IllegalArgumentException(ability.id() + " belongs to a Boss");
             case HEAL -> allies(ability.radius(), true).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
             case RALLY -> allies(ability.radius(), false).forEach(ally -> AbilityStrikes.applyEffects(mob, ally, ability));
         }
@@ -273,6 +275,7 @@ final class AbilityDriver implements Surroundings {
             case BAGGAGE_CLAIM, FOUR_BEATS -> {}
             case TURNOVER, DEAD_END -> {}
             case CROSSHAIR, EIGHT_ARMS -> {}
+            case STATUE_GARDEN, TILT -> {}
         }
     }
 

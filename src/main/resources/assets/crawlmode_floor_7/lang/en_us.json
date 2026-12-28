@@ -18,6 +18,16 @@
   "entity.crawlmode.cold_drift_ox": "Drift Ox",
   "entity.crawlmode.cold_sledge_driver": "Sledge Driver",
   "entity.crawlmode.cold_heavy_goods": "Heavy Goods",
+  "entity.crawlmode.cold_chip_imp": "Chip Imp",
+  "entity.crawlmode.cold_chisel_bear": "Chisel Bear",
+  "entity.crawlmode.cold_frost_muse": "Frost Muse",
+  "entity.crawlmode.cold_master_sculptor": "The Master Sculptor",
+  "entity.crawlmode.cold_shelf_penguin": "Shelf Penguin",
+  "entity.crawlmode.cold_walrus_stacker": "Walrus Stacker",
+  "entity.crawlmode.cold_stocktaker": "Stocktaker",
+  "entity.crawlmode.cold_director_walrus": "Director Walrus",
+  "entity.crawlmode.cold_thermostat": "The Thermostat",
+  "entity.crawlmode.cold_old_permafrost": "Old Permafrost",
   "block.crawlmode.cold_heater": "Patio Heater",
   "block.crawlmode.cold_conveyor": "Conveyor Belt"
 }

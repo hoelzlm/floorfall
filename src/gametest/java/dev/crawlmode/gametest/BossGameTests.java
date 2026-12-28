@@ -22,6 +22,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
@@ -1642,6 +1643,69 @@ final class BossGameTests {
                 })
                 .thenWaitUntil(() -> helper.assertTrue(fight.crawler.getHealth() < fight.crawler.getMaxHealth(), "the wave missed"))
                 .thenSucceed());
+    }
+
+    private static Vec3 along(Fight fight, GroundMark lane, double distance) {
+        return lane.position().add(Vec3.directionFromRotation(0, lane.turn()).scale(distance)).add(0, fight.origin.y + 1 - lane.getY(), 0);
+    }
+
+    private static void duringTheStrikeStandAt(Fight fight, AbilityKind kind, GroundMark.Form form, Function<GroundMark, Vec3> where) {
+        fight.helper.onEachTick(() -> {
+            if (fight.boss.act().filter(kind::equals).isPresent() && !fight.boss.isWindingUp()) {
+                fight.ownMarks(form).stream().findFirst().ifPresent(mark -> fight.stand(where.apply(mark)));
+            }
+        });
+    }
+
+    private static Fight harmlessFight(GameTestHelper helper, String faction) {
+        Fight fight = new Fight(helper, faction);
+        harmlessButForItsSignature(fight);
+        return fight;
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aShatteringStatueHitsWhoeverStandsStraightOfIt(GameTestHelper helper) {
+        Fight fight = harmlessFight(helper, "cold_sculptors");
+        duringTheStrikeStandAt(fight, AbilityKind.STATUE_GARDEN, GroundMark.Form.LANE, lane -> along(fight, lane, lane.length() / 2));
+        fight.signature(AbilityKind.STATUE_GARDEN, wound -> fight.until(wound.thenExecute(mortal(fight)), "every shard missed",
+                fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoStandsDiagonalFromEachStatueIsSparedAndTheSculptorIsDazed(GameTestHelper helper) {
+        Fight fight = harmlessFight(helper, "cold_sculptors");
+        duringTheStrikeStandAt(fight, AbilityKind.STATUE_GARDEN, GroundMark.Form.REFUGE, GroundMark::position);
+        fight.signature(AbilityKind.STATUE_GARDEN, wound -> fight.until(wound.thenExecute(() -> {
+            fight.clearTheAir();
+            mortal(fight).run();
+        }), "the Sculptor is not dazed", () -> fight.is(BossLook.Mood.STAGGERED))
+                .thenExecute(() -> unhurt(helper, fight, "on the diagonal")).thenSucceed());
+    }
+
+    private static Vec3 middleOfTheBrink(Fight fight, GroundMark brink) {
+        return along(fight, brink, brink.length() / 2);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theTiltedFloorHurtsWhoeverEndsUpAtItsRedEdge(GameTestHelper helper) {
+        Fight fight = harmlessFight(helper, "cold_stock");
+        duringTheStrikeStandAt(fight, AbilityKind.TILT, GroundMark.Form.BRINK, brink -> middleOfTheBrink(fight, brink));
+        fight.signature(AbilityKind.TILT, wound -> fight.until(wound.thenExecute(mortal(fight)), "the edge did no harm",
+                fight::hurtByBoss).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void whoKeepsUphillIsSparedAndTheDirectorIsDazed(GameTestHelper helper) {
+        Fight fight = harmlessFight(helper, "cold_stock");
+        duringTheStrikeStandAt(fight, AbilityKind.TILT, GroundMark.Form.BRINK, brink -> {
+            Vec3 middle = middleOfTheBrink(fight, brink);
+            return new Vec3(2 * (fight.origin.x + 7.5) - middle.x, middle.y, 2 * (fight.origin.z + 7.5) - middle.z);
+        });
+        fight.signature(AbilityKind.TILT, wound -> fight.until(wound.thenExecute(() -> {
+            fight.clearTheAir();
+            mortal(fight).run();
+        }), "the Director is not dazed", () -> fight.is(BossLook.Mood.STAGGERED))
+                .thenExecute(() -> unhurt(helper, fight, "uphill")).thenSucceed());
     }
 
     private static List<? extends FinaleProp> props(Fight fight, String look) {

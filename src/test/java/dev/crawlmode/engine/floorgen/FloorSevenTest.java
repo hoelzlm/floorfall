@@ -10,6 +10,7 @@ import dev.crawlmode.engine.boss.BossPlan;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.cold.BlastFreeze;
 import dev.crawlmode.engine.faction.Bodies;
+import dev.crawlmode.engine.faction.Domain;
 import dev.crawlmode.engine.faction.FactionAreas;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.PlannedSpawn;
@@ -46,6 +47,17 @@ class FloorSevenTest {
     }
 
     @Test
+    void theFloorHasNineSectionsAndBothDomainsHaveASeat() {
+        for (long seed = 0; seed < SEEDS; seed++) {
+            FloorLayout layout = FloorLayout.generate(seed, LIBRARY, SPEC);
+            FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(7), layout.areaCount());
+            assertEquals(List.of("cold_walk_in", "cold_loading_dock"), areas.domains().stream().map(Domain::id).toList());
+            BossPlan plan = BossPlan.generate(layout, areas, FACTIONS.forFloor(7), BOSSES, Bodies::of, seed);
+            assertEquals(7, plan.placements().stream().map(boss -> CellPos.containing(boss.x(), boss.z())).distinct().count(), "seed " + seed);
+        }
+    }
+
+    @Test
     void noMonsterLivesInAWarmHallOrOnTheLoadingDock() {
         for (long seed = 0; seed < SEEDS; seed++) {
             FloorLayout layout = FloorLayout.generate(seed, LIBRARY, SPEC);
@@ -57,7 +69,7 @@ class FloorSevenTest {
                 assertTrue(cell.template().role() != FloorTemplate.Role.VILLAGE || spawns.isEmpty(), "seed " + seed + " " + cell);
                 spawns.forEach(spawn -> holders.add(spawn.mob().factionId()));
             }
-            assertEquals(3, holders.size(), "seed " + seed);
+            assertEquals(FACTIONS.forFloor(7).size(), holders.size(), "seed " + seed);
         }
     }
 
