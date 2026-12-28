@@ -118,12 +118,17 @@ public final class AbilityMissile extends ThrowableProjectile {
         }
         super.tick();
         if (level() instanceof ServerLevel level) {
-            if (ability == null || tickCount > LONGEST_FLIGHT) {
+            if (ability == null || tickCount > LONGEST_FLIGHT || hasLeftTheLair()) {
                 discard();
             } else {
                 AbilityStrikes.particles(level, ability, position(), 1, 0.05, 0.01);
             }
         }
+    }
+
+    private boolean hasLeftTheLair() {
+        return getOwner() instanceof Mob shooter
+                && Territory.lairOf(shooter).filter(lair -> !lair.contains(getX(), getZ())).isPresent();
     }
 
     @Override

@@ -43,6 +43,22 @@ class CounterweightsTest {
     }
 
     @Test
+    void noSpotIsHitByTwoBagsAtOnce() {
+        for (int tick = 0; tick < 2 * SWING; tick++) {
+            for (int across = 20; across <= 300; across++) {
+                for (int along = 20; along <= 300; along++) {
+                    int now = tick;
+                    double x = along * 0.05;
+                    double z = across * 0.05;
+
+                    assertTrue(IntStream.range(0, 5).filter(lane -> BAGS.hits(lane, now, x, z)).count() <= 1,
+                            "tick " + tick + " at " + x + " " + z);
+                }
+            }
+        }
+    }
+
+    @Test
     void theMiddleOfTheStretchBehindABagStaysSafeForAWhile() {
         for (int tick = 0; tick < 2 * SWING; tick++) {
             int now = tick;

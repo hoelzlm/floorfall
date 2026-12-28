@@ -17,11 +17,15 @@ public final class ArrivalPlanner {
     private static final Body CRAWLER = new Body(0.6, 1.8);
     private static final double ELBOW_ROOM = 2;
     private static final int MIDDLE = FloorTemplate.SIZE / 2;
+    private static final double CLEAR_OF_A_LAIR = 8;
+    private static final int JOINED_TO_A_LAIR = 0;
+    private static final int WALLED_OFF_FROM_A_LAIR = 1;
+    private static final int AWAY_FROM_EVERY_LAIR = 2;
 
-    private record Candidate(Cell cell, List<SpawnPoint> spots) {
+    private record Candidate(Cell cell, List<SpawnPoint> spots, int shelter) {
         Optional<Candidate> clearOf(List<SpawnPoint> slots) {
             List<SpawnPoint> clear = spots.stream().filter(spot -> gap(spot, slots) >= APART).toList();
-            return clear.isEmpty() ? Optional.empty() : Optional.of(new Candidate(cell, clear));
+            return clear.isEmpty() ? Optional.empty() : Optional.of(new Candidate(cell, clear, shelter));
         }
 
         SpawnPoint spot() {
@@ -31,27 +35,48 @@ public final class ArrivalPlanner {
 
     private ArrivalPlanner() {}
 
-    public static List<SpawnPoint> plan(FloorLayout layout, Set<CellPos> taken) {
+    public static List<SpawnPoint> plan(FloorLayout layout, Set<CellPos> lairs, Set<CellPos> doors) {
         Set<CellPos> free = withoutAGate(layout);
         List<Candidate> candidates = new ArrayList<>(layout.cells().stream()
-                .filter(cell -> free.contains(cell.pos()) && !taken.contains(cell.pos()) && !cell.pos().equals(SpawnPoint.ARRIVAL_CELL)
-                        && isCalm(cell.template()))
-                .map(cell -> new Candidate(cell, spotsIn(cell))).filter(found -> !found.spots().isEmpty()).toList());
+                .filter(cell -> free.contains(cell.pos()) && !lairs.contains(cell.pos()) && !doors.contains(cell.pos())
+                        && !cell.pos().equals(SpawnPoint.ARRIVAL_CELL) && isCalm(cell.template()))
+                .map(cell -> new Candidate(cell, spotsIn(cell).stream().filter(spot -> isClearOf(spot, lairs)).toList(),
+                        shelter(cell, lairs)))
+                .filter(found -> !found.spots().isEmpty()).toList());
         List<SpawnPoint> slots = new ArrayList<>(List.of(layout.spawn()));
         for (int section = 1; section < layout.areaCount() && slots.size() < SLOTS; section++) {
             int area = section;
             candidates.stream().filter(found -> found.cell().area() == area).flatMap(found -> found.clearOf(slots).stream())
-                    .max(Comparator.comparing(ArrivalPlanner::isVillage)
+                    .max(Comparator.comparingInt(Candidate::shelter)
+                            .thenComparing(ArrivalPlanner::isVillage)
                             .thenComparing(Comparator.comparingInt((Candidate found) -> found.cell().open().size()).reversed())
                             .thenComparingDouble(found -> gap(found.spot(), slots)))
                     .ifPresent(found -> take(found, candidates, slots));
         }
         while (slots.size() < SLOTS && !candidates.isEmpty()) {
             take(candidates.stream().max(Comparator.comparing((Candidate found) -> found.cell().area() >= 0)
+                    .thenComparingInt(Candidate::shelter)
                     .thenComparingDouble(found -> gap(found.spot(), slots))
                     .thenComparing(ArrivalPlanner::isVillage)).orElseThrow(), candidates, slots);
         }
         return List.copyOf(slots);
+    }
+
+    private static boolean isClearOf(SpawnPoint spot, Set<CellPos> lairs) {
+        return lairs.stream().allMatch(lair -> {
+            double across = Math.max(0, Math.max(lair.originX() - spot.x(), spot.x() + 1 - lair.originX() - FloorTemplate.SIZE));
+            double along = Math.max(0, Math.max(lair.originZ() - spot.z(), spot.z() + 1 - lair.originZ() - FloorTemplate.SIZE));
+            return Math.hypot(across, along) >= CLEAR_OF_A_LAIR;
+        });
+    }
+
+    private static int shelter(Cell cell, Set<CellPos> lairs) {
+        if (cell.open().stream().anyMatch(side -> lairs.contains(cell.pos().next(side)))) {
+            return JOINED_TO_A_LAIR;
+        }
+        boolean beside = lairs.stream().anyMatch(lair -> Math.abs(lair.x() - cell.pos().x()) <= 1
+                && Math.abs(lair.z() - cell.pos().z()) <= 1);
+        return beside ? WALLED_OFF_FROM_A_LAIR : AWAY_FROM_EVERY_LAIR;
     }
 
     public static List<SpawnPoint> placesAround(FloorLayout layout, SpawnPoint slot) {

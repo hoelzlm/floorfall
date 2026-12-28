@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 record Sections(List<CellPos> centres, List<Link> links) {
     static final int LATTICE = 7;
@@ -14,6 +16,7 @@ record Sections(List<CellPos> centres, List<Link> links) {
     static final int LARGE = 7;
     private static final int DEEPEST_OF_A_LARGE_FLOOR = 3;
     private static final int ATTEMPTS = 1000;
+    private static final int REFUSED_BEFORE_LOOKING_AROUND = 64;
 
     record Link(int parent, Side side) {}
 
@@ -23,7 +26,8 @@ record Sections(List<CellPos> centres, List<Link> links) {
 
     static Sections grow(int areas, List<Set<Integer>> seatParents, Random rnd) {
         for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
-            Optional<Sections> seated = seat(growOrdinary(areas, areas - seatParents.size(), rnd), areas, seatParents, rnd);
+            Optional<Sections> seated = growOrdinary(areas, areas - seatParents.size(), rnd)
+                    .flatMap(ordinary -> seat(ordinary, areas, seatParents, rnd));
             if (seated.isPresent()) {
                 return seated.get();
             }
@@ -31,18 +35,32 @@ record Sections(List<CellPos> centres, List<Link> links) {
         throw new IllegalStateException("no layout of " + areas + " Sections has room for its Seats");
     }
 
-    private static Sections growOrdinary(int areas, int ordinary, Random rnd) {
+    private static Optional<Sections> growOrdinary(int areas, int ordinary, Random rnd) {
         List<CellPos> centres = new ArrayList<>(List.of(new CellPos(0, 0)));
         List<Link> links = new ArrayList<>();
+        int refused = 0;
         while (centres.size() < ordinary) {
             Link link = new Link(rnd.nextInt(centres.size()), Side.values()[rnd.nextInt(4)]);
-            CellPos centre = beyond(centres.get(link.parent()), link.side());
-            if (!centres.contains(centre) && isShallowEnough(links, link, areas) && leavesEnough(links, link, areas, ordinary)) {
-                centres.add(centre);
+            if (fits(centres, links, link, areas, ordinary)) {
+                centres.add(beyond(centres.get(link.parent()), link.side()));
                 links.add(link);
+                refused = 0;
+            } else if (++refused % REFUSED_BEFORE_LOOKING_AROUND == 0 && isStuck(centres, links, areas, ordinary)) {
+                return Optional.empty();
             }
         }
-        return new Sections(centres, links);
+        return Optional.of(new Sections(centres, links));
+    }
+
+    private static boolean fits(List<CellPos> centres, List<Link> links, Link link, int areas, int ordinary) {
+        return !centres.contains(beyond(centres.get(link.parent()), link.side())) && isShallowEnough(links, link, areas)
+                && leavesEnough(links, link, areas, ordinary);
+    }
+
+    private static boolean isStuck(List<CellPos> centres, List<Link> links, int areas, int ordinary) {
+        return IntStream.range(0, centres.size()).boxed()
+                .flatMap(parent -> Stream.of(Side.values()).map(side -> new Link(parent, side)))
+                .noneMatch(link -> fits(centres, links, link, areas, ordinary));
     }
 
     private static Optional<Sections> seat(Sections ordinary, int areas, List<Set<Integer>> seatParents, Random rnd) {

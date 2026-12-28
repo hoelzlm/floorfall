@@ -57,6 +57,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
@@ -381,11 +382,10 @@ final class TemplateFloorAdapter {
         FactionAreas areas = FactionAreas.assign(FactionMobs.factions().forFloor(spec.floor()), layout.areaCount());
         BossAdapter.init(spec.floor(), layout, areas, seed);
         List<Entrance> entrances = SafeRoomDoorPlanner.plan(spec.floor(), layout, BossAdapter.bossCells(spec.floor()));
-        Set<CellPos> taken = new HashSet<>(BossAdapter.bossCells(spec.floor()));
-        entrances.forEach(entrance -> taken.add(entrance.door().cell()));
+        Set<CellPos> doorCells = entrances.stream().map(entrance -> entrance.door().cell()).collect(Collectors.toSet());
         FloorStyle style = FloorStyle.shipped(spec);
         FloorLayout built = layout.with(entrances, style);
-        FloorState state = new FloorState(spec, built, areas, seed, style.gate(), ArrivalPlanner.plan(layout, taken),
+        FloorState state = new FloorState(spec, built, areas, seed, style.gate(), ArrivalPlanner.plan(layout, BossAdapter.bossCells(spec.floor()), doorCells),
                 new Haunts(built, BossAdapter.bossCells(spec.floor()), Set.of(), entrances.stream().map(Entrance::door).toList()));
         state.layout().cells().forEach(cell -> cell.template().paletteBlocks().forEach(TemplateFloorAdapter::state));
         FLOORS.put(spec.floor(), state);

@@ -320,6 +320,9 @@ final class RailCreatureGameTests {
         CrawlCreature keeper = onlyAbilities(spawn(helper, GANG, Rank.ELITE, 5, 4));
         helper.onEachTick(() -> {
             keeper.setTarget(crawler);
+            if (keeper.isWindingUp()) {
+                keeper.setYHeadRot(-90);
+            }
             if (strikes(keeper, AbilityKind.RAIL_GUARD) && keeper.actProgress(0) > 0.1F) {
                 Vec3 ahead = Vec3.directionFromRotation(0, keeper.yBodyRot);
                 Vec3 back = keeper.position().subtract(ahead.scale(1.8));

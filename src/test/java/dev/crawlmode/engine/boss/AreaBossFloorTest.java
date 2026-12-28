@@ -187,7 +187,7 @@ class AreaBossFloorTest {
         for (long seed = 100; seed < 110; seed++) {
             Planned floor = planned(seed, library, spec);
             SafeRoomDoorPlanner.plan(1, floor.layout(), floor.bossCells());
-            ArrivalPlanner.plan(floor.layout(), floor.bossCells());
+            ArrivalPlanner.plan(floor.layout(), floor.bossCells(), Set.of());
         }
         Duration each = Duration.ofNanos((System.nanoTime() - start) / 10);
         System.out.println("planning nine Sections takes " + each.toMillis() + " ms");

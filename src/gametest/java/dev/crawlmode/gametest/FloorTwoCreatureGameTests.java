@@ -183,10 +183,10 @@ final class FloorTwoCreatureGameTests {
             helper.assertTrue(wasp.isHelpless(), "still flying");
         });
         helper.runAfterDelay(100, () -> helper.assertTrue(wasp.onGround(), "did not fall"));
-        helper.runAfterDelay(260, () -> {
-            helper.assertFalse(wasp.isHelpless() || wasp.onGround(), "never took off again");
-            helper.succeed();
-        });
+        helper.startSequence().thenIdle(160)
+                .thenExecute(() -> helper.assertFalse(wasp.isHelpless(), "grounded for good"))
+                .thenWaitUntil(() -> helper.assertFalse(wasp.onGround(), "never took off again"))
+                .thenSucceed();
     }
 
     @CrawlGameTest(maxTicks = PATIENCE)

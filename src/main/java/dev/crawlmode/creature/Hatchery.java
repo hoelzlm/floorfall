@@ -3,19 +3,26 @@ package dev.crawlmode.creature;
 import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.Factions;
 import dev.crawlmode.engine.faction.Offshoot;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.stream.DoubleStream;
+import java.util.stream.Stream;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 final class Hatchery {
     private static final double[] SPREAD = {0, 1, -1, 1.6, -1.6};
+    private static final int NEARBY = 2;
+    private static final double KNEE = 0.3;
 
     private final Supplier<Factions> factions;
 
@@ -67,8 +74,22 @@ final class Hatchery {
 
     private Optional<Mob> place(ServerLevel level, Mob from, String id) {
         double turn = from.getRandom().nextDouble() * Math.PI * 2;
-        return placeAt(level, from, id, DoubleStream.of(SPREAD)
-                .mapToObj(away -> from.position().add(Math.cos(turn) * away, 0, Math.sin(turn) * away)).toList());
+        Stream<Vec3> around = DoubleStream.of(SPREAD)
+                .mapToObj(away -> from.position().add(Math.cos(turn) * away, 0, Math.sin(turn) * away));
+        return placeAt(level, from, id, Stream.concat(around, blocksNear(from))
+                .filter(at -> isOpenBetween(level, from, at)).toList());
+    }
+
+    private static Stream<Vec3> blocksNear(Mob from) {
+        BlockPos own = from.blockPosition();
+        return BlockPos.betweenClosedStream(own.offset(-NEARBY, 0, -NEARBY), own.offset(NEARBY, 0, NEARBY))
+                .map(block -> new Vec3(block.getX() + 0.5, from.getY(), block.getZ() + 0.5))
+                .sorted(Comparator.comparingDouble(from.position()::distanceToSqr));
+    }
+
+    private static boolean isOpenBetween(ServerLevel level, Mob from, Vec3 at) {
+        return level.clip(new ClipContext(from.position().add(0, KNEE, 0), at.add(0, KNEE, 0), ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, from)).getType() == HitResult.Type.MISS;
     }
 
     private Optional<Mob> placeAt(ServerLevel level, Mob from, String id, List<Vec3> spots) {

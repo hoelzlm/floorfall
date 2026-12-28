@@ -122,6 +122,11 @@ final class BossRewardGameTests {
             return found.get();
         }
 
+        void waitInTheLairOf(CrawlCreature gone) {
+            Lair lair = Lair.around(gone.getBlockX(), gone.getBlockZ());
+            goTo(new Vec3(lair.centreX(), gone.getY(), lair.centreZ()));
+        }
+
         void stay() {
             Lair lair = Lair.around(boss().getBlockX(), boss().getBlockZ());
             Vec3 centre = new Vec3(lair.centreX(), boss().getY(), lair.centreZ());
@@ -472,8 +477,10 @@ final class BossRewardGameTests {
             hall.found().set(null);
             vanished.get().discard();
         }).thenWaitUntil(() -> {
+            hall.waitInTheLairOf(vanished.get());
             hall.look();
-            helper.assertTrue(hall.boss() != null && hall.boss() != vanished.get(), "no Boss came back");
+            helper.assertTrue(hall.boss() != null && hall.boss() != vanished.get(),
+                    "no Boss came back to " + vanished.get().position() + ", the Crawler is at " + hall.crawler().position());
         }).thenWaitUntil(hall::beatWhenItFights)
                 .thenExecute(() -> helper.assertTrue(hall.opensItsGates(), "a gate behind the Boss is still closed"))
                 .thenSucceed();

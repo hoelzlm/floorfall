@@ -61,7 +61,8 @@ public record Counterweights(Lair lair, int lanes, int swing, double radius, boo
     }
 
     public boolean hits(int lane, int tick, double x, double z) {
-        return Math.hypot(x - bagX(lane, tick), z - bagZ(lane, tick)) <= radius + REACH;
+        double aside = (eastward ? z : x) - across(lane);
+        return aside >= -spacing() / 2 && aside < spacing() / 2 && Math.hypot(x - bagX(lane, tick), z - bagZ(lane, tick)) <= radius + REACH;
     }
 
     public Lane ahead(int lane, int tick) {

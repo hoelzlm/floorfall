@@ -194,7 +194,7 @@ for side, sign in (("right", -1), ("left", 1)):
     flap = arm.part(side + "_flap", at=(0, -22, 0))
     flap.box((-6, -12, -1.5), (12, 13, 3), BOARD, art={"front": ["", "", "..yy..yy..", "..yy..yy..", "..yy..yy..", "kkkkkkkkkkkk", "..yy..yy.."]})
     flap.box((-7, -1, -2), (14, 2, 4), BRASS)
-letters = body.part("orbit", at=(0, 26, 0))
+letters = body.part("orbit", at=(0, -12, 0))
 for n, letter in enumerate("LATE"):
     one = letters.part("letter_%d" % n, at=(0, (n % 2) * 9, 0), turn=(0, 90 * n + 45, 0))
     one.box((-3, -3, -30), (7, 9, 1), BOARD, art={side: [""] + ["." + GLYPHS.get(letter, GLYPHS["E"])[line // 1].replace("1", "y").replace("0", ".") + "." for line in range(5)] for side in ("front", "back")})

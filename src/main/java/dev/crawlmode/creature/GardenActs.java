@@ -75,7 +75,10 @@ final class GardenActs {
             case HOTHOUSE_CLAMP -> clamp(level, ability);
             case HOTHOUSE_SWALLOW -> swallow(level, ability);
             case HOTHOUSE_NECTAR -> AbilityPuddle.spill(level, mob, ability, neediest(ability).position());
-            case HOTHOUSE_SHELTER -> AbilityStrikes.particles(level, ability, mob.position().add(0, 0.2, 0), 14, mob.getBbWidth() / 2, 0.03);
+            case HOTHOUSE_SHELTER -> {
+                turnSlowly();
+                AbilityStrikes.particles(level, ability, mob.position().add(0, 0.2, 0), 14, mob.getBbWidth() / 2, 0.03);
+            }
             case HOTHOUSE_THREAD -> spin(level, ability);
             case HOTHOUSE_LATCH -> {
                 Vec3 way = target == null ? mob.getLookAngle() : target.position().subtract(mob.position());

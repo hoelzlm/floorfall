@@ -47,7 +47,7 @@ class CrowdPaceTest {
         long seed = spec.seedFor(world);
         FloorLayout layout = FloorLayout.generate(seed, TemplateLibrary.shipped(spec), spec);
         FactionAreas areas = FactionAreas.assign(FACTIONS.forFloor(spec.floor()), layout.areaCount());
-        ArrivalGuard guard = new ArrivalGuard(layout, ArrivalPlanner.plan(layout, Set.of()).subList(0, crowd.acts()));
+        ArrivalGuard guard = new ArrivalGuard(layout, ArrivalPlanner.plan(layout, Set.of(), Set.of()).subList(0, crowd.acts()));
         PlayedFloor played = PlayedFloor.of(areas);
         List<PlannedSpawn> monsters = layout.cells().stream().filter(played::clears).flatMap(cell ->
                 SpawnPlanner.forCell(cell, areas, Set.of(), guard, size.monstersPerRoom(), Bodies::of, seed).stream()).toList();
