@@ -53,6 +53,7 @@ final class BossGameTests {
     private static final int LONG = 6000;
     private static final int TOUGH = 100;
     private static final int WARLORD_HEALTH = 700;
+    private static final int PROMISED_TO_GET_AWAY = 30;
 
     private BossGameTests() {}
 
@@ -1598,8 +1599,9 @@ final class BossGameTests {
             fight.until(marked, "no swap", () -> hasSwapped(fight)).thenExecute(() -> {
                 helper.assertTrue(fight.crawler.position().subtract(old[0]).horizontalDistance() < 0.5, "the Crawler is not in its old place");
                 helper.assertTrue(fight.boss.position().subtract(fight.origin.add(2.5, 1, 2.5)).horizontalDistance() < 3, "the Boss is elsewhere");
-                helper.assertFalse(fight.hurtByBoss(), "it went off at once");
-            }).thenWaitUntil(() -> helper.assertTrue(fight.hurtByBoss() && fight.crawler.getHealth() <= fight.crawler.getMaxHealth() - 25,
+            }).thenExecuteFor(PROMISED_TO_GET_AWAY, () ->
+                    helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health before the old place blows up"))
+                    .thenWaitUntil(() -> helper.assertTrue(fight.hurtByBoss() && fight.crawler.getHealth() <= fight.crawler.getMaxHealth() - 25,
                     "the old place did no harm")).thenSucceed();
         });
     }
