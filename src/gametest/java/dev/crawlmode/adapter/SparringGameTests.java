@@ -32,7 +32,7 @@ final class SparringGameTests {
     @CrawlGameTest
     static void aBlowCostsTheSameAtTheEndOfALongSparringBoutAsAtItsStart(GameTestHelper helper) {
         ServerPlayer crawler = MockCrawlers.join(helper);
-        Ring ring = new Ring(helper, helper.getLevel(), crawler, helper.absolutePos(BlockPos.ZERO));
+        Ring ring = new Ring(helper, helper.getLevel(), crawler, helper.absolutePos(BlockPos.ZERO), true);
         LivingEntity monster = helper.spawn(EntityTypes.ZOMBIE, 2, 2, 2);
         SparringGear.later(FloorSpec.forFloor(6).orElseThrow()).equip(helper, crawler);
         helper.runAfterDelay(EQUIPPED, () -> {
@@ -63,7 +63,7 @@ final class SparringGameTests {
     private static Runnable survives(GameTestHelper helper, LivingEntity monster, Factions factions, FloorSpec spec, SparringGear gear,
             Difficulty difficulty) {
         ServerPlayer crawler = MockCrawlers.join(helper);
-        Ring ring = new Ring(helper, helper.getLevel(), crawler, helper.absolutePos(BlockPos.ZERO));
+        Ring ring = new Ring(helper, helper.getLevel(), crawler, helper.absolutePos(BlockPos.ZERO), true);
         gear.equip(helper, crawler);
         return () -> hitsOfFloor(factions, spec.floor()).forEach(hit -> {
             float cost = blows(ring, monster, hit.times(), (float) (hit.damage() * difficulty.damageFactor()));

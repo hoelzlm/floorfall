@@ -47,6 +47,7 @@ final class BalanceGameTests {
     private static final int APART = 32;
     private static final int PER_ROW = 8;
     private static final int RINGS = 80;
+    private static final int ROOMS_SAMPLED = 12;
     private static final BlockPos FIRST = new BlockPos(1000, 120, 1000);
     private static final double CAREFUL = 0.75;
     private static final double CARELESS = 0;
@@ -136,7 +137,7 @@ final class BalanceGameTests {
             rings.put(first, lead);
             lead.enter(first);
             for (int i = 1; i < crawlers; i++) {
-                SparringBout.Ring ring = new SparringBout.Ring(helper, first.level(), MockCrawlers.join(helper), corner);
+                SparringBout.Ring ring = new SparringBout.Ring(helper, first.level(), MockCrawlers.join(helper), corner, true);
                 SparringBout bout = new SparringBout(gear, List.of(), CAREFUL);
                 rings.put(ring, bout);
                 bout.enter(ring);
@@ -364,22 +365,30 @@ final class BalanceGameTests {
         List<Cell> rooms = layout.cells().stream()
                 .filter(cell -> cell.area() > 0 && cell.area() < firstSeat && cell.template().role() == FloorTemplate.Role.ROOM
                         && cell.template().stairwellMarker().isEmpty() && !BossAdapter.bossCells(1).contains(cell.pos())).toList();
-        List<ServerPlayer> crawlers = new ArrayList<>(List.of(MockCrawlers.join(helper)));
+        ServerPlayer crawler = MockCrawlers.join(helper);
         Crawls.apocalypse(helper.getLevel().getServer());
-        Stream.generate(() -> MockCrawlers.join(helper)).limit(11).forEach(crawlers::add);
-        for (int i = 0; i < crawlers.size(); i++) {
+        Deque<Map.Entry<SparringBout.Ring, SparringBout>> ahead = new ArrayDeque<>();
+        for (int i = 0; i < ROOMS_SAMPLED; i++) {
             CellPos cell = rooms.get(i * 5 % rooms.size()).pos();
             SparringBout bout = new SparringBout(SparringGear.arriving(spec), List.of(), CAREFUL);
-            SparringBout.Ring ring = new SparringBout.Ring(helper, crawlers.get(i).level(), crawlers.get(i),
-                    new BlockPos(cell.originX(), FloorLayout.FLOOR_Y, cell.originZ()));
-            card.rings.put(ring, bout);
+            SparringBout.Ring ring = new SparringBout.Ring(helper, crawler.level(), crawler,
+                    new BlockPos(cell.originX(), FloorLayout.FLOOR_Y, cell.originZ()), false);
+            ahead.add(Map.entry(ring, bout));
             card.matches.add(new Match("arriving in the room at " + ring.corner().toShortString(), List.of(bout)));
-            bout.enter(ring);
         }
+        helper.onEachTick(() -> {
+            if (!ahead.isEmpty() && card.rings.values().stream().allMatch(bout -> bout.result().isPresent())) {
+                Map.Entry<SparringBout.Ring, SparringBout> next = ahead.poll();
+                card.rings.clear();
+                card.rings.put(next.getKey(), next.getValue());
+                next.getValue().enter(next.getKey());
+            }
+        });
         card.fight(() -> {
             double lost = card.matches.stream().mapToDouble(match -> match.mean(Result::healthBars)).average().orElseThrow();
             helper.assertTrue(lost > 0.1 && lost < 2.5, "a real room costs " + lost + " health bars");
-            card.rings.values().forEach(bout -> helper.assertTrue(bout.mostAtOnce() <= 8, bout.mostAtOnce() + " monsters at once"));
+            card.matches.stream().flatMap(match -> match.rounds().stream())
+                    .forEach(bout -> helper.assertTrue(bout.mostAtOnce() <= 8, bout.mostAtOnce() + " monsters at once"));
         });
     }
 }

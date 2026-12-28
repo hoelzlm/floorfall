@@ -58,7 +58,7 @@ final class SparringBout {
     private static final double RUN = 2.8;
     private static final double SAFE_DISTANCE = 6;
 
-    record Ring(GameTestHelper helper, ServerLevel level, ServerPlayer crawler, BlockPos corner) {
+    record Ring(GameTestHelper helper, ServerLevel level, ServerPlayer crawler, BlockPos corner, boolean emptied) {
         static Ring build(GameTestHelper helper, BlockPos corner) {
             return build(helper, helper.getLevel(), MockCrawlers.join(helper), corner);
         }
@@ -69,18 +69,21 @@ final class SparringBout {
                         || at.getZ() == corner.getZ() || at.getZ() == corner.getZ() + ROOM;
                 level.setBlock(at, (at.getY() == corner.getY() || edge ? Blocks.STONE : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS);
             }
-            return new Ring(helper, level, crawler, corner);
+            return new Ring(helper, level, crawler, corner, true);
         }
 
         private void enter() {
             crawler.teleportTo(level, corner.getX() + 3.5, corner.getY() + 1, corner.getZ() + 8.5, Set.of(), -90, 0, false);
             level.getChunkSource().move(crawler);
             crawler.removeAllEffects();
-            level.getEntitiesOfClass(CrawlCreature.class, space().inflate(ROOM, TALL, ROOM)).forEach(Entity::discard);
+            if (emptied) {
+                level.getEntitiesOfClass(CrawlCreature.class, space().inflate(ROOM, TALL, ROOM)).forEach(Entity::discard);
+            }
         }
 
         private boolean isAwake() {
-            return level.isPositionEntityTicking(corner) && level.isPositionEntityTicking(corner.offset(ROOM, 0, ROOM));
+            return (emptied || !level.getBlockState(corner).isAir()) && level.isPositionEntityTicking(corner)
+                    && level.isPositionEntityTicking(corner.offset(ROOM, 0, ROOM));
         }
 
         private AABB space() {
@@ -195,7 +198,9 @@ final class SparringBout {
             return;
         }
         if (!enemies.isEmpty()) {
-            most = Math.max(most, enemies.size());
+            if (ring.holds(crawler)) {
+                most = Math.max(most, (int) enemies.stream().filter(enemy -> enemy.getTarget() == crawler).count());
+            }
             fight(prey(enemies), enemies);
         }
     }
