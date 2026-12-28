@@ -19,3 +19,26 @@ boss.reset.hothouse_glass_keepers: The Collector has tidied himself up, and he l
 boss.sendoff.hothouse_hungry_beds: Compost! Beautiful, beautiful compost! And look, it was standing on the way down!
 boss.sendoff.hothouse_damp_order: He has burst! Nobody breathe! No, really, nobody breathe for about a minute!
 boss.sendoff.hothouse_glass_keepers: The Collector is out of the collection! Every bug in the building is applauding. That is a LOT of legs!
+
+boss.entrance.hothouse_compost: Everything you ever threw away, and it kept ALL of it! The Grand Mulch! When it starts digging, walk BEHIND the fork!
+boss.entrance.hothouse_compost: Five a day, contestant, every day, for years, and nobody emptied the bin! Meet the Grand Mulch! Follow the digging round!
+boss.entrance.hothouse_topiary: Somebody trimmed a hedge and could not stop! All bow to the Maze Lord! When the thorns grow round you, find the GAP!
+boss.entrance.hothouse_topiary: The Maze Lord, contestant! He has never lost anybody in his maze. He has simply never let anybody out!
+boss.phase.hothouse_compost: The bin has burst! There are things living in it, and they are cross with you!
+boss.phase.hothouse_topiary: He has let the dogs out! They are made of hedge! They still bite!
+boss.reset.hothouse_compost: The Grand Mulch has rotted back together! Give it time and it gives you nothing back!
+boss.reset.hothouse_topiary: The Maze Lord has grown back every leaf! That is the thing about hedges, contestant!
+boss.sendoff.hothouse_compost: Down it goes! And the smell stays! Somebody open a pane!
+boss.sendoff.hothouse_topiary: Trimmed! Right down to the stump! I always said he was overgrown!
+boss.entrance.potting_shed: The Head Gardener! Twelve feet of green thumb! Everything that is rooted or rotting in here answers to the hat!
+boss.entrance.potting_shed: Wipe your feet, contestant, this is the Potting Shed! The Head Gardener prunes first and asks never!
+boss.phase.potting_shed: The Head Gardener has got the big fork out! Watch the ground go round, and stay BEHIND it!
+boss.phase.potting_shed: Sleeves are up! The whole shed is coming with the gardener, roots, seedlings and all!
+boss.reset.potting_shed: A cup of tea and the Head Gardener is as good as new! You were not offered one!
+boss.sendoff.potting_shed: Retired at last! No clock, no speech, one very large pair of boots! Glorious!
+boss.entrance.long_border: Curtsy, contestant! Her Majesty the Queen of the Quarter Acre! Best border three years running, and she made the judges disappear!
+boss.entrance.long_border: She rules from the fence to the water butt! The Queen of the Quarter Acre! Thorns, sighs and glassware, all by royal appointment!
+boss.phase.long_border: Her Majesty sighs! When the Queen draws breath, you go the other way!
+boss.phase.long_border: The royal cloche! She keeps her finest specimens under it, and there is a vacancy!
+boss.reset.long_border: The Queen is freshly bedded and mulched! Her Majesty was not even slightly worried!
+boss.sendoff.long_border: The Queen is dethroned! Flower bed, throne and all! Long live whoever picks up the box!

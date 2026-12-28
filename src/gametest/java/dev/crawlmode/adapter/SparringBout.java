@@ -267,6 +267,11 @@ final class SparringBout {
     }
 
     private Optional<Vec3> danger(List<CrawlCreature> enemies) {
+        Optional<Vec3> green = level.getEntities(CreatureTypes.GROUND_MARK.get(), ring.space(), HothouseManners::isGreen).stream()
+                .filter(mark -> notices(mark, true)).findFirst().map(mark -> HothouseManners.stepOnto(crawler, mark));
+        if (green.isPresent()) {
+            return green;
+        }
         for (GroundMark mark : level.getEntities(CreatureTypes.GROUND_MARK.get(), ring.space(), mark -> true)) {
             if (!notices(mark, true)) {
                 continue;

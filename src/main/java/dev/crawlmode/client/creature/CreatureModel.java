@@ -45,6 +45,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
     private final WorksPoses worksPoses;
     private final VillagePoses villagePoses;
     private final NightPoses nightPoses;
+    private final HeapPoses heapPoses;
     private final ParlourPoses parlourPoses;
 
     public CreatureModel(ModelPart root, CreatureShape shape) {
@@ -78,6 +79,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         worksPoses = new WorksPoses(parts);
         villagePoses = new VillagePoses(parts);
         nightPoses = new NightPoses(parts);
+        heapPoses = new HeapPoses(parts);
         parlourPoses = new ParlourPoses(parts);
     }
 
@@ -114,6 +116,7 @@ public class CreatureModel extends EntityModel<CreatureRenderState> {
         worksPoses.pose(state);
         villagePoses.pose(state);
         nightPoses.pose(state);
+        heapPoses.pose(state);
         parlourPoses.pose(state);
     }
 

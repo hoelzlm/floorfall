@@ -57,3 +57,55 @@ ability hothouse_pinning volley cooldown=60 windup=20 range=4-20 damage=19 speed
 ability hothouse_net_sweep whirl cooldown=100 windup=20 active=24 range=0-4 damage=19 radius=3.6 particle=minecraft:sweep_attack sound=minecraft:entity.player.attack.sweep
 ability hothouse_net_leap leap cooldown=120 windup=20 active=24 range=5-14 damage=19 radius=2.8 speed=0.75 particle=minecraft:tinted_leaves sound=minecraft:entity.goat.long_jump
 offshoot hothouse_exhibit entity=crawlmode:hothouse_latchbug name="Escaped Exhibit" health=32 damage=8 ability=hothouse_latch_on
+
+# The Compost Heap throws from afar and rots the ground under a Crawler.
+ability hothouse_scurry pounce cooldown=90 windup=14 active=14 range=3-8 damage=12 speed=0.65 particle=minecraft:composter sound=minecraft:entity.rabbit.jump
+ability hothouse_clod lob cooldown=80 windup=18 range=4-18 damage=16 radius=2.2 speed=0.8 look=hothouse_clod particle=minecraft:composter sound=minecraft:entity.snowball.throw
+ability hothouse_slump slam cooldown=100 windup=20 range=0-3.4 damage=19 radius=3.4 particle=minecraft:dust_plume sound=minecraft:block.rooted_dirt.break
+ability hothouse_rot puddle cooldown=110 windup=18 range=3-16 damage=6 radius=2.4 speed=0.6 lasts=120 effect=minecraft:poison:1:40 look=hothouse_rot particle=minecraft:mycelium sound=minecraft:block.composter.fill
+ability hothouse_ripen heal cooldown=140 windup=20 radius=12 effect=minecraft:regeneration:2:100 particle=minecraft:happy_villager sound=minecraft:block.composter.ready
+
+faction hothouse_compost floor=6 name="The Compost Heap"
+mob hothouse_compost grunt entity=crawlmode:hothouse_peel_rat name="Peel Rat" health=44 damage=9 weight=60 ability=hothouse_scurry
+mob hothouse_compost elite entity=crawlmode:hothouse_heap_hulk name="Heap Hulk" health=143 damage=17 weight=28 ability=hothouse_clod ability=hothouse_slump
+mob hothouse_compost shaman entity=crawlmode:hothouse_rot_vicar name="Rot Vicar" health=93 damage=8 weight=12 ability=hothouse_rot ability=hothouse_ripen
+
+# The Topiary closes in from the sides and cannot be hurt head on.
+ability hothouse_hedge_run charge cooldown=100 windup=16 active=14 range=3-11 damage=13 speed=0.8 particle=minecraft:tinted_leaves sound=minecraft:entity.wolf.ambient
+ability hothouse_hedge_guard guard cooldown=160 windup=14 active=50 range=2-10 particle=minecraft:tinted_leaves sound=minecraft:item.shield.block
+ability hothouse_trim whirl cooldown=110 windup=20 active=24 range=0-4 damage=12 radius=2.8 particle=minecraft:sweep_attack sound=minecraft:item.shears.snip
+ability hothouse_prune_call rally cooldown=200 windup=20 radius=12 effect=minecraft:speed:2:160 particle=minecraft:angry_villager sound=minecraft:entity.witch.celebrate
+ability hothouse_cuttings shoot cooldown=60 windup=14 range=3-20 damage=15 speed=0.85 look=hothouse_clipping particle=minecraft:tinted_leaves sound=minecraft:item.shears.snip
+
+faction hothouse_topiary floor=6 name="The Topiary"
+mob hothouse_topiary grunt entity=crawlmode:hothouse_box_hound name="Box Hound" health=48 damage=10 weight=60 ability=hothouse_hedge_run
+mob hothouse_topiary elite entity=crawlmode:hothouse_hedge_knight name="Hedge Knight" health=138 damage=16 weight=28 ability=hothouse_hedge_guard ability=hothouse_trim
+mob hothouse_topiary shaman entity=crawlmode:hothouse_dame_secateur name="Dame Secateur" health=93 damage=8 weight=12 ability=hothouse_prune_call ability=hothouse_cuttings
+
+# The Grand Mulch and the Maze Lord.
+ability hothouse_mulch_turnover turnover cooldown=220 windup=36 active=94 count=6 damage=32 particle=minecraft:composter sound=minecraft:item.hoe.till
+ability hothouse_mulch_clods volley cooldown=60 windup=20 range=4-20 damage=18 speed=0.9 count=3 look=hothouse_clod particle=minecraft:composter sound=minecraft:entity.snowball.throw
+ability hothouse_mulch_heave slam cooldown=100 windup=22 range=0-4 damage=19 radius=3.8 particle=minecraft:dust_plume sound=minecraft:block.rooted_dirt.break
+ability hothouse_mulch_stew puddle cooldown=110 windup=20 range=3-16 damage=6 radius=2.6 speed=0.6 lasts=120 effect=minecraft:poison:1:40 look=hothouse_rot particle=minecraft:mycelium sound=minecraft:block.composter.fill
+offshoot hothouse_loose_peel entity=crawlmode:hothouse_peel_rat name="Loose Peel" health=32 damage=8 ability=hothouse_scurry
+
+ability hothouse_maze_dead_end dead_end cooldown=220 windup=40 active=20 damage=52 radius=3.2 particle=minecraft:tinted_leaves sound=minecraft:block.azalea.place
+ability hothouse_maze_clippings volley cooldown=60 windup=20 range=4-20 damage=18 speed=1.0 count=5 look=hothouse_clipping particle=minecraft:tinted_leaves sound=minecraft:item.shears.snip
+ability hothouse_maze_prune whirl cooldown=100 windup=20 active=24 range=0-4 damage=19 radius=3.6 particle=minecraft:sweep_attack sound=minecraft:item.shears.snip
+ability hothouse_maze_dash charge cooldown=100 windup=20 active=16 range=4-14 damage=19 speed=0.85 particle=minecraft:tinted_leaves sound=minecraft:entity.wolf.ambient
+offshoot hothouse_stray_hedge entity=crawlmode:hothouse_box_hound name="Stray Hedge" health=36 damage=8 ability=hothouse_hedge_run
+
+# The Head Gardener knows what the Hungry Beds and the Compost Heap know.
+ability hothouse_gardener_roots hothouse_runners cooldown=170 windup=30 active=72 damage=53 radius=0.9 count=3 particle=minecraft:composter sound=minecraft:entity.warden.dig
+ability hothouse_gardener_turnover turnover cooldown=220 windup=36 active=94 count=6 damage=32 particle=minecraft:composter sound=minecraft:item.hoe.till
+ability hothouse_gardener_seeds volley cooldown=60 windup=20 range=4-22 damage=19 speed=0.95 count=5 look=hothouse_seed particle=minecraft:composter sound=minecraft:entity.llama.spit
+ability hothouse_gardener_shears hothouse_shear cooldown=70 windup=20 active=8 range=0-4.6 damage=20 particle=minecraft:sweep_attack sound=minecraft:item.shears.snip
+ability hothouse_gardener_can puddle cooldown=110 windup=20 range=3-18 damage=6 radius=2.8 speed=0.7 lasts=120 effect=minecraft:slowness:2:25 look=hothouse_nectar particle=minecraft:splash sound=minecraft:item.bucket.empty
+
+# The Queen of the Quarter Acre knows what the Damp Order, the Keepers and the Topiary know.
+ability hothouse_queen_dead_end dead_end cooldown=220 windup=40 active=20 damage=52 radius=3.2 particle=minecraft:tinted_leaves sound=minecraft:block.azalea.place
+ability hothouse_queen_sigh hothouse_inhale cooldown=220 windup=24 active=56 damage=54 radius=5 particle=minecraft:cloud sound=minecraft:entity.breeze.inhale
+ability hothouse_queen_cloche hothouse_bell_jar cooldown=170 windup=44 damage=55 radius=2.6 stun=80 particle=minecraft:glow sound=minecraft:block.amethyst_block.resonate
+ability hothouse_queen_petals volley cooldown=60 windup=20 range=4-22 damage=19 speed=0.95 count=5 look=hothouse_pollen particle=minecraft:cherry_leaves sound=minecraft:entity.breeze.shoot
+ability hothouse_queen_thorns erupt cooldown=80 windup=20 active=24 range=0-18 damage=19 radius=2.3 particle=minecraft:tinted_leaves sound=minecraft:block.sweet_berry_bush.place
+ability hothouse_queen_scythe whirl cooldown=100 windup=20 active=24 range=0-4 damage=19 radius=3.8 particle=minecraft:sweep_attack sound=minecraft:entity.player.attack.sweep

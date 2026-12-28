@@ -203,6 +203,20 @@ final class BossGameTests {
                     .findFirst().orElseThrow();
         }
 
+        private Vec3 middleOfTheGreen(GroundMark square) {
+            Vec3 middle = square.position().add(Vec3.directionFromRotation(0, square.turn()).scale(square.length() / 2));
+            return new Vec3(middle.x, origin.y + 1, middle.z);
+        }
+
+        private Vec3 fromTheHedge(GroundMark hedge, double turnedBy, double away) {
+            Vec3 at = hedge.position().add(Vec3.directionFromRotation(0, (float) (hedge.turn() + turnedBy)).scale(away));
+            return new Vec3(at.x, origin.y + 1, at.z);
+        }
+
+        private boolean scratched() {
+            return crawler.getHealth() < crawler.getMaxHealth() - 0.5;
+        }
+
         private boolean hurtByBoss() {
             return crawler.getLastDamageSource() != null && crawler.getLastDamageSource().getEntity() == boss;
         }
@@ -564,6 +578,99 @@ final class BossGameTests {
                 fight.boss.setHealth(fight.boss.getMaxHealth() / 2)), "no dive", () -> fight.winds(AbilityKind.IMPALE))
                 .thenExecute(() -> fight.boss.setHealth(fight.boss.getMaxHealth() / 5)), "no poles",
                 () -> fight.winds(AbilityKind.POLARITY)).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void turningTheHeapDigsUpWhoeverStandsStill(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "hothouse_compost");
+        AtomicReference<Vec3> spot = fight.pin();
+        fight.signature(AbilityKind.TURNOVER, wound -> fight.until(wound.thenExecute(() -> {
+            fight.disarm();
+            spot.set(fight.crawler.position());
+            fight.bare();
+        }), "the fork missed", () -> fight.lostHealthToTheBoss()).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void turningTheHeapSparesWhoeverFollowsOnTheGreen(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "hothouse_compost");
+        AtomicReference<Vec3> spot = fight.pin();
+        AtomicBoolean digging = new AtomicBoolean();
+        helper.onEachTick(() -> {
+            if (digging.get()) {
+                fight.ownMarks(GroundMark.Form.TILTH).stream().filter(mark -> !mark.isRemoved()).findFirst()
+                        .ifPresent(square -> spot.set(fight.middleOfTheGreen(square)));
+            }
+        });
+        fight.signature(AbilityKind.TURNOVER, wound -> fight.until(wound.thenExecute(() -> {
+            fight.disarm();
+            digging.set(true);
+            fight.bare();
+        }).thenIdle(2), "the digging never ends", () -> fight.ownMarks(GroundMark.Form.TILTH).isEmpty()).thenExecute(() ->
+                helper.assertFalse(fight.scratched(), "caught: health behind the fork"))
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void deadEndCrushesWhoeverStaysInTheThorns(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "hothouse_topiary");
+        AtomicReference<Vec3> spot = fight.pin();
+        fight.signature(AbilityKind.DEAD_END, wound -> fight.until(wound.thenExecute(() -> {
+            fight.disarm();
+            spot.set(fight.fromTheHedge(fight.ownMarks(GroundMark.Form.THORNS).getFirst(), 0, 0));
+            fight.bare();
+        }), "nothing was crushed", () -> fight.lostHealthToTheBoss()).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void deadEndPricksWhoeverPushesThroughTheThorns(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "hothouse_topiary");
+        AtomicReference<Vec3> spot = fight.pin();
+        fight.signature(AbilityKind.DEAD_END, wound -> fight.until(wound.thenExecute(() -> {
+            fight.disarm();
+            GroundMark hedge = fight.ownMarks(GroundMark.Form.THORNS).getFirst();
+            spot.set(fight.fromTheHedge(hedge, 180, hedge.halfWidth()));
+            fight.bare();
+        }), "the thorns never prick", () -> fight.scratched()).thenExecute(() ->
+                helper.assertTrue(fight.winds(AbilityKind.DEAD_END), "the prick came only with the strike")).thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void deadEndSparesWhoeverWalksOutThroughTheGap(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "hothouse_topiary");
+        AtomicReference<Vec3> spot = fight.pin();
+        AtomicReference<GroundMark> hedge = new AtomicReference<>();
+        AtomicInteger steps = new AtomicInteger();
+        helper.onEachTick(() -> {
+            GroundMark ring = hedge.get();
+            if (ring != null) {
+                spot.set(fight.fromTheHedge(ring, 0, Math.min(steps.incrementAndGet() * 0.3, ring.halfWidth() + 1.2)));
+            }
+        });
+        fight.signature(AbilityKind.DEAD_END, wound -> fight.until(wound.thenExecute(() -> {
+            fight.disarm();
+            hedge.set(fight.ownMarks(GroundMark.Form.THORNS).getFirst());
+            fight.bare();
+        }).thenIdle(2), "the hedge never withers", () -> fight.ownMarks(GroundMark.Form.THORNS).isEmpty()).thenExecute(() ->
+                helper.assertFalse(fight.scratched(), "caught: health on the way out"))
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theHeadGardenerDoesWhatTheVassalsDid(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "potting_shed");
+        fight.signature(AbilityKind.HOTHOUSE_RUNNERS, wound -> fight.until(wound.thenExecute(() ->
+                fight.boss.setHealth(fight.boss.getMaxHealth() / 2)), "no digging", () -> fight.winds(AbilityKind.TURNOVER))
+                .thenSucceed());
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void theQueenDoesWhatTheVassalsDid(GameTestHelper helper) {
+        Fight fight = new Fight(helper, "long_border");
+        fight.signature(AbilityKind.DEAD_END, wound -> fight.until(fight.until(wound.thenExecute(() ->
+                fight.boss.setHealth(fight.boss.getMaxHealth() / 2)), "no deep breath", () -> fight.winds(AbilityKind.HOTHOUSE_INHALE))
+                .thenExecute(() -> fight.boss.setHealth(fight.boss.getMaxHealth() / 5)), "no bell jar",
+                () -> fight.winds(AbilityKind.HOTHOUSE_BELL_JAR)).thenSucceed());
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)

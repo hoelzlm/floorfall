@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.crawlmode.CrawlMode;
 import dev.crawlmode.creature.GroundMark;
+import dev.crawlmode.engine.garden.DeadEnd;
 import dev.crawlmode.engine.rail.LuggageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -59,6 +60,12 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
     private static final float OFF_THE_WALL = 0.08F;
     private static final float LIFTED_FOR_ITS_OWNER = 0.03F;
 
+    private static final Identifier TILTH = texture("hothouse_tilth");
+    private static final Identifier GATEWAY = texture("hothouse_gateway");
+    private static final Identifier HEDGE = texture("hothouse_thorns");
+    private static final float HEDGE_HEIGHT = 1.3F;
+    private static final float SPROUTS_FOR = 0.25F;
+    private static final float ABOVE_PATH = 0.07F;
     private static final Identifier STAMP_HEAD = texture("works_stamp");
     private static final Identifier RED_HALF = texture("works_red");
     private static final Identifier BLUE_HALF = texture("works_blue");
@@ -144,6 +151,15 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
             flat(state, poseStack, collector, LANE,
                     new Sheet(state.halfWidth, 0, state.length * state.progress, repeats * state.progress, ABOVE_MARK));
             poseStack.popPose();
+        } else if (state.form == GroundMark.Form.TILTH || state.form == GroundMark.Form.GATEWAY) {
+            boolean path = state.form == GroundMark.Form.GATEWAY;
+            poseStack.pushPose();
+            poseStack.rotateDegrees(Axis.YP, -state.turn);
+            flat(state, poseStack, collector, path ? GATEWAY : TILTH, new Sheet(state.halfWidth, 0, state.length,
+                    path ? state.length / (2 * state.halfWidth) : 1, path ? ABOVE_PATH : ABOVE_GROUND));
+            poseStack.popPose();
+        } else if (state.form == GroundMark.Form.THORNS) {
+            hedge(state, poseStack, collector);
         } else if (state.form == GroundMark.Form.STUBBLE) {
             poseStack.pushPose();
             poseStack.rotateDegrees(Axis.YP, -state.turn);
@@ -252,6 +268,30 @@ public final class GroundMarkRenderer extends EntityRenderer<GroundMark, GroundM
         flat(state, poseStack, collector, mine ? REFUGE_FILL : CIRCLE_FILL, new Sheet(filled, -filled, filled, 1, ABOVE_GROUND + lift));
         flat(state, poseStack, collector, texture("night_tag_" + (int) state.turn % tags),
                 new Sheet(reach, -reach, reach, 1, ABOVE_MARK + lift));
+    }
+
+    private static void hedge(State state, PoseStack poseStack, SubmitNodeCollector collector) {
+        float height = HEDGE_HEIGHT * Math.min(1, state.progress / SPROUTS_FOR);
+        float radius = state.halfWidth;
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(HEDGE), (pose, buffer) -> {
+            for (int slice = 0; slice < SLICES; slice++) {
+                float from = slice * 360F / SLICES;
+                if (Math.abs(Mth.wrapDegrees(from + 180F / SLICES - state.turn)) <= DeadEnd.HALF_GAP_DEGREES) {
+                    continue;
+                }
+                double start = Math.toRadians(from);
+                double end = Math.toRadians(from + 360F / SLICES);
+                float x0 = (float) -Math.sin(start) * radius;
+                float z0 = (float) Math.cos(start) * radius;
+                float x1 = (float) -Math.sin(end) * radius;
+                float z1 = (float) Math.cos(end) * radius;
+                float u = slice % 3 / 3F;
+                foam(buffer, pose, state, x0, 0, z0, u, 1);
+                foam(buffer, pose, state, x1, 0, z1, u + 1 / 3F, 1);
+                foam(buffer, pose, state, x1, height, z1, u + 1 / 3F, 0);
+                foam(buffer, pose, state, x0, height, z0, u, 0);
+            }
+        });
     }
 
     private static void portrait(State state, PoseStack poseStack, SubmitNodeCollector collector) {
