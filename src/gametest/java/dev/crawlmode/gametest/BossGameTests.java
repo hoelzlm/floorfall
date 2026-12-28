@@ -53,6 +53,7 @@ final class BossGameTests {
     private static final int LONG = 6000;
     private static final int TOUGH = 100;
     private static final int WARLORD_HEALTH = 700;
+    private static final int PROMISED_TO_GET_AWAY = 30;
 
     private BossGameTests() {}
 
@@ -1598,8 +1599,9 @@ final class BossGameTests {
             fight.until(marked, "no swap", () -> hasSwapped(fight)).thenExecute(() -> {
                 helper.assertTrue(fight.crawler.position().subtract(old[0]).horizontalDistance() < 0.5, "the Crawler is not in its old place");
                 helper.assertTrue(fight.boss.position().subtract(fight.origin.add(2.5, 1, 2.5)).horizontalDistance() < 3, "the Boss is elsewhere");
-                helper.assertFalse(fight.hurtByBoss(), "it went off at once");
-            }).thenWaitUntil(() -> helper.assertTrue(fight.hurtByBoss() && fight.crawler.getHealth() <= fight.crawler.getMaxHealth() - 25,
+            }).thenExecuteFor(PROMISED_TO_GET_AWAY, () ->
+                    helper.assertValueEqual(fight.crawler.getHealth(), fight.crawler.getMaxHealth(), "health before the old place blows up"))
+                    .thenWaitUntil(() -> helper.assertTrue(fight.hurtByBoss() && fight.crawler.getHealth() <= fight.crawler.getMaxHealth() - 25,
                     "the old place did no harm")).thenSucceed();
         });
     }
@@ -1980,17 +1982,30 @@ final class BossGameTests {
                 .thenIdle(60).thenExecute(() -> helper.assertTrue(fight.is(BossLook.Mood.STAGGERED), "a lost throne is soon forgotten")).thenSucceed());
     }
 
+    private static Vec3 besideAKeg(Fight fight) {
+        List<Vec3> kegs = fight.ownMarks(GroundMark.Form.CIRCLE).stream().map(Entity::position).toList();
+        Vec3 keg = kegs.getFirst();
+        return IntStream.range(0, 15).boxed()
+                .flatMap(x -> IntStream.range(0, 15).mapToObj(z -> fight.origin.add(x + 0.5, 1, z + 0.5)))
+                .filter(at -> at.subtract(keg).horizontalDistance() < 3.5)
+                .filter(at -> kegs.stream().allMatch(end -> awayFromTheLine(at, fight.boss.position(), end) > 1.6))
+                .min(Comparator.comparingDouble(at -> at.subtract(keg).horizontalDistance())).orElseThrow();
+    }
+
+    private static double awayFromTheLine(Vec3 at, Vec3 from, Vec3 to) {
+        Vec3 way = to.subtract(from).multiply(1, 0, 1);
+        Vec3 off = at.subtract(from).multiply(1, 0, 1);
+        double along = Math.clamp(off.dot(way) / way.lengthSqr(), 0, 1);
+        return off.subtract(way.scale(along)).length();
+    }
+
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
     static void aKegWhoseSparkArrivesHurtsWhoeverIsNear(GameTestHelper helper) {
         Fight fight = new Fight(helper, "finale_fire");
         harmlessButForItsSignature(fight);
         fight.signature(AbilityKind.FINALE_POWDER_TRAIL, wound -> fight.until(wound.thenExecute(() -> {
             helper.assertValueEqual(fight.marks(GroundMark.Form.FUSE).size(), 3, "fuses");
-            Vec3 keg = fight.marks(GroundMark.Form.CIRCLE).getFirst().position();
-            Vec3 way = keg.subtract(fight.boss.position()).multiply(1, 0, 1).normalize();
-            Vec3 middle = fight.origin.add(7.5, 0, 7.5);
-            fight.stand(Stream.of(1, -1).map(side -> keg.add(-way.z * 2.5 * side, 0, way.x * 2.5 * side))
-                    .min(Comparator.comparingDouble(middle::distanceToSqr)).orElseThrow());
+            fight.stand(besideAKeg(fight));
         }), "no keg goes off", fight::hurtByBoss).thenSucceed());
     }
 
